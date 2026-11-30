@@ -1,6 +1,6 @@
 # 2026-0060. A chunking service, and a page to try it
 
-**Status:** in progress
+**Status:** shipped, unreleased
 
 **Decisions:** D1 settled: one Go service, its JSON API used by its own
 pages. D2 settled: boilerplate by the run's repeated texts. D3 settled:
@@ -8,7 +8,9 @@ it listens on this machine only. D4 settled: before 2026-0051.
 
 **Origin:** roadmap 2026-0060
 
-**Started:** 2026-11-30
+**Started:** 2026-11-30, in 51ab15418ae23214752570b3234d7f571e21d1bd
+
+**Finished:** 2026-11-30
 
 ## Decisions
 
@@ -83,4 +85,32 @@ and the README say how to use it.
 
 ## What happened
 
-Nothing yet.
+- **Outcome:** met. `go run ./cmd/chunkd` serves, on 127.0.0.1:8060,
+  a page to find any ad of the run by the words of its title and place,
+  or its ID, and to paste a title, place and description, as HTML or as
+  plain text, a paragraph a line; each is shown beside its chunks by
+  `internal/page`, as `chunk -pages` shows them, and the same comes as
+  JSON from `GET /api/ads`, `GET /api/ads/{id}` and `POST /api/chunk`.
+  Tests with `net/http/httptest` cover each route on made-up ads, and
+  `cmd/chunkd`'s test that it won't listen beyond this machine.
+  PIPELINE.md's "A service, and a page to try it" and the README say
+  how to use it.
+- **Pasted against `chunk`:** five ads of the run, their HTML posted to
+  `/api/chunk` and given to `chunk -json -title`, chunked the same, but
+  for the ID.
+- **Measurements:** it loads the latest run, 28,000 ads and the
+  repeated texts, in 455 ms, and chunks an ad in about 2 ms.
+- **Changes from the plan:** `chunk.OfAd` chunks a whole ad from its
+  HTML, through every stage, which `cmd/chunk` wrote out by hand; both
+  use it now, and its test holds it to the stages run one after
+  another. `internal/page`'s `Ad` gained `Home`, where its page links
+  back to. "What's known" says the run has 25,954 distinct ads: that
+  counts them by their text, as some were posted more than once, but
+  every one of the 28,000 has an ID of its own, and the service holds
+  them all.
+- **Found in trying it:** a search's links were encoded twice
+  ("hgv%2bdriver"), so an ad's page linked back to a search for
+  "hgv+driver", which finds nothing; a test with a search of two words
+  caught it before the fix, and holds it.
+- **What's left:** roadmap 2026-0061, the service grown into a proof of
+  concept.

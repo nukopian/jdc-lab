@@ -63,3 +63,19 @@ func TestPercents(t *testing.T) {
 		t.Errorf("percents of nothing = %v", got)
 	}
 }
+
+// A page links back to index.html, as the pages cmd/chunk writes do, or
+// wherever its Home says, as a service's pages link to its search.
+func TestWriteHome(t *testing.T) {
+	a := Ad{Ad: ads.Ad{ID: "1", Title: "Driver", HTML: "<p>We deliver</p>"}}
+	for home, want := range map[string]string{"": `<a href="index.html">`, "/?q=driver": `<a href="/?q=driver">`} {
+		a.Home = home
+		var b strings.Builder
+		if err := Write(&b, a, "Ads"); err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(b.String(), want) {
+			t.Errorf("Home %q: page lacks %s", home, want)
+		}
+	}
+}

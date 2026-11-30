@@ -32,10 +32,13 @@ var templates = template.Must(template.New("").Funcs(template.FuncMap{
 }).ParseFS(files, "page.html", "index.html"))
 
 // An Ad is one ad to show: the ad, its chunks, and why it was chosen.
+// Its page links back to Home, or to index.html, beside it, if Home is
+// empty.
 type Ad struct {
 	Ad     ads.Ad
 	Chunks chunk.Ad
 	Why    string
+	Home   string
 }
 
 // Shares are how many of an ad's tokens each use takes.
@@ -64,6 +67,9 @@ func shares(c chunk.Ad) Shares {
 
 // Write writes a's page to w; title names the set of pages it's in.
 func Write(w io.Writer, a Ad, title string) error {
+	if a.Home == "" {
+		a.Home = "index.html"
+	}
 	s := shares(a.Chunks)
 	return templates.ExecuteTemplate(w, "page.html", struct {
 		Ad

@@ -89,7 +89,7 @@ Why, What's known, Steps, Done when.
 Newest first.
 
 - [A chunking service, and a page to try it](2026-0060-a-chunking-service-and-a-page-to-try-it.md)
-  (roadmap 2026-0060), in progress
+  (roadmap 2026-0060), shipped, unreleased
 - [An employer's own account of the role isn't boilerplate](2026-0050-an-employers-own-account-of-the-role.md)
   (roadmap 2026-0050), shipped, unreleased
 - [Sections the rules can't place, classified by their text](2026-0040-sections-the-rules-cant-place-classified.md)

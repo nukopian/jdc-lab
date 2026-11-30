@@ -59,7 +59,9 @@ embeddings, and a large language model only where those fall short.
   each, as text, data, or web pages of ads before and after, for any
   number of ads, every ad of the samples in under a minute; and each
   run shows 20 ads in their chunks, the same in every run, to read by
-  eye. [docs/PIPELINE.md](docs/PIPELINE.md) says how each stage works,
+  eye. `chunkd` serves the chunker on this machine: a page to find
+  any ad, or paste one, and see it beside its chunks, and a JSON API
+  for the same, the start of a service another system could call. [docs/PIPELINE.md](docs/PIPELINE.md) says how each stage works,
   what it measured, and how to improve it.
 - **Measured on two samples** of 2,000 and 5,000 ads, from different
   kinds of job, and checked on a third of 21,000. 88% of ads have
@@ -75,10 +77,9 @@ embeddings, and a large language model only where those fall short.
   kind is placed by an educated guess, mostly as the summary, and
   right for about four sections in five.
 - **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,
-  and why: under way is a service to chunk any ad, with a page to
-  try it, and next are the other fixes for what boilerplate's verdict
-  takes that isn't boilerplate, and reading "remote" only where a job
-  is worked from home.
+  and why: nothing is under way, and next are the other fixes for
+  what boilerplate's verdict takes that isn't boilerplate, and reading
+  "remote" only where a job is worked from home.
 - **Retrieval** has had a first test: with job titles as queries, an
   ad without its boilerplate is found as well as the whole ad, for 16%
   fewer tokens, and the summary alone nearly as well, for a quarter of
@@ -155,4 +156,6 @@ step by step, and [MAINTAINING.md](docs/MAINTAINING.md) covers working
 on the lab: tests, style, dependencies and the checks before
 committing. [PIPELINE.md](docs/PIPELINE.md) describes how the lab
 turns a job ad into blocks, headings, sections and boilerplate, what
-each stage decides, and what it has measured so far.
+each stage decides, and what it has measured so far. To try the
+chunker on any ad, `go run ./cmd/chunkd` and open
+<http://127.0.0.1:8060/>.

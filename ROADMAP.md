@@ -55,17 +55,7 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-### 2026-0060. A chunking service, and a page to try it
-
-**Serves:** deployment
-
-**Size:** M (3)
-
-A Go program, `chunkd`, serving the chunker on this machine: a JSON API,
-and pages to find any ingested ad, or paste a title and description,
-and see the ad beside its chunks, for quick feedback, to show the work
-and check it. Its plan and decisions are in its
-[record](docs/changes/2026-0060-a-chunking-service-and-a-page-to-try-it.md).
+Nothing at the moment.
 
 ## Next
 

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find an ad · JDC Lab</title>
+<style>
+  :root { color-scheme: light dark; --rule: #8884; --muted: #888; }
+  body { font: 15px/1.45 system-ui, sans-serif; margin: 0 auto; max-width: 60rem; padding: 1rem 1rem 3rem; }
+  h1 { font-size: 1.4rem; margin: 0.5rem 0 1rem; }
+  h2 { font-size: 1.05rem; margin: 1.5rem 0 0.5rem; }
+  form.find { display: flex; gap: 0.5rem; }
+  input, textarea, button { font: inherit; padding: 0.35rem 0.5rem; }
+  input[type=search] { flex: 1; }
+  ul.found { list-style: none; padding: 0; margin: 0; }
+  ul.found li { padding: 0.3rem 0; border-bottom: 1px solid var(--rule); }
+  .id, .note, .place { color: var(--muted); }
+  .id { font-variant-numeric: tabular-nums; margin-right: 0.5rem; }
+  form.paste { display: grid; gap: 0.5rem; }
+  form.paste .row { display: flex; gap: 0.5rem; }
+  form.paste .row input { flex: 1; }
+  textarea { min-height: 16rem; width: 100%; box-sizing: border-box; }
+  .note { font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<h1>Find an ad</h1>
+<form class="find" method="get" action="/">
+  <input type="search" name="q" value="{{.Query}}" placeholder="words of a title or place, or an ad's ID" autofocus>
+  <button>Find</button>
+</form>
+<p class="note">{{.Ads}} ads in the run.</p>
+{{if .Query}}
+<h2>{{len .Found}}{{if eq (len .Found) .Max}} or more{{end}} found</h2>
+{{if .Found}}
+<ul class="found">
+  {{range .Found}}<li><span class="id">{{.ID}}</span><a href="/ads/{{.ID}}?q={{$.Query}}">{{.Title}}</a>{{with .Location}} <span class="place">· {{.}}</span>{{end}}</li>
+  {{end}}
+</ul>
+{{end}}
+{{end}}
+
+<h2>Or paste an ad</h2>
+<form class="paste" method="post" action="/paste">
+  <div class="row">
+    <input name="title" placeholder="job title">
+    <input name="location" placeholder="place (optional)">
+  </div>
+  <textarea name="description" placeholder="the job description: HTML, or plain text, a paragraph a line" required></textarea>
+  <div><button>Chunk it</button></div>
+</form>
+<p class="note">Boilerplate is judged by the texts the run found repeated, word for word, so a pasted ad's
+standard text with its own title or place written in, or a few words changed, isn't found.</p>
+</body>
+</html>

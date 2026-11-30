@@ -901,6 +901,40 @@ else. They show ads, so they live in the private data store, in
 `data/pages/`: a dozen chosen to show where chunking does well and
 where badly.
 
+### A service, and a page to try it
+
+**Package** `internal/service`, **program** `cmd/chunkd`.
+
+To try the chunker on any ad at once, to show the work or check it,
+`chunkd` serves it on this machine:
+
+```
+go run ./cmd/chunkd
+```
+
+then open <http://127.0.0.1:8060/>. It loads the run's ads, the first
+of each ID, and its repeated texts in under a second. Its page finds an
+ad by the words of its title and place, or its ID, and shows it as
+`chunk -pages` does, beside its chunks; or takes a title, a place and a
+description, pasted as HTML or as plain text, a paragraph a line, and
+shows that the same way. Its JSON API does the same for programs:
+
+```
+curl 'http://127.0.0.1:8060/api/ads?q=driver+leeds'
+curl http://127.0.0.1:8060/api/ads/225682916
+curl -d '{"title": "Chef", "description": "We cook for 200 covers."}' http://127.0.0.1:8060/api/chunk
+```
+
+Each answers with the ad and its chunks, as `chunk -json` writes them.
+Boilerplate is judged as `chunk` judges it, by the run's
+`boilerplate/repeated.tsv`, so standard text with the ad's own title or
+place written in, or a few words changed, isn't found: an ad's chunks
+can gather less boilerplate than its page from the view. A pasted ad's
+chunks are what `chunk` makes of the same HTML. `-run` serves another
+run, and `-addr` another port; it listens on this machine only, as the
+ads aren't the lab's to publish. It's the start of a service another
+system could call ([roadmap 2026-0061](../ROADMAP.md#2026-0061-the-service-grown-into-a-proof-of-concept)).
+
 ## Testing retrieval
 
 **Package** `internal/retrieval`, **programs** `cmd/retrieval-set`,

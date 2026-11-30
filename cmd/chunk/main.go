@@ -48,13 +48,10 @@ import (
 	"strings"
 
 	"github.com/nukopian/jdc-lab/internal/ads"
-	"github.com/nukopian/jdc-lab/internal/blocks"
 	"github.com/nukopian/jdc-lab/internal/boilerplate"
 	"github.com/nukopian/jdc-lab/internal/chunk"
 	"github.com/nukopian/jdc-lab/internal/headings"
 	"github.com/nukopian/jdc-lab/internal/page"
-	"github.com/nukopian/jdc-lab/internal/sections"
-	"github.com/nukopian/jdc-lab/internal/walls"
 )
 
 func main() {
@@ -79,10 +76,7 @@ func main() {
 		log.Fatal(err)
 	}
 	isBoilerplate := func(s string) bool { return boiler[headings.Key(s)] }
-	chunked := func(a ads.Ad) chunk.Ad {
-		ss := sections.Divide(headings.Read(walls.Split(blocks.Split(a.HTML)), a.Title, a.Locations()...))
-		return chunk.AdOf(a.ID, a.Title, ss, isBoilerplate)
-	}
+	chunked := func(a ads.Ad) chunk.Ad { return chunk.OfAd(a, isBoilerplate) }
 	if *pages != "" {
 		if err := writePages(*pages, *run, chunked); err != nil {
 			log.Fatal(err)
