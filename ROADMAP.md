@@ -55,34 +55,19 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-Nothing at the moment.
-
-## Next
-
 ### 2026-0050. An employer's own account of the role isn't boilerplate
 
 **Serves:** structure
 
 **Size:** M (3)
 
-**What:** keep as a template for the job an employer's own account of a
-role, repeated across its ads, where boilerplate's verdict now takes it
-as a footer or as found elsewhere.
+Keep as a template for the job an employer's own account of a role,
+which boilerplate's verdict takes as a footer, through "we", "our" and
+"us", or as found elsewhere, where it's phrased as a job line. Its plan
+and decisions are in its
+[record](docs/changes/2026-0050-an-employers-own-account-of-the-role.md).
 
-**Why:** roadmap 2026-0033's judged sample found a large employer's
-account of the role ("As a Bank Care Assistant, you could be doing
-anything from …", "As a Roadside Technician … you'll deliver expert
-mechanical roadside repair") among the largest texts taken out of
-search: its ads for one role carry titles in different groups, so the
-role's own text counts as repeated across jobs. Of the text the verdict
-takes out of search, about a third isn't boilerplate alone
-([record](docs/changes/2026-0033-boilerplates-verdict-checked.md)).
-
-**Done when** a text that names its ad's own title, or reads as the
-role's duties or requirements, is a template, with tests in made-up
-text; roadmap 2026-0033's judged texts of this kind come out of
-boilerplate, and those judged boilerplate stay; a run against the one
-before shows what else moved; and PIPELINE.md's Boilerplate says how.
+## Next
 
 ### 2026-0051. Boilerplate judged sentence by sentence in mixed paragraphs
 
