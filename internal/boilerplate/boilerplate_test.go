@@ -540,3 +540,58 @@ func TestCheck(t *testing.T) {
 		t.Errorf("the agency's line: %+v, flagged %t", a, a.Flagged())
 	}
 }
+
+// An employer's account of its setting, the kind of school or care home
+// the job is in, found mostly in company sections, isn't boilerplate:
+// a job seeker searches for it. An agency's account of the schools it
+// supplies, and an employer's self-promotion, are (roadmap 2026-0053).
+func TestSettingInTheCompanysText(t *testing.T) {
+	const (
+		school   = "Oak Hill is a specialist independent school for pupils aged 7 to 19 with autism and SEMH needs."
+		home     = "Elm House is a luxurious care home for 60 residents, with a cinema, a café and landscaped gardens."
+		agency   = "Acme Education is one of the leading education recruitment agencies, supplying teachers to schools nationwide."
+		promoted = "We are the largest and most accomplished organisation in our sector, investing in people and ideas."
+		// A school's pitch names its pupils, but says nothing of what it is.
+		pitch = "Our therapeutic, supportive and inclusive approach enables every pupil to develop confidence and independence."
+	)
+	var ix Index
+	for _, title := range []string{"Teaching Assistant", "Night Care Worker", "Chef"} {
+		ix.Add(Source{Title: title}, sections.Company, school, home, agency, promoted, pitch)
+	}
+	for _, s := range []string{school, home} {
+		if why := ix.Why(Source{}, s); why != "" || !ix.Template(Source{}, s) {
+			t.Errorf("%q, in company sections: Why = %q, want a template", s, why)
+		}
+	}
+	for _, s := range []string{agency, promoted, pitch} {
+		if !ix.Boilerplate(Source{}, s) {
+			t.Errorf("%q, in company sections: Boilerplate = false, want true", s)
+		}
+	}
+
+	// A setting's words in text found mostly outside company sections,
+	// such as a benefit, change nothing.
+	const benefit = "Free meals for staff on every shift at the school, and discounts at local shops and gyms."
+	var benefits Index
+	for _, title := range []string{"Teaching Assistant", "Night Care Worker", "Chef"} {
+		benefits.Add(Source{Title: title}, sections.Benefits, benefit)
+	}
+	if !benefits.Boilerplate(Source{}, benefit) {
+		t.Error("a benefit naming a school, in benefits sections: Boilerplate = false, want true")
+	}
+}
+
+// A long account of a setting, changed a little from ad to ad, is found
+// by its group of texts alike, which counts company sections too.
+func TestSettingAlikeInTheCompanysText(t *testing.T) {
+	long := "Oak Hill is a specialist independent school for pupils aged 7 to 19 with autism, ADHD and SEMH needs, " +
+		"where small classes, therapy on site and a calm, consistent routine help every pupil grow in confidence."
+	var ix Index
+	for i, title := range []string{"Teaching Assistant", "Night Care Worker", "Chef"} {
+		v := strings.Replace(long, "Oak Hill", []string{"Oak Hill", "Ash Grove", "Elm Lea"}[i], 1)
+		ix.Add(Source{Title: title}, sections.Company, v)
+	}
+	if why := ix.Why(Source{}, long); why != "" {
+		t.Errorf("a long setting, changed a little in each ad: Why = %q, want none", why)
+	}
+}

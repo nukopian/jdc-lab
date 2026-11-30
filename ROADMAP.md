@@ -55,17 +55,7 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-### 2026-0053. The setting kept from the company's text
-
-**Serves:** structure
-
-**Size:** M (3)
-
-Keep in the embeddings an employer's account of its setting, the kind
-of school or care home the job is in, which boilerplate's verdict
-takes from the company's section: text found mostly there, naming a
-setting and none of an agency's words. Its plan and decisions are in
-its [record](docs/changes/2026-0053-the-setting-kept-from-the-companys-text.md).
+Nothing at the moment.
 
 ## Next
 
@@ -305,6 +295,13 @@ milliseconds on a CPU. The same model might also tell boilerplate from
 an employer's own account of the role, which the verdict takes too
 often (2026-0050). Its open questions are in its
 [record](docs/changes/2026-0040-sections-the-rules-cant-place-classified.md).
+
+Roadmap 2026-0053 kept a company's setting where it says what the place
+is, whom it serves by age, or its size, but not where it says what the
+place does ("we provide specialist education for learners who need
+…"), which the same words as a pitch can't tell apart: a classifier
+could, and the 80 company texts judged for 2026-0053, settings and
+pitches, with 2026-0033's 54, are a first labelled set for it.
 
 The offline use has had a first try, `python/bin/heading_suggest.py`:
 on the three samples together, `BAAI/bge-small-en-v1.5` embeds 13,303

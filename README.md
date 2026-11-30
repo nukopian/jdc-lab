@@ -77,9 +77,8 @@ embeddings, and a large language model only where those fall short.
   kind is placed by an educated guess, mostly as the summary, and
   right for about four sections in five.
 - **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,
-  and why: under way is keeping the setting from the company's text
-  out of boilerplate, and next are reading the checks a job requires
-  as metadata, and reading "remote" only where a job is worked from
+  and why: nothing is under way, and next are reading the checks a
+  job requires as metadata, and reading "remote" only where a job is worked from
   home.
 - **Retrieval** has had a first test: with job titles as queries, an
   ad without its boilerplate is found as well as the whole ad, for 16%

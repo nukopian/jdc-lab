@@ -59,6 +59,14 @@ has the steps).
   boilerplate gave the details none (roadmap 2026-0052;
   [record](docs/changes/2026-0052-facts-of-this-job-read-in-boilerplate.md)).
 - Docs: idea 2026-0063, the same cues for every fact read.
+- Boilerplate keeps an employer's account of its setting, found in its
+  company sections, where it says what the place is ("a specialist
+  independent school", "a luxurious care home"), whom it serves by age,
+  or its size, and isn't an agency's. 85 texts come back to search, and
+  36 of 40 judged are a setting or mixed; a first rule, any text naming
+  a setting, kept as many pitches as settings and was narrowed. Groups
+  of texts alike now count company sections too (roadmap 2026-0053;
+  [record](docs/changes/2026-0053-the-setting-kept-from-the-companys-text.md)).
 
 ## v0.8.0 (2026-11-09)
 

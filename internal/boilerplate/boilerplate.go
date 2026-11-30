@@ -42,6 +42,7 @@ package boilerplate
 
 import (
 	"hash/fnv"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -177,6 +178,7 @@ type Index struct {
 type text struct {
 	titles               []string
 	describes, elsewhere int
+	company              int // of elsewhere, those in company sections
 	atEnd                int
 }
 
@@ -218,6 +220,9 @@ func (ix *Index) record(key, title string, kind sections.Kind) {
 		x.describes++
 	} else {
 		x.elsewhere++
+	}
+	if kind == sections.Company {
+		x.company++
 	}
 }
 
@@ -329,7 +334,8 @@ func (ix *Index) Repeated(src Source, s string) bool {
 // of repeated text that end its ads (see Ends), and talking as a footer
 // does (see FooterLine); or under Widespread groups of titles
 // or more, unless it's phrased so and found mostly in the sections that
-// describe the job. Why says which.
+// describe the job. A setting found mostly in company sections (see
+// SettingLine) is none of these. Why says which.
 func (ix *Index) Boilerplate(src Source, s string) bool {
 	return ix.Why(src, s) != ""
 }
@@ -378,12 +384,24 @@ func (ix *Index) judged(src Source, s string) string {
 		}
 		return job
 	}
+	setting, askedSetting := false, false
+	isSetting := func() bool {
+		if !askedSetting {
+			setting, askedSetting = SettingLine(s), true
+		}
+		return setting
+	}
 	for i, k := range ix.keys(src, s) {
 		n := ix.groupsOf(k)
 		if n < MinGroups {
 			continue
 		}
 		x := ix.texts[k]
+		// An employer's account of its setting, found mostly in company
+		// sections, is about the job, however often it's repeated.
+		if 2*x.company > x.describes+x.elsewhere && isSetting() {
+			continue
+		}
 		rule := ""
 		switch {
 		case x.elsewhere > x.describes && !isJob():
@@ -428,6 +446,31 @@ var footerWords = map[string]bool{
 // to the end of its ads as footers do, seldom has any.
 func FooterLine(s string) bool {
 	return slices.ContainsFunc(strings.Fields(headings.Key(s)), func(w string) bool { return footerWords[w] })
+}
+
+// settingPlace, settingServed and settingSize are how an employer says
+// what kind of place a job is in, as a description, not a pitch: what it
+// is ("is a specialist independent school", "is a luxurious care home"),
+// whom it serves, by age ("for pupils aged 7 to 19"), or its size
+// ("28-bed", "2-form entry"). A school's or care home's pitch uses the
+// same nouns ("our therapeutic, supportive and inclusive approach
+// enables every pupil …") and is boilerplate.
+var (
+	settingPlace  = regexp.MustCompile(`(?i)\b(is|are) an? ([\w'’-]+ ){0,6}(schools?|care homes?|homes?|nurser(y|ies)|colleges?|academ(y|ies)|settings?)\b`)
+	settingServed = regexp.MustCompile(`(?i)\b(for|catering for|caters for|supporting|supports?|providing for) ([\w'’,-]+ ){0,5}(pupils|students|children|young people|boys|girls|adults|residents|learners|people) aged\b`)
+	settingSize   = regexp.MustCompile(`(?i)\b\d+[- ](bed|form[- ]entry)\b`)
+)
+
+// agencyWords are an agency's, or applying's: an agency's account of the
+// schools it supplies isn't a setting.
+var agencyWords = regexp.MustCompile(`(?i)agenc|recruit|candidate|safeguarding|employment business|apply|applicant`)
+
+// SettingLine reports whether s describes the kind of place a job is in,
+// as an employer does of itself: what it is, whom it serves, or its size
+// (see settingPlace), and none of an agency's or of applying's words
+// (roadmap 2026-0053).
+func SettingLine(s string) bool {
+	return (settingPlace.MatchString(s) || settingServed.MatchString(s) || settingSize.MatchString(s)) && !agencyWords.MatchString(s)
 }
 
 // JobLine reports whether s is phrased as a job's requirement or duty
@@ -498,6 +541,7 @@ func (ix *Index) findAlike() {
 		}
 		x.describes += y.describes
 		x.elsewhere += y.elsewhere
+		x.company += y.company
 		x.atEnd += y.atEnd
 	}
 }

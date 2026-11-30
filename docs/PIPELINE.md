@@ -544,6 +544,27 @@ independently and as part of a team", in ads for 176 groups of titles,
 is a job line still: it says little of any one job, but it is about the
 job.
 
+**A setting.** An employer's account of the kind of place a job is in,
+a special school or a care home, is repeated across its ads like
+standard text, and found in its company sections, but a job seeker
+searches for it. So a text found mostly in company sections that
+describes the place is never boilerplate (`SettingLine`): it says what
+the place is ("is a specialist independent school", "is a luxurious
+care home"), whom it serves by age ("for pupils aged 7 to 19"), or its
+size ("28-bed", "2-form entry"), and has none of an agency's or of
+applying's words ("one of the UK's leading education recruitment
+agencies", "safeguarding", "candidates"). A school's or care home's
+pitch uses the same nouns, "our therapeutic, supportive and inclusive
+approach enables every pupil …", and stays boilerplate: a first rule
+that took any text naming a setting kept as many pitches as settings,
+22 of 40 judged right
+([record](changes/2026-0053-the-setting-kept-from-the-companys-text.md)).
+This one keeps 85 texts, 36,600 characters in embedded sections, and
+36 of 40 judged are a setting or mixed; company text found as
+boilerplate goes from 50% to 48%. A setting told by what a place does,
+"we provide specialist education for learners who need …", isn't
+found, and is left to a model (roadmap 2026-0040).
+
 **Walls.** A wall's sentences are judged one by one, and the wall whole,
 as it was before it was split: a wall judged boilerplate, by the same
 rules, makes each of its sentences boilerplate too, however short, or
@@ -1254,7 +1275,7 @@ with no section but the summary, 4%.
 | requirements | 21% | 13% |
 | desirable | 2% | 8% |
 | benefits | 13% | 38% |
-| company | 3% | 50% |
+| company | 3% | 48% |
 | apply | 3% | 58% |
 | legal | 1% | 84% |
 | details | 2% | 18% |
@@ -1328,7 +1349,7 @@ and the figures in [What it measured](#what-it-measured) are updated.
 | [Codes and straplines taken for headings](../ROADMAP.md#2026-0042-codes-and-straplines-arent-headings) | Job-board codes ("INDPSAL", "#LI-KC1") and straplines of terms between bars, set in bold, are headings, mostly of no known kind; a strapline with a kind's word in it ("Application Support \| SQL") starts that kind's section | Read a line of codes, or of three or more terms between bars, as text, or as facts |
 | [Checks in standard text left out](../ROADMAP.md#2026-0062-the-checks-a-job-requires-read-as-metadata) | A standard paragraph with the job's own terms in it is boilerplate whole, and judging it sentence by sentence keeps none of them, as an agency repeats its sentences as often as the paragraph | Read the checks a job requires (DBS, right to work, age, references) as metadata, by grammar, from all of an ad's text |
 | [Facts lost in boilerplate](../ROADMAP.md#2026-0052-facts-of-this-job-read-in-boilerplate) | A sentence found as boilerplate in an embedded section gives no facts to the details, its job's with an agency's | Read its facts where it speaks of this job |
-| [The setting taken as boilerplate](../ROADMAP.md#2026-0053-the-setting-kept-from-the-companys-text) | An employer's account of what it provides, the kind of school, care or site, is left out of search from the company's section | Tell a setting from self-promotion |
+| [A setting told by what it does](../ROADMAP.md#2026-0040-sections-the-rules-cant-place-classified-by-their-text) | An employer's account of what it provides ("we provide specialist education for learners who need …"), rather than what it is, is left out of search from the company's section | A classifier trained on the settings and pitches judged so far |
 | [Remote misread](../ROADMAP.md#2026-0047-remote-read-only-where-the-job-is-worked-from-home) | "Remote" is read as a work pattern in negations, other senses and for part of the week, so filtering on it finds nothing | Read it only where the job is worked from home |
 | [Bold labels taken for headings](../ROADMAP.md#2026-0028-bold-labels-on-benefit-lines-arent-headings) | Lines of a benefits list that open with a bold label are read as headings of no known kind | Read a bold lead before " - ", amid lines like it, as a line of the list |
 
