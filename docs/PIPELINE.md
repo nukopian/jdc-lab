@@ -815,6 +815,29 @@ pay in a field and in prose, and the values are the same; one the ad's
 own details section lists already isn't listed again. The pages and the view show
 each chunk's fields, and the pages its facts.
 
+**Facts in boilerplate.** Text found as boilerplate leaves the
+embedded chunks, but standard text can still state the job's terms: an
+agency's paragraph ends "This advert is for a temporary position", a
+care group's lists the shifts. So the facts of a sentence found as
+boilerplate, in a section about the job, are listed in the details
+where they're likely the job's, by their kind, sentence by sentence
+(`boilerplateFacts`): a schedule always; pay, unless the sentence
+speaks of referring or recommending someone, or of turnover or
+revenue; a work pattern, unless the sentence is an agency's notice
+("acts as an employment agency for permanent recruitment …") or names
+two kinds of contract or more ("temporary, contract and permanent
+roles"); hours and places never, which there are mostly "24 hours a
+day", "within 48 hours" or a registered address. The rule comes from
+roadmap 2026-0033's judged sample, where "this role" or "this position"
+found 6 of 45 such facts
+([record](changes/2026-0052-facts-of-this-job-read-in-boilerplate.md)).
+Over the latest run, 1,409 ads gain 2,226 facts, 867 work patterns, 687
+schedules and 672 pay; 687 ads gain a kind of fact they had none of.
+Of 40 sentences that gain one, drawn at random and judged, 33 state a
+fact of the job; the rest are mostly an agency describing itself
+("a temporary staffing agency") or a pattern's word used otherwise
+("full-time students").
+
 **Reading facts cheaply.** Reading facts was most of what chunking
 cost, as every grammar ran over nearly every line of an ad, and the
 chunker read some lines two or three times. Two things make it cheaper,

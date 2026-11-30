@@ -205,6 +205,11 @@ func Of(ss []sections.Section, boilerplate func(string) bool) []Chunk {
 			}
 			if c.Use == Embed && p.Role == headings.Text && boilerplate(p.Text) {
 				gathered = append(gathered, string(s.Kind)+": "+p.Text) // the gathered lines are a list
+				// Its facts likely of this job are listed in the details,
+				// but not those of what the employer says of itself.
+				if !aboutTheEmployer(s.Kind) {
+					found.Facts = append(found.Facts, placeless(boilerplateFacts(p.Text, read))...)
+				}
 				continue
 			}
 			if p.Role == headings.Field {

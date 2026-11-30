@@ -1,6 +1,6 @@
 # 2026-0052. Facts of this job read in boilerplate
 
-**Status:** in progress
+**Status:** shipped, unreleased
 
 **Decisions:** D1 settled: facts read by their kind, sentence by
 sentence, not by "this role". D2 settled: 40 facts gained off the
@@ -9,7 +9,9 @@ only; the same cues elsewhere counted.
 
 **Origin:** roadmap 2026-0052
 
-**Started:** 2026-11-30
+**Started:** 2026-11-30, in e453bf2077e9e52f7af6c34e767bf2d917d177d3
+
+**Finished:** 2026-11-30
 
 ## Decisions
 
@@ -85,4 +87,39 @@ sample of them judged right; and PIPELINE.md's Chunking says how.
 
 ## What happened
 
-Nothing yet.
+- **Outcome:** met. `boilerplateFacts` and `ofThisJob` in
+  `internal/chunk` read D1's facts of each sentence of a text found as
+  boilerplate, in a section that isn't about the employer, into the
+  details; `TestFactsOfThisJobInBoilerplate` holds a schedule, pay and
+  a pattern of the job's, beside an agency's notice in the same
+  paragraph, and turns down a referral reward, a turnover, an agency's
+  notice and range, and "24 hours a day". Written first, it failed, as
+  no fact was read. PIPELINE.md's "Facts in boilerplate" says how, and
+  its Known gaps row is closed.
+- **Measurements:** runs `claude/before-0052` and `claude/after-0052`:
+  every stage unchanged, as the chunker isn't one. Every ad of the run
+  chunked by `chunk -json`, built before and after: 1,409 ads gain
+  2,226 facts in the details, by kind and value, 867 work patterns, 687
+  schedules and 672 pay; 687 ads gain a kind they had none of (477 a
+  pattern, 128 pay, 82 a schedule); the ads whose details list any fact
+  go from 23,947 to 24,094 of 28,000. Some facts are listed in another
+  wording, as the first an ad states is kept and a boilerplate sentence
+  can come first ("full-time" for "Full-time"), and two ads that listed
+  a value twice list it once.
+- **D2:** 40 of the 320 distinct sentences, off the judged sample, that
+  give an ad a fact it didn't have, drawn at random (seed 52), judged
+  by roadmap 2026-0033's rules, blind: 33 state a fact of the job, so
+  it's accepted. The 7: an agency describing itself ("a trusted and
+  well-established temporary staffing agency", "Kings Permanent
+  Recruitment …", whose name holds the word), a pattern's word used
+  otherwise ("full-time students", "progression into permanent
+  posts"), a rate in an agency's registration notice, and a pitch. The
+  rule wasn't tuned on them, to keep them a check. Kept in the private
+  data store.
+- **D3:** outside boilerplate, the same cues would turn down 1,367 of
+  15,682 work patterns read (8.7%) and 164 of 8,279 pay facts: idea
+  2026-0063.
+- **Change from the plan:** a test sentence short enough to be a line
+  of facts goes to the details whatever it is, before boilerplate is
+  asked, as before ("We offer £250 for every candidate you refer"), so
+  the test's texts are sentences; that path is unchanged.

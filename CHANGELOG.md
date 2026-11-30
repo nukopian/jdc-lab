@@ -50,6 +50,15 @@ has the steps).
   agency's sentences are repeated as often as its paragraphs. The
   checks a job requires, most of those terms, become roadmap 2026-0062,
   read as metadata ([record](docs/changes/2026-0051-boilerplate-judged-sentence-by-sentence.md)).
+- Facts of the job stated in boilerplate reach the details: a
+  schedule, pay that isn't a referral reward or turnover, and a work
+  pattern that isn't an agency's notice or range, sentence by sentence
+  ("This advert is for a temporary position" beside an agency's
+  notice). 1,409 ads gain 2,226 facts, and 687 a kind they had none of;
+  33 of 40 judged are the job's. Before, a sentence found as
+  boilerplate gave the details none (roadmap 2026-0052;
+  [record](docs/changes/2026-0052-facts-of-this-job-read-in-boilerplate.md)).
+- Docs: idea 2026-0063, the same cues for every fact read.
 
 ## v0.8.0 (2026-11-09)
 

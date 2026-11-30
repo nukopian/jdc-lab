@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0062.
+commits is 2026-0007. Last id: 2026-0063.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -55,17 +55,7 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-### 2026-0052. Facts of this job read in boilerplate
-
-**Serves:** metadata
-
-**Size:** S (2)
-
-Read into the details the facts of a sentence found as boilerplate
-where they're likely its job's, by their kind: schedules, pay but not
-a referral reward or turnover, and work patterns but not an agency's
-notice or range. Its plan and decisions are in its
-[record](docs/changes/2026-0052-facts-of-this-job-read-in-boilerplate.md).
+Nothing at the moment.
 
 ## Next
 
@@ -443,3 +433,14 @@ Whether leaving what boilerplate's verdict takes out of the embeddings
 costs retrieval, for queries a title can't answer: skills, duties,
 conditions. The first retrieval test found nothing lost for job titles,
 which can't see it. Waits on idea 2026-0032's judged queries.
+
+### 2026-0063. An agency's range and a referral reward kept out of every fact
+
+**Added:** 2026-11-30. **Size:** S (2)
+
+Roadmap 2026-0052 reads the facts of boilerplate sentences only where
+they're likely the job's: not a work pattern in an agency's notice or
+its range of contracts, nor pay that's a referral reward or turnover.
+The same cues fire on facts read outside boilerplate too, on 1,367 of
+15,682 work patterns (8.7%) and 164 of 8,279 pay facts in the latest
+run: whether to apply them to every fact read, judged on a sample.

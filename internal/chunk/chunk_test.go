@@ -679,3 +679,53 @@ func TestFactReaderCopies(t *testing.T) {
 		t.Errorf("find(%q) again = %+v: placeless changed what it read before", line, again)
 	}
 }
+
+// The facts of a sentence found as boilerplate reach the details where
+// they're likely its job's, by their kind, sentence by sentence; an
+// agency's, a referral reward's or a turnover's don't; and the text stays
+// out of the embedded chunks (roadmap 2026-0052). Each is a sentence,
+// not a line of facts, which goes to the details whatever it is.
+func TestFactsOfThisJobInBoilerplate(t *testing.T) {
+	texts := []string{
+		"You will work Monday to Friday, 8am to 5pm, out of our busy depot in town.",
+		"Salary ranging from £35,000 to £40,000, dependent on experience.",
+		"Fortus Staffing acts as an employment business for the supply of temporary workers. This advert is for a permanent position.",
+		"We offer £250 for every candidate you refer to us once they are placed with a client.",
+		"Founded in 1921, with a turnover of £500m, we employ staff nationwide.",
+		"Acme acts as an employment agency for permanent recruitment and an employment business for temporary workers.",
+		"We place staff in temporary, contract and permanent roles across the region.",
+		"Access to a clinician 24 hours a day for support.",
+	}
+	var parts []headings.Part
+	for _, s := range texts {
+		parts = append(parts, text(s))
+	}
+	ss := []sections.Section{
+		{Kind: sections.Role, Heading: "The Role", Parts: []headings.Part{text("You'll deliver parcels to homes across the city.")}},
+		{Kind: sections.Requirements, Heading: "Requirements", Parts: parts},
+	}
+	isBoilerplate := func(s string) bool { return slices.Contains(texts, s) }
+	var got []string
+	for _, c := range Of(ss, isBoilerplate) {
+		if c.Kind == sections.Details {
+			for _, f := range c.Facts {
+				got = append(got, f.Kind+" "+fmt.Sprint(f.Values))
+			}
+		}
+		if c.Use == Embed {
+			for _, s := range texts {
+				if strings.Contains(c.Text, s) {
+					t.Errorf("%s chunk embeds boilerplate: %q", c.Kind, s)
+				}
+			}
+		}
+	}
+	want := []string{
+		"schedule map[days:Monday-Friday times:8am-5pm]",
+		"pay map[currency:GBP max:40000 min:35000]",
+		"pattern map[value:permanent]",
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("details' facts:\n got %q\nwant %q", got, want)
+	}
+}
