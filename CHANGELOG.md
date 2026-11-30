@@ -44,6 +44,12 @@ has the steps).
   `watchexec`, a new optional tool, starts it again when the code or
   the run changes (roadmap 2026-0060;
   [record](docs/changes/2026-0060-a-chunking-service-and-a-page-to-try-it.md)).
+- Docs: roadmap 2026-0051, judging mixed paragraphs sentence by
+  sentence, is dropped: simulated over the run, it keeps 0.4% of their
+  text out of boilerplate, and none of the job's terms in them, as an
+  agency's sentences are repeated as often as its paragraphs. The
+  checks a job requires, most of those terms, become roadmap 2026-0062,
+  read as metadata ([record](docs/changes/2026-0051-boilerplate-judged-sentence-by-sentence.md)).
 
 ## v0.8.0 (2026-11-09)
 

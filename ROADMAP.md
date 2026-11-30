@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0061.
+commits is 2026-0007. Last id: 2026-0062.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -58,49 +58,6 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 Nothing at the moment.
 
 ## Next
-
-### 2026-0061. The service grown into a proof of concept
-
-**Serves:** deployment
-
-**Size:** L (5). **Depends on:** 2026-0060
-
-**What:** grow 2026-0060's service towards what another system would
-call: an ad in, every element of its representation out, its chunks,
-what to embed, its facts as metadata, and later its taxonomy links and
-vectors, behind an API that stays the same while what's behind it
-changes, rules now and perhaps a model later (2026-0040).
-
-**Why:** if the lab's representation of an ad ends behind a service,
-starting from one keeps each step a working proof of concept, rather
-than a port at the end.
-
-**Done when** its questions are settled and planned in a record: the
-API's contract and how it's versioned, which elements it returns, how
-boilerplate is judged for an ad never seen, and how it would run beside
-other services.
-
-### 2026-0051. Boilerplate judged sentence by sentence in mixed paragraphs
-
-**Serves:** structure
-
-**Size:** M (3)
-
-**What:** judge a repeated paragraph that mixes standard text with the
-job's own terms sentence by sentence, as walls over 400 characters
-already are, so the job's sentences keep their own verdict.
-
-**Why:** roadmap 2026-0033 found an agency's standard paragraph with the
-job's terms in it ("All pay rates quoted will be inclusive of … holiday
-pay. This advert is for a temporary position.") judged whole, and taken
-out of search whole: mixed texts were about one in ten of those judged
-([record](docs/changes/2026-0033-boilerplates-verdict-checked.md)).
-
-**Done when** a paragraph's sentences are judged on their own where
-they're repeated less than the paragraph, with tests in made-up text;
-roadmap 2026-0033's mixed texts lose their job sentences from
-boilerplate; a run against the one before shows what else moved; and
-PIPELINE.md says how.
 
 ### 2026-0052. Facts of this job read in boilerplate
 
@@ -146,6 +103,30 @@ self-promotion on roadmap 2026-0033's judged company texts, with tests;
 those judged about the job stay embedded; a run against the one before
 shows what moved; and PIPELINE.md says how.
 
+### 2026-0062. The checks a job requires, read as metadata
+
+**Serves:** metadata
+
+**Size:** M (3)
+
+**What:** read the checks an ad says its job requires, such as an
+enhanced DBS check, the barred lists, the right to work in the UK, an
+age, references or an overseas police check, by grammar, as values in
+the details, from all of an ad's text, boilerplate or not.
+
+**Why:** they're most of what's of the job in the paragraphs roadmap
+2026-0033 judged mixed, an agency's standard text with the job's terms
+in it, which boilerplate's verdict takes out of search whole, and
+judging those paragraphs sentence by sentence keeps none of it
+(roadmap 2026-0051, dropped:
+[record](docs/changes/2026-0051-boilerplate-judged-sentence-by-sentence.md)).
+A check is the same for every job of its kind, so it serves search
+better as a filter than embedded.
+
+**Done when** the checks are read as values, with tests in made-up
+text; a judged sample says how often they're read right, and in how
+many ads; and PIPELINE.md's Facts says how.
+
 ### 2026-0047. Remote read only where the job is worked from home
 
 **Serves:** metadata
@@ -190,6 +171,27 @@ from lists roadmap 2026-0024 split out of their items.
 lists, with no heading of their own; tests cover the shapes with
 made-up text; a run against the one before shows nothing else moved;
 and PIPELINE.md says how headings reads them.
+
+### 2026-0061. The service grown into a proof of concept
+
+**Serves:** deployment
+
+**Size:** L (5). **Depends on:** 2026-0060
+
+**What:** grow 2026-0060's service towards what another system would
+call: an ad in, every element of its representation out, its chunks,
+what to embed, its facts as metadata, and later its taxonomy links and
+vectors, behind an API that stays the same while what's behind it
+changes, rules now and perhaps a model later (2026-0040).
+
+**Why:** if the lab's representation of an ad ends behind a service,
+starting from one keeps each step a working proof of concept, rather
+than a port at the end.
+
+**Done when** its questions are settled and planned in a record: the
+API's contract and how it's versioned, which elements it returns, how
+boilerplate is judged for an ad never seen, and how it would run beside
+other services.
 
 ## Later
 

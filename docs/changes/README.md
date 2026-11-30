@@ -88,6 +88,8 @@ Why, What's known, Steps, Done when.
 
 Newest first.
 
+- [Boilerplate judged sentence by sentence in mixed paragraphs](2026-0051-boilerplate-judged-sentence-by-sentence.md)
+  (roadmap 2026-0051), dropped
 - [A chunking service, and a page to try it](2026-0060-a-chunking-service-and-a-page-to-try-it.md)
   (roadmap 2026-0060), shipped, unreleased
 - [An employer's own account of the role isn't boilerplate](2026-0050-an-employers-own-account-of-the-role.md)
