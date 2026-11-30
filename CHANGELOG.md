@@ -21,6 +21,11 @@ has the steps).
   others say so with **Depends on:**, ideas give their date and size in
   lines of their own, and a record's open questions are numbered D1, D2
   and on.
+- Docs: roadmap idea 2026-0040, a classifier for the sections the
+  rules can't place, gains a way to build it, a small model fine-tuned
+  on the rules' confident labels and a language model's, and a
+  [record](docs/changes/2026-0040-sections-the-rules-cant-place-classified.md)
+  of its open questions.
 
 ## v0.8.0 (2026-11-09)
 

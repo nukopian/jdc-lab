@@ -88,6 +88,8 @@ Why, What's known, Steps, Done when.
 
 Newest first.
 
+- [Sections the rules can't place, classified by their text](2026-0040-sections-the-rules-cant-place-classified.md)
+  (roadmap 2026-0040), open
 - [Boilerplate's verdict checked](2026-0033-boilerplates-verdict-checked.md)
   (roadmap 2026-0033), shipped in v0.8.0
 - [Metadata as filters in the retrieval test](2026-0034-metadata-as-filters-in-the-retrieval-test.md)

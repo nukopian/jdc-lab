@@ -332,6 +332,16 @@ in 50, on text the rules couldn't place. Run from Go, it needs
 2026-0036 to 2026-0038; used offline, to suggest phrases for
 `headings.txt`, it needs none of them.
 
+One way to build it: fine-tune a small encoder, such as DistilBERT, to
+classify text, trained on what the rules place with confidence and on
+a language model's labels for what they can't, and scored on text
+judged by hand that it never trains on. Exported to ONNX and quantised
+to int8, a model that size typically reads a block in a few
+milliseconds on a CPU. The same model might also tell boilerplate from
+an employer's own account of the role, which the verdict takes too
+often (2026-0050). Its open questions are in its
+[record](docs/changes/2026-0040-sections-the-rules-cant-place-classified.md).
+
 The offline use has had a first try, `python/bin/heading_suggest.py`:
 on the three samples together, `BAAI/bge-small-en-v1.5` embeds 13,303
 mapped headings and 9,638 unmapped ones in under a minute, and each
