@@ -88,6 +88,8 @@ Why, What's known, Steps, Done when.
 
 Newest first.
 
+- [The setting kept from the company's text](2026-0053-the-setting-kept-from-the-companys-text.md)
+  (roadmap 2026-0053), in progress
 - [Facts of this job read in boilerplate](2026-0052-facts-of-this-job-read-in-boilerplate.md)
   (roadmap 2026-0052), shipped, unreleased
 - [Boilerplate judged sentence by sentence in mixed paragraphs](2026-0051-boilerplate-judged-sentence-by-sentence.md)

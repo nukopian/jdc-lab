@@ -55,31 +55,19 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-Nothing at the moment.
-
-## Next
-
 ### 2026-0053. The setting kept from the company's text
 
 **Serves:** structure
 
 **Size:** M (3)
 
-**What:** keep in the embeddings an employer's account of what it
-provides, the kind of school, care or site the job is in, where
-boilerplate's verdict takes it from the company's section.
+Keep in the embeddings an employer's account of its setting, the kind
+of school or care home the job is in, which boilerplate's verdict
+takes from the company's section: text found mostly there, naming a
+setting and none of an agency's words. Its plan and decisions are in
+its [record](docs/changes/2026-0053-the-setting-kept-from-the-companys-text.md).
 
-**Why:** roadmap 2026-0033 found the setting ("specialist education for
-learners who need …") among the text taken out of search, judged about
-the job: a job seeker searching for a special school, or a care home,
-searches for it
-([record](docs/changes/2026-0033-boilerplates-verdict-checked.md)).
-Telling a setting from self-promotion is the hard part.
-
-**Done when** a rule, or a cheap model, tells a setting from
-self-promotion on roadmap 2026-0033's judged company texts, with tests;
-those judged about the job stay embedded; a run against the one before
-shows what moved; and PIPELINE.md says how.
+## Next
 
 ### 2026-0062. The checks a job requires, read as metadata
 
