@@ -36,11 +36,13 @@ has the steps).
   17.4% (roadmap 2026-0050;
   [record](docs/changes/2026-0050-an-employers-own-account-of-the-role.md)).
 - `chunkd`, a service for the chunker on this machine: a page to find
-  any ad of a run, by title, place or ID, or to paste a title and
+  any ad of a run, by title, place, ID or the words of its text, such
+  as an employer's name, or to paste a title and
   description, and see it beside its chunks; and a JSON API for the
   same, `GET /api/ads`, `GET /api/ads/{id}` and `POST /api/chunk`. It
-  loads a run in under a second and chunks an ad in milliseconds
-  (roadmap 2026-0060;
+  loads a run in about a second and chunks an ad in milliseconds;
+  `watchexec`, a new optional tool, starts it again when the code or
+  the run changes (roadmap 2026-0060;
   [record](docs/changes/2026-0060-a-chunking-service-and-a-page-to-try-it.md)).
 
 ## v0.8.0 (2026-11-09)

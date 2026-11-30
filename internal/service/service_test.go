@@ -22,7 +22,7 @@ func place(s string) *string { return &s }
 // ads can be, and the footer they share as boilerplate.
 func testService() *Service {
 	as := []ads.Ad{
-		{ID: "1", Title: "Delivery Driver", Location: place("Leeds"), HTML: "<p>Drive a van on a set route around Leeds every day.</p><p>" + footer + "</p>"},
+		{ID: "1", Title: "Delivery Driver", Location: place("Leeds"), HTML: "<p>Drive a van on a set route around Leeds every day, no night shifts.</p><p>" + footer + "</p>"},
 		{ID: "2", Title: "Night Care Assistant", Location: place("York"), HTML: "<p>Support residents through the night at our care home.</p>"},
 		{ID: "3", Title: "HGV Driver", Location: place("Hull"), HTML: "<p>Class 1 driver for trunking runs out of Hull.</p><p>" + footer + "</p>"},
 		{ID: "1", Title: "Delivery Driver (again)", HTML: "<p>The same ID, listed again.</p>"},
@@ -39,6 +39,13 @@ func TestFind(t *testing.T) {
 		"3":            {"3"},
 		"":             nil,
 		"pilot":        nil,
+		// Words of the ad's text find it too, as an employer's name is
+		// only there: after the ads whose title and place have them.
+		"residents":     {"2"},
+		"trunking hull": {"3"},
+		"night":         {"2", "1"},
+		"agency":        {"1", "3"},
+		"<p>":           nil,
 	} {
 		var got []string
 		for _, f := range s.Find(q, 10) {

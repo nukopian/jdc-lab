@@ -112,5 +112,15 @@ and the README say how to use it.
   ("hgv%2bdriver"), so an ad's page linked back to a search for
   "hgv+driver", which finds nothing; a test with a search of two words
   caught it before the fix, and holds it.
+- **After it shipped,** from Iain trying it, on the same day: a search
+  for an employer ("Barchester") found nothing, as the ads have no
+  employer's field and the search read only titles and places. It
+  reads their text too now, after titles and places, in about 10 ms
+  over every ad; loading the run takes about a second. And the service
+  holds its code and run as they were at its start, so `watchexec`
+  (Homebrew, 2.8.0) starts it again on any change to the code, the word
+  lists, the templates or the run's `repeated.tsv`; tried with each,
+  and the program `go run` started is stopped each time, so the port is
+  free.
 - **What's left:** roadmap 2026-0061, the service grown into a proof of
   concept.

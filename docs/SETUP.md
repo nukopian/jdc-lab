@@ -24,6 +24,7 @@ step changes, the change and the guide go in the same commit.
 | Perl | 5.36.3 | optional: working through text | see [Perl](#perl) |
 | gitleaks | 8.30.1 | scanning history for secrets | `brew install gitleaks` |
 | pandoc, Prince | any recent | PDFs of the documents | `brew install pandoc` and `brew install --cask prince` |
+| watchexec | 2.8.0 or newer | optional: restarting `chunkd` when the code or the run changes | `brew install watchexec` |
 
 ## Get the code
 

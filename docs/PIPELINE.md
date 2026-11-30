@@ -913,8 +913,10 @@ go run ./cmd/chunkd
 ```
 
 then open <http://127.0.0.1:8060/>. It loads the run's ads, the first
-of each ID, and its repeated texts in under a second. Its page finds an
-ad by the words of its title and place, or its ID, and shows it as
+of each ID, and its repeated texts in about a second. Its page finds an
+ad by its ID, or by words: first the ads whose title and place have
+every one, then those whose text has, as an employer's name is only
+there; a search of every ad takes about 10 ms. It shows an ad as
 `chunk -pages` does, beside its chunks; or takes a title, a place and a
 description, pasted as HTML or as plain text, a paragraph a line, and
 shows that the same way. Its JSON API does the same for programs:
@@ -934,6 +936,21 @@ chunks are what `chunk` makes of the same HTML. `-run` serves another
 run, and `-addr` another port; it listens on this machine only, as the
 ads aren't the lab's to publish. It's the start of a service another
 system could call ([roadmap 2026-0061](../ROADMAP.md#2026-0061-the-service-grown-into-a-proof-of-concept)).
+
+It holds the code as it was built, and the run as it was read: the
+rules' word lists and the pages' templates are built in too. So after a
+change to any of them, or a new run of the pipeline, it has to start
+again. [watchexec](SETUP.md#tools) does that whenever one changes:
+
+```
+watchexec -r -e go,txt,html,tsv -w cmd -w internal -w data/runs/latest/boilerplate -- go run ./cmd/chunkd
+```
+
+`-r` stops the running service, and the program `go run` started for
+it, before starting it again, so the port is free; `-w` names what to
+watch, the code and the run's repeated texts, which a run of the
+pipeline rewrites; and `go run` builds the code as it stands. A
+restart takes a few seconds.
 
 ## Testing retrieval
 

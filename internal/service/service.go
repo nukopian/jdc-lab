@@ -11,7 +11,7 @@
 //
 // The API:
 //
-//	GET  /api/ads?q=words   the ads whose title and place have every word, or the ad of that ID
+//	GET  /api/ads?q=words   the ad of that ID, the ads whose title and place have every word, then those whose text has
 //	GET  /api/ads/{id}      an ad and its chunks
 //	POST /api/chunk         a {"title", "description", "location"} ad and its chunks
 //
@@ -33,6 +33,8 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+
+	xhtml "golang.org/x/net/html"
 
 	"github.com/nukopian/jdc-lab/internal/ads"
 	"github.com/nukopian/jdc-lab/internal/boilerplate"
@@ -56,6 +58,7 @@ type Service struct {
 	ads    []ads.Ad       // the first ad of each ID, in the run's order
 	byID   map[string]int // where each ID's ad is in ads
 	search []string       // each ad's title and place, in lower case, to search
+	text   []string       // each ad's title, place and text, in lower case, to search next
 	boiler map[string]bool
 }
 
@@ -70,7 +73,9 @@ func New(as []ads.Ad, boiler map[string]bool) *Service {
 		}
 		s.byID[a.ID] = len(s.ads)
 		s.ads = append(s.ads, a)
-		s.search = append(s.search, strings.ToLower(a.Title+" "+strings.Join(a.Locations(), " ")))
+		head := strings.ToLower(a.Title + " " + strings.Join(a.Locations(), " "))
+		s.search = append(s.search, head)
+		s.text = append(s.text, head+" "+strings.ToLower(visible(a.HTML)))
 	}
 	return s
 }
@@ -106,9 +111,10 @@ type Found struct {
 	Location string `json:"location,omitempty"`
 }
 
-// Find returns up to limit ads: the ad whose ID is q, if there is one,
-// then those whose title and place hold every word of q, ignoring case,
-// in the run's order. An empty q finds none.
+// Find returns up to limit ads: the ad whose ID is q, if there is one;
+// then those whose title and place hold every word of q, ignoring case;
+// then those whose title, place and text do, as an employer's name is
+// only in its text; each in the run's order. An empty q finds none.
 func (s *Service) Find(q string, limit int) []Found {
 	words := strings.Fields(strings.ToLower(q))
 	if len(words) == 0 {
@@ -120,28 +126,49 @@ func (s *Service) Find(q string, limit int) []Found {
 		out = append(out, Found{ID: a.ID, Title: a.Title, Location: strings.Join(a.Locations(), ", ")})
 	}
 	exact, isID := s.byID[strings.TrimSpace(q)]
+	taken := map[int]bool{}
 	if isID {
 		add(exact)
+		taken[exact] = true
 	}
-	for i, text := range s.search {
-		if len(out) >= limit {
-			break
-		}
-		if isID && i == exact {
-			continue
-		}
-		all := true
-		for _, w := range words {
-			if !strings.Contains(text, w) {
-				all = false
-				break
+	for _, texts := range [][]string{s.search, s.text} {
+		for i, text := range texts {
+			if len(out) >= limit {
+				return out
 			}
-		}
-		if all {
-			add(i)
+			if !taken[i] && hasAll(text, words) {
+				add(i)
+				taken[i] = true
+			}
 		}
 	}
 	return out
+}
+
+// hasAll reports whether text holds every one of words.
+func hasAll(text string, words []string) bool {
+	for _, w := range words {
+		if !strings.Contains(text, w) {
+			return false
+		}
+	}
+	return true
+}
+
+// visible returns the text of an ad's HTML, without its tags, its
+// entities read, a space between each piece of text.
+func visible(src string) string {
+	var b strings.Builder
+	z := xhtml.NewTokenizer(strings.NewReader(src))
+	for {
+		switch z.Next() {
+		case xhtml.ErrorToken:
+			return b.String()
+		case xhtml.TextToken:
+			b.Write(z.Text())
+			b.WriteByte(' ')
+		}
+	}
 }
 
 // Ad returns the ad of an ID, and whether there is one.
