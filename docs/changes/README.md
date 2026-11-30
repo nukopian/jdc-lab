@@ -88,6 +88,8 @@ Why, What's known, Steps, Done when.
 
 Newest first.
 
+- [Facts of this job read in boilerplate](2026-0052-facts-of-this-job-read-in-boilerplate.md)
+  (roadmap 2026-0052), in progress
 - [Boilerplate judged sentence by sentence in mixed paragraphs](2026-0051-boilerplate-judged-sentence-by-sentence.md)
   (roadmap 2026-0051), dropped
 - [A chunking service, and a page to try it](2026-0060-a-chunking-service-and-a-page-to-try-it.md)

@@ -55,31 +55,19 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-Nothing at the moment.
-
-## Next
-
 ### 2026-0052. Facts of this job read in boilerplate
 
 **Serves:** metadata
 
 **Size:** S (2)
 
-**What:** read into the details the facts of a sentence found as
-boilerplate where it speaks of this job ("this role", "this position",
-"this advert"), not where an agency describes itself.
+Read into the details the facts of a sentence found as boilerplate
+where they're likely its job's, by their kind: schedules, pay but not
+a referral reward or turnover, and work patterns but not an agency's
+notice or range. Its plan and decisions are in its
+[record](docs/changes/2026-0052-facts-of-this-job-read-in-boilerplate.md).
 
-**Why:** the chunker doesn't read the facts of a sentence found as
-boilerplate in a section it embeds, so in 1,884 ads a fact never
-reaches the details: 2,802 work patterns, 370 pay, 153 schedules. Most
-are an agency's ("an employment agency for permanent recruitment and …
-temporary workers"), rightly left out, but of 120 judged texts holding
-a fact, 45 stated one of the job
-([record](docs/changes/2026-0033-boilerplates-verdict-checked.md)).
-
-**Done when** such facts reach the details, with tests in made-up text
-for this job's and an agency's; the facts gained are counted, and a
-sample of them judged right; and PIPELINE.md's Chunking says how.
+## Next
 
 ### 2026-0053. The setting kept from the company's text
 
