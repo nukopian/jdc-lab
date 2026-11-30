@@ -520,10 +520,12 @@ worth keeping. So a repeated text is:
   footer does, whatever its section; or if it's under `Widespread` (5)
   groups or more;
 
-but never by the last two if it's phrased as a job's requirement or
+but never by the first two if it's phrased as a job's requirement or
 duty is, by its opening in `openings.txt` ("Ability to", "Experience
-of", "Liaise with"), and, for the widespread rule, found mostly in the
-sections that describe the job.
+of", "Liaise with"), nor by the last if it's phrased so and found
+mostly in the sections that describe the job. A job line under a
+heading of no known kind, or in a summary, is found mostly outside them,
+but is still about the job.
 
 The verdict belongs to the text, over every ad it's in, so a heading
 misfiled in one ad doesn't change it. Footers, an agency's notices or an
@@ -532,9 +534,12 @@ so they land under its requirements and look like templates: where they
 stand gives them away. The **ending run** of an ad is its texts from the
 last back to the first that isn't repeated, passing over those too
 short to count (`Ends`). A footer **talks as one** with a word of
-applying, getting in touch, the agency or its notices, "we", "our" or
-"us" (`FooterLine`): an advertiser's list of requirements can run to
-the end of its ads too, but seldom has any. And "Ability to work
+applying, getting in touch, the agency or its notices (`FooterLine`):
+an advertiser's list of requirements can run to the end of its ads too,
+but seldom has any. "We", "our" and "us" don't count: an employer's own
+account of the role, repeated across its ads under titles in different
+groups, uses them as freely as its footer does ("you'll support each of
+our residents", "to join us you'll need"). And "Ability to work
 independently and as part of a team", in ads for 176 groups of titles,
 is a job line still: it says little of any one job, but it is about the
 job.
@@ -580,6 +585,18 @@ doing anything from …"); the setting, a school group's or a care
 provider's account of what it does; requirements and checks written
 into an agency's notices; and facts. The flags don't single it out: the
 texts flagged and not are about as often misfiled.
+
+Roadmap 2026-0050 keeps the first of those
+([record](changes/2026-0050-an-employers-own-account-of-the-role.md)):
+"we", "our" and "us" no longer make a footer, and a job line found
+mostly outside the sections that describe the job is no longer
+boilerplate. 466 texts leave boilerplate, 233,000 characters, 180,000
+of them in embedded sections, 4% of what the verdict took out of
+search. Of the judged sample's texts that leave, 27 are about the job
+and 5 boilerplate; of 40 others, drawn at random, 33 are about the job
+or mixed. Job lines leave cleanly (22 of 23); footers less so (11 of
+17), as some an employer's account of itself, in "we" and "our", leave
+with them.
 
 ## 7. View: ads to read
 
@@ -1158,7 +1175,7 @@ with no section but the summary, 4%.
 | Section | Of the text | Of it, boilerplate |
 |---|---:|---:|
 | summary | 18% | 11% |
-| role | 8% | 3% |
+| role | 8% | 2% |
 | responsibilities | 18% | 2% |
 | requirements | 21% | 13% |
 | desirable | 2% | 8% |
@@ -1169,7 +1186,9 @@ with no section but the summary, 4%.
 | details | 2% | 18% |
 | unmapped | 10% | 25% |
 
-Boilerplate is 17.8% of the text, and template for the job 3.1%; with
+Boilerplate is 17.4% of the text, and template for the job 3.5%, since
+roadmap 2026-0050 kept an employer's own account of the role (17.8%
+and 3.1% before); with
 the company, apply and legal text that isn't boilerplate, about a fifth
 of an ad probably needn't be embedded. That's a first answer to whether
 retrieval can improve while embedding less. Word for word matching
@@ -1193,7 +1212,8 @@ Facts are read in 35% of ads.
 Boilerplate's thresholds are counts of title groups, which a larger
 sample passes more easily, so boilerplate's share grows with the ads
 read: 11.2% on a random 2,000 of them, 15.0% on 10,000, and 17.8% on
-all three samples, about a point and a half each time they double. What
+all three samples, before roadmap 2026-0050, about a point and a half
+each time they double. What
 more ads add is mostly boilerplate, found because more of each
 advertiser's ads are seen, so the thresholds aren't scaled to the
 number of ads
@@ -1232,7 +1252,6 @@ and the figures in [What it measured](#what-it-measured) are updated.
 | [Inline lists](../ROADMAP.md#2026-0025-split-inline-lists-into-items) | A list run along one line between bullet symbols is one line of text | Split it at the symbols, into items |
 | [Label emoji lost](../ROADMAP.md#2026-0027-keep-what-label-emoji-mean-wherever-they-are) | A label emoji is written as its label only where it opens a line, and some clock faces aren't mapped, so facts set between emoji lose their labels; a decorative one can get a label it shouldn't | Label an emoji wherever it opens a value, map every clock face, and check the value fits the label |
 | [Codes and straplines taken for headings](../ROADMAP.md#2026-0042-codes-and-straplines-arent-headings) | Job-board codes ("INDPSAL", "#LI-KC1") and straplines of terms between bars, set in bold, are headings, mostly of no known kind; a strapline with a kind's word in it ("Application Support \| SQL") starts that kind's section | Read a line of codes, or of three or more terms between bars, as text, or as facts |
-| [An employer's own account of the role taken as boilerplate](../ROADMAP.md#2026-0050-an-employers-own-account-of-the-role-isnt-boilerplate) | Text an employer repeats about the role across its ads, under titles in different groups, is taken as a footer or as found elsewhere, and left out of search | Keep text that names its ad's title, or reads as duties or requirements, as a template |
 | [Mixed paragraphs judged whole](../ROADMAP.md#2026-0051-boilerplate-judged-sentence-by-sentence-in-mixed-paragraphs) | A standard paragraph with the job's own terms in it is boilerplate whole, its job sentences with it | Judge repeated paragraphs sentence by sentence, as walls are |
 | [Facts lost in boilerplate](../ROADMAP.md#2026-0052-facts-of-this-job-read-in-boilerplate) | A sentence found as boilerplate in an embedded section gives no facts to the details, its job's with an agency's | Read its facts where it speaks of this job |
 | [The setting taken as boilerplate](../ROADMAP.md#2026-0053-the-setting-kept-from-the-companys-text) | An employer's account of what it provides, the kind of school, care or site, is left out of search from the company's section | Tell a setting from self-promotion |

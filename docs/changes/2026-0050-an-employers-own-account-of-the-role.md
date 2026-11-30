@@ -1,6 +1,6 @@
 # 2026-0050. An employer's own account of the role isn't boilerplate
 
-**Status:** in progress
+**Status:** shipped, unreleased
 
 **Decisions:** D1 settled: "we", "our" and "us" no longer make a text
 talk as a footer. D2 settled: a job line is never boilerplate for being
@@ -10,7 +10,9 @@ the judged sample, judged before it's accepted.
 **Origin:** roadmap 2026-0050, reshaped before work started by what
 roadmap 2026-0033's judged sample shows
 
-**Started:** 2026-11-30
+**Started:** 2026-11-30, in 10931fc72955bd8d93f6186fab6d7e0daa63a351
+
+**Finished:** 2026-11-30
 
 ## Decisions
 
@@ -96,4 +98,47 @@ PIPELINE.md's Boilerplate says how.
 
 ## What happened
 
-Nothing yet.
+- **Outcome:** met. `TestAccountOfTheRole` holds an account of the role
+  in "our" and "us" at the end of its ads, and a job line found mostly
+  in summaries, as templates, and a footer with a word of applying, and
+  an advertiser's account of itself, as boilerplate. Written first, it
+  failed for the two templates and passed for the two controls. On the
+  judged sample, the texts about the job that leave boilerplate have
+  37,786 characters in embedded sections, those judged boilerplate
+  3,907. D3's 40 pass, 33 of them about the job or mixed, against 32
+  needed. PIPELINE.md's Boilerplate says how, and its Known gaps row is
+  closed.
+- **Measurements:** runs `claude/before-0050` and `claude/after-0050`,
+  every stage at once, 17.8 s each. `pipeline compare`: blocks,
+  sections and view unchanged; boilerplate 17.8% of the text to 17.4%,
+  template for the job 3.1% to 3.5%, ads over half boilerplate 2,209 to
+  2,026. `cmd/boilerplate-check`, built before and after: 13,480 texts
+  to 13,014; 466 leave boilerplate, none joins, and 51 are boilerplate
+  by another rule. Those leaving were taken as footers (239 texts,
+  166,977 characters, 158,277 embedded), as found elsewhere (224,
+  65,572, 21,806) or by a wall's footer verdict (3, 407). Boilerplate's
+  characters fall from 11.16 million to 10.93, and those in embedded
+  sections from 4.54 million to 4.36: 4% of what it took out of search
+  comes back.
+- **The judged sample:** 27 texts judged about the job leave (41,455
+  characters), 5 judged boilerplate (4,805); 10 judged boilerplate
+  stay so by another rule. Fewer boilerplate texts leave than D1's
+  simulation said (15): other rules still take most of an employer's
+  account of itself.
+- **D3, off the sample:** 40 of the 434 texts that leave and weren't
+  judged, drawn at random (seed 50), judged by roadmap 2026-0033's
+  rules, blind to the verdict: 31 about the job, 2 mixed, 7
+  boilerplate. By rule, those taken as found elsewhere, all job lines,
+  are 22 of 23 about the job; those taken as footers 11 of 17, the six
+  boilerplate an equality or inclusion statement, a charity pitch, an
+  invitation to apply without every qualification, and an employer's
+  values. Kept in the private data store.
+- **Change from the plan:** none in what was built. D1's
+  simulation offered a narrower rule, "we", "our" and "us" not counted
+  only where the text speaks to the worker; D3's footers, 6 of 17
+  boilerplate, are what the simpler rule costs.
+- **What's left:** most of what 2026-0033 found misfiled isn't this
+  kind: the setting (roadmap 2026-0053), notices mixed with the job's
+  terms (2026-0051), and text about the job under unmapped, summary or
+  benefits headings, which is a matter of placing sections
+  (2026-0040).

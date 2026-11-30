@@ -174,6 +174,56 @@ func TestFootersAtTheEnd(t *testing.T) {
 	}
 }
 
+// An employer's own account of a role, repeated across its ads under
+// titles in different groups, talks of "our" and "us" but not of
+// applying: at the end of its ads, it's a template, not a footer. And a
+// job line found mostly outside the sections that describe the job is a
+// template too (roadmap 2026-0050).
+func TestAccountOfTheRole(t *testing.T) {
+	const (
+		account = "As a Care Assistant you'll support each of our residents with their meals and care plans."
+		joining = "To join us you'll need some experience of caring for older people and a can-do approach."
+		footer  = "Acme Recruitment is acting as an employment agency in relation to this vacancy."
+		apply   = "Please apply with your CV to join our friendly team at the home today."
+	)
+	var ends Index
+	titles := []string{"Bank Care Assistant", "Night Senior Carer"}
+	texts := func(title string) []string {
+		return []string{"Written for this one ad: " + title, account, joining, footer, apply}
+	}
+	for _, title := range titles {
+		ends.Add(Source{Title: title}, sections.Role, texts(title)...)
+	}
+	for _, title := range titles {
+		ends.Ends(Source{Title: title}, texts(title)...)
+	}
+	for _, s := range []string{account, joining} {
+		if why := ends.Why(Source{}, s); why != "" || !ends.Template(Source{}, s) {
+			t.Errorf("%q, at the end of its ads: Why = %q, want a template", s, why)
+		}
+	}
+	for _, s := range []string{footer, apply} {
+		if !ends.Boilerplate(Source{}, s) {
+			t.Errorf("%q, at the end of its ads: Boilerplate = false, want true", s)
+		}
+	}
+
+	const (
+		job   = "Ability to work on your own initiative and as part of a busy team on site."
+		about = "Acme has grown steadily for thirty years and now has offices across the country."
+	)
+	var elsewhere Index
+	for _, title := range []string{"Chef", "Crane Operator", "Teaching Assistant"} {
+		elsewhere.Add(Source{Title: title}, sections.Summary, job, about)
+	}
+	if why := elsewhere.Why(Source{}, job); why != "" {
+		t.Errorf("a job line found mostly in summaries: Why = %q, want none", why)
+	}
+	if !elsewhere.Boilerplate(Source{}, about) {
+		t.Error("an advertiser's account of itself in summaries: Boilerplate = false, want true")
+	}
+}
+
 // Standard text with each ad's own title and place written in is one
 // text: "We're recruiting a Chef in Leeds" and "a Nurse in York".
 func TestTitleAndPlaceWrittenIn(t *testing.T) {

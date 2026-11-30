@@ -89,7 +89,7 @@ Why, What's known, Steps, Done when.
 Newest first.
 
 - [An employer's own account of the role isn't boilerplate](2026-0050-an-employers-own-account-of-the-role.md)
-  (roadmap 2026-0050), in progress
+  (roadmap 2026-0050), shipped, unreleased
 - [Sections the rules can't place, classified by their text](2026-0040-sections-the-rules-cant-place-classified.md)
   (roadmap 2026-0040), open
 - [Boilerplate's verdict checked](2026-0033-boilerplates-verdict-checked.md)

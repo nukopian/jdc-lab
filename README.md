@@ -75,9 +75,8 @@ embeddings, and a large language model only where those fall short.
   kind is placed by an educated guess, mostly as the summary, and
   right for about four sections in five.
 - **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,
-  and why: under way is keeping an employer's own account of the
-  role out of boilerplate, and next are the other fixes for what
-  boilerplate's verdict takes that isn't boilerplate, and reading
+  and why: nothing is under way, and next are the other fixes for
+  what boilerplate's verdict takes that isn't boilerplate, and reading
   "remote" only where a job is worked from home.
 - **Retrieval** has had a first test: with job titles as queries, an
   ad without its boilerplate is found as well as the whole ad, for 16%
@@ -86,7 +85,9 @@ embeddings, and a large language model only where those fall short.
   a judged sample, takes too much: about a third of the boilerplate
   text left out of the embeddings isn't boilerplate alone, but a large
   employer's own account of the role, the setting, or requirements in
-  an agency's notices. So nothing is dropped yet. A second
+  an agency's notices. An employer's account of the role, and job
+  lines, are now kept: 4% of what the verdict took out of search
+  comes back. So nothing is dropped yet. A second
   test asked for a title with a place or a work pattern: filtering on
   the fact found what was asked for far better than embedding it
   (precision at 10 of 0.66 against 0.31 for a place, 0.59 against 0.39

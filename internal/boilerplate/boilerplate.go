@@ -323,11 +323,11 @@ func (ix *Index) Repeated(src Source, s string) bool {
 }
 
 // Boilerplate reports whether a text from src is boilerplate, by any of
-// its keys: repeated and found more often outside the sections that
-// describe the job than in them; or, unless it's phrased as a job's
-// requirement or duty, repeated, found mostly in the runs of repeated
-// text that end its ads (see Ends), and talking as a footer does (see
-// FooterLine); or under Widespread groups of titles
+// its keys: unless it's phrased as a job's requirement or duty (see
+// JobLine), repeated and found more often outside the sections that
+// describe the job than in them, or repeated, found mostly in the runs
+// of repeated text that end its ads (see Ends), and talking as a footer
+// does (see FooterLine); or under Widespread groups of titles
 // or more, unless it's phrased so and found mostly in the sections that
 // describe the job. Why says which.
 func (ix *Index) Boilerplate(src Source, s string) bool {
@@ -386,7 +386,7 @@ func (ix *Index) judged(src Source, s string) string {
 		x := ix.texts[k]
 		rule := ""
 		switch {
-		case x.elsewhere > x.describes:
+		case x.elsewhere > x.describes && !isJob():
 			rule = ByElsewhere
 		case 2*x.atEnd > x.describes+x.elsewhere && !isJob() && FooterLine(s):
 			rule = ByFooter
@@ -410,13 +410,15 @@ func (ix *Index) judged(src Source, s string) string {
 }
 
 // footerWords are words that footers use and job lines don't: about
-// applying and getting in touch, the advertiser and its notices.
+// applying and getting in touch, the advertiser and its notices. Not
+// "we", "our" or "us": an employer's own account of the role uses them
+// too ("each of our residents", "to join us you'll need"), and was
+// taken as a footer for them (roadmap 2026-0050).
 var footerWords = map[string]bool{
 	"apply": true, "applying": true, "application": true, "applications": true, "applicants": true,
 	"contact": true, "call": true, "cv": true, "email": true, "touch": true, "interested": true, "please": true,
 	"agency": true, "business": true, "recruitment": true, "consultancy": true, "consultant": true,
 	"vacancy": true, "vacancies": true, "employer": true, "opportunities": true,
-	"we": true, "we're": true, "our": true, "us": true,
 	"privacy": true, "safeguarding": true, "ir35": true, "umbrella": true,
 }
 

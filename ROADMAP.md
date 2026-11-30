@@ -55,17 +55,7 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-### 2026-0050. An employer's own account of the role isn't boilerplate
-
-**Serves:** structure
-
-**Size:** M (3)
-
-Keep as a template for the job an employer's own account of a role,
-which boilerplate's verdict takes as a footer, through "we", "our" and
-"us", or as found elsewhere, where it's phrased as a job line. Its plan
-and decisions are in its
-[record](docs/changes/2026-0050-an-employers-own-account-of-the-role.md).
+Nothing at the moment.
 
 ## Next
 

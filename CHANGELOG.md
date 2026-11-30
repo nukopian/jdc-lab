@@ -26,6 +26,15 @@ has the steps).
   on the rules' confident labels and a language model's, and a
   [record](docs/changes/2026-0040-sections-the-rules-cant-place-classified.md)
   of its open questions.
+- Boilerplate keeps an employer's own account of the role: "we", "our"
+  and "us" no longer make a text a footer, and a text phrased as a
+  job's duty or requirement is no longer boilerplate for being found
+  under other headings. 466 texts come back to search, 4% of the
+  characters the verdict took out of it, which hid duties and
+  requirements of the job ("As a Bank Care Assistant, you could be
+  doing anything from …"). Boilerplate falls from 17.8% of the text to
+  17.4% (roadmap 2026-0050;
+  [record](docs/changes/2026-0050-an-employers-own-account-of-the-role.md)).
 
 ## v0.8.0 (2026-11-09)
 
