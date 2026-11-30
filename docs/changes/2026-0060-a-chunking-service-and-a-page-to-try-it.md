@@ -1,0 +1,86 @@
+# 2026-0060. A chunking service, and a page to try it
+
+**Status:** in progress
+
+**Decisions:** D1 settled: one Go service, its JSON API used by its own
+pages. D2 settled: boilerplate by the run's repeated texts. D3 settled:
+it listens on this machine only. D4 settled: before 2026-0051.
+
+**Origin:** roadmap 2026-0060
+
+**Started:** 2026-11-30
+
+## Decisions
+
+- [x] **D1.** A page to try the chunker, or a service with a page on it?
+  Settled on 2026-11-30: a service. One Go program serves a JSON API,
+  to find ads, chunk one by its ID, and chunk an ad given as a title and
+  description, and plain HTML pages that use the same code, showing an
+  ad beside its chunks as `internal/page` does. A service is where
+  roadmap 2026-0061 goes on from; built now, what's behind it can change
+  (rules now, perhaps a model later) while what calls it doesn't.
+- [x] **D2.** How is an ad given as text judged for boilerplate? It's
+  found by repetition over all the ads, which a single ad can't show.
+  Settled on 2026-11-30: as `cmd/chunk` judges it, by the run's
+  `boilerplate/repeated.tsv`, the texts the boilerplate stage found
+  repeated, by their own key. It starts in a second or two; reading
+  every ad to build the full index would take about 20 s and 1 GB. It
+  misses near-copies and standard text with the ad's own title or place
+  written in, so an ad's chunks can gather less boilerplate than its
+  page from the view; the page says so.
+- [x] **D3.** Who can reach it? Settled on 2026-11-30: only this
+  machine. It listens on 127.0.0.1, as the ads it serves aren't the
+  lab's to publish.
+- [x] **D4.** Before or after roadmap 2026-0051? Settled on 2026-11-30:
+  before, so that 2026-0051's changes show in it at once.
+
+## The plan
+
+**Serves:** deployment
+
+**What:** a Go program, `chunkd`, that serves the chunker over HTTP on
+this machine: a JSON API, and pages to find an ingested ad, or paste a
+title and description, and see the ad beside its chunks.
+
+**Why:** the chunker can be tried on any ad only from the command line,
+and on a fixed set of pages (`cmd/chunk -pages`). A page to find any ad,
+or paste a new one, and see its chunks at once gives quick feedback, to
+show the work and to check it. And if the lab's representation of an ad
+is to be called by something else, a service is the shape it takes, so
+it starts as one.
+
+**What's known:** `cmd/chunk` already chunks one ad, ingested or given
+as HTML, from the run's `ads.jsonl` and `boilerplate/repeated.tsv`, in
+milliseconds; `internal/page` draws the ad beside its chunks. The run's
+ads are 92 MB, 28,000 lines, 25,954 distinct ads: small enough to hold
+in memory and search by title.
+
+**Steps:**
+
+1. `internal/page`: a page whose link back can be set, as the service's
+   pages link to its search, not to `index.html`.
+2. `internal/service`: load a run's ads (first of each ID) and repeated
+   texts; find ads by ID, or by the words of their title and place;
+   chunk an ad by ID, or a title and description given as HTML or as
+   plain text, a paragraph a line; and an `http.Handler` with
+   - `GET /api/ads?q=…`: the ads found, ID, title and place;
+   - `GET /api/ads/{id}`: the ad and its chunks, as JSON;
+   - `POST /api/chunk`: the same for a title, description and place
+     given as JSON;
+   - `GET /`: a search form and its results, and a form to paste an ad;
+   - `GET /ads/{id}` and `POST /paste`: the ad's page.
+   Tests with `net/http/httptest` on made-up ads.
+3. `cmd/chunkd`: thin, `-run` and `-addr` (127.0.0.1:8060 by default).
+4. PIPELINE.md says how to run it, the README's Layout lists it, and
+   SETUP.md if anything is needed to run it.
+
+**Done when** `chunkd` serves, on this machine, a page to find any ad of
+the run by its title, place or ID, and to paste a title and
+description, each shown beside its chunks as `cmd/chunk -pages` shows
+them, and the same as JSON from its API; a pasted ad's chunks match
+`cmd/chunk`'s for the same HTML; tests cover each route; and PIPELINE.md
+and the README say how to use it.
+
+## What happened
+
+Nothing yet.

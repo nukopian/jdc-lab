@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0059.
+commits is 2026-0007. Last id: 2026-0061.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -55,9 +55,40 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-Nothing at the moment.
+### 2026-0060. A chunking service, and a page to try it
+
+**Serves:** deployment
+
+**Size:** M (3)
+
+A Go program, `chunkd`, serving the chunker on this machine: a JSON API,
+and pages to find any ingested ad, or paste a title and description,
+and see the ad beside its chunks, for quick feedback, to show the work
+and check it. Its plan and decisions are in its
+[record](docs/changes/2026-0060-a-chunking-service-and-a-page-to-try-it.md).
 
 ## Next
+
+### 2026-0061. The service grown into a proof of concept
+
+**Serves:** deployment
+
+**Size:** L (5). **Depends on:** 2026-0060
+
+**What:** grow 2026-0060's service towards what another system would
+call: an ad in, every element of its representation out, its chunks,
+what to embed, its facts as metadata, and later its taxonomy links and
+vectors, behind an API that stays the same while what's behind it
+changes, rules now and perhaps a model later (2026-0040).
+
+**Why:** if the lab's representation of an ad ends behind a service,
+starting from one keeps each step a working proof of concept, rather
+than a port at the end.
+
+**Done when** its questions are settled and planned in a record: the
+API's contract and how it's versioned, which elements it returns, how
+boilerplate is judged for an ad never seen, and how it would run beside
+other services.
 
 ### 2026-0051. Boilerplate judged sentence by sentence in mixed paragraphs
 
