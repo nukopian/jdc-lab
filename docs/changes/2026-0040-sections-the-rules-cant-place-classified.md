@@ -29,13 +29,14 @@ open: which base model. D7 open: run from Python or Go.
   slightly different conventions do more harm than too few labels.
 - [ ] **D3.** The judged test set: how many sections, chosen how, and
   judged by whom? It's never trained or tuned on. Recommended: one set
-  shared with idea 2026-0041's judged set of sections, a few hundred,
-  chosen where the cheaper ways disagree most.
+  of sections, a few hundred, shared with the cheaper ways in the
+  roadmap's item (once idea 2026-0041), and chosen where those ways
+  disagree most.
 - [ ] **D4.** What must it beat? The guess, right for 39 to 43 in 50
-  on text the rules couldn't place, and idea 2026-0041's word-count
-  classifier, the cheapest model. Recommended: it's taken up only if it
-  beats both on the judged set, as the lab prefers the cheapest
-  accurate technique.
+  on text the rules couldn't place, and the word-count classifier of
+  those cheaper ways, the cheapest model. Recommended: it's taken up
+  only if it beats both on the judged set, as the lab prefers the
+  cheapest accurate technique.
 - [ ] **D5.** Is boilerplate in scope? The same model could judge
   whether repeated text is boilerplate or an employer's own account of
   the role, which the verdict takes too often. Recommended: not until

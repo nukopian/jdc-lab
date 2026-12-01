@@ -84,6 +84,12 @@ has the steps).
   search that didn't find it, and the view read "_" in an ID as
   Markdown. Every stage's output on the samples is unchanged, byte for
   byte.
+- The lab needs Go 1.26.11, for a fix to `net/http` (GO-2026-6859) that
+  `chunkd` made the lab need.
+- Docs: roadmap 2026-0040, a classifier for the sections the rules can't
+  place, and 2026-0063, an agency's range and a referral reward kept out
+  of every fact, go from Ideas to Later. Idea 2026-0041, cheap local
+  ways to place a section, is folded into 2026-0040.
 
 ## v0.8.0 (2026-11-09)
 
