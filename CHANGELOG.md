@@ -17,6 +17,10 @@ has the steps).
   as the job's work pattern. The details of 130 ads said "permanent" for
   it, 122 of them from one agency's sentence, which roadmap
   2026-0052's check, by distinct sentence, couldn't show the weight of.
+- An ad's summary left with no text, all of it boilerplate, lines of
+  facts or its title, is no longer a chunk: 995 of the latest run's
+  29,240 ads had an empty one, marked to embed. In 152 more, such a
+  section, joined to another, hid that one's heading.
 - Docs: the rules hold, unchanged, on a fourth sample of 1,597 ads:
   81% of heading uses are of a known kind, as on the other three. Some
   of its ads' IDs are strings of letters, which needed no change.

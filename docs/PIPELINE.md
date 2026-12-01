@@ -689,7 +689,8 @@ The ad's **title**, its title field, is a chunk of its own, first and
 embedded: titles embed well alone, and kept apart they don't dilute the
 summary. A title the ad writes again, as a "Job Title:" field, leaves
 the embedded chunks, so as not to be embedded twice, and is listed in
-the details, as every field is. An ad's chunks of each kind are one chunk, where the first
+the details, as every field is. A section
+left with no text, all of it taken out so, isn't a chunk. An ad's chunks of each kind are one chunk, where the first
 of them stands: two summaries are one, the ad's own details and those
 gathered from its other sections are one, and the desirable join the
 requirements. Each section's heading is a line over its own lines,

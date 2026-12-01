@@ -236,6 +236,9 @@ func Of(ss []sections.Section, boilerplate func(string) bool) []Chunk {
 			}
 			lines = append(lines, line(p))
 		}
+		if len(lines) == 0 {
+			continue // all of it went to the details, the boilerplate or the title
+		}
 		c.Text = strings.Join(lines, "\n")
 		c.Tokens = Tokens(c.Text)
 		if c.Kind == sections.Details {

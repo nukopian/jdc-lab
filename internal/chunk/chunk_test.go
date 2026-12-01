@@ -758,3 +758,34 @@ func TestPermanentOnlyOffered(t *testing.T) {
 		}
 	}
 }
+
+// A section left with no text, all of it boilerplate, lines of facts or
+// the title's field, and with no heading, isn't a chunk: there's nothing
+// to embed.
+func TestNoEmptyChunk(t *testing.T) {
+	const standard = "Acme is an equal opportunities employer."
+	role := sections.Section{Kind: sections.Role, Heading: "The Role", Parts: []headings.Part{text("You'll deliver parcels to homes across the city.")}}
+	for what, p := range map[string]headings.Part{
+		"boilerplate": text(standard),
+		"a fact line": text("£30,000 a year"),
+		"the title":   {Role: headings.Field, Text: "Job Title: Driver", Key: "job title", Value: "Driver"},
+	} {
+		ss := []sections.Section{{Kind: sections.Summary, Parts: []headings.Part{p}}, role}
+		for _, c := range Of(ss, func(s string) bool { return s == standard }) {
+			if c.Use == Embed && c.Text == "" {
+				t.Errorf("a summary of only %s: an empty %s chunk to embed", what, c.Kind)
+			}
+		}
+	}
+	// With another of its kind, it leaves no trace in what placed that.
+	ss := []sections.Section{
+		{Kind: sections.Summary, Parts: []headings.Part{text(standard)}},
+		role,
+		{Kind: sections.Summary, Heading: "Overview", Parts: []headings.Part{text("We move parcels for shops in the north.")}},
+	}
+	for _, c := range Of(ss, func(s string) bool { return s == standard }) {
+		if c.Kind == sections.Summary && strings.Contains(c.PlacedBy, "by default") {
+			t.Errorf("the summary is placed by %q, a section that isn't in it", c.PlacedBy)
+		}
+	}
+}
