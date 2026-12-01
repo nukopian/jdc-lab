@@ -12,7 +12,9 @@ has the steps).
 
 ## Unreleased
 
-Nothing yet.
+- Docs: the rules hold, unchanged, on a fourth sample of 1,597 ads:
+  81% of heading uses are of a known kind, as on the other three. Some
+  of its ads' IDs are strings of letters, which needed no change.
 
 ## v0.9.0 (2026-12-01)
 

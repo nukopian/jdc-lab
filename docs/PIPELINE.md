@@ -1265,6 +1265,14 @@ The rules were tuned on the first sample, checked on the second
 and hold on the third: how the text divides into sections moved by two
 points at most from one sample to another, except for company.
 
+A fourth sample, `ads-20261201`, of 1,597 ads, 357 of them in the other
+three too and some of whose IDs are strings of letters, leans towards
+management, care homes and office jobs. The rules hold on it, unchanged:
+alone, headings of a known kind are 81% of heading uses, ads with every
+heading known 64%, and text under unmapped headings 10%. The four
+together, 29,597 ads, 27,094 distinct, move no figure below by more
+than a point (boilerplate is 17.3%), so those stay the three samples'.
+
 **Headings.** 88% of ads have at least one heading. Headings of a known
 kind are 81% of heading uses; ads with every heading known, 61%; ads
 with no section but the summary, 4%.
