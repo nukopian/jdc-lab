@@ -12,7 +12,10 @@ has the steps).
 
 ## Unreleased
 
-Nothing yet.
+- "NEED TO HAVE" starts the requirements, and "NEED TO DO" the
+  responsibilities: they were headings of no known kind, in 21 and 18
+  ads, so their lines were guessed at one by one. 7 headings are newly
+  mapped, in 44 ads.
 
 ## v0.9.1 (2026-12-01)
 

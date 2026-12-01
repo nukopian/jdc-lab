@@ -26,6 +26,12 @@ func TestOf(t *testing.T) {
 		{"We are seeking:", Requirements},
 		{"About You", Requirements},
 		{"Desirable skills", Desirable},
+		// Found by Iain: "NEED TO HAVE" over requirements, "NEED TO DO" over
+		// duties, in 21 and 18 ads, were of no known kind.
+		{"NEED TO HAVE:", Requirements},
+		{"Candidates will need to have the following:", Requirements},
+		{"NEED TO DO:", Responsibilities},
+		{"What else do I need to know?", ""},
 		{"Skills & Experience", Requirements},
 		{"The opportunity", Summary},
 		// What the job is, apart from the ad's opening and introductions.
