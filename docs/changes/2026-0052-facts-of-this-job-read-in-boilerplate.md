@@ -1,6 +1,6 @@
 # 2026-0052. Facts of this job read in boilerplate
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.9.0
 
 **Decisions:** D1 settled: facts read by their kind, sentence by
 sentence, not by "this role". D2 settled: 40 facts gained off the

@@ -1,6 +1,6 @@
 # 2026-0050. An employer's own account of the role isn't boilerplate
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.9.0
 
 **Decisions:** D1 settled: "we", "our" and "us" no longer make a text
 talk as a footer. D2 settled: a job line is never boilerplate for being

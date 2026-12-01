@@ -1,6 +1,6 @@
 # 2026-0053. The setting kept from the company's text
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.9.0
 
 **Decisions:** D1 settled: setting words, and no agency's or applying's
 words, in text found mostly in company sections. D2 settled: in the

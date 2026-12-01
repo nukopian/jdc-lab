@@ -12,6 +12,12 @@ has the steps).
 
 ## Unreleased
 
+Nothing yet.
+
+## v0.9.0 (2026-12-01)
+
+A service to try the chunker, and what boilerplate took from search given back
+
 - Docs: roadmap items and change records are named by an id, the year
   and a serial, such as 2026-0033, rather than a bare number, as in the
   maintainer's other projects. Items 1 to 53 kept their numbers as

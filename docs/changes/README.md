@@ -89,15 +89,15 @@ Why, What's known, Steps, Done when.
 Newest first.
 
 - [The setting kept from the company's text](2026-0053-the-setting-kept-from-the-companys-text.md)
-  (roadmap 2026-0053), shipped, unreleased
+  (roadmap 2026-0053), shipped in v0.9.0
 - [Facts of this job read in boilerplate](2026-0052-facts-of-this-job-read-in-boilerplate.md)
-  (roadmap 2026-0052), shipped, unreleased
+  (roadmap 2026-0052), shipped in v0.9.0
 - [Boilerplate judged sentence by sentence in mixed paragraphs](2026-0051-boilerplate-judged-sentence-by-sentence.md)
   (roadmap 2026-0051), dropped
 - [A chunking service, and a page to try it](2026-0060-a-chunking-service-and-a-page-to-try-it.md)
-  (roadmap 2026-0060), shipped, unreleased
+  (roadmap 2026-0060), shipped in v0.9.0
 - [An employer's own account of the role isn't boilerplate](2026-0050-an-employers-own-account-of-the-role.md)
-  (roadmap 2026-0050), shipped, unreleased
+  (roadmap 2026-0050), shipped in v0.9.0
 - [Sections the rules can't place, classified by their text](2026-0040-sections-the-rules-cant-place-classified.md)
   (roadmap 2026-0040), open
 - [Boilerplate's verdict checked](2026-0033-boilerplates-verdict-checked.md)

@@ -1,6 +1,6 @@
 # 2026-0060. A chunking service, and a page to try it
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.9.0
 
 **Decisions:** D1 settled: one Go service, its JSON API used by its own
 pages. D2 settled: boilerplate by the run's repeated texts. D3 settled:
