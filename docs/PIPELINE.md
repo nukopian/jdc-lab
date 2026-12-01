@@ -782,6 +782,7 @@ above), so that a line is a time, or a rota, by one set of rules:
 | pattern | "Full-time", "Permanent", "Temp to perm", "Hybrid", from a word list of canonical values | `value` |
 | schedule | "Monday to Friday, 8am - 5pm", "Mon-Fri 07:00-15:30", "M-F 8-4", "4 on 4 off" | `days`, `times`, `rota` |
 | location | a UK postcode, "NE8 1AQ" | `postcode` |
+| check | "Enhanced DBS required", "right to work in the UK", "two references", "SC clearance", "must be over 18"; read apart (below) | `check`, and `level`, `min` or `offered` |
 
 A figure is pay only with a currency sign or a period ("5 years" isn't),
 and not before "bonus", with at most a word between ("£250 referral
@@ -866,6 +867,31 @@ one of the wrong ones is repeated: the option to become permanent is
 one agency's sentence in 506 ads, and `offered`, added on 2026-12-01,
 takes a wrong "permanent" from 130 ads whose other text doesn't state
 it, leaving none of them without a work pattern.
+
+**Checks.** The checks an ad says its job requires are read too, as
+facts of kind `check`: DBS (and PVG and AccessNI), with its level where
+it's given, barred list, right to work, references, security clearance,
+with its level, minimum age, overseas police check and drug test, and
+that sponsorship isn't offered. They're read apart from the other facts
+(`facts.Checks`, by the grammar `Check`), as "Enhanced DBS required"
+would otherwise be a line of facts, and leave the requirements; so they
+only add to the details. And they're read from all of an ad's text but
+its headings, boilerplate, legal and applying too: in 2,849 of the 6,350
+ads that have one, no check's words are in the embedded text.
+
+A check counts as required unless its sentence says otherwise: that it's
+the job's own work ("carry out right to work checks"), a benefit and no
+more ("free DBS check"), knowledge, desirable, not required, or only
+perhaps ("may involve", "depending on the role"); an "if applicable"
+turns down the check beside it alone. A DBS check with no level gives
+way to one with a level. Of 27,094 distinct ads, 23% have a check: DBS
+14%, right to work 8%, references 4%, no sponsorship 3%, security
+clearance 2%, the rest under 1% each. Of 40 ads drawn at random, not
+tuned on, 38 have every check right, and the 20 commonest sentences are
+all right; of 20 that name a check and have none read, 18 rightly, 9 of
+them one agency's notices
+([record](changes/2026-0062-the-checks-a-job-requires.md)). Reading them
+adds about 8% to chunking's time.
 
 **Reading facts cheaply.** Reading facts was most of what chunking
 cost, as every grammar ran over nearly every line of an ad, and the
@@ -1365,7 +1391,6 @@ and the figures in [What it measured](#what-it-measured) are updated.
 | [Inline lists](../ROADMAP.md#2026-0025-split-inline-lists-into-items) | A list run along one line between bullet symbols is one line of text | Split it at the symbols, into items |
 | [Label emoji lost](../ROADMAP.md#2026-0027-keep-what-label-emoji-mean-wherever-they-are) | A label emoji is written as its label only where it opens a line, and some clock faces aren't mapped, so facts set between emoji lose their labels; a decorative one can get a label it shouldn't | Label an emoji wherever it opens a value, map every clock face, and check the value fits the label |
 | [Codes and straplines taken for headings](../ROADMAP.md#2026-0042-codes-and-straplines-arent-headings) | Job-board codes ("INDPSAL", "#LI-KC1") and straplines of terms between bars, set in bold, are headings, mostly of no known kind; a strapline with a kind's word in it ("Application Support \| SQL") starts that kind's section | Read a line of codes, or of three or more terms between bars, as text, or as facts |
-| [Checks in standard text left out](../ROADMAP.md#2026-0062-the-checks-a-job-requires-read-as-metadata) | A standard paragraph with the job's own terms in it is boilerplate whole, and judging it sentence by sentence keeps none of them, as an agency repeats its sentences as often as the paragraph | Read the checks a job requires (DBS, right to work, age, references) as metadata, by grammar, from all of an ad's text |
 | [A setting told by what it does](../ROADMAP.md#2026-0040-sections-the-rules-cant-place-classified-by-their-text) | An employer's account of what it provides ("we provide specialist education for learners who need …"), rather than what it is, is left out of search from the company's section | A classifier trained on the settings and pitches judged so far |
 | [Remote misread](../ROADMAP.md#2026-0047-remote-read-only-where-the-job-is-worked-from-home) | "Remote" is read as a work pattern in negations, other senses and for part of the week, so filtering on it finds nothing | Read it only where the job is worked from home |
 | [Bold labels taken for headings](../ROADMAP.md#2026-0028-bold-labels-on-benefit-lines-arent-headings) | Lines of a benefits list that open with a bold label are read as headings of no known kind | Read a bold lead before " - ", amid lines like it, as a line of the list |

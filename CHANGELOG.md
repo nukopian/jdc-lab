@@ -12,6 +12,14 @@ has the steps).
 
 ## Unreleased
 
+- The checks an ad says its job requires are read into its details: DBS
+  with its level, barred list, right to work, references, security
+  clearance, minimum age, overseas police, drug test, and that
+  sponsorship isn't offered, from all of its text, boilerplate too. 23%
+  of ads have one, and in 45% of those it's nowhere in the embedded
+  text. Of 40 ads judged, 38 have every check right. No other chunk
+  changes (roadmap 2026-0062;
+  [record](docs/changes/2026-0062-the-checks-a-job-requires.md)).
 - A permanent job that's only offered, "the option to make this role
   permanent may become available", is no longer read from boilerplate
   as the job's work pattern. The details of 130 ads said "permanent" for

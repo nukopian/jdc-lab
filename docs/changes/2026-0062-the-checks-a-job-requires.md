@@ -1,6 +1,6 @@
 # 2026-0062. The checks a job requires, read as metadata
 
-**Status:** in progress
+**Status:** shipped, unreleased
 
 **Decisions:** D1 settled: eight checks. D2 settled: any mention, unless
 its sentence says otherwise. D3 settled: held isn't told from willing to
@@ -10,6 +10,8 @@ settled: 40 ads by ad, the 20 commonest sentences, and 20 missed.
 **Origin:** roadmap 2026-0062
 
 **Started:** 2026-12-01, in 3db0edf21dba517d59736d9cb2f20884029ba9e4
+
+**Finished:** 2026-12-01
 
 ## Measured before the decisions
 
@@ -118,4 +120,46 @@ PIPELINE.md's Facts says how.
 
 ## What happened
 
-Nothing yet.
+- **Outcome:** met. `facts.Checks` reads a sentence's checks, with
+  grammars.Check for what names each and cues for what turns one down;
+  `internal/chunk` lists an ad's, each once, in its details. The tests
+  hold each check, each cue, and that no other chunk changes.
+- **D6, passed:** of 40 ads with a check read, drawn at random by ad,
+  38 have every one right (34 needed); of the 20 sentences read in most
+  ads, all 20 (as needed); of 20 ads that name a check and have none
+  read, 18 rightly (15 needed). The random samples came from half the
+  ads, by a hash of their IDs, that no rule was tuned on, drawn with
+  seeds 6201 and 6202, and nothing was changed after. Their limits: a
+  judge saw only lines that name a check by the words measured above,
+  so a check worded otherwise isn't seen; 9 of the 20 with none read are
+  one agency's notices, which say "vetting" or "may involve", so of the
+  other 11, 2 are missed; and the right 38 miss a check in 4.
+- **The two wrong:** "putting workers through security clearances", the
+  job's work, and the right to work in another country. **Missed:** "not
+  suitable for anyone seeking sponsorship", BPSS in a line of its own,
+  "right-to-work" hyphenated, "we will request references", a bare
+  "DBS", and "providing references". None is fixed, to keep the sample a
+  check.
+- **Found by reading the commonest sentences first,** before the samples
+  were drawn: a benefit for "household members aged 16+", in 35 ads, read
+  as a minimum age, and "satisfactory references and if requested …, a
+  satisfactory DBS check", in 41, keeping the wrong one. Both were fixed,
+  with tests. On the tuning half: a notice's title, in 472 ads, a check
+  paid for but required, and others.
+- **Measurements:** over 27,094 distinct ads, 6,350 (23%) have a check:
+  DBS 3,829 (enhanced 2,617, basic 132, standard 18), right to work
+  2,294, references 1,198, no sponsorship 741, security clearance 443
+  (BPSS 118, SC 118, DV 23, police 22, CTC 5, NPPV 4), barred list 217,
+  minimum age 195, drug test 138, PVG 58, AccessNI 38, overseas police
+  23. In 2,849, no check's words are in the embedded text; 468 had no
+  details before. No other chunk changed in any of 29,240 ads. Chunking
+  them takes about 8% more of the processor's time, 19.3 s to 21.2 s at
+  best of five, interleaved.
+- **Changes from the plan:** a line is first passed over if no word of it
+  opens as one a check needs does, as looking for each rule's words in
+  every line cost 15%. The "if applicable" of a list is read of the check
+  beside it, not of the whole sentence as D2 says of a condition, as
+  "an enhanced DBS, references and overseas clearances (if applicable)"
+  requires the first two, in 65 ads.
+- **What's left:** the misses above, and held told from willing to get
+  (D3).

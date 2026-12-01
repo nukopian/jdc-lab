@@ -25,6 +25,8 @@ func TestPaths(t *testing.T) {
 		{"schedule", grammars.Schedule, []string{"~", "from", "days", "days.mf", "days.first.~", "days.last.~",
 			"times", "times.a.~", "times.b.~", "rota", "rota.~"}},
 		{"postcode", grammars.Postcode, []string{"~", "from"}},
+		{"check", grammars.Check, []string{"dbs.~", "dbs.from", "dbs.scheme.pvg", "dbs.scheme.ni", "dbs.lead.~", "dbs.trail.~",
+			"clearance.level.~", "clearance.police", "age.years.~"}},
 	}
 	for _, tt := range tests {
 		for _, p := range tt.paths {

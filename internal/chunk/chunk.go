@@ -256,6 +256,15 @@ func Of(ss []sections.Section, boilerplate func(string) bool) []Chunk {
 		cs = append(cs, *w)
 	}
 	found.Facts = once(found.Facts, cs)
+	if required := checks(ss); len(required) > 0 {
+		// Onto the ad's own details, if it has nothing else to list.
+		own := slices.IndexFunc(cs, func(c Chunk) bool { return c.Kind == sections.Details })
+		if own >= 0 && found.Text == "" && len(found.Fields) == 0 && len(found.Facts) == 0 {
+			cs[own].Facts = append(cs[own].Facts, required...)
+		} else {
+			found.Facts = append(found.Facts, required...)
+		}
+	}
 	if found.Text != "" || len(found.Fields) > 0 || len(found.Facts) > 0 {
 		found.Kind, found.Use = sections.Details, Metadata
 		found.Text = strings.TrimPrefix(found.Text, "\n")

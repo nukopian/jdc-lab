@@ -49,6 +49,7 @@ embeddings, and a large language model only where those fall short.
   too, divides it into sections (summary, role, responsibilities,
   requirements, benefits and the rest), and finds the boilerplate that ads repeat whatever the job. Grammars read
   the facts ads state, pay, hours, work pattern, schedule and postcode,
+  and the checks a job requires, such as DBS or the right to work,
   as values. Its chunks are what an embedding job would ask for: the
   ad's title on its own, one chunk for each kind of section, the
   requirements with their essential and desirable as sub-lists, and the
@@ -78,9 +79,9 @@ embeddings, and a large language model only where those fall short.
   kind is placed by an educated guess, mostly as the summary, and
   right for about four sections in five.
 - **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,
-  and why: under way is reading the checks a job requires as
-  metadata, and next is reading "remote" only where a job is worked
-  from home.
+  and why: nothing is under way, and next are reading "remote" only
+  where a job is worked from home, and reading bold labels on benefit
+  lines as lines, not headings.
 - **Retrieval** has had a first test: with job titles as queries, an
   ad without its boilerplate is found as well as the whole ad, for 16%
   fewer tokens, and the summary alone nearly as well, for a quarter of

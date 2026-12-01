@@ -55,18 +55,7 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-### 2026-0062. The checks a job requires, read as metadata
-
-**Serves:** metadata
-
-**Size:** M (3)
-
-The checks an ad says its job requires, DBS, barred list, right to work,
-references, security clearance, a minimum age, an overseas police check
-or a drug and alcohol test, read by grammar from all of its text,
-boilerplate or not, as values in the details. 27% of ads mention one,
-half of them only in text that isn't embedded. The plan is in its
-[record](docs/changes/2026-0062-the-checks-a-job-requires.md).
+Nothing at the moment.
 
 ## Next
 

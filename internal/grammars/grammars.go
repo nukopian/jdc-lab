@@ -127,6 +127,50 @@ var Pattern = grammar.MustCompile(`grammar Pattern {
     token TOP { <!before :i contract \s* [ ':' | :i [ type | length | duration ] >> ]> @patterns }
 }`, patterns)
 
+// Check names the checks a job can require, a rule for each, as a
+// sentence can name several in the same words ("an enhanced child barred
+// list DBS"): facts.Checks reads each rule on its own.
+var Check = grammar.MustCompile(`
+grammar Check {
+    token TOP { <dbs> | <barred> | <work> | <references> | <clearance> | <age> | <overseas> | <drugs> | <sponsorship> }
+
+    # A level can come before the scheme, with a few words between, or after.
+    token dbs    { [ <lead=.level> [ \s+ <!before <.scheme>> <.word> ]**0..4 \s+ [ '(' \s* ]? ]? <scheme> [ \s* [ '-' | '–' | ':' | '(' ]? \s* <trail=.level> ]? }
+    token level  { << :i [ enhanced | standard | basic ] >> }
+    token word   { <[a..zA..Z'’/-]>+ }
+    token scheme { << :i [ $<dbs>=[ DBS | CRB | disclosure \s+ [ and | '&' ] \s+ barring ]
+                         | $<pvg>=[ PVG | disclosure \s+ scotland ]
+                         | $<ni>=[ access \s* NI ] ] >> }
+
+    token barred { << :i barred \s+ lists? >> }
+
+    token work   { << :i [ right \s+ to \s+ [ live \s+ and \s+ ]? work
+                         | [ eligible | eligibility | entitled | entitlement | authorised | permitted | permission ] \s+ to \s+ [ live \s+ and \s+ ]? work
+                         | work \s+ permit ] >> }
+
+    token references { << :i [ [ reference | referencing ] \s+ checks?
+                             | [ satisfactory | professional | suitable | recent | checkable | verifiable | employment | character | two | '2' | positive | excellent | strong ]
+                               [ \s+ <!before references? > <.word> ]**0..4 \s+ references?
+                             | references \s+ [ will \s+ be \s+ [ required | requested | sought | taken ] | are \s+ required | required ]
+                             | [ satisfactory \s+ ]? referencing ] >> }
+
+    token clearance { << :i [ $<level>=[ SC | DV | CTC | BPSS | NPPV ] \d? [ \s* [ '/' | or | and ] \s* [ SC | DV | CTC ] ]? \s+ [ level \s+ ]? [ security \s+ ]? [ clear | cleared | clearance | clearances | check | checks | vetting ]
+                              | security \s+ [ clear | cleared | clearance | clearances | vetting ]
+                              | $<level>=[ BPSS | NPPV ] \d?
+                              | $<police>=[ police \s+ vetting ] ] >> }
+
+    token age    { << :i [ [ aged? \s+ | over \s+ [ the \s+ age \s+ of \s+ ]? | at \s+ least \s+ | minimum \s+ age \s+ [ of \s+ | is \s+ ]? | be \s+ ] [ over \s+ | at \s+ least \s+ ]? <years>
+                           [ \s* [ '+' | [ years | yrs ] [ \s+ [ old | of \s+ age ] ]? ] ]? [ \s+ [ or | and ] \s+ [ over | above | older ] ]?
+                         | <years> \s* [ '+' | [ [ years | yrs ] \s+ [ [ old | of \s+ age ] \s+ ]? ]? [ or | and ] \s+ [ over | above | older ] ] ] }
+    token years  { <!after <[\d.,£]>> [ '16' | '17' | '18' | '19' | '20' | '21' | '22' | '23' | '25' ] <!before <[.,]>? \d > }
+
+    token overseas { << :i [ overseas \s+ [ police | criminal ] [ \s+ <.word> ]**0..2 | certificates? \s+ of \s+ good \s+ conduct ] }
+
+    token drugs  { << :i drugs? [ \s* [ and | '&' | '/' | or ] \s* alcohol ]? \s+ [ test | tests | testing | tested | screen | screening | screenings ] >> }
+
+    token sponsorship { << :i [ [ visa | visas ] \s+ sponsorship | sponsorship | sponsor >> ] }
+}`)
+
 // Schedule is days and times of work: a range of days, with times or
 // not, a range of times on its own, or a rota. A bare range of hours,
 // "8-4", is a time only after a range of days.
