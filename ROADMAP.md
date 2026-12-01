@@ -83,6 +83,9 @@ where it's found, and filtering on it at least as good as embedding; a
 run against the one before shows what else moved; and PIPELINE.md's
 Facts says how remote is read.
 
+Its questions are open, with what's been measured, in its
+[record](docs/changes/2026-0047-remote-read-only-where-its-from-home.md).
+
 ### 2026-0028. Bold labels on benefit lines aren't headings
 
 **Serves:** structure
