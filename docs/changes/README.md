@@ -101,7 +101,7 @@ Newest first.
 - [Base pay told from on-target earnings](2026-0066-base-pay-told-from-on-target-earnings.md)
   (roadmap 2026-0066), shipped, unreleased
 - [Bold labels on benefit lines aren't headings](2026-0028-bold-labels-on-benefit-lines.md)
-  (roadmap 2026-0028), in progress
+  (roadmap 2026-0028), shipped, unreleased
 - [Remote read only where the job is worked from home](2026-0047-remote-read-only-where-its-from-home.md)
   (roadmap 2026-0047), shipped, unreleased
 - [The checks a job requires, read as metadata](2026-0062-the-checks-a-job-requires.md)

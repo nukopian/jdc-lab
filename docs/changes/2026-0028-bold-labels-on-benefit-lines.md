@@ -1,6 +1,6 @@
 # 2026-0028. Bold labels on benefit lines aren't headings
 
-**Status:** in progress
+**Status:** shipped, unreleased
 
 **Decisions:** D1 settled: runs of two or more, after a heading or a
 colon. D2 settled: known kinds too, if most aren't. D3 settled: a bold
@@ -10,6 +10,8 @@ the tuning half judged. D6 settled: ideas 2026-0067 and 2026-0068.
 **Origin:** roadmap 2026-0028
 
 **Started:** 2026-12-01, in 68d772095a7c5b4bbc57e6bc88150d8b5d5fd569
+
+**Finished:** 2026-12-01
 
 ## Measured before the decisions
 
@@ -123,4 +125,34 @@ moved; and PIPELINE.md says how.
 
 ## What happened
 
-Nothing yet.
+- **Outcome:** met. `headings` marks a heading it split off a line's bold
+  opening (`lead`, in the parts' JSON), and `sections.Joined` reads a run
+  of such lines by D1 to D4 as the items of a list under the heading or
+  line before it (`labelled`). `TestDivideBoldLabels` holds each shape,
+  in made-up text, and those left as they are; written first, it failed
+  on the four that are lists.
+- **D5, passed:** the rule was written from the measurements above, over
+  all the ads, and wasn't changed after; every run in half of them, by a
+  hash of their IDs, was judged, by a judge that hadn't seen the rules:
+  of 37 runs read, 35 are rightly a list of the section they're put in
+  (95%, 85% needed); of 20 runs not read, drawn at random (seed 2801), 17
+  rightly not (15 needed).
+- **The 2 wrong** both follow a sentence ending in a colon, which is
+  text, not a heading, so the list joins the section before it ("Training
+  will initially be carried out on day shift …:", then the shifts, under
+  "We're looking for someone who is:"). Before, each line was a section
+  of its own, guessed at alone. **The 3 missed:** a list whose labels are
+  mostly of a known kind ("Competitive Salary:", "Overtime
+  Opportunities:"), left as headings by D2, and two whose heading isn't
+  straight before them. None is fixed, to keep the sample a check.
+- **Measurements:** runs `claude/before-0028` and `claude/after-0028`:
+  blocks, heading counts, boilerplate and the view unchanged; heading
+  uses 95,820 to 95,476, of a known kind 81% to 82%, ads with every
+  heading known 16,692 to 16,707; 139 headings of no known kind are gone.
+  Over every ad, 80 runs, 346 lines in 70 ads, are read as lists, 23 of
+  them under benefits, 15 requirements and 13 details. Chunked, those 70
+  ads have 1,747 fewer tokens under headings of no known kind (5,083 to
+  3,336) and 611 more embedded, as lists placed by their heading join its
+  chunk.
+- **What's left:** a list after a sentence ending in a colon; lists of
+  mostly known labels; ideas 2026-0067 and 2026-0068.

@@ -12,6 +12,13 @@ has the steps).
 
 ## Unreleased
 
+- A run of lines that each open with a bold label, "**Early:**
+  06:00 - 14:00", "**Care** - We look after people", after a heading or a
+  line ending in a colon, is read as the lines of a list under it, not
+  each a heading of its own, with its line its only text, guessed at
+  alone. 80 runs, 346 lines in 70 ads, 139 headings of no known kind
+  fewer; of 37 judged, 35 are right (roadmap 2026-0028;
+  [record](docs/changes/2026-0028-bold-labels-on-benefit-lines.md)).
 - A pay fact says whether it's the base or what can be earned on target,
   `basis: base` or `basis: on target`, and `uncapped` where it is, by the
   words beside its figure; an on-target figure with no £ sign ("OTE 45k")

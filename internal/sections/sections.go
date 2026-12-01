@@ -255,7 +255,117 @@ func Joined(parts []headings.Part) []headings.Part {
 		}
 		out = append(out, p)
 	}
+	return labelled(out)
+}
+
+// labelled returns parts with each run of lines that open with a bold
+// label made the items of a list (roadmap 2026-0028): two or more lines,
+// each a heading split off its bold opening (see headings.Part's Lead)
+// and the text after it, with the same mark after each label, a colon, a
+// dash or a bar, and most labels of no known kind; straight after a
+// heading with nothing under it, not a code ("#LI-…") or a field in bold,
+// or a line ending in a colon. A bold line of no known kind amid the run
+// is one of its lines.
+func labelled(parts []headings.Part) []headings.Part {
+	var out []headings.Part
+	for i := 0; i < len(parts); {
+		n := labelRun(parts, i)
+		if n == 0 || len(out) == 0 || !introduces(out[len(out)-1]) {
+			out = append(out, parts[i])
+			i++
+			continue
+		}
+		for j := i; j < i+n; j++ {
+			p := parts[j]
+			item := headings.Part{Role: headings.Text, Text: p.Text, Item: true, Added: p.Added}
+			if p.Lead {
+				item.Text = joinLabel(p.Text, parts[j+1].Text)
+				j++
+			}
+			out = append(out, item)
+		}
+		i += n
+	}
 	return out
+}
+
+// labelRun returns how many parts, from parts[i], make a run of lines that
+// open with a bold label (see labelled), or 0.
+func labelRun(parts []headings.Part, i int) int {
+	pair := func(k int) bool {
+		return k+1 < len(parts) && parts[k].Role == headings.Heading && parts[k].Lead &&
+			parts[k+1].Role == headings.Text && !parts[k+1].Item
+	}
+	var marks []string
+	unknown, end := 0, i
+	for k := i; k < len(parts); {
+		switch p := parts[k]; {
+		case pair(k):
+			marks = append(marks, labelMark(p.Text, parts[k+1].Text))
+			if _, ok := Of(p.Key); !ok {
+				unknown++
+			}
+			k += 2
+			end = k
+			continue
+		case k > i && p.Role == headings.Heading && !p.Lead && !p.Italic && pair(k+1):
+			if _, ok := Of(p.Key); !ok {
+				k++
+				continue
+			}
+		}
+		break
+	}
+	if len(marks) < 2 || marks[0] == "" || 2*unknown <= len(marks) {
+		return 0
+	}
+	for _, m := range marks {
+		if m != marks[0] {
+			return 0
+		}
+	}
+	return end - i
+}
+
+// labelMark returns the mark after a bold label, ":", "-" or "|", or ""
+// for none.
+func labelMark(label, rest string) string {
+	label = strings.TrimSpace(label)
+	switch {
+	case strings.HasSuffix(label, ":") || strings.HasPrefix(rest, ":"):
+		return ":"
+	case strings.HasSuffix(label, "-") || strings.HasPrefix(rest, "-"):
+		return "-"
+	case strings.HasPrefix(rest, "|"):
+		return "|"
+	}
+	return ""
+}
+
+// introduces reports whether p can head a run of labelled lines: a
+// heading, not one split off a line's bold opening, a code, or a label
+// with its value ("Closing date: 14 October"); or a line of text ending
+// in a colon.
+func introduces(p headings.Part) bool {
+	text := strings.TrimSpace(p.Text)
+	switch {
+	case p.Item:
+		return false
+	case p.Role == headings.Heading:
+		label, value, _ := strings.Cut(text, ":")
+		return !p.Lead && !strings.HasPrefix(text, "#") && (strings.TrimSpace(value) == "" || label == "")
+	case p.Role == headings.Text:
+		return strings.HasSuffix(text, ":")
+	}
+	return false
+}
+
+// joinLabel joins a bold label back to the rest of its line.
+func joinLabel(label, rest string) string {
+	if rest == "" || strings.ContainsRune(":,;.)", rune(rest[0])) {
+		return label + rest
+	}
+	return label + " " + rest
 }
 
 // Subtitle reports whether parts[i] is the ad's subtitle: a heading of no

@@ -342,3 +342,66 @@ func TestDivideItalicTitleMadeLonger(t *testing.T) {
 		t.Errorf("\n got: %q\nwant: %q", got, want)
 	}
 }
+
+// A run of lines that each open with a bold label, the same mark after
+// each, straight after a heading or a line ending in a colon, is a list
+// under it, not a heading for each line (roadmap 2026-0028).
+func TestDivideBoldLabels(t *testing.T) {
+	show := func(html string) []string {
+		var got []string
+		for _, s := range Divide(headings.Read(blocks.Split(html), "Manager")) {
+			line := fmt.Sprintf("%s %q:", s.Kind, s.Heading)
+			for _, p := range s.Parts {
+				role := p.Role.String()
+				if p.Item {
+					role = "item"
+				}
+				line += fmt.Sprintf(" %s(%s)", role, p.Text)
+			}
+			got = append(got, line)
+		}
+		return got
+	}
+	for what, tt := range map[string]struct {
+		html string
+		want []string
+	}{
+		"after a heading": {
+			`<p><b>What Drives Us</b></p><p><b>Care</b> - We look after people.</p><p><b>Pride</b> - We do it well.</p><p><b>Trust</b> - We keep our word.</p>`,
+			[]string{`unmapped "What Drives Us": item(Care - We look after people.) item(Pride - We do it well.) item(Trust - We keep our word.)`}},
+		"after a line ending in a colon": {
+			`<p>We run a busy depot.</p><p>You can choose from these:</p><p><b>Early:</b> 06:00 - 14:00</p><p><b>Late:</b> 14:00 - 22:00</p>`,
+			[]string{`summary "": text(We run a busy depot.)`, `unmapped "You can choose from these:": item(Early: 06:00 - 14:00) item(Late: 14:00 - 22:00)`}},
+		"after a sentence ending in a colon": {
+			`<p>We run a busy depot, and we work in two shifts, which you can choose between:</p><p><b>Early:</b> 06:00 - 14:00</p><p><b>Late:</b> 14:00 - 22:00</p>`,
+			[]string{`summary "": text(We run a busy depot, and we work in two shifts, which you can choose between:) item(Early: 06:00 - 14:00) item(Late: 14:00 - 22:00)`}},
+		"a label of a known kind among them": {
+			`<p><b>The Package</b></p><p><b>Health:</b> Private cover.</p><p><b>Car:</b> A company car.</p><p><b>Benefits:</b> A gym on site.</p>`,
+			[]string{`benefits "The Package": item(Health: Private cover.) item(Car: A company car.) item(Benefits: A gym on site.)`}},
+		"a bold line amid them": {
+			`<p><b>Rota Options</b></p><p><b>Early:</b> 06:00 - 14:00</p><p><b>Weekend Cover</b></p><p><b>Late:</b> 14:00 - 22:00</p>`,
+			[]string{`details "Rota Options": item(Early: 06:00 - 14:00) item(Weekend Cover) item(Late: 14:00 - 22:00)`}},
+		"mostly known kinds": {
+			`<p><b>The Detail</b></p><p><b>Benefits:</b> A gym on site.</p><p><b>Responsibilities:</b> Running the depot.</p>`,
+			[]string{`unmapped "The Detail":`, `benefits "Benefits:": text(A gym on site.)`, `responsibilities "Responsibilities:": text(Running the depot.)`}},
+		"mixed marks": {
+			`<p><b>What Drives Us</b></p><p><b>Care</b> - We look after people.</p><p><b>Pride:</b> We do it well.</p>`,
+			[]string{`unmapped "What Drives Us":`, `unmapped "Care": text(- We look after people.)`, `unmapped "Pride:": text(We do it well.)`}},
+		"no mark": {
+			`<p><b>What Drives Us</b></p><p><b>Acme Staffing</b> is hiring now.</p><p><b>Beta Recruitment</b> is hiring too.</p>`,
+			[]string{`unmapped "What Drives Us":`, `unmapped "Acme Staffing": text(is hiring now.)`, `unmapped "Beta Recruitment": text(is hiring too.)`}},
+		"a lone label": {
+			`<p><b>What Drives Us</b></p><p><b>Care</b> - We look after people.</p><p>That's all.</p>`,
+			[]string{`unmapped "What Drives Us":`, `unmapped "Care": text(- We look after people.) text(That's all.)`}},
+		"after a code": {
+			`<p><b>#LI-AB1</b></p><p><b>Care</b> - We look after people.</p><p><b>Pride</b> - We do it well.</p>`,
+			[]string{`unmapped "#LI-AB1":`, `unmapped "Care": text(- We look after people.)`, `unmapped "Pride": text(- We do it well.)`}},
+		"after a field": {
+			`<p>Location: Leeds</p><p><b>Care</b> - We look after people.</p><p><b>Pride</b> - We do it well.</p>`,
+			[]string{`summary "": field(Location: Leeds)`, `unmapped "Care": text(- We look after people.)`, `unmapped "Pride": text(- We do it well.)`}},
+	} {
+		if got := show(tt.html); !slices.Equal(got, tt.want) {
+			t.Errorf("%s:\n got: %q\nwant: %q", what, got, tt.want)
+		}
+	}
+}

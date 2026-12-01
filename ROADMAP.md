@@ -55,16 +55,7 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-### 2026-0028. Bold labels on benefit lines aren't headings
-
-**Serves:** structure
-
-**Size:** M (3)
-
-A run of lines that each open with a bold label, after a heading or a
-line ending in a colon, read as lines of a list under that heading, not
-each a heading of its own: 101 runs in 92 ads. The plan is in its
-[record](docs/changes/2026-0028-bold-labels-on-benefit-lines.md).
+Nothing at the moment.
 
 ## Next
 

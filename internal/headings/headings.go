@@ -79,6 +79,11 @@ type Part struct {
 	// notes, straplines and codes in italic as often as headings, so
 	// internal/sections reads one of no known kind as text.
 	Italic bool `json:"italic,omitempty"`
+	// Lead is true for a heading split off the bold opening of its line,
+	// the rest of the line the text after it: "Care" of "<b>Care</b> - We
+	// look after people". internal/sections reads a run of such lines as
+	// a list (roadmap 2026-0028).
+	Lead bool `json:"lead,omitempty"`
 }
 
 // MaxWords is the most words a heading has. Longer bold or italic text is
@@ -191,7 +196,7 @@ func block(text string, cues blocks.Cues, repeats map[string]bool) []Part {
 	if lead := cues.BoldLead; lead != "" {
 		rest := strings.TrimLeftFunc(strings.TrimPrefix(text, lead), unicode.IsSpace)
 		if k := Key(lead); rest != "" && headingShaped(lead, k, MaxWords) {
-			return []Part{{Role: Heading, Text: lead, Key: k}, {Role: Text, Text: rest}}
+			return []Part{{Role: Heading, Text: lead, Key: k, Lead: true}, {Role: Text, Text: rest}}
 		}
 	}
 	return []Part{{Role: Text, Text: text}}

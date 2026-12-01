@@ -392,6 +392,22 @@ was an unmapped heading, and everything under it, sometimes the whole
 ad, was unmapped too. A label after the title, ending in a colon
 ("You:") or over a list, is a heading still.
 
+**Lines with bold labels.** A run of two or more lines that each open
+with a short bold label, split off as a heading (`lead` in the parts),
+with the same mark after each label, a colon, a dash or a bar, and most
+labels of no known kind, straight after a heading with nothing under it
+(not a code, "#LI-…", or a field in bold) or a line ending in a colon, is
+a list under it: its lines are items, label and all ("Early: 06:00 -
+14:00"), not each a heading of its own over one line. A bold line of no
+known kind amid such a run is one of its lines. Over the samples, 80 runs,
+346 lines in 70 ads; of 37 judged, 35 are right, the 2 wrong after a
+sentence ending in a colon, which is text, so the list joins the section
+before it ([record](changes/2026-0028-bold-labels-on-benefit-lines.md)).
+A bold opening with no mark after it, or a lone label, is a heading
+still: ideas
+[2026-0067](../ROADMAP.md#2026-0067-a-sentence-whose-opening-words-are-bold-isnt-under-a-heading)
+and [2026-0068](../ROADMAP.md#2026-0068-bold-labels-of-terms-read-as-fields).
+
 A heading only italic set apart (see [Headings](#4-headings-what-each-block-is)),
 of no known kind and over no list, is text too, and not counted as a
 heading: "Hybrid/Flexible working options available", a strapline, a
@@ -1453,7 +1469,6 @@ and the figures in [What it measured](#what-it-measured) are updated.
 | [Label emoji lost](../ROADMAP.md#2026-0027-keep-what-label-emoji-mean-wherever-they-are) | A label emoji is written as its label only where it opens a line, and some clock faces aren't mapped, so facts set between emoji lose their labels; a decorative one can get a label it shouldn't | Label an emoji wherever it opens a value, map every clock face, and check the value fits the label |
 | [Codes and straplines taken for headings](../ROADMAP.md#2026-0042-codes-and-straplines-arent-headings) | Job-board codes ("INDPSAL", "#LI-KC1") and straplines of terms between bars, set in bold, are headings, mostly of no known kind; a strapline with a kind's word in it ("Application Support \| SQL") starts that kind's section | Read a line of codes, or of three or more terms between bars, as text, or as facts |
 | [A setting told by what it does](../ROADMAP.md#2026-0040-sections-the-rules-cant-place-classified-by-their-text) | An employer's account of what it provides ("we provide specialist education for learners who need …"), rather than what it is, is left out of search from the company's section | A classifier trained on the settings and pitches judged so far |
-| [Bold labels taken for headings](../ROADMAP.md#2026-0028-bold-labels-on-benefit-lines-arent-headings) | Lines of a benefits list that open with a bold label are read as headings of no known kind | Read a bold lead before " - ", amid lines like it, as a line of the list |
 
 ## Words used here
 

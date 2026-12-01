@@ -167,7 +167,7 @@ re-measured on what's left.
   more bold lead (`pipeline compare claude/step4 claude/after`).
 - **What's left.** Bold labels on benefit lines set in one item, now
   lines, are read as headings of no known kind (6 in the samples):
-  [idea 28](../../ROADMAP.md#2026-0028-bold-labels-on-benefit-lines-arent-headings).
+  [idea 28](2026-0028-bold-labels-on-benefit-lines.md).
   The wall paragraphs left are
   [roadmap 5](2026-0005-split-walls-of-text-into-sentences.md)'s.
   Inline lists and italic stay ideas 25 and 26. Nothing reads `gap` yet.
