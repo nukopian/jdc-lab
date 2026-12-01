@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0063.
+commits is 2026-0007. Last id: 2026-0064.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -55,36 +55,20 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-Nothing at the moment.
-
-## Next
-
 ### 2026-0062. The checks a job requires, read as metadata
 
 **Serves:** metadata
 
 **Size:** M (3)
 
-**What:** read the checks an ad says its job requires, such as an
-enhanced DBS check, the barred lists, the right to work in the UK, an
-age, references or an overseas police check, by grammar, as values in
-the details, from all of an ad's text, boilerplate or not.
-
-**Why:** they're most of what's of the job in the paragraphs roadmap
-2026-0033 judged mixed, an agency's standard text with the job's terms
-in it, which boilerplate's verdict takes out of search whole, and
-judging those paragraphs sentence by sentence keeps none of it
-(roadmap 2026-0051, dropped:
-[record](docs/changes/2026-0051-boilerplate-judged-sentence-by-sentence.md)).
-A check is the same for every job of its kind, so it serves search
-better as a filter than embedded.
-
-**Done when** the checks are read as values, with tests in made-up
-text; a judged sample says how often they're read right, and in how
-many ads; and PIPELINE.md's Facts says how.
-
-Its questions are open, with what's been measured, in its
+The checks an ad says its job requires, DBS, barred list, right to work,
+references, security clearance, a minimum age, an overseas police check
+or a drug and alcohol test, read by grammar from all of its text,
+boilerplate or not, as values in the details. 27% of ads mention one,
+half of them only in text that isn't embedded. The plan is in its
 [record](docs/changes/2026-0062-the-checks-a-job-requires.md).
+
+## Next
 
 ### 2026-0047. Remote read only where the job is worked from home
 
@@ -436,3 +420,13 @@ Whether leaving what boilerplate's verdict takes out of the embeddings
 costs retrieval, for queries a title can't answer: skills, duties,
 conditions. The first retrieval test found nothing lost for job titles,
 which can't see it. Waits on idea 2026-0032's judged queries.
+
+### 2026-0064. A heading with nothing under it left out of the embeddings
+
+**Added:** 2026-12-01. **Size:** S (2)
+
+1,459 chunks of the latest run's 29,240 ads, 990 of them the role's, are
+a heading and nothing else, as its lines all went to the details or the
+boilerplate, or never came, and are marked to embed. Whether a bare
+heading is worth embedding, or is to be left out, or is a title that
+says what the job is, judged on a sample.

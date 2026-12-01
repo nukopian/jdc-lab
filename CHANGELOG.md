@@ -21,6 +21,9 @@ has the steps).
   facts or its title, is no longer a chunk: 995 of the latest run's
   29,240 ads had an empty one, marked to embed. In 152 more, such a
   section, joined to another, hid that one's heading.
+- Docs: PIPELINE.md's Known gaps still had roadmap 2026-0052's row, with
+  a link to nothing, though it shipped in v0.9.0.
+- Docs: idea 2026-0064, headings with nothing under them.
 - Docs: the rules hold, unchanged, on a fourth sample of 1,597 ads:
   81% of heading uses are of a known kind, as on the other three. Some
   of its ads' IDs are strings of letters, which needed no change.
