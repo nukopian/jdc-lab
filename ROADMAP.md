@@ -55,36 +55,19 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-Nothing at the moment.
-
-## Next
-
 ### 2026-0047. Remote read only where the job is worked from home
 
 **Serves:** metadata
 
 **Size:** S (2)
 
-**What:** read the work pattern "remote" only where the job is worked
-from home, all or almost all the time, and a few days at home a week as
-hybrid.
-
-**Why:** roadmap 2026-0034 found filtering on a fact pays where the
-fact is read right, and remote is read wrong: in negations ("This is
-NOT a hybrid or remote role"), in other senses ("radio remote and
-pendant controls", "24/7 remote GP service", "the remote location of the
-site") and for part of the week ("2 days remote"). Of 21 ads whose
-facts found it, 19 were judged not remote, so filtering on it found
-nothing.
-
-**Done when** those shapes, in made-up text, are tests; roadmap
-2026-0034's judgements, scored again, show the facts' remote judged for
-where it's found, and filtering on it at least as good as embedding; a
-run against the one before shows what else moved; and PIPELINE.md's
-Facts says how remote is read.
-
-Its questions are open, with what's been measured, in its
+The work pattern "remote" read only where the job is remote with nothing
+required on site, and part of the week, travel, visits or a promise of
+flexibility as hybrid, which is worth finding too. Of 21 judged ads read
+as remote, 2 are. The plan is in its
 [record](docs/changes/2026-0047-remote-read-only-where-its-from-home.md).
+
+## Next
 
 ### 2026-0028. Bold labels on benefit lines aren't headings
 
