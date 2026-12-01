@@ -551,9 +551,11 @@ searches for it. So a text found mostly in company sections that
 describes the place is never boilerplate (`SettingLine`): it says what
 the place is ("is a specialist independent school", "is a luxurious
 care home"), whom it serves by age ("for pupils aged 7 to 19"), or its
-size ("28-bed", "2-form entry"), and has none of an agency's or of
-applying's words ("one of the UK's leading education recruitment
-agencies", "safeguarding", "candidates"). A school's or care home's
+size ("28-bed residential care home", "2-form entry"), and has none of
+an agency's or of applying's words ("one of the UK's leading education
+recruitment agencies", "safeguarding", "candidates"). A home is one
+people are looked after in, not "a home improvement company" or
+"working from home". A school's or care home's
 pitch uses the same nouns, "our therapeutic, supportive and inclusive
 approach enables every pupil …", and stays boilerplate: a first rule
 that took any text naming a setting kept as many pitches as settings,
@@ -977,8 +979,10 @@ Boilerplate is judged as `chunk` judges it, by the run's
 place written in, or a few words changed, isn't found: an ad's chunks
 can gather less boilerplate than its page from the view. A pasted ad's
 chunks are what `chunk` makes of the same HTML. `-run` serves another
-run, and `-addr` another port; it listens on this machine only, as the
-ads aren't the lab's to publish. It's the start of a service another
+run, and `-addr` another port; it listens on this machine only, and
+refuses a request for any other host's name, as a web page open in a
+browser here could otherwise read the ads, which aren't the lab's to
+publish. It's the start of a service another
 system could call ([roadmap 2026-0061](../ROADMAP.md#2026-0061-the-service-grown-into-a-proof-of-concept)).
 
 It holds the code as it was built, and the run as it was read: the

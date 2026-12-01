@@ -452,13 +452,15 @@ func FooterLine(s string) bool {
 // what kind of place a job is in, as a description, not a pitch: what it
 // is ("is a specialist independent school", "is a luxurious care home"),
 // whom it serves, by age ("for pupils aged 7 to 19"), or its size
-// ("28-bed", "2-form entry"). A school's or care home's pitch uses the
+// ("28-bed residential care home", "2-form entry"). A home is one people
+// are looked after in, not "a home improvement company" or "working from
+// home", and beds are its, not a "3-bed" house's. A school's or care home's pitch uses the
 // same nouns ("our therapeutic, supportive and inclusive approach
 // enables every pupil …") and is boilerplate.
 var (
-	settingPlace  = regexp.MustCompile(`(?i)\b(is|are) an? ([\w'’-]+ ){0,6}(schools?|care homes?|homes?|nurser(y|ies)|colleges?|academ(y|ies)|settings?)\b`)
+	settingPlace  = regexp.MustCompile(`(?i)\b(is|are) an? ([\w'’-]+ ){0,6}(schools?|(care|nursing|residential|retirement|children['’]?s?['’]?) homes?|nurser(y|ies)|colleges?|academ(y|ies)|settings?)\b`)
 	settingServed = regexp.MustCompile(`(?i)\b(for|catering for|caters for|supporting|supports?|providing for) ([\w'’,-]+ ){0,5}(pupils|students|children|young people|boys|girls|adults|residents|learners|people) aged\b`)
-	settingSize   = regexp.MustCompile(`(?i)\b\d+[- ](bed|form[- ]entry)\b`)
+	settingSize   = regexp.MustCompile(`(?i)\b\d+[- ](bed ([\w'’-]+ ){0,3}(home|unit|ward|hospital|hospice|service|facility)|form[- ]entry)\b`)
 )
 
 // agencyWords are an agency's, or applying's: an agency's account of the

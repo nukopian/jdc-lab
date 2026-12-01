@@ -127,6 +127,18 @@ func TestRender(t *testing.T) {
 	}
 }
 
+// An ad's ID is any string, so it's escaped as the rest of the ad is.
+func TestRenderID(t *testing.T) {
+	var b strings.Builder
+	ad := ads.Ad{ID: "job.a_b_c", Title: "Chef"}
+	if err := Render(&b, ad, chunk.Ad{}, Lost{}); err != nil {
+		t.Fatal(err)
+	}
+	if want := `## Chef · job.a\_b\_c`; !strings.Contains(b.String(), want) {
+		t.Errorf("Render = %q, want %s in it", b.String(), want)
+	}
+}
+
 func TestEscape(t *testing.T) {
 	for in, want := range map[string]string{
 		"- item":         `\- item`,

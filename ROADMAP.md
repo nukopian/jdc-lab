@@ -132,7 +132,7 @@ and PIPELINE.md says how headings reads them.
 
 **Serves:** deployment
 
-**Size:** L (5). **Depends on:** 2026-0060
+**Size:** L (5)
 
 **What:** grow 2026-0060's service towards what another system would
 call: an ad in, every element of its representation out, its chunks,

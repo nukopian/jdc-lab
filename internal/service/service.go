@@ -111,6 +111,9 @@ type Found struct {
 	Location string `json:"location,omitempty"`
 }
 
+// Path returns the path of the ad's page, whatever its ID holds.
+func (f Found) Path() string { return "/ads/" + url.PathEscape(f.ID) }
+
 // Find returns up to limit ads: the ad whose ID is q, if there is one;
 // then those whose title and place hold every word of q, ignoring case;
 // then those whose title, place and text do, as an employer's name is

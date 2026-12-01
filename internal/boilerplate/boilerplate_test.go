@@ -595,3 +595,26 @@ func TestSettingAlikeInTheCompanysText(t *testing.T) {
 		t.Errorf("a long setting, changed a little in each ad: Why = %q, want none", why)
 	}
 }
+
+// A setting is a place people live or learn in, or its size; a business
+// that sells to homes, builds them, or lets its staff work from them
+// isn't one.
+func TestSettingLine(t *testing.T) {
+	for s, want := range map[string]bool{
+		"Elm House is a luxurious care home in Leeds.":                                  true,
+		"The Lodge is a registered residential home for 6 adults.":                      true,
+		"This is a brand-new three-bed children's home, supporting three children.":     true,
+		"Elm House provides a 28-bed residential care home for older people.":           true,
+		"A 2-form entry primary school in Leeds.":                                       true,
+		"We are a leading home improvement company with shops across the country.":      false,
+		"Acme is a growing homes developer, building across the south.":                 false,
+		"We are a national home delivery business.":                                     false,
+		"This is a hybrid role working from home two days a week.":                      false,
+		"Acme is a family business building 3-bed houses for first-time buyers.":        false,
+		"Elm House is a care home whose candidates apply through a recruitment agency.": false,
+	} {
+		if got := SettingLine(s); got != want {
+			t.Errorf("SettingLine(%q) = %v, want %v", s, got, want)
+		}
+	}
+}

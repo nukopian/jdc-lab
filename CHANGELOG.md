@@ -67,6 +67,23 @@ has the steps).
   a setting, kept as many pitches as settings and was narrowed. Groups
   of texts alike now count company sections too (roadmap 2026-0053;
   [record](docs/changes/2026-0053-the-setting-kept-from-the-companys-text.md)).
+- A gazetteer of places from OpenStreetMap, built by `osm-gazetteer`,
+  with `place-match` to find ads' locations in it, and `UKSOC`, a Perl
+  reader for the UK's occupation coding index: experiments, which
+  nothing in the pipeline uses, and which read files of their own in a
+  git-ignored `local/`.
+- A wash-up before the release. The worst of what it found: `chunkd`
+  listened only on this machine but answered requests for any host's
+  name, so a web page open in a browser here could have pointed a name
+  of its own at it and read every ad and its text (DNS rebinding). It
+  now refuses any host but this machine. Boilerplate's setting rule took
+  "a home improvement company", "a home delivery business", "working
+  from home" and "3-bed houses" as settings, which no repeated text in
+  the samples says, but another sample's could. An ad whose ID isn't
+  plain, such as one holding "/" or "?", had a link from `chunkd`'s
+  search that didn't find it, and the view read "_" in an ID as
+  Markdown. Every stage's output on the samples is unchanged, byte for
+  byte.
 
 ## v0.8.0 (2026-11-09)
 

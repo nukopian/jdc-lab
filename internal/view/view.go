@@ -104,7 +104,7 @@ func rank(id string) uint64 {
 // Missing found, shown at the end when there is some.
 func Render(w io.Writer, ad ads.Ad, c chunk.Ad, lost Lost) error {
 	var b strings.Builder
-	fmt.Fprintf(&b, "## %s · %s\n\n", escape(ad.Title), ad.ID)
+	fmt.Fprintf(&b, "## %s · %s\n\n", escape(ad.Title), escape(ad.ID))
 	if ls := slices.Compact(ad.Locations()); len(ls) > 0 {
 		fmt.Fprintf(&b, "%s\n\n", escape(strings.Join(ls, " · ")))
 	}

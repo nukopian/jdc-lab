@@ -26,7 +26,7 @@
 <body>
 <h1>Find an ad</h1>
 <form class="find" method="get" action="/">
-  <input type="search" name="q" value="{{.Query}}" placeholder="words of a title or place, or an ad's ID" autofocus>
+  <input type="search" name="q" value="{{.Query}}" placeholder="words of a title, place or description, or an ad's ID" autofocus>
   <button>Find</button>
 </form>
 <p class="note">{{.Ads}} ads in the run.</p>
@@ -34,7 +34,7 @@
 <h2>{{len .Found}}{{if eq (len .Found) .Max}} or more{{end}} found</h2>
 {{if .Found}}
 <ul class="found">
-  {{range .Found}}<li><span class="id">{{.ID}}</span><a href="/ads/{{.ID}}?q={{$.Query}}">{{.Title}}</a>{{with .Location}} <span class="place">· {{.}}</span>{{end}}</li>
+  {{range .Found}}<li><span class="id">{{.ID}}</span><a href="{{.Path}}?q={{$.Query}}">{{.Title}}</a>{{with .Location}} <span class="place">· {{.}}</span>{{end}}</li>
   {{end}}
 </ul>
 {{end}}

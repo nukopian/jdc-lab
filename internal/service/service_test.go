@@ -189,3 +189,17 @@ func TestPages(t *testing.T) {
 		}
 	}
 }
+
+// An ad's ID is any string, so a link to it escapes what a URL would read
+// as markup, and the link finds the ad.
+func TestLinkToAnyID(t *testing.T) {
+	const id = "job.a/b?c#d e"
+	h := New([]ads.Ad{{ID: id, Title: "Chef", HTML: "<p>We cook.</p>"}}, nil).Handler()
+	const link = "/ads/job.a%2Fb%3Fc%23d%20e?q=chef"
+	if w := get(t, h, "/?q=chef"); !strings.Contains(w.Body.String(), `href="`+link+`"`) {
+		t.Errorf("GET /?q=chef lacks a link to %s", link)
+	}
+	if w := get(t, h, link); w.Code != http.StatusOK || !strings.Contains(w.Body.String(), "We cook.") {
+		t.Errorf("GET %s: %d, want the ad", link, w.Code)
+	}
+}

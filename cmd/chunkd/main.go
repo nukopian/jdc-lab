@@ -6,6 +6,8 @@
 //
 // It listens on 127.0.0.1:8060 unless -addr says otherwise, and only
 // ever on this machine, as the ads it serves aren't the lab's to publish.
+// It answers only requests for this machine by name, so no web page open
+// in a browser here can read them either.
 // Boilerplate is what the run's boilerplate/repeated.tsv says it is, so
 // run the pipeline first.
 //
@@ -26,6 +28,7 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/nukopian/jdc-lab/internal/service"
@@ -49,7 +52,7 @@ func main() {
 
 	srv := &http.Server{
 		Addr:              *addr,
-		Handler:           s.Handler(),
+		Handler:           localOnly(s.Handler()),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       30 * time.Second,
 		WriteTimeout:      30 * time.Second,
@@ -71,4 +74,23 @@ func local(addr string) error {
 		return nil
 	}
 	return errors.New(addr + ": listens on this machine only (127.0.0.1, ::1 or localhost)")
+}
+
+// localOnly passes h the requests for this machine, by the Host they ask
+// for, and refuses the rest. Listening on a loopback address isn't
+// enough: a web page can point a name of its own at 127.0.0.1, and the
+// browser then lets it read the answers (DNS rebinding), but the Host it
+// sends is still that name.
+func localOnly(h http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		host := r.Host
+		if _, _, err := net.SplitHostPort(host); err != nil {
+			host = net.JoinHostPort(strings.Trim(host, "[]"), "80") // the default port goes unsaid
+		}
+		if err := local(host); err != nil {
+			http.Error(w, "this service answers only for this machine", http.StatusForbidden)
+			return
+		}
+		h.ServeHTTP(w, r)
+	})
 }
