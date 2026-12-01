@@ -83,6 +83,9 @@ better as a filter than embedded.
 text; a judged sample says how often they're read right, and in how
 many ads; and PIPELINE.md's Facts says how.
 
+Its questions are open, with what's been measured, in its
+[record](docs/changes/2026-0062-the-checks-a-job-requires.md).
+
 ### 2026-0047. Remote read only where the job is worked from home
 
 **Serves:** metadata

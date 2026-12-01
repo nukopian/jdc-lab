@@ -98,6 +98,8 @@ Newest first.
   (roadmap 2026-0060), shipped in v0.9.0
 - [An employer's own account of the role isn't boilerplate](2026-0050-an-employers-own-account-of-the-role.md)
   (roadmap 2026-0050), shipped in v0.9.0
+- [The checks a job requires, read as metadata](2026-0062-the-checks-a-job-requires.md)
+  (roadmap 2026-0062), open
 - [Sections the rules can't place, classified by their text](2026-0040-sections-the-rules-cant-place-classified.md)
   (roadmap 2026-0040), open
 - [Boilerplate's verdict checked](2026-0033-boilerplates-verdict-checked.md)
