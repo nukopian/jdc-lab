@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0065.
+commits is 2026-0007. Last id: 2026-0066.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -58,6 +58,26 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 Nothing at the moment.
 
 ## Next
+
+### 2026-0066. Base pay told from on-target earnings
+
+**Serves:** metadata
+
+**Size:** M (3)
+
+**What:** say of a pay fact whether it's the base or what can be earned
+on target, "£35,000 basic" or "OTE £60,000", and stop reading a lone
+on-target figure as the least a job pays.
+
+**Why:** pay is what search would filter on, and the details treat every
+figure alike: about 1,035 of 27,094 ads give an on-target figure, in 602
+of them read as a minimum, so a job paying £35,000 would be found for
+£60,000.
+
+**Done when** its pay facts say which they are, with tests in made-up
+text; its checks, in its record, pass; no chunk's text changes; and
+PIPELINE.md's Facts says how. Its questions are in its
+[record](docs/changes/2026-0066-base-pay-told-from-on-target-earnings.md).
 
 ### 2026-0028. Bold labels on benefit lines aren't headings
 
