@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0068.
+commits is 2026-0007. Last id: 2026-0069.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -430,3 +430,15 @@ Status:** Inside", "**Start time:** …", "**Grade:** …") is a heading of
 no known kind over one line, as its label isn't a known field's: some of
 1,195 lone labels with a colon, and of the terms in 2026-0028's runs.
 "Please note:", 185 of them, isn't one. Found by 2026-0028.
+
+### 2026-0069. Pay's basis and ranges read more closely
+
+**Added:** 2026-12-01. **Size:** S (2)
+
+What 2026-0066's checks found and left: an extra called earning potential
+read as the total ("by up to a further £8,000"); "Earn £35,517 annually,
+with the opportunity to boost …" read as on target, not base; "£90k-120k
+uncapped OTE", "estimated earnings" and "basic annual earning potential"
+missed; and a range with its thousands on its top figure alone
+("£42-48,000", read as from £42), in 88 ads. Checked on ads not yet
+judged, of which few with an on-target figure are left in the held half.
