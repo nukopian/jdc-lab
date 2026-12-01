@@ -99,6 +99,9 @@ not a heading over the rest.
 in made-up text; a sample of those changed, judged, passes; and a run
 against the one before shows what moved.
 
+Its questions are in its
+[record](docs/changes/2026-0067-a-sentence-whose-opening-words-are-bold.md).
+
 ### 2026-0048. Pay and hours as filters in the retrieval test
 
 **Serves:** search
