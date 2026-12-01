@@ -419,7 +419,7 @@ judged, of which few with an on-target figure are left in the held half.
 
 ### 2026-0070. Prose under a details heading embedded
 
-**Added:** 2026-12-01. **Size:** S (2)
+**Added:** 2026-12-01. **Size:** M (3)
 
 A details section's lines are metadata, so a sentence under a details
 heading ("Key Details", "Rate/Salary:", or a strapline of terms read as
@@ -428,3 +428,7 @@ one) is left out of the embeddings, though it's often about the job
 moved 49 such lines, 1,293 words, there from the summary. Read a
 sentence in a details section as text of the role or summary, or guess
 its kind, judged on a sample.
+
+Measured since: 7,077 lines of prose in 3,076 ads, 172,138 words, in
+details sections. Its questions are in its
+[record](docs/changes/2026-0070-prose-under-a-details-heading.md).
