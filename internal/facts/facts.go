@@ -25,7 +25,8 @@ import (
 )
 
 // A Fact is a fact found in a line: its kind, the text that states it,
-// and its values, such as pay's min, max, currency and period.
+// and its values, such as pay's min, max, currency, period
+// and basis.
 type Fact struct {
 	Kind   string            `json:"kind" yaml:"kind"`
 	Text   string            `json:"text" yaml:"text"`
@@ -45,6 +46,7 @@ func Find(line string) []Fact {
 			fs = append(fs, f)
 		}
 	}
+	payBasis(line, fs) // only pay so far
 	for _, m := range all(grammars.Hours, line) {
 		n := number(m.At("num.~").Str())
 		v := map[string]string{"hours": n} // with no period, just hours

@@ -777,7 +777,7 @@ above), so that a line is a time, or a rota, by one set of rules:
 
 | Fact | Reads | Values |
 |---|---|---|
-| pay | "£45k - £55,000 per annum", "£12.71ph", "50,000pa"; a bare figure after a pay label, "Pay Rate - 13.10" | `min`, `max`, `currency`, `period` |
+| pay | "£45k - £55,000 per annum", "£12.71ph", "50,000pa"; a bare figure after a pay label, "Pay Rate - 13.10" | `min`, `max`, `currency`, `period`, and `basis` and `uncapped` (below) |
 | hours | "40hrs pw", "37.5 hours per week", "12 hours per day", "40 hours" | `per_week`, `per_day`, or `hours` with no period |
 | pattern | "Full-time", "Permanent", "Temp to perm", from a word list of canonical values; remote and hybrid are read apart (below) | `value`, and `remote` |
 | schedule | "Monday to Friday, 8am - 5pm", "Mon-Fri 07:00-15:30", "M-F 8-4", "4 on 4 off" | `days`, `times`, `rota` |
@@ -923,6 +923,35 @@ it misses some: none of the 3 ads roadmap 2026-0034 judged remote is
 read so, though one travels monthly
 ([record](changes/2026-0047-remote-read-only-where-its-from-home.md)).
 Reading them adds about 10% to chunking's time.
+
+**Base and on target.** A pay fact says, in `basis`, whether it's the
+base or what can be earned on target, with commission, bonus or
+overtime, where the words beside its figure say so, before it or after,
+up to the next figure (`payBasis`):
+
+| An ad says | Read as |
+|---|---|
+| "£35,000 basic", "Base salary: £46,000" | `base`, min 35,000 |
+| "OTE £60,000", "on-target earnings up to £52,000" | `on target`, max 60,000: the most, not the least |
+| "OTE £60,000+", "in excess of £60,000" | `on target`, min 60,000: a floor |
+| "£39,700 pa (OTE £50k)" | `base`, then `on target` |
+| "£60,000 (£30,000 basic + £30,000 top-up)" | `on target`, then `base` |
+| "uncapped commission, OTE £60,000" | `on target`, `uncapped: yes` |
+| "£40,000 + commission", "earn up to £16 per hour" | no basis |
+
+A plain figure in the same sentence as one on target is the base; a
+bonus, allowance or reward isn't either. An on-target figure with no
+currency sign, "OTE 45k", isn't read by the pay grammar, as it would make
+its line one of facts; `facts.BareOnTarget` reads it, and the chunker
+adds it to the details. A figure with no basis gives way there to the
+same figure with one. Of 27,094 distinct ads, 1,754 have a base and
+1,095 an on-target figure, 851 both. Of 40 bases drawn at random and
+judged, 39 are right; of 40 on target, 35, one short of the 36 asked
+for: the wrong are mostly an extra called earning potential ("by up to a
+further £8,000"); of 20 ads naming on-target earnings with none read, 16
+rightly; and the 20 commonest lines are right
+([record](changes/2026-0066-base-pay-told-from-on-target-earnings.md)).
+Reading them adds about 4% to chunking's time.
 
 **Reading facts cheaply.** Reading facts was most of what chunking
 cost, as every grammar ran over nearly every line of an ad, and the

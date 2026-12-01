@@ -1,6 +1,6 @@
 # 2026-0066. Base pay told from on-target earnings
 
-**Status:** in progress
+**Status:** shipped, unreleased
 
 **Decisions:** D1 settled: base, on target, or none. D2 settled: the words
 beside the figure. D3 settled: base in the same line only. D4 settled: on
@@ -10,6 +10,8 @@ on-target fact. D7 settled: 2026-0063's. D8 settled: samples judged.
 **Origin:** roadmap 2026-0066
 
 **Started:** 2026-12-01, in f7ec684af460668b8992ad2f08f77054b89649ab
+
+**Finished:** 2026-12-01
 
 ## Measured before the decisions
 
@@ -108,4 +110,54 @@ says how.
 
 ## What happened
 
-Nothing yet.
+- **Outcome:** partly met, shipped as Iain chose: D8's second check of
+  the figures read as on target missed its bar by one, 35 right of 40
+  against 36; the rest passed. `facts.Find` gives a pay fact `basis`,
+  `base` or `on target`, and `uncapped`, by the words beside its figure
+  (`payBasis`); `facts.BareOnTarget` reads an on-target figure with no
+  currency sign ("OTE 45k"), which the chunker adds to the details; and a
+  figure with no basis gives way to the same figure with one. The tests
+  hold each of D1 to D6, in made-up text.
+- **D8, two checks,** 120 items each, from the half of the ads, by a hash
+  of their IDs, the rules weren't tuned on (seeds 6601 to 6603, then 6611
+  to 6613 from ads not in the first), judged by a judge that hadn't seen
+  the rules but was shown what was read:
+
+  | Judged | First | Fresh ads | Needed |
+  |---|---:|---:|---:|
+  | read as on target | 37 of 40 | 35 of 40 | 36 |
+  | read as base | 40 of 40 | 39 of 40 | 36 |
+  | name on-target earnings, none read | 11 of 20 | 16 of 20 | 15 |
+  | the 20 commonest lines | 19 of 20 | 20 of 20 | all |
+
+  The first missed figures with no sign ("OTE 38k"), "average annual
+  earnings" and a total over its parts, all read since, and became the
+  sample to tune on. The second was drawn once, and nothing was changed
+  after. Its third row was drawn from what `Find` reads alone, so two of
+  its ads showed none read though the chunker reads theirs, with no sign;
+  without them it's 14 of 18. The commonest lines are over all the ads,
+  and the same both times.
+- **The 5 wrong:** "increase the earning potential by up to a further
+  £8,000-£10,000", the extra, not the total, in two ads; "Earn £35,517
+  annually, with the opportunity to boost your income", the base;
+  "average earning between £40,000 and £45,000", which lost its least;
+  and "£27,500-£29,000 - £32,000 OTE", a range run into the OTE.
+  **Missed:** "£90k-120k uncapped OTE"; "Realistic earnings …, estimated:
+  £47,500"; "with the opportunity to earn up to £57,000"; "basic annual
+  earning potential". **Base wrong:** "between £43,000.00 and £47,147.00",
+  which lost its most. None is fixed, to keep the sample a check.
+- **Measurements:** over 27,094 distinct ads, 1,754 have a base figure
+  and 1,095 an on-target one, 851 both; 159 an uncapped one. Of 1,244
+  on-target facts, 711 are a most, where a lone figure was read as a
+  least, and 230 a floor ("OTE £60,000+"). Pay facts listed go from
+  26,048 to 26,061. No chunk's text changes in any of 29,240 ads; in 4,
+  where two details chunks join, the pay facts are listed in another
+  order. Chunking takes about 4% more of the processor's time, 20.6 s to
+  21.5 s.
+- **Changes from the plan:** a total over what's in it is on target only
+  where it's a year's pay, not "£17.93 per hour (£16.00 basic + £2.00
+  holiday pay)"; and "earn up to" is on target only for a year's pay, with
+  commission, bonus or overtime named, and no other on-target words.
+- **What's left:** the faults above; a range with its thousands on its
+  top figure alone ("£42-48,000", read as from £42) in 88 ads; and pay
+  facts that are other sums, roadmap 2026-0063's.

@@ -55,16 +55,7 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-### 2026-0066. Base pay told from on-target earnings
-
-**Serves:** metadata
-
-**Size:** M (3)
-
-A pay fact that says whether it's the base or what can be earned on
-target, and no lone on-target figure read as the least a job pays, as it
-is in 602 of 27,094 ads. The plan is in its
-[record](docs/changes/2026-0066-base-pay-told-from-on-target-earnings.md).
+Nothing at the moment.
 
 ## Next
 

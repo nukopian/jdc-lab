@@ -12,6 +12,15 @@ has the steps).
 
 ## Unreleased
 
+- A pay fact says whether it's the base or what can be earned on target,
+  `basis: base` or `basis: on target`, and `uncapped` where it is, by the
+  words beside its figure; an on-target figure with no £ sign ("OTE 45k")
+  is read too. A lone on-target figure, "OTE £60,000", is now the most,
+  not the least, a job pays, in 711 facts, unless it's said to be a
+  floor. 1,754 of 27,094 ads have a base, 1,095 an on-target figure. Of
+  40 judged of each, 39 bases are right, and 35 on target, one short of
+  the 36 asked for. No chunk's text changes (roadmap 2026-0066;
+  [record](docs/changes/2026-0066-base-pay-told-from-on-target-earnings.md)).
 - Remote is read as a job's work pattern only where nothing is required
   on site, by a list of wordings that are the job's: part of the week,
   travel, visits or a promise of flexibility is hybrid, saying "remote:

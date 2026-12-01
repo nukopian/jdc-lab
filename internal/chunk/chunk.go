@@ -255,8 +255,19 @@ func Of(ss []sections.Section, boilerplate func(string) bool) []Chunk {
 		w.PlacedBy = "lines placed by their wording (openings.txt): " + strings.TrimPrefix(w.PlacedBy, ", ")
 		cs = append(cs, *w)
 	}
-	found.Facts = once(found.Facts, cs)
-	if more := append(arrangements(ss), checks(ss)...); len(more) > 0 {
+	all := slices.Clone(found.Facts)
+	for _, c := range cs {
+		if c.Kind == sections.Details {
+			all = append(all, c.Facts...)
+		}
+	}
+	for i := range cs {
+		if cs[i].Kind == sections.Details {
+			cs[i].Facts = givenWay(cs[i].Facts, all)
+		}
+	}
+	found.Facts = once(givenWay(found.Facts, all), cs)
+	if more := slices.Concat(givenWay(bareTargets(ss), all), arrangements(ss), checks(ss)); len(more) > 0 {
 		// Onto the ad's own details, if it has nothing else to list.
 		own := slices.IndexFunc(cs, func(c Chunk) bool { return c.Kind == sections.Details })
 		if own >= 0 && found.Text == "" && len(found.Fields) == 0 && len(found.Facts) == 0 {
