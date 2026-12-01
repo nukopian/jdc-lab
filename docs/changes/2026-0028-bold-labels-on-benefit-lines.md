@@ -1,12 +1,15 @@
 # 2026-0028. Bold labels on benefit lines aren't headings
 
-**Status:** open
+**Status:** in progress
 
-**Decisions:** D1 open: which lines. D2 open: labels of a known kind. D3
-open: a bold line among them. D4 open: under a heading of no known kind.
-D5 open: how it's checked. D6 open: what's left to other items.
+**Decisions:** D1 settled: runs of two or more, after a heading or a
+colon. D2 settled: known kinds too, if most aren't. D3 settled: a bold
+line amid a run. D4 settled: under any heading. D5 settled: every run off
+the tuning half judged. D6 settled: ideas 2026-0067 and 2026-0068.
 
 **Origin:** roadmap 2026-0028
+
+**Started:** 2026-12-01, in 68d772095a7c5b4bbc57e6bc88150d8b5d5fd569
 
 ## Measured before the decisions
 
@@ -47,28 +50,28 @@ where it is, some of them rightly, as facts or boilerplate.
 
 ## Decisions
 
-- [ ] **D1.** Which lines are a list's? Recommended: two or more lines or
+- [x] **D1.** Which lines are a list's? Settled on 2026-12-01: two or more lines or
   paragraphs in a row, each with a short bold label and its text on the
   same line, all with the same mark after the label; straight after a
   heading with nothing under it, or a line ending in a colon, but not a
   field or a code. Two, not three, as 20 of the 101 are two, mostly
   shifts ("Early: …", "Late: …").
-- [ ] **D2.** A label of a known kind among them ("Realistic OTE",
-  "Taking Responsibility")? Recommended: a line too, where most of the
+- [x] **D2.** A label of a known kind among them ("Realistic OTE",
+  "Taking Responsibility")? Settled on 2026-12-01: a line too, where most of the
   run's labels are of no known kind; a run of mostly known kinds
   ("Experience:", "Benefits:") stays headings.
-- [ ] **D3.** A bold line alone among them? 28 stand between two such
-  lines. Recommended: a line of the list, as the item says, where the
+- [x] **D3.** A bold line alone among them? 28 stand between two such
+  lines. Settled on 2026-12-01: a line of the list, as the item says, where the
   run goes on after it, and it's of no known kind.
-- [ ] **D4.** A run under a heading of no known kind (23 of the 101)?
-  Recommended: read the same way, so it's guessed at as one section, not
+- [x] **D4.** A run under a heading of no known kind (23 of the 101)?
+  Settled on 2026-12-01: read the same way, so it's guessed at as one section, not
   as one for each line.
-- [ ] **D5.** How is it checked? With only about a hundred runs, a sample
-  isn't needed. Recommended: tune on half the ads, by a hash of their
+- [x] **D5.** How is it checked? With only about a hundred runs, a sample
+  isn't needed. Settled on 2026-12-01: tune on half the ads, by a hash of their
   IDs, and judge every run read in the other half, at least 85% rightly a
   list of the section it's put in; and 20 runs not read, at least 15
   rightly not.
-- [ ] **D6.** What's left to other items? Recommended: ideas of their own
+- [x] **D6.** What's left to other items? Settled on 2026-12-01: ideas of their own
   for the two bigger shapes found here: a sentence whose opening words
   are in bold, read as a heading (697 of the 906 go on in lower case);
   and lone labels that are terms ("Position type:", "IR35 status:",
@@ -77,7 +80,46 @@ where it is, some of them rightly, as facts or boilerplate.
 
 ## The plan
 
-Written when work starts.
+**Serves:** structure
+
+**What:** read a run of lines that each open with a short bold label,
+with the same mark after it, straight after a heading or a line ending
+in a colon, as lines of a list under that heading, not each a heading of
+its own; and a bold line amid such a run as one of its lines.
+
+**Why:** each label is now a heading of its own, mostly of no known
+kind, so a list under one heading is guessed at line by line and
+scattered across chunks (see the measurements above).
+
+**What's known:** the measurements above. Headings splits a bold opening
+off its line as a heading without saying so, and knows no kinds; the
+sections stage does, and already reads some headings as text
+(`Joined`, `Demoted`). So headings marks a heading it split off a bold
+opening, `lead` in the parts' JSON, and sections joins a run's labels
+back to their lines, as items of a list, before dividing.
+
+**Steps:**
+
+1. Save a run before: `go run ./cmd/pipeline run claude/before-0028`.
+2. Failing tests first, in made-up text: a run of two or more after a
+   heading, and after a line ending in a colon, is a list; a label of a
+   known kind among most of none, and a bold line amid the run, are its
+   lines; a run of mostly known kinds, a run with mixed marks, a run with
+   no mark, a lone label, and a run after a field or a code stay as they
+   are.
+3. `headings` marks a heading split off a bold opening; `sections` joins
+   runs.
+4. Run again, `pipeline compare`: heading uses and unmapped sections
+   before and after, and that nothing else moved; chunk every ad, and
+   where the runs' text goes.
+5. D5's check: every run read off the tuning half judged, and 20 runs
+   not read; kept in the private data store.
+6. PIPELINE.md's Headings or Sections and Known gaps, the README, and the
+   CHANGELOG.
+
+**Done when** such runs are lists under their heading, with tests in
+made-up text; D5's checks pass; a run against the one before shows what
+moved; and PIPELINE.md says how.
 
 ## What happened
 

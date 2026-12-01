@@ -55,33 +55,18 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-Nothing at the moment.
-
-## Next
-
 ### 2026-0028. Bold labels on benefit lines aren't headings
 
 **Serves:** structure
 
 **Size:** M (3)
 
-**What:** read a bold label that opens a line of a list set as lines
-("**Retail discounts** - Save at 200+ brands"), and a bold line among
-such lines, as lines of the list, not headings.
-
-**Why:** each label is read as a heading of no known kind, starting a
-section of one line, which the guess places as summary; and since an
-ad's chunks of each kind are one, those lines are embedded with the
-summary, benefits taken for what the job is. 6 headings in the samples,
-from lists roadmap 2026-0024 split out of their items.
-
-**Done when** the labels in the samples' such lists are lines of their
-lists, with no heading of their own; tests cover the shapes with
-made-up text; a run against the one before shows nothing else moved;
-and PIPELINE.md says how headings reads them.
-
-What it is and how many, measured afresh, and its questions are in its
+A run of lines that each open with a bold label, after a heading or a
+line ending in a colon, read as lines of a list under that heading, not
+each a heading of its own: 101 runs in 92 ads. The plan is in its
 [record](docs/changes/2026-0028-bold-labels-on-benefit-lines.md).
+
+## Next
 
 ### 2026-0061. The service grown into a proof of concept
 
