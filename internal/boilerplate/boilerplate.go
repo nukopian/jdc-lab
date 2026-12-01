@@ -458,9 +458,9 @@ func FooterLine(s string) bool {
 // same nouns ("our therapeutic, supportive and inclusive approach
 // enables every pupil …") and is boilerplate.
 var (
-	settingPlace  = regexp.MustCompile(`(?i)\b(is|are) an? ([\w'’-]+ ){0,6}(schools?|(care|nursing|residential|retirement|children['’]?s?['’]?) homes?|nurser(y|ies)|colleges?|academ(y|ies)|settings?)\b`)
-	settingServed = regexp.MustCompile(`(?i)\b(for|catering for|caters for|supporting|supports?|providing for) ([\w'’,-]+ ){0,5}(pupils|students|children|young people|boys|girls|adults|residents|learners|people) aged\b`)
-	settingSize   = regexp.MustCompile(`(?i)\b\d+[- ](bed ([\w'’-]+ ){0,3}(home|unit|ward|hospital|hospice|service|facility)|form[- ]entry)\b`)
+	settingPlace  = regexp.MustCompile(`(?i)\b(is|are) an? ([\w'-]+ ){0,6}(schools?|(care|nursing|residential|retirement|children'?s?'?) homes?|nurser(y|ies)|colleges?|academ(y|ies)|settings?)\b`)
+	settingServed = regexp.MustCompile(`(?i)\b(for|catering for|caters for|supporting|supports?|providing for) ([\w',-]+ ){0,5}(pupils|students|children|young people|boys|girls|adults|residents|learners|people) aged\b`)
+	settingSize   = regexp.MustCompile(`(?i)\b\d+[- ](bed ([\w'-]+ ){0,3}(home|unit|ward|hospital|hospice|service|facility)|form[- ]entry)\b`)
 )
 
 // agencyWords are an agency's, or applying's: an agency's account of the

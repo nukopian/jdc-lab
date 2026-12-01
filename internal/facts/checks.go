@@ -74,7 +74,7 @@ func clearanceOf(m *scalar.SV, _ string) map[string]string {
 
 // notAge matches a sentence whose ages are someone else's, or whose years
 // aren't an age: pupils, people cared for, experience, a firm's years.
-var notAge = regexp.MustCompile(`(?i)household|famil(y|ies)|dependants?|pupil|student|child|young (people|person|adult)|resident|service user|individuals? (aged|over)|adults? aged|supporting|(years?|yrs)['’]?( of)?( \w+){0,3} (experience|service|trading|history|heritage|business|driving)|\b(for|of) over \d|established|team of|over (16|17|18|19|20|21|22|23|25) (years|countr|locations|sites|stores|offices|brands|employees|staff|people|different|days|hours|schools)|\b(days|hours|weeks|months|minutes|miles)\b|age range|discounts?`)
+var notAge = regexp.MustCompile(`(?i)household|famil(y|ies)|dependants?|pupil|student|child|young (people|person|adult)|resident|service user|individuals? (aged|over)|adults? aged|supporting|(years?|yrs)'?( of)?( \w+){0,3} (experience|service|trading|history|heritage|business|driving)|\b(for|of) over \d|established|team of|over (16|17|18|19|20|21|22|23|25) (years|countr|locations|sites|stores|offices|brands|employees|staff|people|different|days|hours|schools)|\b(days|hours|weeks|months|minutes|miles)\b|age range|discounts?`)
 
 // askedOfYou matches a sentence that asks something of the candidate.
 var askedOfYou = regexp.MustCompile(`(?i)\b(must|applicants?|candidates?|you|you'll|required|need|requirement|minimum age|essential|only|due to|drivers?|eligible|be (over|aged|at least|1[68]|2\d))\b`)

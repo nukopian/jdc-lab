@@ -135,9 +135,9 @@ grammar Check {
     token TOP { <dbs> | <barred> | <work> | <references> | <clearance> | <age> | <overseas> | <drugs> | <sponsorship> }
 
     # A level can come before the scheme, with a few words between, or after.
-    token dbs    { [ <lead=.level> [ \s+ <!before <.scheme>> <.word> ]**0..4 \s+ [ '(' \s* ]? ]? <scheme> [ \s* [ '-' | '–' | ':' | '(' ]? \s* <trail=.level> ]? }
+    token dbs    { [ <lead=.level> [ \s+ <!before <.scheme>> <.word> ]**0..4 \s+ [ '(' \s* ]? ]? <scheme> [ \s* [ '-' | ':' | '(' ]? \s* <trail=.level> ]? }
     token level  { << :i [ enhanced | standard | basic ] >> }
-    token word   { <[a..zA..Z'’/-]>+ }
+    token word   { <[a..zA..Z'/-]>+ }
     token scheme { << :i [ $<dbs>=[ DBS | CRB | disclosure \s+ [ and | '&' ] \s+ barring ]
                          | $<pvg>=[ PVG | disclosure \s+ scotland ]
                          | $<ni>=[ access \s* NI ] ] >> }
