@@ -12,6 +12,12 @@ has the steps).
 
 ## Unreleased
 
+Nothing yet.
+
+## v0.9.1 (2026-12-01)
+
+The checks a job requires, remote and hybrid, and pay's basis read as facts; lists of bold-labelled lines kept together
+
 - Wash-up: a details chunk said it was read by the five facts grammars
   alone, though the checks a job requires, remote and hybrid, and
   on-target pay with no £ sign are read apart, from all of an ad's text;

@@ -1,6 +1,6 @@
 # 2026-0047. Remote read only where the job is worked from home
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.9.1
 
 **Decisions:** D1 settled: no requirement on site. D2 settled: in the
 chunker. D3 settled: a list, for hybrid too. D4 settled: hybrid. D5

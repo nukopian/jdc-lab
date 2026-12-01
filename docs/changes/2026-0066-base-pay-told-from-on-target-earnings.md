@@ -1,6 +1,6 @@
 # 2026-0066. Base pay told from on-target earnings
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.9.1
 
 **Decisions:** D1 settled: base, on target, or none. D2 settled: the words
 beside the figure. D3 settled: base in the same line only. D4 settled: on

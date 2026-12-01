@@ -1,6 +1,6 @@
 # 2026-0028. Bold labels on benefit lines aren't headings
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.9.1
 
 **Decisions:** D1 settled: runs of two or more, after a heading or a
 colon. D2 settled: known kinds too, if most aren't. D3 settled: a bold

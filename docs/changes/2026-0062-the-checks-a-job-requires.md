@@ -1,6 +1,6 @@
 # 2026-0062. The checks a job requires, read as metadata
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.9.1
 
 **Decisions:** D1 settled: eight checks. D2 settled: any mention, unless
 its sentence says otherwise. D3 settled: held isn't told from willing to
