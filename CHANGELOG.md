@@ -12,6 +12,14 @@ has the steps).
 
 ## Unreleased
 
+- The sentences of a details section, left out of search as its
+  metadata, are embedded: where their wording places them, or with the
+  summary, unless they're found as boilerplate. 8,728 lines in 3,050
+  ads, 191,574 tokens; an ad's embedded text goes from 67.2% to 68.4% of
+  its tokens. Of 40 judged, 31 are right, three short of the 34 asked
+  for, mostly requirements with the summary; of 20 left as details, 20
+  (roadmap 2026-0070;
+  [record](docs/changes/2026-0070-prose-under-a-details-heading.md)).
 - A line whose bold opening runs on into its sentence, "**Build
   Recruitment** are working with …", in lower case or after a comma, is
   one line of text where it is, not a heading of no known kind over the

@@ -1,6 +1,6 @@
 # 2026-0070. Prose under a details heading embedded
 
-**Status:** in progress
+**Status:** shipped, unreleased
 
 **Decisions:** D1 settled: sentences of 8 words or more, not facts or
 fields. D2 settled: by their wording, else the summary. D3 settled: asked
@@ -10,6 +10,8 @@ too.
 **Origin:** roadmap 2026-0070
 
 **Started:** 2026-12-01, in 4628a1aba496b3bc9217feaf30ac7b2aa9ea2351
+
+**Finished:** 2026-12-01
 
 ## Measured before the decisions
 
@@ -87,4 +89,35 @@ made-up text; D4's checks pass; and what moved is counted.
 
 ## What happened
 
-Nothing yet.
+- **Outcome:** partly met, shipped as Iain chose: D4's check of the lines
+  moved missed its bar, 31 right of 40 against 34; the lines left passed.
+  In `chunk.Of`, a line of a details section that's a sentence (`prose`:
+  `MinProseWords`, 8, or more, and not a line of facts) is asked whether
+  it's boilerplate, then placed by its wording, as a summary's lines are,
+  or else joins the summary, embedded; its facts are listed in the
+  details still. `TestProseUnderDetails` holds each, in made-up text;
+  written first, it failed on all but the facts.
+- **D4:** half the ads, by a hash of their IDs, held back, and the rule
+  not changed after; judged by a judge that hadn't seen the rules. Of 40
+  lines moved, drawn by ad (seed 7001), 31 are right (34 needed); of 20
+  left in the details (seed 7002), 20 rightly (15 needed).
+- **The 9 wrong:** 4 about the job but in the wrong embedded chunk,
+  mostly requirements with the summary ("a forklift licence", "would be
+  beneficial"); 2 an agency's text with the summary, a notice and "send
+  your CV to …", which are boilerplate; 2 terms of the job sent to the
+  boilerplate, where it's commutable from and full-time or part-time,
+  whose facts are listed still; and a list of search keywords with the
+  summary. Before, all 9 were left out of search as details. None is
+  fixed, to keep the sample a check.
+- **Measurements:** over 29,240 ads, chunked before and after with the
+  latest run's index, 3,050 change: 8,728 lines leave the details, 6,219
+  to the summary, 1,705 to the boilerplate, 607 to the responsibilities,
+  161 to the requirements and 36 to the benefits. Tokens embedded go from
+  892,805 to 1,084,379 in those ads, and over every distinct ad from 67.2%
+  to 68.4% of all tokens. No fact is lost or gained, by kind and value;
+  in 266 ads a fact listed twice is listed once, or in the other of two
+  spellings. Every pipeline stage is unchanged. Chunking takes under 1%
+  longer.
+- **What's left:** requirements placed by more of their wording, and an
+  agency's text about applying found as boilerplate when it isn't
+  repeated.

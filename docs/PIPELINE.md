@@ -400,8 +400,8 @@ going on with a capital ("**Ready to join us?** Apply online") or a
 bracket, or of a known kind ("**Apply now** with your CV"), is a heading
 still. Over the samples, 733 lines in 694 ads; of 40 judged, 40 are
 right ([record](changes/2026-0067-a-sentence-whose-opening-words-are-bold.md)).
-One that joins a details section isn't embedded, as a details section's
-prose isn't: [2026-0070](../ROADMAP.md#2026-0070-prose-under-a-details-heading-embedded).
+One that joins a details section is embedded as the details' sentences
+are (see Sentences in details, below).
 
 **Lines with bold labels.** A run of two or more lines that each open
 with a short bold label, split off as a heading (`lead` in the parts),
@@ -864,6 +864,16 @@ its kind and values: an ad states "Full Time" and "full-time", or its
 pay in a field and in prose, and the values are the same; one the ad's
 own details section lists already isn't listed again. The pages and the view show
 each chunk's fields, and the pages its facts.
+
+**Sentences in details.** A details section's lines are metadata, but
+not its sentences: a line of at least 8 words that isn't a line of facts
+(`prose`) is asked whether it's boilerplate, then placed by its wording,
+as a summary's lines are ("You will be responsible for …" to the
+responsibilities), or else joins the summary, and is embedded; its facts
+are listed in the details still. Over the samples, 8,728 lines in 3,050
+ads; of 40 judged, 31 are right, mostly requirements with the summary or
+an agency's text that isn't repeated; of 20 left as details, 20
+([record](changes/2026-0070-prose-under-a-details-heading.md)).
 
 **Facts in boilerplate.** Text found as boilerplate leaves the
 embedded chunks, but standard text can still state the job's terms: an

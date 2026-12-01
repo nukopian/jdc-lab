@@ -55,16 +55,7 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-### 2026-0070. Prose under a details heading embedded
-
-**Serves:** structure
-
-**Size:** M (3)
-
-The sentences of a details section, left out of the embeddings as its
-metadata, embedded where their wording places them, or with the summary,
-unless they're boilerplate: 7,077 lines in 3,076 ads. The plan is in its
-[record](docs/changes/2026-0070-prose-under-a-details-heading.md).
+Nothing at the moment.
 
 ## Next
 

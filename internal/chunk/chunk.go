@@ -118,12 +118,7 @@ func Of(ss []sections.Section, boilerplate func(string) bool) []Chunk {
 	var found Chunk                      // the lines of facts taken from the chunks, and every field and fact
 	worded := map[sections.Kind]*Chunk{} // lines placed by their wording, by kind
 	var wordedKinds []sections.Kind      // in the order first found
-	takeWording := func(s sections.Section, p headings.Part) bool {
-		// Only a summary's lines, and a role's list items: a role's own
-		// prose says what the job is, and stays.
-		if p.Role != headings.Text || !(s.Kind == sections.Summary || s.Kind == sections.Role && p.Item) {
-			return false
-		}
+	byWording := func(p headings.Part) bool {
 		kind, phrase, ok := wording.Of(p.Text)
 		if !ok {
 			return false
@@ -140,6 +135,14 @@ func Of(ss []sections.Section, boilerplate func(string) bool) []Chunk {
 		}
 		return true
 	}
+	takeWording := func(s sections.Section, p headings.Part) bool {
+		// Only a summary's lines, and a role's list items: a role's own
+		// prose says what the job is, and stays.
+		return p.Role == headings.Text && (s.Kind == sections.Summary || s.Kind == sections.Role && p.Item) && byWording(p)
+	}
+	// The sentences of a details section, which isn't embedded, are: where
+	// their wording places them, or with the summary (roadmap 2026-0070).
+	moved := Chunk{Kind: sections.Summary, Use: Embed, PlacedBy: "sentences under a details heading, with the summary"}
 	takeFacts := func(p headings.Part) bool {
 		if p.Role != headings.Text {
 			return false
@@ -200,6 +203,17 @@ func Of(ss []sections.Section, boilerplate func(string) bool) []Chunk {
 			lines = append(lines, s.Heading)
 		}
 		for _, p := range s.Parts {
+			if s.Kind == sections.Details && p.Role == headings.Text && prose(p.Text, read.find(p.Text)) {
+				// Its facts are listed in the details still.
+				found.Facts = append(found.Facts, listed(read.find(p.Text))...)
+				switch {
+				case boilerplate(p.Text):
+					gathered = append(gathered, string(s.Kind)+": "+p.Text)
+				case !byWording(p):
+					moved.Text += "\n" + line(p)
+				}
+				continue
+			}
 			// The company's lines of facts are the employer's, and stay.
 			if c.Use == Embed && ((!aboutTheEmployer(s.Kind) && takeFacts(p)) || takeWording(s, p)) {
 				continue
@@ -255,6 +269,11 @@ func Of(ss []sections.Section, boilerplate func(string) bool) []Chunk {
 		w.Tokens = Tokens(w.Text)
 		w.PlacedBy = "lines placed by their wording (openings.txt): " + strings.TrimPrefix(w.PlacedBy, ", ")
 		cs = append(cs, *w)
+	}
+	if moved.Text != "" {
+		moved.Text = strings.TrimPrefix(moved.Text, "\n")
+		moved.Tokens = Tokens(moved.Text)
+		cs = append(cs, moved)
 	}
 	all := slices.Clone(found.Facts)
 	for _, c := range cs {
@@ -646,4 +665,14 @@ func placedBy(s sections.Section) string {
 		return fmt.Sprintf("the line %q, before a list: %s", s.Heading, sections.Explain(headings.Key(s.Heading)))
 	}
 	return fmt.Sprintf("the heading %q: %s", s.Heading, sections.Explain(headings.Key(s.Heading)))
+}
+
+// MinProseWords is the fewest words a line of a details section has to be
+// a sentence, and embedded (see prose).
+const MinProseWords = 8
+
+// prose reports whether a line of a details section, with its facts fs,
+// is a sentence: at least MinProseWords words, and not a line of facts.
+func prose(line string, fs []facts.Fact) bool {
+	return len(strings.Fields(line)) >= MinProseWords && !factLine(line, fs)
 }

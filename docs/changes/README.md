@@ -99,7 +99,7 @@ Newest first.
 - [An employer's own account of the role isn't boilerplate](2026-0050-an-employers-own-account-of-the-role.md)
   (roadmap 2026-0050), shipped in v0.9.0
 - [Prose under a details heading embedded](2026-0070-prose-under-a-details-heading.md)
-  (roadmap 2026-0070), in progress
+  (roadmap 2026-0070), shipped, unreleased
 - [A sentence whose opening words are bold isn't under a heading](2026-0067-a-sentence-whose-opening-words-are-bold.md)
   (roadmap 2026-0067), shipped, unreleased
 - [Base pay told from on-target earnings](2026-0066-base-pay-told-from-on-target-earnings.md)
