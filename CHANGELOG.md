@@ -12,6 +12,16 @@ has the steps).
 
 ## Unreleased
 
+- Remote is read as a job's work pattern only where nothing is required
+  on site, by a list of wordings that are the job's: part of the week,
+  travel, visits or a promise of flexibility is hybrid, saying "remote:
+  with visits" where it's remote but for those, and a choice of the two
+  is both. It was read in 869 of 27,094 ads, wrongly in 19 of the 21
+  judged; now in 179, and of 40 judged, 33 are right, one short of the
+  34 asked for. Hybrid, read in 3,028, is right in 39 of 40. No chunk's
+  text changes (roadmap 2026-0047;
+  [record](docs/changes/2026-0047-remote-read-only-where-its-from-home.md)).
+- Docs: idea 2026-0065, characters cleaning misses.
 - The checks an ad says its job requires are read into its details: DBS
   with its level, barred list, right to work, references, security
   clearance, minimum age, overseas police, drug test, and that

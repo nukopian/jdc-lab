@@ -1,6 +1,6 @@
 # 2026-0047. Remote read only where the job is worked from home
 
-**Status:** in progress
+**Status:** shipped, unreleased
 
 **Decisions:** D1 settled: no requirement on site. D2 settled: in the
 chunker. D3 settled: a list, for hybrid too. D4 settled: hybrid. D5
@@ -10,6 +10,8 @@ remote. D7 settled: 2026-0034's ads, and samples judged blind.
 **Origin:** roadmap 2026-0047
 
 **Started:** 2026-12-01, in 5d951126c1b151634e943546ca9690b4214cae07
+
+**Finished:** 2026-12-01
 
 ## Measured before the decisions
 
@@ -100,4 +102,58 @@ read.
 
 ## What happened
 
-Nothing yet.
+- **Outcome:** partly met, shipped as Iain chose: D7's check of the ads
+  read as remote missed its bar by one, 33 right of 40 against 34, and
+  its 2026-0034 part can't be met, as none of those ads is read as
+  remote now; the rest passed. `facts.Arrangements` reads a sentence,
+  `arrangements` in `internal/chunk` an ad, and the details list them.
+  The tests hold each reading, in made-up text.
+- **D7, two checks,** 140 items each, from the half of the ads, by a hash
+  of their IDs, the rules weren't first tuned on (seeds 4711 to 4713 for
+  the second), and judged by a judge that hadn't seen the rules, but was
+  shown what was read, so not wholly blind:
+
+  | Judged | First | Fresh ads, narrowed | Needed |
+  |---|---:|---:|---:|
+  | read as remote | 25 of 40 | 33 of 40 | 34 |
+  | read as hybrid | 40 of 40 | 39 of 40 | 34 |
+  | name it, not read as remote | 19 of 20 | 19 of 20 | 15 |
+  | commonest sentences, by ads | 40 of 40 | 40 of 40 | all |
+
+  The first failed, mostly on travel, visits or a site said elsewhere in
+  the ad, so `facts.OnSite` was added, and the first sample became one
+  to tune on. The second was drawn once, from ads not in it, and nothing
+  was changed after. The 40 sentences are the 20 commonest of each, over
+  all the ads, so they're not held back.
+- **The 7 wrong:** one Saturday in four from home; "working from home is
+  encouraged" and "flexibility with home working", promises; home-based
+  support that is visits to families' homes; assessments at clients'
+  sites, named in other words; and an agency's blurb ("hybrid, remote
+  (where available)"), a borderline one. **The hybrid wrong:** "hybrid"
+  for a mix of duties. **The missed:** "Remote or hybrid", alone on
+  its line. None is fixed, to keep the sample a check; only
+  about 30 ads read as remote in that half are unseen.
+- **2026-0034's judged ads,** scored again: remote is read in none of
+  the 19 it was wrongly read in, but in none of the 3 judged remote
+  either, of which it read 2. One of them travels monthly, hybrid by D1;
+  the other two are misses, the price of being strict. Hybrid is read in
+  27 of the 29 judged for it, from 28, and in 2 judged against it, from
+  3.
+- **Measurements:** over 27,094 distinct ads, remote was read in 869 and
+  hybrid in 2,700, both in 289. Now remote alone in 151, a choice of the
+  two in 28, hybrid in 2,727 and hybrid for remote with visits in 273.
+  No chunk's text changes in any of 29,240 ads; 33 details chunks change
+  heading or what placed them, 26 of them getting a heading back.
+  Chunking them takes about 10% longer, 18.6-19.0 s to 20.5-21.1 s:
+  first over 50%, so a line with none of the words is passed over before
+  it's split into sentences.
+- **Found on the way:** the rules' curly quotes and dashes could never
+  match, as cleaned text has none, and hid that an em dash, cleaned to
+  " -- ", wasn't matched either. Removed from this and from older
+  rules, every ad's chunks the same. Looking for the same elsewhere found
+  idea 2026-0065.
+- **Changes from the plan:** remote is lost to what any sentence of the
+  ad says, not only what names it, and a promise counts only where
+  nothing else is said. Travel as a perk, and what's said of the
+  employer or applying, isn't read.
+- **What's left:** the misses above.

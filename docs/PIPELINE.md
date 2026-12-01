@@ -779,7 +779,7 @@ above), so that a line is a time, or a rota, by one set of rules:
 |---|---|---|
 | pay | "£45k - £55,000 per annum", "£12.71ph", "50,000pa"; a bare figure after a pay label, "Pay Rate - 13.10" | `min`, `max`, `currency`, `period` |
 | hours | "40hrs pw", "37.5 hours per week", "12 hours per day", "40 hours" | `per_week`, `per_day`, or `hours` with no period |
-| pattern | "Full-time", "Permanent", "Temp to perm", "Hybrid", from a word list of canonical values | `value` |
+| pattern | "Full-time", "Permanent", "Temp to perm", from a word list of canonical values; remote and hybrid are read apart (below) | `value`, and `remote` |
 | schedule | "Monday to Friday, 8am - 5pm", "Mon-Fri 07:00-15:30", "M-F 8-4", "4 on 4 off" | `days`, `times`, `rota` |
 | location | a UK postcode, "NE8 1AQ" | `postcode` |
 | check | "Enhanced DBS required", "right to work in the UK", "two references", "SC clearance", "must be over 18"; read apart (below) | `check`, and `level`, `min` or `offered` |
@@ -892,6 +892,37 @@ all right; of 20 that name a check and have none read, 18 rightly, 9 of
 them one agency's notices
 ([record](changes/2026-0062-the-checks-a-job-requires.md)). Reading them
 adds about 8% to chunking's time.
+
+**Remote and hybrid.** Where a job is worked is read apart too, as
+facts of kind `pattern` (`facts.Arrangements`, of a sentence, and
+`arrangements` in the chunker, of an ad), in place of the words the
+pattern grammar finds. That grammar still says what's a line of facts,
+so no chunk's text changes. **Remote** is with nothing required on site;
+**hybrid** is some of each:
+
+| An ad says | Read as |
+|---|---|
+| "fully remote", "Location: Remote", "home-based" | remote |
+| days at home or in the office, "hybrid role", "Remote & office" | hybrid |
+| remote, with travel, visits or customers' sites, there or in another sentence | hybrid, `remote: with visits` |
+| remote, with days in the office in another sentence | hybrid |
+| "remote or hybrid", a choice | both |
+| a promise of it ("flexibility to work from home"), and nothing else | hybrid |
+| a negation, or another sense ("remote support", "hybrid vehicles") | neither |
+
+The wordings read are a list of those that are the job's, as the other
+senses are endless, and none is read in what's said of the employer or
+of applying. Of 27,094 distinct ads, 151 are remote, 28 a choice, 2,727
+hybrid and 273 hybrid with visits; before, 869 were remote, and 19 of
+the 21 judged weren't. Of 40 ads read as remote, drawn at random and
+judged, 33 are, one short of the 34 asked for; of 40 read as hybrid, 39;
+of 20 that name it and aren't read as remote, 19 rightly; and the 40
+commonest sentences are all right. The wrong are mostly promises and
+visits in other words ("working from home is encouraged"). Being strict,
+it misses some: none of the 3 ads roadmap 2026-0034 judged remote is
+read so, though one travels monthly
+([record](changes/2026-0047-remote-read-only-where-its-from-home.md)).
+Reading them adds about 10% to chunking's time.
 
 **Reading facts cheaply.** Reading facts was most of what chunking
 cost, as every grammar ran over nearly every line of an ad, and the
@@ -1083,8 +1114,9 @@ judgements of 2026-11-03 are kept in the private data store. On
 filtering on the place gave precision at 10 of 0.657, against 0.313
 embedded, of a best possible 0.707; on a work pattern, 0.589 against
 0.394. Part time, temporary and hybrid are read right nearly always,
-and filtering pays most there (part time 0.90 against 0.40); remote is
-misread, in negations and other senses, and doesn't help.
+and filtering pays most there (part time 0.90 against 0.40); remote was
+misread, in negations and other senses, and didn't help; it's read
+afresh since (see [Facts](#facts)), and not yet tried again.
 
 ## Improving it
 
@@ -1392,7 +1424,6 @@ and the figures in [What it measured](#what-it-measured) are updated.
 | [Label emoji lost](../ROADMAP.md#2026-0027-keep-what-label-emoji-mean-wherever-they-are) | A label emoji is written as its label only where it opens a line, and some clock faces aren't mapped, so facts set between emoji lose their labels; a decorative one can get a label it shouldn't | Label an emoji wherever it opens a value, map every clock face, and check the value fits the label |
 | [Codes and straplines taken for headings](../ROADMAP.md#2026-0042-codes-and-straplines-arent-headings) | Job-board codes ("INDPSAL", "#LI-KC1") and straplines of terms between bars, set in bold, are headings, mostly of no known kind; a strapline with a kind's word in it ("Application Support \| SQL") starts that kind's section | Read a line of codes, or of three or more terms between bars, as text, or as facts |
 | [A setting told by what it does](../ROADMAP.md#2026-0040-sections-the-rules-cant-place-classified-by-their-text) | An employer's account of what it provides ("we provide specialist education for learners who need …"), rather than what it is, is left out of search from the company's section | A classifier trained on the settings and pitches judged so far |
-| [Remote misread](../ROADMAP.md#2026-0047-remote-read-only-where-the-job-is-worked-from-home) | "Remote" is read as a work pattern in negations, other senses and for part of the week, so filtering on it finds nothing | Read it only where the job is worked from home |
 | [Bold labels taken for headings](../ROADMAP.md#2026-0028-bold-labels-on-benefit-lines-arent-headings) | Lines of a benefits list that open with a bold label are read as headings of no known kind | Read a bold lead before " - ", amid lines like it, as a line of the list |
 
 ## Words used here

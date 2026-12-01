@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0064.
+commits is 2026-0007. Last id: 2026-0065.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -55,17 +55,7 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-### 2026-0047. Remote read only where the job is worked from home
-
-**Serves:** metadata
-
-**Size:** S (2)
-
-The work pattern "remote" read only where the job is remote with nothing
-required on site, and part of the week, travel, visits or a promise of
-flexibility as hybrid, which is worth finding too. Of 21 judged ads read
-as remote, 2 are. The plan is in its
-[record](docs/changes/2026-0047-remote-read-only-where-its-from-home.md).
+Nothing at the moment.
 
 ## Next
 
@@ -405,3 +395,15 @@ a heading and nothing else, as its lines all went to the details or the
 boilerplate, or never came, and are marked to embed. Whether a bare
 heading is worth embedding, or is to be left out, or is a title that
 says what the job is, judged on a sample.
+
+### 2026-0065. Characters cleaning misses, and a fold it makes needless
+
+**Added:** 2026-12-01. **Size:** S (2)
+
+The bullet U+2981 opens 236 lines in 13 ads that aren't read as lists,
+and "bold" letters from Unicode's mathematical alphabets (U+1D5F2, an
+"e") in 6 ads match no rule; clean both. And `headings.Key` folds
+quotes, dashes and spaces that cleaning has folded already, but in
+titles and locations, which aren't cleaned: cleaning those first would
+let the fold go. Tidiness, not speed: dropping it saves no measurable
+time, and without that cleaning changes 6 ads.

@@ -148,7 +148,7 @@ func Of(ss []sections.Section, boilerplate func(string) bool) []Chunk {
 			return false
 		}
 		found.Text += "\n" + line(p)
-		found.Facts = append(found.Facts, placeless(fs)...)
+		found.Facts = append(found.Facts, listed(fs)...)
 		return true
 	}
 	for i, s := range ss {
@@ -208,7 +208,7 @@ func Of(ss []sections.Section, boilerplate func(string) bool) []Chunk {
 				// Its facts likely of this job are listed in the details,
 				// but not those of what the employer says of itself.
 				if !aboutTheEmployer(s.Kind) {
-					found.Facts = append(found.Facts, placeless(boilerplateFacts(p.Text, read))...)
+					found.Facts = append(found.Facts, listed(boilerplateFacts(p.Text, read))...)
 				}
 				continue
 			}
@@ -232,7 +232,7 @@ func Of(ss []sections.Section, boilerplate func(string) bool) []Chunk {
 			// "temporary, contract and permanent roles" are an agency's, and
 			// "within 48 hours" a reply's.
 			if s.Kind != sections.Details && !aboutTheEmployer(s.Kind) {
-				found.Facts = append(found.Facts, placeless(read.find(p.Text))...)
+				found.Facts = append(found.Facts, listed(read.find(p.Text))...)
 			}
 			lines = append(lines, line(p))
 		}
@@ -243,7 +243,7 @@ func Of(ss []sections.Section, boilerplate func(string) bool) []Chunk {
 		c.Tokens = Tokens(c.Text)
 		if c.Kind == sections.Details {
 			for _, l := range lines {
-				c.Facts = append(c.Facts, placeless(read.find(l))...)
+				c.Facts = append(c.Facts, listed(read.find(l))...)
 			}
 		}
 		cs = append(cs, c)
@@ -256,13 +256,13 @@ func Of(ss []sections.Section, boilerplate func(string) bool) []Chunk {
 		cs = append(cs, *w)
 	}
 	found.Facts = once(found.Facts, cs)
-	if required := checks(ss); len(required) > 0 {
+	if more := append(arrangements(ss), checks(ss)...); len(more) > 0 {
 		// Onto the ad's own details, if it has nothing else to list.
 		own := slices.IndexFunc(cs, func(c Chunk) bool { return c.Kind == sections.Details })
 		if own >= 0 && found.Text == "" && len(found.Fields) == 0 && len(found.Facts) == 0 {
-			cs[own].Facts = append(cs[own].Facts, required...)
+			cs[own].Facts = append(cs[own].Facts, more...)
 		} else {
-			found.Facts = append(found.Facts, required...)
+			found.Facts = append(found.Facts, more...)
 		}
 	}
 	if found.Text != "" || len(found.Fields) > 0 || len(found.Facts) > 0 {
@@ -363,6 +363,11 @@ func placeless(fs []facts.Fact) []facts.Fact {
 	}
 	return fs
 }
+
+// listed returns a line's facts as the details list them: without where
+// they were in it, and without remote and hybrid, which are read of a
+// whole sentence (see arrangements).
+func listed(fs []facts.Fact) []facts.Fact { return placeless(arrangementless(fs)) }
 
 // together returns cs with an ad's chunks of each kind made one, where
 // the first of them stands: two summaries, the ad's own details and those

@@ -99,7 +99,7 @@ Newest first.
 - [An employer's own account of the role isn't boilerplate](2026-0050-an-employers-own-account-of-the-role.md)
   (roadmap 2026-0050), shipped in v0.9.0
 - [Remote read only where the job is worked from home](2026-0047-remote-read-only-where-its-from-home.md)
-  (roadmap 2026-0047), in progress
+  (roadmap 2026-0047), shipped, unreleased
 - [The checks a job requires, read as metadata](2026-0062-the-checks-a-job-requires.md)
   (roadmap 2026-0062), shipped, unreleased
 - [Sections the rules can't place, classified by their text](2026-0040-sections-the-rules-cant-place-classified.md)

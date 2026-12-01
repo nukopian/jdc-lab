@@ -79,9 +79,8 @@ embeddings, and a large language model only where those fall short.
   kind is placed by an educated guess, mostly as the summary, and
   right for about four sections in five.
 - **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,
-  and why: under way is reading "remote" only where a
-  job is worked from home, and hybrid as itself, and next is reading
-  bold labels on benefit lines as lines, not headings.
+  and why: next is reading bold labels on benefit lines as
+  lines, not headings.
 - **Retrieval** has had a first test: with job titles as queries, an
   ad without its boilerplate is found as well as the whole ad, for 16%
   fewer tokens, and the summary alone nearly as well, for a quarter of
@@ -96,7 +95,8 @@ embeddings, and a large language model only where those fall short.
   the fact found what was asked for far better than embedding it
   (precision at 10 of 0.66 against 0.31 for a place, 0.59 against 0.39
   for a work pattern, judged), where the fact is read right; remote,
-  often misread, didn't help.
+  then often misread, didn't help. It's now read only where nothing is
+  required on site, and is right in 33 of 40 ads judged, from 2 of 21.
 - **Embeddings** have had a first look: two small local models,
   `BAAI/bge-base-en-v1.5` and `intfloat/e5-small-v2`, compared at
   matching section headings to section types. BGE separated the types
