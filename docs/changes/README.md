@@ -98,6 +98,8 @@ Newest first.
   (roadmap 2026-0060), shipped in v0.9.0
 - [An employer's own account of the role isn't boilerplate](2026-0050-an-employers-own-account-of-the-role.md)
   (roadmap 2026-0050), shipped in v0.9.0
+- [Bold labels on benefit lines aren't headings](2026-0028-bold-labels-on-benefit-lines.md)
+  (roadmap 2026-0028), open
 - [Remote read only where the job is worked from home](2026-0047-remote-read-only-where-its-from-home.md)
   (roadmap 2026-0047), shipped, unreleased
 - [The checks a job requires, read as metadata](2026-0062-the-checks-a-job-requires.md)

@@ -80,6 +80,9 @@ lists, with no heading of their own; tests cover the shapes with
 made-up text; a run against the one before shows nothing else moved;
 and PIPELINE.md says how headings reads them.
 
+What it is and how many, measured afresh, and its questions are in its
+[record](docs/changes/2026-0028-bold-labels-on-benefit-lines.md).
+
 ### 2026-0061. The service grown into a proof of concept
 
 **Serves:** deployment
