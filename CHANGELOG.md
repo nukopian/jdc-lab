@@ -12,6 +12,11 @@ has the steps).
 
 ## Unreleased
 
+- A permanent job that's only offered, "the option to make this role
+  permanent may become available", is no longer read from boilerplate
+  as the job's work pattern. The details of 130 ads said "permanent" for
+  it, 122 of them from one agency's sentence, which roadmap
+  2026-0052's check, by distinct sentence, couldn't show the weight of.
 - Docs: the rules hold, unchanged, on a fourth sample of 1,597 ads:
   81% of heading uses are of a known kind, as on the other three. Some
   of its ads' IDs are strings of letters, which needed no change.

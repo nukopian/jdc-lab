@@ -2,6 +2,7 @@ package chunk
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/nukopian/jdc-lab/internal/facts"
@@ -29,6 +30,11 @@ var notice = regexp.MustCompile(`(?i)\bemployment (agency|business)|\brecruitmen
 // pay: a reward for referring someone, or its turnover.
 var notPay = regexp.MustCompile(`(?i)\brefer|\brecommend|\bturnover|\brevenue`)
 
+// offered matches a permanent job that's only offered, later or perhaps
+// ("the option to make this role permanent may become available"), which
+// isn't the job's pattern.
+var offered = regexp.MustCompile(`(?i)\b(become|becoming|go|going) permanent\b|\bmak(e|ing) (this|the) (role|position|job|post) permanent\b|\b(option|possibility|potential|chance) (of|for|to)\b.{0,40}\bpermanent\b|\blead(ing)? (in)?to\b.{0,40}\bpermanent\b`)
+
 // contracts are the work patterns that are kinds of contract: a sentence
 // naming two or more is an agency's account of its range ("temporary,
 // contract and permanent roles"), not one job's terms.
@@ -39,9 +45,14 @@ var contracts = map[string]bool{"permanent": true, "temporary": true, "contract"
 // found them: a schedule always; pay, unless the sentence speaks of
 // referring or recommending someone, or of turnover or revenue; a work
 // pattern, unless the sentence is an agency's notice or names two kinds
-// of contract or more; hours and places never, which there are mostly
+// of contract or more, and not permanent where that's only offered (see
+// offered); hours and places never, which there are mostly
 // "24 hours a day", "within 48 hours" or a registered address.
 func ofThisJob(sentence string, fs []facts.Fact) []facts.Fact {
+	isOffer := offered.MatchString(sentence)
+	fs = slices.DeleteFunc(slices.Clone(fs), func(f facts.Fact) bool {
+		return isOffer && f.Kind == "pattern" && strings.EqualFold(f.Values["value"], "permanent")
+	})
 	kinds := map[string]bool{}
 	for _, f := range fs {
 		if f.Kind == "pattern" && contracts[strings.ToLower(f.Values["value"])] {

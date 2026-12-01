@@ -729,3 +729,32 @@ func TestFactsOfThisJobInBoilerplate(t *testing.T) {
 		t.Errorf("details' facts:\n got %q\nwant %q", got, want)
 	}
 }
+
+// A permanent job that's only offered, later or perhaps, isn't the job's
+// work pattern, and doesn't make a sentence that names it an agency's
+// range, so the pattern beside it is still read.
+func TestPermanentOnlyOffered(t *testing.T) {
+	for s, want := range map[string][]string{
+		"In some cases, the option to make this role permanent may become available.":       nil,
+		"There may be an opportunity for the position to become permanent in time.":         nil,
+		"Long-term work, with the opportunity to go permanent after 16 weeks.":              nil,
+		"Potential for a permanent position for the right candidate.":                       nil,
+		"The work can lead to longer-term and permanent positions.":                         nil,
+		"This is a temporary role with the possibility of becoming permanent.":              {"temporary"},
+		"This is a permanent position, based in our head office in the centre of town.":     {"permanent"},
+		"Enjoy a permanent role with the potential to earn more through overtime.":          {"permanent"},
+		"A fantastic opportunity to join our team on a permanent basis.":                    {"permanent"},
+		"We place staff in temporary, contract and permanent roles across the region.":      nil,
+		"We recruit for temporary and permanent jobs, with the potential to become a lead.": nil,
+	} {
+		var got []string
+		for _, f := range ofThisJob(s, facts.Find(s)) {
+			if f.Kind == "pattern" {
+				got = append(got, f.Values["value"])
+			}
+		}
+		if !slices.Equal(got, want) {
+			t.Errorf("%q: patterns %q, want %q", s, got, want)
+		}
+	}
+}

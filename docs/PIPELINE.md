@@ -849,7 +849,8 @@ speaks of referring or recommending someone, or of turnover or
 revenue; a work pattern, unless the sentence is an agency's notice
 ("acts as an employment agency for permanent recruitment …") or names
 two kinds of contract or more ("temporary, contract and permanent
-roles"); hours and places never, which there are mostly "24 hours a
+roles"), and never permanent where that's only offered ("the option to
+make this role permanent may become available"); hours and places never, which there are mostly "24 hours a
 day", "within 48 hours" or a registered address. The rule comes from
 roadmap 2026-0033's judged sample, where "this role" or "this position"
 found 6 of 45 such facts
@@ -859,7 +860,11 @@ schedules and 672 pay; 687 ads gain a kind of fact they had none of.
 Of 40 sentences that gain one, drawn at random and judged, 33 state a
 fact of the job; the rest are mostly an agency describing itself
 ("a temporary staffing agency") or a pattern's word used otherwise
-("full-time students").
+("full-time students"). Judged by sentence, the sample hid how often
+one of the wrong ones is repeated: the option to become permanent is
+one agency's sentence in 506 ads, and `offered`, added on 2026-12-01,
+takes a wrong "permanent" from 130 ads whose other text doesn't state
+it, leaving none of them without a work pattern.
 
 **Reading facts cheaply.** Reading facts was most of what chunking
 cost, as every grammar ran over nearly every line of an ad, and the

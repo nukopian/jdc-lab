@@ -162,7 +162,12 @@ they're likely the job's: not a work pattern in an agency's notice or
 its range of contracts, nor pay that's a referral reward or turnover.
 The same cues fire on facts read outside boilerplate too, on 1,367 of
 15,682 work patterns (8.7%) and 164 of 8,279 pay facts in the latest
-run: whether to apply them to every fact read, judged on a sample.
+run: whether to apply them to every fact read, judged on a sample, and
+by how many ads each sentence is in, not by sentence alone, as one
+sentence can be in hundreds. An agency's range is missed, too, where it
+names one kind of contract ("daily supply, long term and permanent
+opportunities across all age groups", in about 240 ads), and a permanent
+job only offered is turned down in boilerplate alone.
 
 ### 2026-0040. Sections the rules can't place, classified by their text
 
