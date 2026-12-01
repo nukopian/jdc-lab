@@ -395,7 +395,8 @@ func TestDivideBoldLabels(t *testing.T) {
 			[]string{`unmapped "What Drives Us":`, `unmapped "Care": text(- We look after people.)`, `unmapped "Pride:": text(We do it well.)`}},
 		"no mark": {
 			`<p><b>What Drives Us</b></p><p><b>Acme Staffing</b> is hiring now.</p><p><b>Beta Recruitment</b> is hiring too.</p>`,
-			[]string{`unmapped "What Drives Us":`, `unmapped "Acme Staffing": text(is hiring now.)`, `unmapped "Beta Recruitment": text(is hiring too.)`}},
+			// Not a list, but since roadmap 2026-0067 each is a sentence.
+			[]string{`unmapped "What Drives Us": text(Acme Staffing is hiring now.) text(Beta Recruitment is hiring too.)`}},
 		"a lone label": {
 			`<p><b>What Drives Us</b></p><p><b>Care</b> - We look after people.</p><p>That's all.</p>`,
 			[]string{`unmapped "What Drives Us":`, `unmapped "Care": text(- We look after people.) text(That's all.)`}},
@@ -405,6 +406,50 @@ func TestDivideBoldLabels(t *testing.T) {
 		"after a field": {
 			`<p>Location: Leeds</p><p><b>Care</b> - We look after people.</p><p><b>Pride</b> - We do it well.</p>`,
 			[]string{`summary "": field(Location: Leeds)`, `unmapped "Care": text(- We look after people.)`, `unmapped "Pride": text(- We do it well.)`}},
+	} {
+		if got := show(tt.html); !slices.Equal(got, tt.want) {
+			t.Errorf("%s:\n got: %q\nwant: %q", what, got, tt.want)
+		}
+	}
+}
+
+// A line whose bold opening, of no known kind, runs on into its sentence,
+// in lower case or after a comma or semicolon, is one line of text where
+// it is, not a heading over the rest (roadmap 2026-0067).
+func TestDivideBoldOpenings(t *testing.T) {
+	show := func(html string) []string {
+		var got []string
+		for _, s := range Divide(headings.Read(blocks.Split(html), "Manager")) {
+			line := fmt.Sprintf("%s %q:", s.Kind, s.Heading)
+			for _, p := range s.Parts {
+				line += fmt.Sprintf(" %s(%s)", p.Role, p.Text)
+			}
+			got = append(got, line)
+		}
+		return got
+	}
+	for what, tt := range map[string]struct {
+		html string
+		want []string
+	}{
+		"an ad's first line": {
+			`<p><b>Acme Staffing</b> are working with a growing firm in Leeds.</p><p><b>The Role</b></p><p>Driving vans.</p>`,
+			[]string{`summary "": text(Acme Staffing are working with a growing firm in Leeds.)`, `role "The Role": text(Driving vans.)`}},
+		"after a comma": {
+			`<p><b>About Us</b></p><p>We build homes.</p><p><b>Acme Staffing</b>, a trusted agency, is hiring.</p>`,
+			[]string{`company "About Us": text(We build homes.) text(Acme Staffing, a trusted agency, is hiring.)`}},
+		"amid a section": {
+			`<p><b>The Role</b></p><p>Driving vans.</p><p><b>Previous warehouse work</b> is welcome but not needed.</p>`,
+			[]string{`role "The Role": text(Driving vans.) text(Previous warehouse work is welcome but not needed.)`}},
+		"going on with a capital": {
+			`<p><b>The Role</b></p><p>Driving vans.</p><p><b>Ready to start?</b> Send us your CV today.</p>`,
+			[]string{`role "The Role": text(Driving vans.)`, `unmapped "Ready to start?": text(Send us your CV today.)`}},
+		"a bracket after it": {
+			`<p><b>Full Stack Developer</b> (Python &amp; React)</p><p>We build apps.</p>`,
+			[]string{`unmapped "Full Stack Developer": text((Python & React)) text(We build apps.)`}},
+		"a known kind": {
+			`<p><b>The Role</b></p><p>Driving vans.</p><p><b>Apply now</b> with your CV.</p>`,
+			[]string{`role "The Role": text(Driving vans.)`, `apply "Apply now": text(with your CV.)`}},
 	} {
 		if got := show(tt.html); !slices.Equal(got, tt.want) {
 			t.Errorf("%s:\n got: %q\nwant: %q", what, got, tt.want)

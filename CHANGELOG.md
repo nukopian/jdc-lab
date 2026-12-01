@@ -12,6 +12,14 @@ has the steps).
 
 ## Unreleased
 
+- A line whose bold opening runs on into its sentence, "**Build
+  Recruitment** are working with …", in lower case or after a comma, is
+  one line of text where it is, not a heading of no known kind over the
+  rest, guessed at alone: 733 lines in 694 ads, 338 headings of no known
+  kind fewer, and 398 more ads with every heading known. Of 40 judged,
+  40 are right. 49 such lines join a details section and leave the
+  embeddings, which idea 2026-0070 is for (roadmap 2026-0067;
+  [record](docs/changes/2026-0067-a-sentence-whose-opening-words-are-bold.md)).
 - "NEED TO HAVE" starts the requirements, and "NEED TO DO" the
   responsibilities: they were headings of no known kind, in 21 and 18
   ads, so their lines were guessed at one by one. 7 headings are newly

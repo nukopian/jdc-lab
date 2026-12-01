@@ -392,6 +392,17 @@ was an unmapped heading, and everything under it, sometimes the whole
 ad, was unmapped too. A label after the title, ending in a colon
 ("You:") or over a list, is a heading still.
 
+**Sentences with bold openings.** A line whose bold opening, of no
+known kind, runs on into its sentence, in lower case or after a comma or
+semicolon ("**Build Recruitment** are working with …"), is one line of
+text where it is, not a heading over the rest (`sentences`); an opening
+going on with a capital ("**Ready to join us?** Apply online") or a
+bracket, or of a known kind ("**Apply now** with your CV"), is a heading
+still. Over the samples, 733 lines in 694 ads; of 40 judged, 40 are
+right ([record](changes/2026-0067-a-sentence-whose-opening-words-are-bold.md)).
+One that joins a details section isn't embedded, as a details section's
+prose isn't: [2026-0070](../ROADMAP.md#2026-0070-prose-under-a-details-heading-embedded).
+
 **Lines with bold labels.** A run of two or more lines that each open
 with a short bold label, split off as a heading (`lead` in the parts),
 with the same mark after each label, a colon, a dash or a bar, and most
@@ -403,10 +414,8 @@ known kind amid such a run is one of its lines. Over the samples, 80 runs,
 346 lines in 70 ads; of 37 judged, 35 are right, the 2 wrong after a
 sentence ending in a colon, which is text, so the list joins the section
 before it ([record](changes/2026-0028-bold-labels-on-benefit-lines.md)).
-A bold opening with no mark after it, or a lone label, is a heading
-still: ideas
-[2026-0067](../ROADMAP.md#2026-0067-a-sentence-whose-opening-words-are-bold-isnt-under-a-heading)
-and [2026-0068](../ROADMAP.md#2026-0068-bold-labels-of-terms-read-as-fields).
+A lone label is a heading still: idea
+[2026-0068](../ROADMAP.md#2026-0068-bold-labels-of-terms-read-as-fields).
 
 A heading only italic set apart (see [Headings](#4-headings-what-each-block-is)),
 of no known kind and over no list, is text too, and not counted as a

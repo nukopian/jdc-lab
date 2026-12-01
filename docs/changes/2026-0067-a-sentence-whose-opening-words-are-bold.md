@@ -1,6 +1,6 @@
 # 2026-0067. A sentence whose opening words are bold isn't under a heading
 
-**Status:** in progress
+**Status:** shipped, unreleased
 
 **Decisions:** D1 settled: no known kind, going on in lower case or after
 a comma or semicolon. D2 settled: known kinds left. D3 settled: whole,
@@ -9,6 +9,8 @@ as text, where it is. D4 settled: judged off the tuning half.
 **Origin:** roadmap 2026-0067
 
 **Started:** 2026-12-01, in 1935347e81d68b41671de4ee02f1343168988e89
+
+**Finished:** 2026-12-01
 
 ## Measured before the decisions
 
@@ -88,4 +90,41 @@ shows what moved.
 
 ## What happened
 
-Nothing yet.
+- **Outcome:** met. `sections.Joined` joins a heading split off a line's
+  bold opening, of no known kind, back to the rest of its line where that
+  goes on in lower case or after a comma or semicolon (`sentences`), as
+  one line of text where it is. `TestDivideBoldOpenings` holds each shape
+  in made-up text; written first, the three that change failed. One case
+  of roadmap 2026-0028's test, two agency sentences with no mark after
+  their names, now reads them as sentences, as this item means to.
+- **D4, passed:** half the ads, by a hash of their IDs, were held back;
+  the rule wasn't changed after it was written. Of 40 lines read whole,
+  drawn by ad (seed 6701), 40 are rightly a sentence (34 needed); of 20
+  openings left as headings (seed 6702), 17 rightly (15 needed). Judged by
+  a judge that hadn't seen the rules. **The 3 missed:** "Please visit"
+  and "To find out more take a look at our website" before a link, and an
+  agency's name before "is acting as …", each going on with a capital or
+  a bracket.
+- **What the check didn't cover:** where a line lands, as D4 asked only
+  whether it's a sentence. Of the 733 lines joined over every ad, by
+  where their text sits in the chunks before and after: 406 embedded
+  both times, 187 left out both times, 56 (751 words) left out before and
+  embedded now, 30 (447 words) embedded before and left out now, mostly
+  as boilerplate, an agency's opening; and 49 (1,293 words) embedded
+  before, guessed as summary, and metadata now, as they join a details
+  section ("Rate/Salary:", "Key Details", or a strapline read as one), and
+  a details section's prose isn't embedded. That's older than this item,
+  which only exposes these lines to it: idea 2026-0070, as Iain chose
+  over keeping such openings as headings.
+- **Measurements:** runs `claude/before-0067` and `claude/after-0067`:
+  blocks unchanged; heading uses 95,476 to 94,657; ads with every heading
+  known 16,729 to 17,127; 338 headings of no known kind are gone; ads
+  over half boilerplate 2,047 to 2,043. Chunked, each with its own run's
+  boilerplate index, 815 ads change: tokens under headings of no known
+  kind 48,415 to 30,349, and embedded 307,766 to 305,012, as text guessed
+  as summary joins benefits, details and apply.
+- **Found on the way:** "NEED TO HAVE" and "NEED TO DO", seen by Iain in
+  one ad, were headings of no known kind in 21 and 18 ads, and are now
+  the requirements and the responsibilities (fixed apart, before this
+  started).
+- **What's left:** the 3 missed, and idea 2026-0070.

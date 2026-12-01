@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0069.
+commits is 2026-0007. Last id: 2026-0070.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -55,16 +55,7 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-### 2026-0067. A sentence whose opening words are bold isn't under a heading
-
-**Serves:** structure
-
-**Size:** S (2)
-
-A line whose bold opening, of no known kind, runs on into its sentence
-("**Build Recruitment** are working with …") read as one line of text,
-not a heading over the rest: 733 in 694 ads. The plan is in its
-[record](docs/changes/2026-0067-a-sentence-whose-opening-words-are-bold.md).
+Nothing at the moment.
 
 ## Next
 
@@ -425,3 +416,15 @@ uncapped OTE", "estimated earnings" and "basic annual earning potential"
 missed; and a range with its thousands on its top figure alone
 ("£42-48,000", read as from £42), in 88 ads. Checked on ads not yet
 judged, of which few with an on-target figure are left in the held half.
+
+### 2026-0070. Prose under a details heading embedded
+
+**Added:** 2026-12-01. **Size:** S (2)
+
+A details section's lines are metadata, so a sentence under a details
+heading ("Key Details", "Rate/Salary:", or a strapline of terms read as
+one) is left out of the embeddings, though it's often about the job
+("Typically this person will be responsible for …"). Roadmap 2026-0067
+moved 49 such lines, 1,293 words, there from the summary. Read a
+sentence in a details section as text of the role or summary, or guess
+its kind, judged on a sample.

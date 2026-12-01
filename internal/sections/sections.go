@@ -13,6 +13,8 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/nukopian/grammar"
 	"github.com/nukopian/jdc-lab/internal/headings"
@@ -255,7 +257,35 @@ func Joined(parts []headings.Part) []headings.Part {
 		}
 		out = append(out, p)
 	}
-	return labelled(out)
+	return labelled(sentences(out))
+}
+
+// sentences returns parts with each line whose bold opening, of no known
+// kind, runs on into its sentence, in lower case or after a comma or
+// semicolon ("**Acme Staffing** are working with …"), made one line of
+// text again, not a heading over the rest (roadmap 2026-0067). An opening
+// of a known kind ("**Apply now** with your CV") starts its section still.
+func sentences(parts []headings.Part) []headings.Part {
+	var out []headings.Part
+	for i := 0; i < len(parts); i++ {
+		p := parts[i]
+		if _, known := Of(p.Key); p.Role == headings.Heading && p.Lead && !known && i+1 < len(parts) {
+			if rest := parts[i+1]; rest.Role == headings.Text && !rest.Item && runsOn(rest.Text) {
+				out = append(out, headings.Part{Role: headings.Text, Text: joinLabel(p.Text, rest.Text), Added: p.Added})
+				i++
+				continue
+			}
+		}
+		out = append(out, p)
+	}
+	return out
+}
+
+// runsOn reports whether the rest of a line after its bold opening goes on
+// with the sentence: in lower case, or after a comma or semicolon.
+func runsOn(rest string) bool {
+	r, _ := utf8.DecodeRuneInString(rest)
+	return unicode.IsLower(r) || r == ',' || r == ';'
 }
 
 // labelled returns parts with each run of lines that open with a bold
