@@ -12,6 +12,13 @@ has the steps).
 
 ## Unreleased
 
+- Wash-up: a details chunk said it was read by the five facts grammars
+  alone, though the checks a job requires, remote and hybrid, and
+  on-target pay with no £ sign are read apart, from all of an ad's text;
+  its `placed_by` names them now, in 24,979 of 29,240 ads. And
+  `facts.Find` no longer panics on a line that isn't valid UTF-8, found
+  by fuzzing: no ad's text can be, as decoding makes it valid, but a
+  caller of the package could pass one.
 - A run of lines that each open with a bold label, "**Early:**
   06:00 - 14:00", "**Care** - We look after people", after a heading or a
   line ending in a colon, is read as the lines of a list under it, not

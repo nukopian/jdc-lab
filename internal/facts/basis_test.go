@@ -167,3 +167,17 @@ func TestBareOnTarget(t *testing.T) {
 		}
 	}
 }
+
+// Found in the wash-up, by fuzzing: a line that isn't valid UTF-8 made
+// payBasis slice past its end. Cleaned text is always valid, but Find
+// mustn't panic on any line.
+func TestPayBasisInvalidUTF8(t *testing.T) {
+	for _, line := range []string{
+		"£35,000 basic, OTE \u0099\x89\xf8\xa2ؒ\xa3$000000",
+		"\xff\xfe OTE £40,000",
+		"£30k basic \xc3 OTE £40k",
+	} {
+		Find(line)
+		BareOnTarget(line)
+	}
+}

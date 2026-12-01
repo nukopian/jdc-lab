@@ -2,6 +2,7 @@ package chunk
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/nukopian/jdc-lab/internal/headings"
@@ -40,4 +41,23 @@ func TestChecksInDetails(t *testing.T) {
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("got %v, want %v", got, want)
 	}
+}
+
+// Found in the wash-up: the details said they were read by the five
+// facts grammars alone, though checks, remote and hybrid, and on-target
+// pay with no currency sign are read apart, from all of the ad's text.
+func TestDetailsSayWhatReadThem(t *testing.T) {
+	ss := []sections.Section{{Kind: sections.Requirements, Heading: "About you", Parts: []headings.Part{text("An enhanced DBS check is required.")}}}
+	for _, c := range Of(ss, func(string) bool { return false }) {
+		if c.Kind != sections.Details {
+			continue
+		}
+		for _, w := range []string{"checks", "remote", "on-target"} {
+			if !strings.Contains(c.PlacedBy, w) {
+				t.Errorf("placed by %q: no %q", c.PlacedBy, w)
+			}
+		}
+		return
+	}
+	t.Error("no details chunk")
 }

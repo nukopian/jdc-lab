@@ -81,8 +81,9 @@ type Chunk struct {
 	// as "- " entries.
 	Text   string  `json:"text" yaml:"text"`
 	Fields []Field `json:"fields,omitempty" yaml:"fields,omitempty"`
-	// Facts are the facts read in a details chunk's lines (see
-	// internal/facts): pay, hours, work pattern, schedule, location.
+	// Facts are the facts a details chunk lists (see internal/facts): pay,
+	// with its basis, hours, work pattern, remote or hybrid, schedule,
+	// location, and the checks the job requires.
 	Facts []facts.Fact `json:"facts,omitempty" yaml:"facts,omitempty"`
 	// Unmapped is how many of the boilerplate chunk's tokens are text of
 	// unmapped sections: what's left to map.
@@ -280,7 +281,7 @@ func Of(ss []sections.Section, boilerplate func(string) bool) []Chunk {
 		found.Kind, found.Use = sections.Details, Metadata
 		found.Text = strings.TrimPrefix(found.Text, "\n")
 		found.Tokens = Tokens(found.Text)
-		found.PlacedBy = "lines of facts, read by the facts grammars (pay, hours, work pattern, schedule, location), and the fields and facts of the chunks above, which keep them"
+		found.PlacedBy = "lines of facts, read by the facts grammars (pay, hours, work pattern, schedule, location), and the fields and facts of the chunks above, which keep them; and, read from all the ad's sentences, remote or hybrid, the checks the job requires, and on-target pay with no currency sign"
 		cs = append(cs, found)
 	}
 	// What says what the job is comes first, in that order; the rest

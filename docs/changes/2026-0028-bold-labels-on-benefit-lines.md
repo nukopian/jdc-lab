@@ -154,5 +154,11 @@ moved; and PIPELINE.md says how.
   ads have 1,747 fewer tokens under headings of no known kind (5,083 to
   3,336) and 611 more embedded, as lists placed by their heading join its
   chunk.
+- **Found in the wash-up:** the chunks above were measured against the
+  boilerplate index of the run before. With the latest run rebuilt by
+  this change, 8 more ads change: lines that are now a list's items
+  repeat across one employer's ads, and are found as boilerplate, as an
+  agency's "Your Impact as …" list is in 4 ads. `pipeline compare` showed
+  boilerplate unchanged, at its precision.
 - **What's left:** a list after a sentence ending in a colon; lists of
   mostly known labels; ideas 2026-0067 and 2026-0068.

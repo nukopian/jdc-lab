@@ -83,10 +83,9 @@ func payBasis(line string, fs []Fact) {
 	}
 	// Where each fact is, in bytes, and what's before and after it, up to
 	// the facts either side.
-	runes := []rune(line)
 	from, to := make([]int, len(fs)), make([]int, len(fs))
 	for i, f := range fs {
-		from[i] = len(string(runes[:f.From]))
+		from[i] = byteAt(line, f.From)
 		to[i] = min(from[i]+len(f.Text), len(line))
 		// Find trims the space around a match.
 		if at := strings.Index(line[from[i]:], f.Text); at >= 0 {
@@ -281,4 +280,15 @@ func plain(s string) string {
 		n += "000"
 	}
 	return n
+}
+
+// byteAt returns where the nth character of s starts, in bytes, counting
+// a byte that isn't valid UTF-8 as a character, as []rune does; or len(s).
+func byteAt(s string, n int) int {
+	at := 0
+	for ; n > 0 && at < len(s); n-- {
+		_, w := utf8.DecodeRuneInString(s[at:])
+		at += w
+	}
+	return at
 }

@@ -1,7 +1,10 @@
 // Package facts reads the facts ads state in lines of their own, with the
-// lab's grammar package: pay, hours, work pattern, schedule and location,
-// each with its values. "50,000pa + excellent bonus" is pay of 50,000 a
-// year, "Mon-Fri 07:00-15:30" a schedule, "NE8 1AQ" a location.
+// lab's grammar package: pay, with its basis, hours, work pattern,
+// schedule and location, each with its values. Remote and hybrid
+// (Arrangements), the checks a job requires (Checks) and on-target pay with
+// no currency sign (BareOnTarget) are read apart, of a sentence.
+// "50,000pa + excellent bonus" is pay of 50,000 a year, "Mon-Fri
+// 07:00-15:30" a schedule, "NE8 1AQ" a location.
 //
 // Each fact has a grammar of its own, in internal/grammars, written in
 // Raku's grammar syntax, which reads much as the text it matches; Find

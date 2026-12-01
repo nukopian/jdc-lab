@@ -48,9 +48,9 @@ embeddings, and a large language model only where those fall short.
   fields, by bold, italic and heading tags, and those run into walls
   too, divides it into sections (summary, role, responsibilities,
   requirements, benefits and the rest), and finds the boilerplate that ads repeat whatever the job. Grammars read
-  the facts ads state, pay, hours, work pattern, schedule and postcode,
-  and the checks a job requires, such as DBS or the right to work,
-  as values. Its chunks are what an embedding job would ask for: the
+  the facts ads state, pay, base or on target, hours, work pattern,
+  remote or hybrid, schedule and postcode, and the checks a job
+  requires, such as DBS or the right to work, as values. Its chunks are what an embedding job would ask for: the
   ad's title on its own, one chunk for each kind of section, the
   requirements with their essential and desirable as sub-lists, and the
   details listing every field and fact the ad states, wherever it
