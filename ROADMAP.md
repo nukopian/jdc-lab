@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0066.
+commits is 2026-0007. Last id: 2026-0068.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -55,29 +55,18 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-Nothing at the moment.
-
-## Next
-
 ### 2026-0066. Base pay told from on-target earnings
 
 **Serves:** metadata
 
 **Size:** M (3)
 
-**What:** say of a pay fact whether it's the base or what can be earned
-on target, "£35,000 basic" or "OTE £60,000", and stop reading a lone
-on-target figure as the least a job pays.
-
-**Why:** pay is what search would filter on, and the details treat every
-figure alike: about 1,035 of 27,094 ads give an on-target figure, in 602
-of them read as a minimum, so a job paying £35,000 would be found for
-£60,000.
-
-**Done when** its pay facts say which they are, with tests in made-up
-text; its checks, in its record, pass; no chunk's text changes; and
-PIPELINE.md's Facts says how. Its questions are in its
+A pay fact that says whether it's the base or what can be earned on
+target, and no lone on-target figure read as the least a job pays, as it
+is in 602 of 27,094 ads. The plan is in its
 [record](docs/changes/2026-0066-base-pay-told-from-on-target-earnings.md).
+
+## Next
 
 ### 2026-0028. Bold labels on benefit lines aren't headings
 
@@ -430,3 +419,23 @@ quotes, dashes and spaces that cleaning has folded already, but in
 titles and locations, which aren't cleaned: cleaning those first would
 let the fold go. Tidiness, not speed: dropping it saves no measurable
 time, and without that cleaning changes 6 ads.
+
+### 2026-0067. A sentence whose opening words are bold isn't under a heading
+
+**Added:** 2026-12-01. **Size:** S (2)
+
+A bold opening with no mark after it ("**Our client** is recruiting …")
+is read as a heading of no known kind 906 times in 837 of 27,094 ads, the
+rest of the sentence its text; 697 go on in lower case. Read the sentence
+whole, as text. Those of a known kind, 681 ("**Apply now** by …"), may be
+right to keep. Found by 2026-0028.
+
+### 2026-0068. Bold labels of terms read as fields
+
+**Added:** 2026-12-01. **Size:** S (2)
+
+A lone line with a bold label that's a term of the job ("**IR35
+Status:** Inside", "**Start time:** …", "**Grade:** …") is a heading of
+no known kind over one line, as its label isn't a known field's: some of
+1,195 lone labels with a colon, and of the terms in 2026-0028's runs.
+"Please note:", 185 of them, isn't one. Found by 2026-0028.
