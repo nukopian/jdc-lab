@@ -55,7 +55,16 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-Nothing at the moment.
+### 2026-0067. A sentence whose opening words are bold isn't under a heading
+
+**Serves:** structure
+
+**Size:** S (2)
+
+A line whose bold opening, of no known kind, runs on into its sentence
+("**Build Recruitment** are working with …") read as one line of text,
+not a heading over the rest: 733 in 694 ads. The plan is in its
+[record](docs/changes/2026-0067-a-sentence-whose-opening-words-are-bold.md).
 
 ## Next
 
@@ -79,28 +88,6 @@ than a port at the end.
 API's contract and how it's versioned, which elements it returns, how
 boilerplate is judged for an ad never seen, and how it would run beside
 other services.
-
-### 2026-0067. A sentence whose opening words are bold isn't under a heading
-
-**Serves:** structure
-
-**Size:** S (2)
-
-**What:** read a line whose bold opening runs on into its sentence with
-no mark between ("**Our client** is recruiting …"), as one line of text,
-not a heading over the rest.
-
-**Why:** such openings are headings of no known kind 906 times in 837 of
-27,094 ads, each starting a section of one line that's guessed at alone;
-697 go on in lower case. Those of a known kind, 681 ("**Apply now** by
-…"), may be right to keep. Found by 2026-0028.
-
-**Done when** such lines are text in the section they're in, with tests
-in made-up text; a sample of those changed, judged, passes; and a run
-against the one before shows what moved.
-
-Its questions are in its
-[record](docs/changes/2026-0067-a-sentence-whose-opening-words-are-bold.md).
 
 ### 2026-0048. Pay and hours as filters in the retrieval test
 

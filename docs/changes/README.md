@@ -99,7 +99,7 @@ Newest first.
 - [An employer's own account of the role isn't boilerplate](2026-0050-an-employers-own-account-of-the-role.md)
   (roadmap 2026-0050), shipped in v0.9.0
 - [A sentence whose opening words are bold isn't under a heading](2026-0067-a-sentence-whose-opening-words-are-bold.md)
-  (roadmap 2026-0067), open
+  (roadmap 2026-0067), in progress
 - [Base pay told from on-target earnings](2026-0066-base-pay-told-from-on-target-earnings.md)
   (roadmap 2026-0066), shipped in v0.9.1
 - [Bold labels on benefit lines aren't headings](2026-0028-bold-labels-on-benefit-lines.md)
