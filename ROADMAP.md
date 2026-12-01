@@ -80,6 +80,44 @@ API's contract and how it's versioned, which elements it returns, how
 boilerplate is judged for an ad never seen, and how it would run beside
 other services.
 
+### 2026-0067. A sentence whose opening words are bold isn't under a heading
+
+**Serves:** structure
+
+**Size:** S (2)
+
+**What:** read a line whose bold opening runs on into its sentence with
+no mark between ("**Our client** is recruiting …"), as one line of text,
+not a heading over the rest.
+
+**Why:** such openings are headings of no known kind 906 times in 837 of
+27,094 ads, each starting a section of one line that's guessed at alone;
+697 go on in lower case. Those of a known kind, 681 ("**Apply now** by
+…"), may be right to keep. Found by 2026-0028.
+
+**Done when** such lines are text in the section they're in, with tests
+in made-up text; a sample of those changed, judged, passes; and a run
+against the one before shows what moved.
+
+### 2026-0048. Pay and hours as filters in the retrieval test
+
+**Serves:** search
+
+**Size:** M (3)
+
+**What:** test pay and hours as filters, as roadmap 2026-0034 tested
+place and work pattern: queries with a range ("Warehouse Operative over
+£30,000", "under 20 hours a week"), and pay compared across periods
+("£12 an hour" against "£25,000 a year").
+
+**Why:** place and work pattern paid as filters where the fact is read
+right, and pay now says whether it's the base or on target (2026-0066),
+so a filter on it can be fair.
+
+**Done when** each query is ranked embedded and filtered, judged as
+2026-0034's work patterns were, or by the fact's own text where it's
+plain, and the record says where filtering pays.
+
 ## Later
 
 ### 2026-0063. An agency's range and a referral reward kept out of every fact
@@ -344,17 +382,6 @@ every ad. Divide each ad once, for every stage, either by a stage whose
 output the others read, which the stages don't yet do, or by one
 program for the stages that share the most. Found by roadmap 2026-0045.
 
-### 2026-0048. Pay and hours as filters in the retrieval test
-
-**Added:** 2026-11-03. **Size:** M (3)
-
-Roadmap 2026-0034 tested place and work pattern as filters, and both
-paid where the fact is read right. Pay and hours want queries with a
-range ("Warehouse Operative over £30,000", "under 20 hours a week"), and
-pay a period to compare across ("£12 an hour" against "£25,000 a
-year"). Judged as roadmap 2026-0034's work patterns were, or by the
-fact's own text where it's plain.
-
 ### 2026-0049. Retrieval with boilerplate left out, on judged queries
 
 **Added:** 2026-11-03. **Size:** M (3). **Split from:** 2026-0033.
@@ -386,16 +413,6 @@ quotes, dashes and spaces that cleaning has folded already, but in
 titles and locations, which aren't cleaned: cleaning those first would
 let the fold go. Tidiness, not speed: dropping it saves no measurable
 time, and without that cleaning changes 6 ads.
-
-### 2026-0067. A sentence whose opening words are bold isn't under a heading
-
-**Added:** 2026-12-01. **Size:** S (2)
-
-A bold opening with no mark after it ("**Our client** is recruiting …")
-is read as a heading of no known kind 906 times in 837 of 27,094 ads, the
-rest of the sentence its text; 697 go on in lower case. Read the sentence
-whole, as text. Those of a known kind, 681 ("**Apply now** by …"), may be
-right to keep. Found by 2026-0028.
 
 ### 2026-0068. Bold labels of terms read as fields
 
