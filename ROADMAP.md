@@ -55,7 +55,16 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-Nothing at the moment.
+### 2026-0070. Prose under a details heading embedded
+
+**Serves:** structure
+
+**Size:** M (3)
+
+The sentences of a details section, left out of the embeddings as its
+metadata, embedded where their wording places them, or with the summary,
+unless they're boilerplate: 7,077 lines in 3,076 ads. The plan is in its
+[record](docs/changes/2026-0070-prose-under-a-details-heading.md).
 
 ## Next
 
@@ -416,19 +425,3 @@ uncapped OTE", "estimated earnings" and "basic annual earning potential"
 missed; and a range with its thousands on its top figure alone
 ("£42-48,000", read as from £42), in 88 ads. Checked on ads not yet
 judged, of which few with an on-target figure are left in the held half.
-
-### 2026-0070. Prose under a details heading embedded
-
-**Added:** 2026-12-01. **Size:** M (3)
-
-A details section's lines are metadata, so a sentence under a details
-heading ("Key Details", "Rate/Salary:", or a strapline of terms read as
-one) is left out of the embeddings, though it's often about the job
-("Typically this person will be responsible for …"). Roadmap 2026-0067
-moved 49 such lines, 1,293 words, there from the summary. Read a
-sentence in a details section as text of the role or summary, or guess
-its kind, judged on a sample.
-
-Measured since: 7,077 lines of prose in 3,076 ads, 172,138 words, in
-details sections. Its questions are in its
-[record](docs/changes/2026-0070-prose-under-a-details-heading.md).

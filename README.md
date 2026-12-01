@@ -79,7 +79,8 @@ embeddings, and a large language model only where those fall short.
   kind is placed by an educated guess, mostly as the summary, and
   right for about four sections in five.
 - **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,
-  and why: next is growing the chunking service towards a proof of
+  and why: under way is embedding the sentences of a details
+  section, and next is growing the chunking service towards a proof of
   concept another system could call.
 - **Retrieval** has had a first test: with job titles as queries, an
   ad without its boilerplate is found as well as the whole ad, for 16%
