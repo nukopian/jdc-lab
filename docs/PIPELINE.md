@@ -738,7 +738,12 @@ chunk's kind says it, and stays the chunk's heading: about 45,000 lines,
 155,000 tokens, left the embeddings so, in the first round; what placed each is said
 in turn, and each fact is listed once. The summary, role, responsibilities, requirements and
 desirable chunks are embedded; details are metadata, with their fields;
-benefits, apply and legal are left out. The company's text, the
+benefits are left out. Applying and legal text, under its heading or by
+its opening, is boilerplate, whatever it says, as far as search is
+concerned: its lines go to the boilerplate chunk, each with its kind,
+"apply:" or "legal:", and a field among them to the details (from
+2026-12-04, when 7,215 apply chunks and 1,875 legal ones became 4.6
+points of the boilerplate chunk's share of tokens). The company's text, the
 employer's own words, goes with the summary, under its heading, unless
 it only names it ("About Us"): not about the job, but close to it, and as an embedded chunk's lines are
 checked for boilerplate, its standard text, about half of it, is found

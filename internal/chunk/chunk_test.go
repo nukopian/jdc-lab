@@ -27,8 +27,8 @@ func TestOf(t *testing.T) {
 	}
 	boiler := func(s string) bool { return s == "We are an agency." }
 	cs := Of(ss, boiler)
-	if len(cs) != 5 {
-		t.Fatalf("got %d chunks, want 4, the company with the summary, and one of boilerplate", len(cs))
+	if len(cs) != 4 {
+		t.Fatalf("got %d chunks, want 3, the company with the summary, and one of boilerplate, applying in it", len(cs))
 	}
 	tests := []struct {
 		use, placed, text string
@@ -37,7 +37,6 @@ func TestOf(t *testing.T) {
 			"We deliver parcels across the north of England every day.\nAbout Brightway\nWe are a family firm."},
 		{Embed, `the heading "What you'll be doing": "what you'll be doing" in headings.txt`, "Drive the van."},
 		{Metadata, `the heading "Job details": "job details" in headings.txt`, "Job details\nSalary: £30,000"},
-		{LeaveOut, `the line "How to apply": exactly a section's name`, "Apply today."},
 	}
 	for i, tt := range tests {
 		c := cs[i]
@@ -46,9 +45,9 @@ func TestOf(t *testing.T) {
 		}
 	}
 	// Boilerplate leaves an embedded chunk for one of its own, at the end,
-	// each line with the section it came from.
-	b := cs[4]
-	if b.Kind != Boilerplate || b.Use != LeaveOut || b.Text != "responsibilities: We are an agency." {
+	// each line with the section it came from; applying is boilerplate.
+	b := cs[3]
+	if b.Kind != Boilerplate || b.Use != LeaveOut || b.Text != "responsibilities: We are an agency.\napply: Apply today." {
 		t.Errorf("the boilerplate chunk: %+v", b)
 	}
 	if got := cs[2].Fields; len(got) != 1 || got[0].Label != "salary" || got[0].Value != "£30,000" {

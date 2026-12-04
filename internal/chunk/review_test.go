@@ -14,7 +14,7 @@ import (
 // already; a heading that is only a section's name, as the chunk's first
 // line ("Requirements"), though Essential and Desirable, marking its
 // sub-lists, stay; and a line about applying among the benefits, which
-// goes with applying, by its opening.
+// goes with applying, by its opening, and so to the boilerplate.
 func TestFirstRoundWelder(t *testing.T) {
 	apply := "What's next? It's easy! Click \"APPLY\" now!"
 	item := func(s string) headings.Part { return headings.Part{Role: headings.Text, Text: s, Item: true} }
@@ -42,8 +42,7 @@ func TestFirstRoundWelder(t *testing.T) {
 		"responsibilities": "- Carry out MIG welding",
 		"requirements":     "Essential\n- Ability to work as part of a team\nThe successful welder will have\n- A steady hand\nDesirable\n- Previous experience in welding",
 		"benefits":         "- Company pension",
-		"apply":            apply,
-		"boilerplate":      "",
+		"boilerplate":      "apply: " + apply,
 	} {
 		if got[kind] != want {
 			t.Errorf("%s:\n got %q\nwant %q", kind, got[kind], want)
@@ -63,5 +62,35 @@ func TestFirstRoundWelder(t *testing.T) {
 	}
 	if want := []string{"title", "summary", "role", "responsibilities", "requirements", "benefits"}; !slices.Equal(kinds, want) {
 		t.Errorf("normalised kinds %q, want %q", kinds, want)
+	}
+}
+
+// Applying and legal text, by heading or by opening, is boilerplate: in
+// the boilerplate chunk, each line with where it was, not chunks of their
+// own; a field among it stays a field, in the details.
+func TestApplyAndLegalAreBoilerplate(t *testing.T) {
+	ss := []sections.Section{
+		{Kind: sections.Summary, Parts: []headings.Part{text("We deliver parcels."), text("Apply now for further information.")}},
+		{Kind: sections.Benefits, Heading: "Perks", Parts: []headings.Part{text("Free parking"), text("Your data will be handled in line with GDPR.")}},
+		{Kind: sections.Apply, Heading: "How to apply", Parts: []headings.Part{
+			text("Send your CV to the branch."),
+			{Role: headings.Field, Text: "Closing date: 1 March", Key: "closing date", Value: "1 March"},
+		}},
+		{Kind: sections.Legal, Heading: "Equal opportunities", Parts: []headings.Part{text("We welcome every applicant.")}},
+	}
+	cs := Of(ss, func(string) bool { return false })
+	var kinds []string
+	for _, c := range cs {
+		kinds = append(kinds, string(c.Kind))
+	}
+	if want := []string{"summary", "benefits", "details", "boilerplate"}; !slices.Equal(kinds, want) {
+		t.Errorf("kinds %q, want %q", kinds, want)
+	}
+	want := "apply: Apply now for further information.\nlegal: Your data will be handled in line with GDPR.\napply: Send your CV to the branch.\nlegal: We welcome every applicant."
+	if got := kind(cs, Boilerplate).Text; got != want {
+		t.Errorf("boilerplate:\n got %q\nwant %q", got, want)
+	}
+	if f := kind(cs, sections.Details).Fields; len(f) != 1 || f[0].Label != "closing date" {
+		t.Errorf("the details' fields: %+v", f)
 	}
 }

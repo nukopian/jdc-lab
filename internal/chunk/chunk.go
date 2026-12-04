@@ -158,7 +158,7 @@ func standard(s sections.Section) bool {
 func Of(ss []sections.Section, boilerplate func(string) bool) []Chunk {
 	read := factReader{}
 	var cs []Chunk
-	var gathered []string                // the boilerplate of the embedded chunks, and the unmapped text
+	var gathered []string                // the boilerplate of the embedded chunks, applying and legal text, and the unmapped text
 	unmapped := 0                        // the unmapped text's tokens
 	var found Chunk                      // the lines of facts taken from the chunks, and every field and fact
 	worded := map[sections.Kind]*Chunk{} // lines placed by their wording, by kind
@@ -167,6 +167,10 @@ func Of(ss []sections.Section, boilerplate func(string) bool) []Chunk {
 		kind, phrase, ok := wording.Of(p.Text)
 		if !ok {
 			return false
+		}
+		if boilerplateKind(kind) {
+			gathered = append(gathered, string(kind)+": "+p.Text)
+			return true
 		}
 		w := worded[kind]
 		if w == nil {
@@ -227,6 +231,27 @@ func Of(ss []sections.Section, boilerplate func(string) bool) []Chunk {
 				}
 				gathered = append(gathered, fmt.Sprintf("unmapped %q (%s): %s", s.Heading, placed, p.Text))
 				unmapped += Tokens(p.Text)
+			}
+			if len(d.Fields) > 0 {
+				d.Text = strings.Join(lines, "\n")
+				d.Tokens = Tokens(d.Text)
+				cs = append(cs, d)
+			}
+			continue
+		}
+		if boilerplateKind(s.Kind) {
+			// Applying and legal text is boilerplate, each line with its
+			// kind; a field among it is the ad's, in the details.
+			d := Chunk{Kind: sections.Details, Use: Metadata, Heading: s.Heading,
+				PlacedBy: fmt.Sprintf("the fields under the %s heading %q", s.Kind, s.Heading)}
+			var lines []string
+			for _, p := range s.Parts {
+				if p.Role == headings.Field {
+					d.Fields = append(d.Fields, Field{Label: p.Key, Value: p.Value})
+					lines = append(lines, line(p))
+					continue
+				}
+				gathered = append(gathered, string(s.Kind)+": "+p.Text)
 			}
 			if len(d.Fields) > 0 {
 				d.Text = strings.Join(lines, "\n")
@@ -362,7 +387,7 @@ func Of(ss []sections.Section, boilerplate func(string) bool) []Chunk {
 		text := strings.Join(gathered, "\n")
 		cs = append(cs, Chunk{
 			Kind: Boilerplate, Use: LeaveOut, Text: text, Tokens: Tokens(text), Unmapped: unmapped,
-			PlacedBy: "found as boilerplate in the chunks above (more often outside the sections about the job, in the footers that end ads, or in ads for five groups of titles or more), or under a heading of no known kind the guess left out",
+			PlacedBy: "found as boilerplate in the chunks above (more often outside the sections about the job, in the footers that end ads, or in ads for five groups of titles or more), applying and legal text, by its heading or its opening, or under a heading of no known kind the guess left out",
 		})
 	}
 	return cs
@@ -555,6 +580,13 @@ var titleLabels = map[string]bool{"job title": true, "job role": true, "position
 // or applying, not the job: its facts are seldom the job's.
 func aboutTheEmployer(k sections.Kind) bool {
 	return k == sections.Company || k == sections.Apply || k == sections.Legal
+}
+
+// boilerplateKind reports whether text of kind k is boilerplate whatever
+// it says: applying and legal text, the same for any job, as far as
+// search is concerned.
+func boilerplateKind(k sections.Kind) bool {
+	return k == sections.Apply || k == sections.Legal
 }
 
 // firsts are the kinds of chunk that come first, in this order.

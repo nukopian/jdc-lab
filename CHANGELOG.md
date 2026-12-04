@@ -34,6 +34,12 @@ has the steps).
     The same openings take 379 such lines out of the summaries.
 
   An ad's embedded text goes from 68.4% of its tokens to 67.2%.
+- Applying and legal text is boilerplate, whatever it says: its lines
+  go to the boilerplate chunk, each marked "apply:" or "legal:", not to
+  chunks of their own, and a field among them, such as a closing date,
+  to the details. Nothing embedded changes; of the chunks' tokens, the
+  boilerplate's share goes from 12.6% to 17.2%, and what's left out
+  otherwise, now the benefits alone, from 18.4% to 13.9%.
 - Every page that shows an ad, the chunker's pages and the chunking
   service's, can show it as written or, in a tab behind it, as the
   normalised job description its chunks make: its title, then its
