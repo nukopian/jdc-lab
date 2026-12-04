@@ -57,7 +57,8 @@ embeddings, and a large language model only where those fall short.
   states them. `shape` shows any ad at each stage, from its HTML to its
   chunks, to see where its shape changes; `chunk` shows any ad's
   chunks, saying what to embed, what becomes metadata, and what placed
-  each, as text, data, or web pages of ads before and after, for any
+  each, as text, data, or web pages of ads before and after, each ad as
+  written or as the normalised job description its chunks make, for any
   number of ads, every ad of the samples in under a minute; and each
   run shows 20 ads in their chunks, the same in every run, to read by
   eye. `chunkd` serves the chunker on this machine: a page to find
@@ -80,8 +81,7 @@ embeddings, and a large language model only where those fall short.
   right for about four sections in five.
 - **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,
   and why: now, a routine for reading the chunks by hand before each
-  release, each ad shown as the normalised job description it becomes,
-  and the benefits embedded; next, reading pay and hours more closely, and testing
+  release, and the benefits embedded; next, reading pay and hours more closely, and testing
   them as filters in retrieval, then growing the chunking service
   towards a proof of concept another system could call.
 - **Retrieval** has had a first test: with job titles as queries, an

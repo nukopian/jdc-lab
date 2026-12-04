@@ -1,6 +1,6 @@
 # 2026-0073. A normalised job description behind the ad as written
 
-**Status:** in progress
+**Status:** shipped, unreleased
 
 **Decisions:** D1 settled: the title, then summary, role,
 responsibilities, requirements and benefits. D2 settled: made once, in
@@ -8,7 +8,9 @@ Go. D3 settled: a tab behind the ad as written.
 
 **Origin:** roadmap 2026-0073
 
-**Started:** 2026-12-04
+**Started:** 2026-12-04, in 68a7d764c3ff8cc36842bd66ee5ca63ee040f8cc
+
+**Finished:** 2026-12-04
 
 ## Decisions
 
@@ -60,4 +62,17 @@ normalised, from the one place that makes it.
 
 ## What happened
 
-Nothing yet.
+- **Outcome:** done as planned. `chunk.Ad` has `Normalised`, made in
+  `Totalled` from the chunks, which are one to a kind, so it costs a
+  pass over them; it's in the JSON, not the text or YAML. The pages show
+  it in a second tab, made with radio buttons and CSS, so the pages
+  still run no script; the chunking service's pages are the same pages.
+  The page built from a run's chunks in the data store has the same tab,
+  and a button to copy the description.
+- **What it shows:** each part keeps its chunk's text, the text that's
+  embedded, so what's wrong in the chunks is plain in it too: on the
+  first ad read in 2026-0071's first round, the title again as the
+  summary's first line, "Requirements" as the requirements' first line,
+  and lines about applying among the benefits, three of that round's
+  findings.
+- **Changes from the plan:** none.

@@ -1,5 +1,6 @@
 // Package page writes an ad before and after chunking, as a web page to
-// read: the ad as posted beside its chunks (see internal/chunk), each
+// read: the ad as posted, or, in a tab behind it, as the normalised job
+// description its chunks make, beside its chunks (see internal/chunk), each
 // coloured by what's done with it, embedded, kept as metadata or left
 // out, with its size and what placed it, and a bar of where the ad's
 // tokens go. An index page lists the ads, with why each was chosen.
@@ -28,6 +29,9 @@ var files embed.FS
 
 var templates = template.Must(template.New("").Funcs(template.FuncMap{
 	"lines": lines,
+	"partLines": func(p chunk.Part) []line {
+		return lines(chunk.Chunk{Kind: p.Kind, Heading: p.Heading, Text: p.Text})
+	},
 	"class": class,
 }).ParseFS(files, "page.html", "index.html"))
 

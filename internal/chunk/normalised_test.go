@@ -1,0 +1,52 @@
+package chunk
+
+import (
+	"encoding/json"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/nukopian/jdc-lab/internal/headings"
+	"github.com/nukopian/jdc-lab/internal/sections"
+)
+
+// An ad's normalised job description is its title, then its summary,
+// role, responsibilities, requirements and benefits, in that order,
+// whatever order the ad wrote them in, without its details, boilerplate
+// or the rest (roadmap 2026-0073).
+func TestNormalised(t *testing.T) {
+	notice := "We are an equal opportunities employer."
+	ss := []sections.Section{
+		{Kind: sections.Benefits, Heading: "Perks", Parts: []headings.Part{{Role: headings.Text, Text: "Free parking", Item: true}}},
+		{Kind: sections.Requirements, Heading: "About You", Parts: []headings.Part{{Role: headings.Text, Text: "A full driving licence", Item: true}}},
+		{Kind: sections.Summary, Parts: []headings.Part{text("We deliver parcels across the city.")}},
+		{Kind: sections.Apply, Heading: "How to apply", Parts: []headings.Part{text("Send us your CV today.")}},
+		{Kind: sections.Responsibilities, Heading: "Duties", Parts: []headings.Part{{Role: headings.Text, Text: "Load the van", Item: true}}},
+		{Kind: sections.Desirable, Heading: "Desirable", Parts: []headings.Part{{Role: headings.Text, Text: "Forklift licence", Item: true}}},
+		{Kind: sections.Details, Heading: "Details", Parts: []headings.Part{{Role: headings.Field, Text: "Salary: £25,000", Key: "salary", Value: "£25,000"}}},
+		{Kind: sections.Legal, Parts: []headings.Part{text(notice)}},
+	}
+	a := AdOf("1", "Driver", ss, func(s string) bool { return s == notice })
+	var got []string
+	for _, p := range a.Normalised {
+		got = append(got, string(p.Kind)+": "+strings.ReplaceAll(p.Text, "\n", " / "))
+	}
+	want := []string{
+		"title: Driver",
+		"summary: We deliver parcels across the city.",
+		"responsibilities: Duties / - Load the van",
+		"requirements: About You / - A full driving licence / Desirable / - Forklift licence",
+		"benefits: Perks / - Free parking",
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("normalised:\n got %q\nwant %q", got, want)
+	}
+	// It's in the chunks' JSON, for every page that shows an ad.
+	b, err := json.Marshal(a)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(b), `"normalised":[{"kind":"title","text":"Driver"}`) {
+		t.Errorf("JSON lacks the normalised description:\n%s", b)
+	}
+}

@@ -12,6 +12,13 @@ has the steps).
 
 ## Unreleased
 
+- Every page that shows an ad, the chunker's pages and the chunking
+  service's, can show it as written or, in a tab behind it, as the
+  normalised job description its chunks make: its title, then its
+  summary, role, responsibilities, requirements and benefits, in that
+  order, whatever order the ad wrote them in. The chunks' JSON gives it
+  too, as `normalised`, for any page built from them (roadmap 2026-0073;
+  [record](docs/changes/2026-0073-a-normalised-job-description.md)).
 - The sentences of a details section, left out of search as its
   metadata, are embedded: where their wording places them, or with the
   summary, unless they're found as boilerplate. 8,728 lines in 3,050

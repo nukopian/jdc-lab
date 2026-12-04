@@ -69,18 +69,6 @@ same reading can later score, or train, a model as well as the rules.
 The plan is in its
 [record](docs/changes/2026-0071-a-review-loop-for-the-chunks.md).
 
-### 2026-0073. A normalised job description behind the ad as written
-
-**Serves:** structure
-
-**Size:** M (3)
-
-Beside the ad as written, the same ad as the job description the lab
-means to embed: its title, then summary, role, responsibilities,
-requirements and benefits, in that order, from its chunks, made once in
-Go and shown in a tab on every page that shows an ad. The plan is in its
-[record](docs/changes/2026-0073-a-normalised-job-description.md).
-
 ### 2026-0072. Benefits embedded
 
 **Serves:** embeddings

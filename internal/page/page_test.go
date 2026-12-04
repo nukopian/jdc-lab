@@ -37,7 +37,7 @@ func TestWrite(t *testing.T) {
 		`We &lt;deliver&gt; parcels.`, // the chunk's text, escaped
 		`<span class="from">summary</span> Apply now`,
 		`embedded 12 (60%)`, `boilerplate 8 (40%)`, `its chunks, about 20:`,
-		`<div class="ad"><p>We deliver</p></div>`,
+		`<div class="ad written"><p>We deliver</p></div>`,
 		`a short ad`,
 	} {
 		if !strings.Contains(page, want) {
@@ -76,6 +76,36 @@ func TestWriteHome(t *testing.T) {
 		}
 		if !strings.Contains(b.String(), want) {
 			t.Errorf("Home %q: page lacks %s", home, want)
+		}
+	}
+}
+
+// Behind the ad as written, a tab shows it as its normalised job
+// description, each part under its kind's name (roadmap 2026-0073).
+func TestWriteNormalised(t *testing.T) {
+	c := chunk.Ad{ID: "1", Title: "Driver", Normalised: []chunk.Part{
+		{Kind: chunk.Title, Text: "Driver"},
+		{Kind: sections.Summary, Text: "We <deliver> parcels."},
+		{Kind: sections.Requirements, Heading: "About You", Text: "About You\n- A licence"},
+	}}
+	var b strings.Builder
+	if err := Write(&b, Ad{Ad: ads.Ad{ID: "1", Title: "Driver", HTML: "<p>We deliver</p>"}, Chunks: c}, "Ads"); err != nil {
+		t.Fatal(err)
+	}
+	page := b.String()
+	for _, want := range []string{
+		`<input type="radio" name="view" id="written" checked>`,
+		`<label for="written">As written</label>`,
+		`<label for="normalised">Normalised</label>`,
+		`<div class="ad written"><p>We deliver</p></div>`,
+		`<h3 class="title">Driver</h3>`,
+		`<h4><span class="kind">summary</span></h4>`,
+		`<p>We &lt;deliver&gt; parcels.</p>`,
+		`<h4><span class="kind">requirements</span> <span class="heading">“About You”</span></h4>`,
+		`<p class="item">A licence</p>`,
+	} {
+		if !strings.Contains(page, want) {
+			t.Errorf("page lacks %q", want)
 		}
 	}
 }

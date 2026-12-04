@@ -22,13 +22,18 @@ type Ad struct {
 	Embedded     int     `json:"embedded_tokens" yaml:"embedded_tokens"`
 	Unclassified int     `json:"unclassified_tokens" yaml:"unclassified_tokens"`
 	Chunks       []Chunk `json:"chunks" yaml:"chunks"`
+	// Normalised is the job description the chunks make: the title, then
+	// summary, role, responsibilities, requirements and benefits, in
+	// that order (see normalised).
+	Normalised []Part `json:"normalised" yaml:"-"`
 }
 
 // Totalled returns a with its totals: tokens, the whole ad's, and its
 // chunks' embedded and unclassified: unmapped text, in the boilerplate
-// chunk.
+// chunk; and with the normalised job description its chunks make.
 func Totalled(a Ad, tokens int) Ad {
 	a.Tokens, a.Embedded, a.Unclassified = tokens, 0, 0
+	a.Normalised = normalised(a.Chunks)
 	for _, c := range a.Chunks {
 		if c.Use == Embed {
 			a.Embedded += c.Tokens

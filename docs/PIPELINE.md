@@ -694,6 +694,15 @@ The text is to read at a glance, JSON (`-json`, a line an ad) is for
 programs, and YAML (`-yaml`, a document an ad) is for people who want
 the structure too: each chunk's text is a block of its lines.
 
+The JSON also gives the ad as a **normalised job description**,
+`normalised`: its title, then its summary, role, responsibilities,
+requirements (the desirable among them) and benefits, those it has, in
+that order, whatever order the ad wrote them in, each part its chunk's
+kind, heading and text. It's the job description the lab means each ad
+to become, to read whole; its details and boilerplate aren't in it
+(roadmap 2026-0073). The text and YAML leave it out, as it repeats the
+chunks.
+
 Given many ads, `chunk` and `shape` find them all in one reading of the
 run's ads, so a few thousand cost little more than one: 500 ads spread
 through the samples took 111 s when each was looked for on its own, and
@@ -1061,8 +1070,8 @@ need one, so for those its check and grammar's now overlap.
 **Package** `internal/page`, **program** `cmd/chunk -pages`.
 
 For showing what chunking does to an ad, to people who don't read YAML,
-`chunk -pages FILE` writes web pages: each ad as posted beside its
-chunks, each chunk coloured by what's done with it (embedded, metadata,
+`chunk -pages FILE` writes web pages: each ad as posted, or, in a tab
+behind it, as its normalised job description, beside its chunks, each chunk coloured by what's done with it (embedded, metadata,
 left out, or gathered as boilerplate), with its kind, size, what placed
 it, and its fields and facts, under a bar of where the ad's tokens go;
 and an index of them all. FILE lists the ads, an ID, a tab and why it's
