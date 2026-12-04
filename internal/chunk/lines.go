@@ -78,6 +78,13 @@ func placed(cs []Chunk) chunkLines {
 		if c.Kind == Title || c.Kind == Boilerplate {
 			continue
 		}
+		// A line made the job's location is details, though its text is
+		// only a field's value.
+		for _, f := range c.Fields {
+			if k := headings.Key(f.Value); f.Label == "location" && w.kinds[k] == "" {
+				w.kinds[k] = string(sections.Details)
+			}
+		}
 		desirable := false
 		for l := range strings.SplitSeq(c.Text, "\n") {
 			k := headings.Key(strings.TrimPrefix(l, "- "))

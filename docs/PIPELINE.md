@@ -774,7 +774,13 @@ team", naming a word of the title) stays with the summary, as it does
 though an agency repeats it: 3,997 lines came back so. A referral
 scheme, wherever it is, is boilerplate, and its reward no pay; and a
 list of short items opening the ad, before its first sentence, is its
-terms, in the details, a place as its location.
+terms, in the details, a place as its location. So is a short line
+there, before the first sentence, alone or in a shorter list, that
+names places ("Derby or Glasgow"), as the location, or states a term
+the facts read ("Typical Shifts are 7.30am-2.30pm", "Harrow -
+Full-Time - October Start"), unless it's a work pattern in a line of
+the title's words ("Part-Time Flatbed Driver"), which says what the job
+is: 909 lines in 823 ads, from roadmap 2026-0040's test set.
 A lone place's name atop the summary, or a heading that's only one
 ("Warrington" in bold over the ad's opening), is the job's location, a
 field of the details, places being those the run's ads give as their
@@ -1283,7 +1289,27 @@ two disagree and 25 at random, 300 in all, with a fixed seed, written
 with the rules' and the classifier's kinds, and a page to judge them on
 by hand, offline, which shows each line with only its ad's title and
 heading. How they're judged is in the data store's
-`judgements/2026-0040-judging.md`.
+`judgements/2026-0040-judging.md`. A line the rules made the job's
+location is details, though its text is only a field's value.
+
+The maintainer judged 214 of them, 16 as can't tell. Scored on the
+rest, each flag's lines weighted back to all the held-back lines, as
+most were drawn where the two disagree:
+
+| Flag | Held-back lines | Rules | Word-count |
+|---|---|---|---|
+| `unmapped` | 30,097 | 37% | 46% |
+| `header` | 4,700 | 50%, then 72% | 47% |
+| `employer` | 8,312 | 78% | 58% |
+| `wording` | 7,572 | 34% | 47% |
+| all | 50,681 | 44%, then 47% | 48% |
+
+About 50 lines a flag gives a margin of some 13 points a side. The
+header's misses were mostly lines of terms left in the summary, which
+the rules now put in the details. The wording's were list items under
+a role heading, "Carry out routine servicing", which the rules place
+as responsibilities and the maintainer judged role, against KINDS.md
+as written: a question of the definition, before any rule changes.
 
 ## Improving it
 

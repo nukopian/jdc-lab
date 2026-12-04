@@ -21,6 +21,12 @@ has the steps).
   test set of 300 flagged lines and lays it out to judge by hand
   (roadmap 2026-0040, in progress;
   [record](docs/changes/2026-0040-sections-the-rules-cant-place-classified.md)).
+- Short lines atop the ad that name places or state the job's terms,
+  "Derby or Glasgow", "Harrow - Full-Time - October Start", are the
+  details, no longer the summary's first lines: 909 lines in 823 ads.
+  Found by the first 214 lines of roadmap 2026-0040's test set, judged
+  by hand, on which the rules place 72% of the header's lines rightly,
+  from 50%.
 - Found in the first round of reading the chunks by hand, on two more
   ads (roadmap 2026-0071):
   - The employer's account of itself is boilerplate, the maintainer's

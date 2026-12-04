@@ -78,7 +78,10 @@ embeddings, and a large language model only where those fall short.
   its title and benefits included: the rest is facts, and boilerplate,
   applying, legal text and the employer's account of itself among it. Text under a heading of no known
   kind is placed by an educated guess, mostly as the summary, and
-  right for about four sections in five.
+  right for about four sections in five. The lines the rules are
+  unsure of, about one in eight, they place rightly about half the
+  time, 47% on 214 judged by hand, and so does a word-count classifier,
+  48%: the bar a small classifier has to clear.
 - **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,
   and why: now, a routine for reading the chunks by hand before each
   release, and a small classifier, trained and run locally, as a

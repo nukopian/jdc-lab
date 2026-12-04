@@ -83,3 +83,25 @@ func placeLine(s string) bool {
 	k := placeLead.ReplaceAllString(headings.Key(s), "")
 	return places[k] && headings.KeyWords(k) <= 4
 }
+
+// placesSep splits a line naming places: "Derby or Glasgow", "Leeds /
+// Bradford", "Kent, Surrey".
+var placesSep = regexp.MustCompile(`\s+(?:or|and|&|-|/|\|)\s+|\s*[,/|]\s*`)
+
+// placesLine reports whether a line is no more than a place's name, as
+// placeLine has it, or the names of places, each a placeLine.
+func placesLine(s string) bool {
+	if placeLine(s) {
+		return true
+	}
+	parts := placesSep.Split(strings.TrimSpace(s), -1)
+	if len(parts) < 2 {
+		return false
+	}
+	for _, p := range parts {
+		if !placeLine(p) {
+			return false
+		}
+	}
+	return true
+}

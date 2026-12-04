@@ -22,7 +22,9 @@ the larger wins. D7
 settled: trained and first measured in Python, run from Go once it
 earns its place. D8 settled: a small classifier, trained and run
 locally. D9 settled: four flags, a sixth of an ad's lines. D10
-settled: the review rounds check it, and "placed by" names it.
+settled: the review rounds check it, and "placed by" names it. D11
+open: is a task listed under a role heading the role, or a
+responsibility?
 
 **Origin:** roadmap 2026-0040
 
@@ -161,6 +163,15 @@ settled: the review rounds check it, and "placed by" names it.
   2026-12-04, as recommended: a reader can always tell a line the model
   placed from one the rules did, and every finding on it is a labelled
   example for the next training, as the rounds already keep them.
+- [ ] **D11.** Is a task listed under a role heading ("The Role:",
+  then "Carry out routine servicing") the role, or a responsibility?
+  KINDS.md makes it a responsibility, "Carry out planned maintenance"
+  being its own example, and the rules do; the maintainer judged 36 of
+  39 such lines in the test set the role, against KINDS.md as written,
+  and 3 responsibilities. Both are embedded, so it decides only which
+  chunk they're in. Raised on 2026-12-04, from the test set's scores.
+  Until it's settled, the wording rule is left as it is, and the
+  wording flag's score (34%) means little.
 
 ## Before it was reshaped
 
@@ -339,3 +350,27 @@ record says by how much it falls short.
   line that only labels what follows ("Ideal Recruit", over the
   candidate), which KINDS.md doesn't place, was judged the kind it heads,
   which it should say.
+- **The test set's scores, on 2026-12-04:** the maintainer judged 214
+  lines, the first 200 and 14 more, 16 as can't tell. Each flag's
+  lines weighted back to all the held-back lines, by whether the rules
+  and the word-count classifier agreed when the line was drawn: the
+  rules 37% (unmapped), 50% (header), 78% (employer), 34% (wording),
+  44% in all; the word-count classifier 46%, 47%, 58%, 47%, 48% in all,
+  a margin of some 13 points a side for each flag. On 41 lines where
+  they disagree, neither is right.
+- **The header's misses were rules' work,** so fixed by rules, as the
+  lab prefers: short lines atop the ad, before its first sentence,
+  that name places or state a term the facts read, are details (909
+  lines in 823 ads); the rules then place 72% of the header's lines
+  rightly, the word-count classifier 47%, and the embedded share moves
+  by 0.05 points. `Lines` had also counted a line made the job's
+  location as boilerplate, its text being only a field's value; it's
+  details. A line the ad gives twice, atop it and among the benefits,
+  takes one kind in `Lines`, the first chunk's: a few dozen lines.
+- **The wording's misses are a question of the definition** (D11), not
+  of the rules: 39 of them are tasks listed under a role heading,
+  which the maintainer judged the role. The employer's are mostly the
+  employer saying what it does, judged the summary (9) or the role (6),
+  which the rules give the boilerplate; and the unmapped lines' go
+  every way, with no one cheap fix: there a classifier would earn its
+  place, measured against the rules as they now stand.

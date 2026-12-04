@@ -468,6 +468,24 @@ func of(ss []sections.Section, boilerplate func(string) bool, title string) []Ch
 					continue
 				}
 			}
+			// A short line atop the ad, before its first sentence, that
+			// states the job's terms is details: places as its location,
+			// and a line with a term read in it as a line of facts, unless
+			// it's one of the title's words ("Part-Time Flatbed Driver"),
+			// which says what the job is. Its wording doesn't place it
+			// first: "9-Month Contract" is a term, not a perk. Roadmap
+			// 2026-0040's test set.
+			if i == 0 && s.Kind == sections.Summary && !opened && p.Role == headings.Text && (p.Item || len(strings.Fields(p.Text)) < MinProseWords) {
+				if placesLine(p.Text) {
+					found.Fields = append(found.Fields, Field{Label: "location", Value: p.Text})
+					continue
+				}
+				if fs := read.find(p.Text); termsLine(p.Text, fs, title) {
+					found.Text += "\n" + line(p)
+					found.Facts = append(found.Facts, listed(fs)...)
+					continue
+				}
+			}
 			// A lone line naming a place, atop the summary, before its
 			// first sentence, is the job's location (finding 5).
 			if s.Kind == sections.Summary && !opened && p.Role == headings.Text && !p.Item {
@@ -663,6 +681,32 @@ func factLine(text string, fs []facts.Fact) bool {
 		}
 	}
 	return others == 0 || others <= 2 && strings.ContainsAny(rest, "|,/")
+}
+
+// termsLine reports whether a short line atop the ad, with the facts fs
+// read in it, states the job's terms: a term other than a work pattern
+// ("Typical Shifts are 7.30am-2.30pm", "Administrator | Crawley |
+// £30,000"), or a work pattern in a line of none of the title's words
+// ("Harrow - Full-Time - October Start", not "Part-Time Flatbed Driver"
+// for a Flatbed Driver), the pattern's own words aside. Not a question.
+func termsLine(text string, fs []facts.Fact, title string) bool {
+	if len(fs) == 0 || strings.HasSuffix(strings.TrimSpace(text), "?") {
+		return false
+	}
+	if slices.ContainsFunc(fs, func(f facts.Fact) bool { return f.Kind != "pattern" }) {
+		return true
+	}
+	rest := text
+	for _, f := range fs {
+		rest = strings.Replace(rest, f.Text, " ", 1)
+	}
+	ws := contentWords(title)
+	for w := range contentWords(rest) {
+		if ws[w] {
+			return false
+		}
+	}
+	return true
 }
 
 // readOnce turns on reading each line's facts once per ad: the chunker

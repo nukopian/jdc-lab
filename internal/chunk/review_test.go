@@ -344,3 +344,46 @@ func TestOpeningListAndReferrals(t *testing.T) {
 		t.Errorf("boilerplate:\n got %q\nwant %q", got, want)
 	}
 }
+
+// A short line atop the ad, before its first sentence, that states the
+// job's terms is details: a place, or places, as its location, and a line
+// with a term read in it as a line of facts, unless it's a line of the
+// title's words, which says what the job is ("Part-Time Flatbed Driver").
+// Roadmap 2026-0040's test set: 11 header lines judged details had stayed
+// in the summary.
+func TestHeaderTerms(t *testing.T) {
+	UsePlaces([]string{"Bristol", "Derby", "Glasgow", "Harrow"})
+	t.Cleanup(func() { UsePlaces(nil) })
+	item := func(s string) headings.Part { return headings.Part{Role: headings.Text, Text: s, Item: true} }
+	opening := "We are looking for a Flatbed Driver to join our busy depot team."
+	ss := []sections.Section{{Kind: sections.Summary, Parts: []headings.Part{
+		text("Part-Time Flexible 3.5 Tonne Flatbed Driver"),
+		text("Harrow - Full-Time - October Start"),
+		text("Typical Shifts are 7.30am-2.30pm and 2.30pm-9.30pm"),
+		item("Bristol"),
+		text("Derby or Glasgow"),
+		text("Day Centre Support Worker"),
+		text(opening),
+		text("Glasgow"),
+	}}}
+	cs := AdOf("1", "Part-Time Flatbed Driver", ss, func(string) bool { return false }).Chunks
+	want := "Part-Time Flexible 3.5 Tonne Flatbed Driver\nDay Centre Support Worker\n" + opening + "\nGlasgow"
+	if got := kind(cs, sections.Summary).Text; got != want {
+		t.Errorf("summary:\n got %q\nwant %q", got, want)
+	}
+	d := kind(cs, sections.Details)
+	for _, l := range []string{"Harrow - Full-Time - October Start", "Typical Shifts are 7.30am-2.30pm and 2.30pm-9.30pm"} {
+		if !strings.Contains(d.Text, l) {
+			t.Errorf("the details lack %q: %q", l, d.Text)
+		}
+	}
+	var places []string
+	for _, f := range d.Fields {
+		if f.Label == "location" {
+			places = append(places, f.Value)
+		}
+	}
+	if got, want := strings.Join(places, "; "), "Bristol; Derby or Glasgow"; got != want {
+		t.Errorf("locations: got %q, want %q", got, want)
+	}
+}

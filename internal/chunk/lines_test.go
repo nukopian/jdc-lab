@@ -49,3 +49,20 @@ func TestLines(t *testing.T) {
 		}
 	}
 }
+
+// A line the rules made the job's location is details, though its text is
+// in no chunk's, only in a field's value.
+func TestLinesLocation(t *testing.T) {
+	UsePlaces([]string{"Worthing"})
+	t.Cleanup(func() { UsePlaces(nil) })
+	ss := []sections.Section{{Kind: sections.Summary, Parts: []headings.Part{
+		text("Worthing"),
+		text("We are looking for a Care Coordinator to join our Worthing team."),
+	}}}
+	cs := AdOf("1", "Care Coordinator", ss, func(string) bool { return false }).Chunks
+	for _, l := range Lines(ss, cs, "Care Coordinator") {
+		if l.Text == "Worthing" && l.Kind != "details" {
+			t.Errorf("%q: kind %q, want details", l.Text, l.Kind)
+		}
+	}
+}
