@@ -80,7 +80,8 @@ embeddings, and a large language model only where those fall short.
   right for about four sections in five.
 - **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,
   and why: now, a routine for reading the chunks by hand before each
-  release; next, reading pay and hours more closely, and testing
+  release, each ad shown as the normalised job description it becomes,
+  and the benefits embedded; next, reading pay and hours more closely, and testing
   them as filters in retrieval, then growing the chunking service
   towards a proof of concept another system could call.
 - **Retrieval** has had a first test: with job titles as queries, an

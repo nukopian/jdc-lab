@@ -88,6 +88,10 @@ Why, What's known, Steps, Done when.
 
 Newest first.
 
+- [A normalised job description behind the ad as written](2026-0073-a-normalised-job-description.md)
+  (roadmap 2026-0073), in progress
+- [Benefits embedded](2026-0072-benefits-embedded.md)
+  (roadmap 2026-0072), open
 - [A review loop for the chunks](2026-0071-a-review-loop-for-the-chunks.md)
   (roadmap 2026-0071), in progress
 - [The setting kept from the company's text](2026-0053-the-setting-kept-from-the-companys-text.md)

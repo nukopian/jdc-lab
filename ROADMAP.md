@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0071.
+commits is 2026-0007. Last id: 2026-0073.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -68,6 +68,31 @@ idea or a reason. Each finding is kept as a labelled example too, so the
 same reading can later score, or train, a model as well as the rules.
 The plan is in its
 [record](docs/changes/2026-0071-a-review-loop-for-the-chunks.md).
+
+### 2026-0073. A normalised job description behind the ad as written
+
+**Serves:** structure
+
+**Size:** M (3)
+
+Beside the ad as written, the same ad as the job description the lab
+means to embed: its title, then summary, role, responsibilities,
+requirements and benefits, in that order, from its chunks, made once in
+Go and shown in a tab on every page that shows an ad. The plan is in its
+[record](docs/changes/2026-0073-a-normalised-job-description.md).
+
+### 2026-0072. Benefits embedded
+
+**Serves:** embeddings
+
+**Size:** S (2)
+
+The benefits chunk, now left out, embedded: what a job offers is part of
+the job description a search is to find. Its lines of facts go to the
+details, and its lines repeated across ads to the boilerplate, as other
+embedded chunks' do. Done after 2026-0071's first round, with its fixes.
+The plan is in its
+[record](docs/changes/2026-0072-benefits-embedded.md).
 
 ## Next
 
