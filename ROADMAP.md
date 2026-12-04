@@ -198,6 +198,15 @@ names one kind of contract ("daily supply, long term and permanent
 opportunities across all age groups", in about 240 ads), and a permanent
 job only offered is turned down in boilerplate alone.
 
+Nor are the cues asked of the boilerplate sentences that roadmap
+2026-0070 takes out of a details section: all their facts are listed,
+as when they were details. Asked, 132 ads would lose 180 facts on the latest
+run: 138 work patterns, mostly agencies' notices of their contracts,
+rightly, and 5 pay, referral rewards, rightly too, but 37 hours, mostly
+the job's ("guaranteed 42.5 hours per week"), as the cues keep no hours
+from boilerplate. Measured at the wash-up of
+2026-12-04 and left for this item.
+
 ### 2026-0029. Keywords and titles read as fields
 
 **Serves:** taxonomies

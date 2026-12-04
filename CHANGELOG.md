@@ -17,8 +17,8 @@ has the steps).
   summary, unless they're found as boilerplate. 8,728 lines in 3,050
   ads, 191,574 tokens; an ad's embedded text goes from 67.2% to 68.4% of
   its tokens. Of 40 judged, 31 are right, three short of the 34 asked
-  for, mostly requirements with the summary; of 20 left as details, 20
-  (roadmap 2026-0070;
+  for, mostly requirements with the summary; of 20 left as details, all
+  20 are rightly so (roadmap 2026-0070;
   [record](docs/changes/2026-0070-prose-under-a-details-heading.md)).
 - A line whose bold opening runs on into its sentence, "**Build
   Recruitment** are working with …", in lower case or after a comma, is
@@ -26,7 +26,8 @@ has the steps).
   rest, guessed at alone: 733 lines in 694 ads, 338 headings of no known
   kind fewer, and 398 more ads with every heading known. Of 40 judged,
   40 are right. 49 such lines join a details section and leave the
-  embeddings, which idea 2026-0070 is for (roadmap 2026-0067;
+  embeddings, to be embedded again by roadmap 2026-0070, above
+  (roadmap 2026-0067;
   [record](docs/changes/2026-0067-a-sentence-whose-opening-words-are-bold.md)).
 - "NEED TO HAVE" starts the requirements, and "NEED TO DO" the
   responsibilities: they were headings of no known kind, in 21 and 18
