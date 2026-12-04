@@ -40,6 +40,7 @@ import (
 	"cmp"
 	"fmt"
 	"maps"
+	"regexp"
 	"slices"
 	"strings"
 	"unicode"
@@ -133,12 +134,31 @@ func withoutTitle(cs []Chunk, title string) []Chunk {
 	return cs
 }
 
-// outOfBenefits reports whether a line among the benefits opens as a line
-// about applying or a notice does (see internal/wording).
-func outOfBenefits(p headings.Part) bool {
-	kind, _, ok := wording.Of(p.Text)
-	return ok && (kind == sections.Apply || kind == sections.Legal)
+// outOfBenefits says whether a line among the benefits is applying or a
+// notice, and which: by its opening (see internal/wording), or, within
+// it, an agency's notice of what it is or a call to apply (roadmap
+// 2026-0071, 2026-0072).
+func outOfBenefits(p headings.Part) (sections.Kind, bool) {
+	if kind, _, ok := wording.Of(p.Text); ok && boilerplateKind(kind) {
+		return kind, true
+	}
+	switch {
+	case agencyNotice.MatchString(p.Text):
+		return sections.Legal, true
+	case applyWithin.MatchString(p.Text):
+		return sections.Apply, true
+	}
+	return "", false
 }
+
+// agencyNotice matches an agency's notice of what it is, "acting as an
+// employment business": narrower than notice, as "act as a mentor" is a
+// perk.
+var agencyNotice = regexp.MustCompile(`(?i)\bemployment (agency|business)\b|\bconduct of employment agencies\b`)
+
+// applyWithin matches a call to apply within a line: "Apply today or
+// contact …", "Call James to discuss the role and apply."
+var applyWithin = regexp.MustCompile(`(?i)\bapply (now|today|online|here|directly|via|through)\b|\bclick (on )?['"‘“]?apply\b|\bto discuss (the|this) (role|position|opportunity|vacancy)\b`)
 
 // standard reports whether a section's heading only names its kind, in
 // a phrase of headings.txt and no more ("Requirements", "The Role",
@@ -269,7 +289,9 @@ func Of(ss []sections.Section, boilerplate func(string) bool) []Chunk {
 		}
 		c := Chunk{Kind: kind, Heading: s.Heading, PlacedBy: cmp.Or(placed, placedBy(s)), Use: use(kind)}
 		var lines []string
-		if s.Heading != "" && !standard(s) {
+		// A benefits section's heading only labels its perks, which the
+		// chunk's kind says: "The Rewards", "Why This Role Stands Out".
+		if s.Heading != "" && !standard(s) && s.Kind != sections.Benefits {
 			lines = append(lines, s.Heading)
 		}
 		for _, p := range s.Parts {
@@ -287,8 +309,14 @@ func Of(ss []sections.Section, boilerplate func(string) bool) []Chunk {
 			// A line of the benefits that opens as applying or a notice
 			// does ("Click APPLY now!", "Your data will be handled …")
 			// goes there (roadmap 2026-0071).
-			if s.Kind == sections.Benefits && p.Role == headings.Text && !p.Item && outOfBenefits(p) && byWording(p) {
-				continue
+			if s.Kind == sections.Benefits && p.Role == headings.Text && !p.Item {
+				if k, ok := outOfBenefits(p); ok {
+					gathered = append(gathered, string(k)+": "+p.Text)
+					// Its facts likely of this job are listed, as other
+					// boilerplate's are (roadmap 2026-0052).
+					found.Facts = append(found.Facts, listed(boilerplateFacts(p.Text, read))...)
+					continue
+				}
 			}
 			// The company's lines of facts are the employer's, and stay.
 			if c.Use == Embed && ((!aboutTheEmployer(s.Kind) && takeFacts(p)) || takeWording(s, p)) {
@@ -314,7 +342,9 @@ func Of(ss []sections.Section, boilerplate func(string) bool) []Chunk {
 				if s.Kind != sections.Details {
 					found.Fields = append(found.Fields, f)
 				}
-				if c.Use == Embed && titleLabels[p.Key] {
+				// Nor is a field among the benefits, a term of the job, not
+				// a perk: "Hours: 8:30am - 5pm", "Ref: GC93845".
+				if c.Use == Embed && (titleLabels[p.Key] || s.Kind == sections.Benefits) {
 					// Its facts are listed still: "Position: Permanent".
 					if !aboutTheEmployer(s.Kind) {
 						found.Facts = append(found.Facts, listed(read.find(p.Text))...)

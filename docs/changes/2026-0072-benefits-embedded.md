@@ -97,6 +97,24 @@ and the CHANGELOG, and the judged lines pass, or what failed is said.
   before, left out; none is fixed here, to keep the sample a check.
   Shipped short of the check by the maintainer's ask. The judgements
   are in the data store, `judgements/2026-0072-*`.
-- **What's left:** the terms of the job in the benefits' prose, more
-  openings for applying and an agency's referral schemes, and those
-  headings, as phrases or as no more than labels.
+- **Fixed after, the same day, at the maintainer's ask,** the cheap
+  misses, each in the benefits alone, with `TestBenefitsMisses` first:
+  a field leaves the text, listed in the details, as a term of the job,
+  not a perk (1,868 fields); the section's heading isn't in the text,
+  as it only labels the perks (5,986 headings); and an agency's notice
+  ("acting as an employment business") or a call to apply within a
+  line ("… to discuss the role and apply", "Apply today or contact …")
+  goes to the boilerplate, as applying and legal text (948 and 2,147
+  lines), its facts likely of the job listed, as other boilerplate's
+  are. 520 facts leave the details, nearly all the work patterns of an
+  agency's notice ("acts as an employment agency for permanent
+  recruitment and an employment business for the supply of temporary
+  workers"), wrongly listed before. The embedded share goes from 80.8%
+  to 79.6%. Of the 40 lines, 8 of the 14 misses are handled so, 34 of
+  40, but as the fixes were made after reading them, that's no longer a
+  check.
+- **What's left:** the terms of the job in the benefits' prose
+  ("Temporary contract based in Hailsham"), which the rule for lines of
+  facts doesn't take; an agency's referral scheme, which reads as an
+  employer's own referral bonus, a real perk; and a duty among the
+  benefits, which wording places only in summaries and roles.

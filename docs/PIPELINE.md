@@ -743,7 +743,11 @@ what a job offers is part of what a search finds, and of the normalised
 job description; their lines of facts go to the details, as an embedded
 chunk's do, but they aren't asked whether they're boilerplate, as a
 job's perks are its own however often its employer repeats them (asked,
-they'd lose 32,573 lines in 8,170 ads). A field whose label names the
+they'd lose 32,573 lines in 8,170 ads). Among them, a field is a term
+of the job, not a perk, so leaves the text for the details; the
+section's heading only labels them, so isn't in the text; and an
+agency's notice ("acting as an employment business") or a call to
+apply within a line goes to the boilerplate. A field whose label names the
 job's title ("Position: Permanent") leaves an embedded chunk with its
 facts listed still. Applying and legal text, under its heading or by
 its opening, is boilerplate, whatever it says, as far as search is

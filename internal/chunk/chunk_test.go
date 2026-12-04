@@ -400,8 +400,10 @@ func TestFieldsInDetailsToo(t *testing.T) {
 	if !strings.Contains(cs[0].Text, "Contract type: Permanent") || len(cs[0].Fields) != 1 {
 		t.Errorf("the summary lost its field: %+v", cs[0])
 	}
-	if !strings.Contains(cs[1].Text, "Pay rate: £13.00 per hour") || len(cs[1].Fields) != 1 {
-		t.Errorf("the benefits lost their field: %+v", cs[1])
+	// Among the benefits, embedded, a field is a term of the job, not a
+	// perk: it leaves the text, listed in the details (roadmap 2026-0072).
+	if strings.Contains(cs[1].Text, "Pay rate") || len(cs[1].Fields) != 0 {
+		t.Errorf("the benefits kept their field: %+v", cs[1])
 	}
 }
 

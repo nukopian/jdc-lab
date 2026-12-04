@@ -153,3 +153,34 @@ func TestTitleFieldFacts(t *testing.T) {
 		}
 	}
 }
+
+// Misses of the benefits check (roadmap 2026-0072), fixed: in the
+// benefits, a field leaves the text for the details; the section's
+// heading, which only labels the perks, isn't in the text; and an
+// agency's notice, or applying within a line, is boilerplate.
+func TestBenefitsMisses(t *testing.T) {
+	ss := []sections.Section{
+		{Kind: sections.Summary, Parts: []headings.Part{text("We make parts.")}},
+		{Kind: sections.Benefits, Heading: "Why This Role Stands Out", Parts: []headings.Part{
+			{Role: headings.Field, Text: "Ref: GC93845", Key: "ref", Value: "GC93845"},
+			{Role: headings.Text, Text: "Company pension", Item: true},
+			text("H&H Recruitment Solutions is acting as an employment business in relation to this vacancy."),
+			text("If you're an experienced Paint Prepper, we'd love to hear from you. Apply today or contact us for more."),
+			text("Call James to discuss the role and apply."),
+			{Role: headings.Text, Text: "Opportunity to act as a mentor to apprentices", Item: true},
+		}},
+	}
+	cs := Of(ss, func(string) bool { return false })
+	if got, want := kind(cs, sections.Benefits).Text, "- Company pension\n- Opportunity to act as a mentor to apprentices"; got != want {
+		t.Errorf("benefits:\n got %q\nwant %q", got, want)
+	}
+	want := "legal: H&H Recruitment Solutions is acting as an employment business in relation to this vacancy.\n" +
+		"apply: If you're an experienced Paint Prepper, we'd love to hear from you. Apply today or contact us for more.\n" +
+		"apply: Call James to discuss the role and apply."
+	if got := kind(cs, Boilerplate).Text; got != want {
+		t.Errorf("boilerplate:\n got %q\nwant %q", got, want)
+	}
+	if f := kind(cs, sections.Details).Fields; len(f) != 1 || f[0].Label != "ref" {
+		t.Errorf("the details' fields: %+v", f)
+	}
+}

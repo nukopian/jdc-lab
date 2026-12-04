@@ -14,7 +14,8 @@ has the steps).
 
 - The benefits are embedded, as what a job offers is part of what a
   search finds, and of the normalised job description: an ad's
-  embedded text goes from 67.2% of its tokens to 80.8%, in 16,920 ads.
+  embedded text goes from 67.2% of its tokens to 80.8%, in 16,920 ads,
+  then 79.6% with the fixes below.
   Their lines of facts, 7,526, go to the details, as an embedded
   chunk's do, but they aren't asked whether they're boilerplate: asked,
   they'd lose 32,573 lines of a large employer's real perks, repeated
@@ -23,6 +24,13 @@ has the steps).
   and an agency's notices no opening finds, and headings of no known
   phrase (roadmap 2026-0072;
   [record](docs/changes/2026-0072-benefits-embedded.md)).
+- Among the benefits, a field ("Hours: 8:30am - 5pm", "Ref: GC93845")
+  leaves the text for the details, 1,868 of them; the section's heading,
+  which only labels the perks ("The Rewards"), isn't embedded, 5,986;
+  and an agency's notice or a call to apply within a line goes to the
+  boilerplate, 3,095 lines. 520 facts of agencies' notices, wrongly
+  listed as the job's, leave the details. The embedded share settles at
+  79.6% (roadmap 2026-0072, after the check).
 - A field whose label names the job's title, "Position: Permanent",
   leaves an embedded chunk with its facts listed still: 130 facts in 119
   ads were lost so, 100 of them work patterns.
