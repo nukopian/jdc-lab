@@ -117,7 +117,7 @@ Newest first.
 - [The checks a job requires, read as metadata](2026-0062-the-checks-a-job-requires.md)
   (roadmap 2026-0062), shipped in v0.9.1
 - [A small local classifier as a second step](2026-0040-sections-the-rules-cant-place-classified.md)
-  (roadmap 2026-0040), open
+  (roadmap 2026-0040), in progress
 - [Boilerplate's verdict checked](2026-0033-boilerplates-verdict-checked.md)
   (roadmap 2026-0033), shipped in v0.8.0
 - [Metadata as filters in the retrieval test](2026-0034-metadata-as-filters-in-the-retrieval-test.md)

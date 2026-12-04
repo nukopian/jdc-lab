@@ -69,38 +69,21 @@ same reading can later score, or train, a model as well as the rules.
 The plan is in its
 [record](docs/changes/2026-0071-a-review-loop-for-the-chunks.md).
 
-## Next
-
 ### 2026-0040. A small local classifier as a second step
 
 **Serves:** structure
 
-**Added:** 2026-10-30; to Later 2026-12-01; reshaped and to Next
-2026-12-04. **Size:** L (5)
+**Size:** L (5)
 
-**What:** the rules place most of an ad, cheaply and explainably; a
-small classifier, trained and run on the lab's own machines, places
-what the rules flag as unsure: a section of no known kind, now guessed;
-the lines of a header block; the employer's prose, a pitch or an account
-of what it does ("Nurseplus Care at Home provides … care to individuals
-in their own homes"), which (b) of 2026-0071's first round now takes as
-boilerplate. It places them into the kinds the rules use, so its
-answers drop into the chunks and the normalised description as they
-are. No ad leaves the lab's machines, to train it or to use it.
-
-**Why:** 2026-0071's first round showed the rules' returns falling:
-each new rule reached hundreds of ads, not thousands, and a broad one
-took 3,997 lines it shouldn't have. What's left is judgement, not
-pattern: 2026-0053's rules told a setting from a pitch for 22 of 40.
-
-**Done when** its questions are settled, and it places the lines the
-rules flag better than the rules and the guess, on a judged set it
-never trains on, or the record says by how much it falls short. It's
-trained and first measured in Python, offline, and run from Go once it
-earns its place, which then needs the model's tokenizer in Go
-(2026-0036), but not before. Its questions
-are in its
+After the rules, a small classifier, trained and run on the lab's own
+machines, places the lines the rules flag as unsure, at most a sixth of
+an ad's, into the kinds the rules use: a section of no known kind, a
+header block's lines, the employer's prose, a line placed by its wording
+alone. It's taken up only where it beats the rules and a word-count
+classifier on a test set judged by hand. The plan is in its
 [record](docs/changes/2026-0040-sections-the-rules-cant-place-classified.md).
+
+## Next
 
 ### 2026-0069. Pay's basis and ranges read more closely
 

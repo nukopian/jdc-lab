@@ -384,6 +384,10 @@ section of its **kind**:
 | `details` | the job's terms | "Job details", "Working Hours" |
 | `unmapped` | under a heading of no known kind | anything not yet recognised |
 
+What each kind is, for a line rather than a heading, and how a hard
+line is placed, is in [KINDS.md](KINDS.md), for labelling and judging
+lines alike.
+
 A heading of no known kind that the ad's title ran into is the ad's
 **subtitle**, "Oldham" of "Head Chef - Oldham": text in the section
 it's in, and not counted as a heading by `cmd/sections` (the headings

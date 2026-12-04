@@ -81,8 +81,8 @@ embeddings, and a large language model only where those fall short.
   right for about four sections in five.
 - **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,
   and why: now, a routine for reading the chunks by hand before each
-  release; next, a small classifier, trained and run locally, as a
-  second step for what the rules are unsure of, then reading pay and
+  release, and a small classifier, trained and run locally, as a
+  second step for what the rules are unsure of; next, reading pay and
   hours more closely, and testing
   them as filters in retrieval, then growing the chunking service
   towards a proof of concept another system could call.
@@ -131,7 +131,7 @@ apart. Everything in the repository, folder by folder:
 | `python/pyproject.toml` | Settings for pytest and ruff |
 | `cmd/`, `internal/` | Go programs and packages |
 | `perl/bin/`, `perl/lib/`, `perl/t/` | Optional Perl programs, the lab's Perl modules, and their tests |
-| `docs/` | [PIPELINE.md](docs/PIPELINE.md), [SETUP.md](docs/SETUP.md) and [MAINTAINING.md](docs/MAINTAINING.md), and the PDFs' style sheet |
+| `docs/` | [PIPELINE.md](docs/PIPELINE.md), [KINDS.md](docs/KINDS.md), what each kind of line is, [SETUP.md](docs/SETUP.md) and [MAINTAINING.md](docs/MAINTAINING.md), and the PDFs' style sheet |
 | `docs/changes/` | A [record](docs/changes/README.md) of each planned change: the plan, and what happened |
 | `scripts/` | Scripts for the repository itself: running every language's tests, and building the PDFs |
 | `.github/workflows/` | CI on every push: the Go checks and tests, and the secret scan |

@@ -6,7 +6,9 @@ places what the rules flag as unsure, not only sections of no known
 kind, and it's trained and run on the lab's own machines. The record
 keeps its name.
 
-**Status:** open
+**Status:** in progress
+
+**Started:** 2026-12-04, after 3bd357839f4c675341d76d8bb547cc4044d1e7b4
 
 **Decisions:** D1 settled: the lines the rules flag, with their
 heading. D2 settled: the rules' confident placements, the rounds'
@@ -247,8 +249,50 @@ The roadmap's entry, as it stood on 2026-12-04, word for word:
 
 ## The plan
 
-Not yet written: it's written here when work starts.
+**Serves:** structure
+
+**What:** after the rules, a small classifier places the lines they
+flag as unsure (D9), each read with its section's heading (D1), into
+the kinds the rules use; trained and run on the lab's own machines
+(D8), first in Python, then from Go once it pays (D7).
+
+**Why:** roadmap 2026-0071's first round found the rules' returns
+falling, and what's left a matter of judgement, which rules did badly
+at (2026-0053's 22 of 40).
+
+**What's known:** D1 to D10, above; the four flags' counts (D9); the
+first round's findings as labelled examples; the judged samples in the
+data store; `BAAI/bge-small-en-v1.5` already in the lab, with an ONNX
+demo held to the same scores in Go, Python and Perl.
+
+**Steps:**
+
+1. Write down what each kind of line is, for labelling and judging
+   alike, from PIPELINE.md's kinds and the round's findings:
+   `docs/KINDS.md`.
+2. Write the test set's judging rules from them, draw the test set (D3)
+   from the held-back ads, and lay it out; the maintainer judges it.
+3. Flag the lines (D9) in the chunker, so each flagged line and its
+   heading can be written out, for labelling and for the test set.
+4. Gather the training labels (D2): the rules' placements of lines
+   they don't flag, the findings, and a local language model's labels
+   for flagged lines, checked 40 a kind; count the mix here.
+5. The baselines (D4): the rules' own placement and a word-count
+   classifier, scored on the test set.
+6. Fine-tune `bge-small` and DistilBERT (D6) in Python, export to ONNX,
+   and score them on the test set.
+7. If one beats both baselines: run it from Go, which needs 2026-0036
+   first (D7); if not, say by how much it falls short.
+
+**Done when** the classifier places the flagged lines better than the
+rules and the word-count classifier on the judged test set, or this
+record says by how much it falls short.
 
 ## What happened
 
-Nothing yet.
+- **Step 1, on 2026-12-04:** [KINDS.md](../KINDS.md) says what each of
+  eight kinds of line is, a question to ask of a line, what it holds and
+  what it doesn't, with made-up examples; how the hard cases of
+  2026-0071's first round are placed; and, for a line of two kinds, its
+  main point, then an order, boilerplate only if nothing in it is about
+  the job, as 2026-0050 has it.
