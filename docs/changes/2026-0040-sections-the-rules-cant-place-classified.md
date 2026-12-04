@@ -13,8 +13,8 @@ training labels come from, but none from a hosted service. D3 open: the
 judged test set. D4 open: the baselines it must beat. D5 open: whether
 the employer's prose is in scope. D6 open: which base model. D7 open:
 run from Python or Go. D8 settled: a small classifier, trained and run
-locally. D9 open: what the rules flag as unsure. D10 open: how the
-review rounds check it.
+locally. D9 settled: four flags, a sixth of an ad's lines. D10 open:
+how the review rounds check it.
 
 **Origin:** roadmap 2026-0040
 
@@ -80,12 +80,28 @@ review rounds check it.
   second step after the rules; no ad goes to a hosted service, to label,
   train or use it, as the lab's question is to represent ads well
   without one.
-- [ ] **D9.** What do the rules flag as unsure, for it to place? The
+- [x] **D9.** What do the rules flag as unsure, for it to place? The
   candidates: a section of no known kind, now guessed; the lines of a
   header block, atop the ad before its first sentence; the employer's
   prose (D5); a line placed by its wording alone. Recommended: those
   four, each flag counted first, so the model's share of an ad's lines
-  is known before it's trained.
+  is known before it's trained. Settled on 2026-12-04, as recommended,
+  and counted over the latest run's 27,094 distinct ads, 743,555 lines,
+  as chunked after 2026-0071's first round:
+
+  | Flag | Lines | Share of lines | Ads |
+  |---|---:|---:|---:|
+  | A section of no known kind | 59,770 | 8.0% | 9,967 (37%) |
+  | A header block's lines | 38,867 | 5.2% | 13,416 (50%) |
+  | The employer's prose | 15,333 | 2.1% | 4,880 (18%) |
+  | A line placed by its wording alone | 16,745 | 2.3% | 4,892 (18%) |
+  | Any of them | 130,715 | 17.6% | 21,606 (80%) |
+
+  The lines overlap a little, so the share is at most 17.6%: about a
+  sixth of an ad's lines, in four ads of five. The header block's count
+  is an upper bound too, as it holds lines the rules read with
+  confidence, the title again, facts and places, which needn't be
+  asked.
 - [ ] **D10.** How are its answers checked once it runs? Recommended:
   as the rules' are, by the review rounds (2026-0071): a chunk placed by
   it says so, as "placed by" says what placed every chunk, and its
