@@ -95,9 +95,10 @@ pattern: 2026-0053's rules told a setting from a pitch for 22 of 40.
 
 **Done when** its questions are settled, and it places the lines the
 rules flag better than the rules and the guess, on a judged set it
-never trains on, or the record says by how much it falls short. Run
-from Go, it needs the model's tokenizer in Go (2026-0036); used
-offline first, it needs none of 2026-0036 to 2026-0038. Its questions
+never trains on, or the record says by how much it falls short. It's
+trained and first measured in Python, offline, and run from Go once it
+earns its place, which then needs the model's tokenizer in Go
+(2026-0036), but not before. Its questions
 are in its
 [record](docs/changes/2026-0040-sections-the-rules-cant-place-classified.md).
 

@@ -11,8 +11,9 @@ keeps its name.
 **Decisions:** D1 open: what the model classifies. D2 open: where its
 training labels come from, but none from a hosted service. D3 open: the
 judged test set. D4 open: the baselines it must beat. D5 open: whether
-the employer's prose is in scope. D6 open: which base model. D7 open:
-run from Python or Go. D8 settled: a small classifier, trained and run
+the employer's prose is in scope. D6 open: which base model. D7
+settled: trained and first measured in Python, run from Go once it
+earns its place. D8 settled: a small classifier, trained and run
 locally. D9 settled: four flags, a sixth of an ad's lines. D10
 settled: the review rounds check it, and "placed by" names it.
 
@@ -70,10 +71,18 @@ settled: the review rounds check it, and "placed by" names it.
   (about 33M) is already in the lab, smaller, and uses the same kind of
   WordPiece tokenizer. Recommended: try both, and keep the smaller
   unless the larger wins on the judged set.
-- [ ] **D7.** Run from Python, offline, or from Go? A classifier
+- [x] **D7.** Run from Python, offline, or from Go? A classifier
   returns a score for each kind, with no pooling, so from Go it needs
   only 2026-0036's tokenizer and ONNX Runtime, not all of 2026-0037.
   Recommended: offline in Python until it earns its place, then Go.
+  Settled on 2026-12-04, as recommended, the end made plain: it's
+  fine-tuned in Python, as only Python has the tools, exported to ONNX,
+  and first measured offline in Python against the rules and the
+  baselines on the judged set; once it beats them, it runs from Go,
+  through ONNX Runtime, as the lab's ONNX demo does, in the chunker
+  with the rules, its tokenizer in Go (2026-0036) held to Python's
+  tokens and scores. 2026-0036 waits on that step, not on the item's
+  start, so no Go is built before the model has shown it pays.
 
 - [x] **D8.** Where is it trained and run? Settled on 2026-12-04: a
   small classifier, fine-tuned and run on the lab's own machines, as a
