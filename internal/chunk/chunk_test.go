@@ -28,13 +28,12 @@ func TestOf(t *testing.T) {
 	boiler := func(s string) bool { return s == "We are an agency." }
 	cs := Of(ss, boiler)
 	if len(cs) != 4 {
-		t.Fatalf("got %d chunks, want 3, the company with the summary, and one of boilerplate, applying in it", len(cs))
+		t.Fatalf("got %d chunks, want 3, and one of boilerplate, the company and applying in it", len(cs))
 	}
 	tests := []struct {
 		use, placed, text string
 	}{
-		{Embed, `nothing before it: summary by default; the heading "About Brightway": it starts "about", the employer's own words, with the summary`,
-			"We deliver parcels across the north of England every day.\nAbout Brightway\nWe are a family firm."},
+		{Embed, `nothing before it: summary by default`, "We deliver parcels across the north of England every day."},
 		{Embed, `the heading "What you'll be doing": "what you'll be doing" in headings.txt`, "Drive the van."},
 		{Metadata, `the heading "Job details": "job details" in headings.txt`, "Job details\nSalary: £30,000"},
 	}
@@ -45,9 +44,10 @@ func TestOf(t *testing.T) {
 		}
 	}
 	// Boilerplate leaves an embedded chunk for one of its own, at the end,
-	// each line with the section it came from; applying is boilerplate.
+	// each line with the section it came from; the company's account of
+	// itself, and applying, are boilerplate.
 	b := cs[3]
-	if b.Kind != Boilerplate || b.Use != LeaveOut || b.Text != "responsibilities: We are an agency.\napply: Apply today." {
+	if b.Kind != Boilerplate || b.Use != LeaveOut || b.Text != "responsibilities: We are an agency.\ncompany: We are a family firm.\napply: Apply today." {
 		t.Errorf("the boilerplate chunk: %+v", b)
 	}
 	if got := cs[2].Fields; len(got) != 1 || got[0].Label != "salary" || got[0].Value != "£30,000" {
@@ -602,9 +602,9 @@ func TestOneChunkAKind(t *testing.T) {
 	}
 }
 
-// The employer's own words go with the summary, embedded, without a
-// heading that only names them; its standard text, repeated whatever the
-// job, is boilerplate.
+// The employer's account of itself is boilerplate, in the boilerplate
+// chunk, each line marked "company:" (finding 6 of roadmap 2026-0071's
+// first round); none of its facts is listed in the details.
 func TestCompanyWithTheSummary(t *testing.T) {
 	ss := []sections.Section{
 		{Kind: sections.Summary, Parts: []headings.Part{text("We're hiring a driver in Leeds.")}},
@@ -623,18 +623,18 @@ func TestCompanyWithTheSummary(t *testing.T) {
 			t.Errorf("the company's facts listed in the details: %+v", c.Facts)
 		}
 	}
-	s := kind(cs, sections.Summary)
-	want := "We're hiring a driver in Leeds.\nWe're a family firm of forty years.\nWe place staff in temporary, contract and permanent roles."
-	if s.Use != Embed || s.Text != want {
-		t.Errorf("the summary: %s\n%s\nwant:\n%s", s.Use, s.Text, want)
+	if s := kind(cs, sections.Summary); s.Text != "We're hiring a driver in Leeds." {
+		t.Errorf("the summary: %q", s.Text)
 	}
-	if b := kind(cs, Boilerplate); !strings.Contains(b.Text, "Acme is an equal opportunities employer.") {
-		t.Errorf("the company's standard text isn't boilerplate: %q", b.Text)
+	want := "company: We're a family firm of forty years.\ncompany: Acme is an equal opportunities employer.\ncompany: We place staff in temporary, contract and permanent roles."
+	if b := kind(cs, Boilerplate); b.Text != want {
+		t.Errorf("the boilerplate:\n got %q\nwant %q", b.Text, want)
 	}
 }
 
 // The company's lines of facts are the employer's, not the job's: they
-// stay in its text, with the summary, and aren't taken to the details.
+// stay with the rest of its text, in the boilerplate, and aren't taken to
+// the details.
 func TestCompanyFactsStay(t *testing.T) {
 	ss := []sections.Section{
 		{Kind: sections.Summary, Parts: []headings.Part{text("We're hiring a driver.")}},
@@ -648,8 +648,8 @@ func TestCompanyFactsStay(t *testing.T) {
 			t.Errorf("the company's lines taken to the details: %q, %+v", c.Text, c.Facts)
 		}
 	}
-	if s := kind(cs, sections.Summary); !strings.Contains(s.Text, "Head office: Leeds LS1 4AB") {
-		t.Errorf("the company's line left its text: %q", s.Text)
+	if b := kind(cs, Boilerplate); !strings.Contains(b.Text, "company: Head office: Leeds LS1 4AB") {
+		t.Errorf("the company's line isn't with the rest of its text, in the boilerplate: %q", b.Text)
 	}
 }
 

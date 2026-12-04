@@ -43,6 +43,11 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	places, err := chunk.PlacesOf(source)
+	if err != nil {
+		log.Fatal(err)
+	}
+	chunk.UsePlaces(places)
 
 	// isBoilerplate says whether a text of an ad is boilerplate.
 	isBoilerplate := func(a ads.Ad) func(string) bool {

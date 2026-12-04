@@ -135,3 +135,30 @@ planning.
 - **For 2026-0072:** the same count says benefits embedded and asked of
   the boilerplate (its D2) would lose those perks too; its D2 is open
   again.
+- **Step 4, two more ads' findings, on 2026-12-04,** after the benefits
+  were embedded (2026-0072), with apply and legal text boilerplate:
+  - 5: "Warrington", a place in bold over the ad's opening, a heading of
+    no known kind, placed with the summary. A lone place's name atop the
+    summary, or a heading that's only one, is now the job's location,
+    places being those the run's ads give as their locations, less work
+    patterns ("Hybrid"): 473 ads. Counted first as 1,385 ads with a lone
+    place as the summary's first line; most of those weren't atop it.
+  - 6: an employer's pitch under "Why Join Nurseplus …?", in 2 ads, so
+    not boilerplate by repetition. The maintainer chose to make the
+    employer's account of itself boilerplate: a company section's lines
+    but for its setting (2026-0053), and prose under a "Why …" heading
+    of the benefits speaking as the employer, but for a perk said so;
+    15,059 and 3,525 lines. Of 12 such prose lines read, 2 describe the
+    job ("you'll help develop innovative solutions …"), left as they
+    are. Facts lost: an agency's patterns and 30 figures of referral
+    rewards and turnover ("revenues of approximately £4bn"), rightly.
+  - 7: the requirements repeat the driving licence in other words. A
+    line repeated exactly, or the title again, is embedded once: 4,018
+    lines in 2,108 ads. A repeat in other words ("licence" and "license",
+    "(essential)") needs a measure of meaning, which embeddings give:
+    an idea, and a fair first use of a model.
+
+  The embedded share went from 79.6% to 76.8%; of the chunks' tokens,
+  77.7% are embedded, 1.6% metadata and 20.7% boilerplate, and none is
+  left out otherwise.
+

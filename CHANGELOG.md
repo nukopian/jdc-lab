@@ -12,6 +12,22 @@ has the steps).
 
 ## Unreleased
 
+- Found in the first round of reading the chunks by hand, on two more
+  ads (roadmap 2026-0071):
+  - The employer's account of itself is boilerplate, the maintainer's
+    choice: a company section's lines, but for its setting, which is
+    about the job, and prose under a "Why …" heading of the benefits
+    that speaks as the employer, "At Acme, we are committed to …".
+    15,059 and 3,525 lines, in 5,419 ads, leave the embeddings; a
+    perk said so stays, and pay in such prose is listed still.
+  - A place's name alone atop the ad, "Warrington" in bold under the
+    title, is the job's location in the details, not the summary's
+    first line: 473 ads.
+  - A line the ad repeats, or its title written again further down, is
+    embedded once: 4,018 lines in 2,108 ads.
+
+  An ad's embedded text goes from 79.6% of its tokens to 76.8%, and
+  nothing is now left out but as boilerplate.
 - The benefits are embedded, as what a job offers is part of what a
   search finds, and of the normalised job description: an ad's
   embedded text goes from 67.2% of its tokens to 80.8%, in 16,920 ads,

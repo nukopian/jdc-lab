@@ -45,6 +45,7 @@ import (
 	"strings"
 	"unicode"
 
+	bp "github.com/nukopian/jdc-lab/internal/boilerplate"
 	"github.com/nukopian/jdc-lab/internal/facts"
 	"github.com/nukopian/jdc-lab/internal/headings"
 	"github.com/nukopian/jdc-lab/internal/sections"
@@ -106,7 +107,7 @@ func AdOf(id, title string, ss []sections.Section, boilerplate func(string) bool
 	if title != "" {
 		cs = append(cs, Chunk{Kind: Title, Use: Embed, Text: title, Tokens: Tokens(title), PlacedBy: "the ad's title field"})
 	}
-	cs = append(cs, withoutTitle(Of(ss, boilerplate), title)...)
+	cs = append(cs, withoutRepeats(withoutTitle(Of(ss, boilerplate), title), title)...)
 	return Totalled(Ad{ID: id, Title: title, Chunks: cs}, Whole(ss)+Tokens(title))
 }
 
@@ -160,6 +161,63 @@ var agencyNotice = regexp.MustCompile(`(?i)\bemployment (agency|business)\b|\bco
 // contact …", "Call James to discuss the role and apply."
 var applyWithin = regexp.MustCompile(`(?i)\bapply (now|today|online|here|directly|via|through)\b|\bclick (on )?['"‘“]?apply\b|\bto discuss (the|this) (role|position|opportunity|vacancy)\b`)
 
+// withoutRepeats returns cs with each embedded line that repeats one
+// before it in the ad, or the title, left out, and a chunk left with no
+// text dropped (finding 7 of roadmap 2026-0071's first round). A line
+// that's a section's name ("Essential", "Desirable") may stand twice, as
+// it heads a sub-list.
+func withoutRepeats(cs []Chunk, title string) []Chunk {
+	seen := map[string]bool{headings.Key(title): true}
+	out := cs[:0]
+	for _, c := range cs {
+		if c.Use != Embed || c.Kind == Title {
+			out = append(out, c)
+			continue
+		}
+		var keep []string
+		for _, l := range strings.Split(c.Text, "\n") {
+			k := headings.Key(strings.TrimPrefix(l, "- "))
+			if _, named := sections.Named(k); k != "" && !named {
+				if seen[k] {
+					continue
+				}
+				seen[k] = true
+			}
+			keep = append(keep, l)
+		}
+		if text := strings.Join(keep, "\n"); text != c.Text {
+			if strings.TrimSpace(text) == "" {
+				continue
+			}
+			c.Text, c.Tokens = text, Tokens(text)
+		}
+		out = append(out, c)
+	}
+	return out
+}
+
+// speaksAsEmployer matches a line that speaks as the employer does.
+var speaksAsEmployer = regexp.MustCompile(`(?i)\b(we|we're|we've|we'll|our|us)\b`)
+
+// employerPitch reports whether a line among the benefits, under a "Why
+// …" heading, is the employer's account of itself, not a perk: prose that
+// speaks as the employer, neither its setting nor worded as a benefit nor
+// a line of facts ("At Acme, we are committed to …", not "We offer 25
+// days holiday" said as "You'll get …"). Finding 6 of roadmap 2026-0071's
+// first round.
+func employerPitch(s sections.Section, p headings.Part, read factReader) bool {
+	if first, _, _ := strings.Cut(headings.Key(s.Heading), " "); first != "why" {
+		return false
+	}
+	if p.Role != headings.Text || p.Item || len(strings.Fields(p.Text)) < MinProseWords || !speaksAsEmployer.MatchString(p.Text) {
+		return false
+	}
+	if kind, _, ok := wording.Of(p.Text); ok && kind == sections.Benefits {
+		return false
+	}
+	return !bp.SettingLine(p.Text) && !factLine(p.Text, read.find(p.Text))
+}
+
 // standard reports whether a section's heading only names its kind, in
 // a phrase of headings.txt and no more ("Requirements", "The Role",
 // "Key Responsibilities"), so that its chunk, of that kind, needn't say
@@ -183,6 +241,7 @@ func Of(ss []sections.Section, boilerplate func(string) bool) []Chunk {
 	var found Chunk                      // the lines of facts taken from the chunks, and every field and fact
 	worded := map[sections.Kind]*Chunk{} // lines placed by their wording, by kind
 	var wordedKinds []sections.Kind      // in the order first found
+	opened := false                      // a sentence of the summary has been read
 	byWording := func(p headings.Part) bool {
 		kind, phrase, ok := wording.Of(p.Text)
 		if !ok {
@@ -290,11 +349,32 @@ func Of(ss []sections.Section, boilerplate func(string) bool) []Chunk {
 		c := Chunk{Kind: kind, Heading: s.Heading, PlacedBy: cmp.Or(placed, placedBy(s)), Use: use(kind)}
 		var lines []string
 		// A benefits section's heading only labels its perks, which the
-		// chunk's kind says: "The Rewards", "Why This Role Stands Out".
-		if s.Heading != "" && !standard(s) && s.Kind != sections.Benefits {
+		// chunk's kind says: "The Rewards", "Why This Role Stands Out"; a
+		// company section's lines, but for its setting, are boilerplate.
+		// A heading that only names a place is the job's location (finding
+		// 5): "Warrington", in bold over the ad's opening.
+		if s.Heading != "" && placeLine(s.Heading) {
+			found.Fields = append(found.Fields, Field{Label: "location", Value: s.Heading})
+		} else if s.Heading != "" && !standard(s) && s.Kind != sections.Benefits && s.Kind != sections.Company {
 			lines = append(lines, s.Heading)
 		}
 		for _, p := range s.Parts {
+			// The employer's account of itself is boilerplate, but for its
+			// setting, which is about the job (roadmap 2026-0053); finding
+			// 6 of roadmap 2026-0071's first round, the maintainer's choice.
+			if s.Kind == sections.Company && p.Role == headings.Text && !bp.SettingLine(p.Text) {
+				gathered = append(gathered, string(sections.Company)+": "+p.Text)
+				continue
+			}
+			// A lone line naming a place, atop the summary, before its
+			// first sentence, is the job's location (finding 5).
+			if s.Kind == sections.Summary && !opened && p.Role == headings.Text && !p.Item {
+				if placeLine(p.Text) {
+					found.Fields = append(found.Fields, Field{Label: "location", Value: p.Text})
+					continue
+				}
+				opened = len(strings.Fields(p.Text)) >= MinProseWords
+			}
 			if s.Kind == sections.Details && p.Role == headings.Text && prose(p.Text, read.find(p.Text)) {
 				// Its facts are listed in the details still.
 				found.Facts = append(found.Facts, listed(read.find(p.Text))...)
@@ -314,6 +394,15 @@ func Of(ss []sections.Section, boilerplate func(string) bool) []Chunk {
 					gathered = append(gathered, string(k)+": "+p.Text)
 					// Its facts likely of this job are listed, as other
 					// boilerplate's are (roadmap 2026-0052).
+					found.Facts = append(found.Facts, listed(boilerplateFacts(p.Text, read))...)
+					continue
+				}
+				// And so is the employer's account of itself, under a "Why
+				// …" heading (finding 6).
+				if employerPitch(s, p, read) {
+					gathered = append(gathered, string(sections.Company)+": "+p.Text)
+					// Its facts likely of this job are listed, as other
+					// boilerplate's are: pay said in a pitch is the job's.
 					found.Facts = append(found.Facts, listed(boilerplateFacts(p.Text, read))...)
 					continue
 				}

@@ -76,6 +76,11 @@ func main() {
 		log.Fatal(err)
 	}
 	isBoilerplate := func(s string) bool { return boiler[headings.Key(s)] }
+	places, err := chunk.PlacesOf(filepath.Join(*run, "ads.jsonl"))
+	if err != nil {
+		log.Fatal(err)
+	}
+	chunk.UsePlaces(places)
 	chunked := func(a ads.Ad) chunk.Ad { return chunk.OfAd(a, isBoilerplate) }
 	if *pages != "" {
 		if err := writePages(*pages, *run, chunked); err != nil {

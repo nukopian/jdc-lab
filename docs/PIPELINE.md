@@ -754,11 +754,23 @@ its opening, is boilerplate, whatever it says, as far as search is
 concerned: its lines go to the boilerplate chunk, each with its kind,
 "apply:" or "legal:", and a field among them to the details (from
 2026-12-04, when 7,215 apply chunks and 1,875 legal ones became 4.6
-points of the boilerplate chunk's share of tokens). The company's text, the
-employer's own words, goes with the summary, under its heading, unless
-it only names it ("About Us"): not about the job, but close to it, and as an embedded chunk's lines are
-checked for boilerplate, its standard text, about half of it, is found
-there. Text found as boilerplate leaves the
+points of the boilerplate chunk's share of tokens). So is the
+employer's account of itself, from 2026-12-04, the maintainer's choice
+in roadmap 2026-0071's first round: a company section's lines go to the
+boilerplate chunk, marked "company:", but for its setting (a school for
+pupils aged 3 to 11, a home for 40 residents), which is about the job
+and goes with the summary (roadmap 2026-0053); and so does prose under a
+"Why …" heading of the benefits that speaks as the employer ("At Acme,
+we are committed to …"), but for a perk said so. 15,059 company lines
+and 3,525 lines of such prose, in 5,419 ads, left the embeddings so.
+A lone place's name atop the summary, or a heading that's only one
+("Warrington" in bold over the ad's opening), is the job's location, a
+field of the details, places being those the run's ads give as their
+locations (`chunk.UsePlaces`), but not a work pattern given so
+("Hybrid"): 473 ads. And a line that repeats one before it in the ad,
+or its title, is embedded once, 4,018 lines in 2,108 ads, though
+"Essential" and "Desirable" may stand twice, over sub-lists. Text
+found as boilerplate leaves the
 embedded chunks for a **boilerplate** chunk of its own, at the end,
 left out, each line with the section it came from: this is where to
 see what the verdict takes, and whether it's right. Other chunks keep theirs, so an

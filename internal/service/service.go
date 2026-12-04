@@ -98,6 +98,7 @@ func Load(dir string) (*Service, error) {
 		}
 		as = append(as, a)
 	}
+	chunk.UsePlaces(chunk.PlacesOfAds(as))
 	return New(as, boiler), nil
 }
 

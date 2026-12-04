@@ -30,6 +30,7 @@ import (
 
 	"github.com/nukopian/jdc-lab/internal/ads"
 	"github.com/nukopian/jdc-lab/internal/boilerplate"
+	"github.com/nukopian/jdc-lab/internal/chunk"
 	"github.com/nukopian/jdc-lab/internal/headings"
 	"github.com/nukopian/jdc-lab/internal/shape"
 )
@@ -56,6 +57,11 @@ func main() {
 		log.Fatal(err)
 	}
 	isBoilerplate := func(s string) bool { return verdicts[headings.Key(s)] }
+	places, err := chunk.PlacesOf(filepath.Join(*run, "ads.jsonl"))
+	if err != nil {
+		log.Fatal(err)
+	}
+	chunk.UsePlaces(places)
 
 	// The ads are found in one reading of the run's, however many there are.
 	found, err := ads.FindAll(filepath.Join(*run, "ads.jsonl"), flag.Args())

@@ -74,9 +74,9 @@ embeddings, and a large language model only where those fall short.
   probably needn't be embedded: a first answer to whether search can
   improve while embedding less. A third of ads state a working
   pattern, such as "Monday to Friday, 9am–5pm": a fact for metadata,
-  not embedding. Chunked, an ad's embedded text is 80% of its tokens,
-  its title, the employer's own words and its benefits included: the
-  rest is facts, and boilerplate, applying and legal text among it. Text under a heading of no known
+  not embedding. Chunked, an ad's embedded text is 77% of its tokens,
+  its title and benefits included: the rest is facts, and boilerplate,
+  applying, legal text and the employer's account of itself among it. Text under a heading of no known
   kind is placed by an educated guess, mostly as the summary, and
   right for about four sections in five.
 - **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,

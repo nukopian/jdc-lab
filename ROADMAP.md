@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0073.
+commits is 2026-0007. Last id: 2026-0075.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -460,3 +460,27 @@ Status:** Inside", "**Start time:** …", "**Grade:** …") is a heading of
 no known kind over one line, as its label isn't a known field's: some of
 1,195 lone labels with a colon, and of the terms in 2026-0028's runs.
 "Please note:", 185 of them, isn't one. Found by 2026-0028.
+
+### 2026-0074. Repeats in other words found by embeddings
+
+**Added:** 2026-12-04. **Size:** M (3)
+
+A line an ad says twice in other words is embedded twice: "Full UK
+driving licence and access to your own vehicle (essential)" and "Full UK
+driving license and your own vehicle is a requirement". Exact repeats
+are embedded once since roadmap 2026-0071's first round; these need a
+measure of meaning. Embed an ad's lines, take pairs above a similarity
+as repeats, and measure it on pairs judged by hand, as word overlap
+alone takes "PhD in statistics" for "MSc in statistics": a narrow,
+measured first use of a model in the chunker.
+
+### 2026-0075. Lone lines that are headings no rule knows
+
+**Added:** 2026-12-04. **Size:** S (2)
+
+1,879 ads open their summary with a lone short line that isn't a place:
+many are headings no phrase names ("Company Description", "Job
+Introduction", "Vacancy Specification", "About Nurseplus"), others the
+title in other words ("Teaching Assistant"). Add the commonest as
+phrases, and leave out a lone line that names the job as the title does,
+judged on a sample. Found in roadmap 2026-0071's first round.

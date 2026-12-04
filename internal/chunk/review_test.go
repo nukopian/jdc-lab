@@ -184,3 +184,94 @@ func TestBenefitsMisses(t *testing.T) {
 		t.Errorf("the details' fields: %+v", f)
 	}
 }
+
+// The employer's account of itself is boilerplate (finding 6 of
+// 2026-0071's first round, the maintainer's choice): a company section's
+// lines, but for its setting, which is about the job (roadmap 2026-0053);
+// and prose under a "Why …" heading of the benefits that speaks as the
+// employer, but for a perk said so. A list's perks stay.
+func TestEmployerIsBoilerplate(t *testing.T) {
+	pitch := "At Nurseplus Care at Home, we are committed to delivering outstanding care and supporting our teams."
+	ss := []sections.Section{
+		{Kind: sections.Summary, Parts: []headings.Part{text("We're hiring a care coordinator in Leeds.")}},
+		{Kind: sections.Company, Heading: "About Acme", Parts: []headings.Part{
+			text("Acme has grown for forty years and our people are at the heart of everything we do."),
+			text("We are a primary school for pupils aged 3 to 11."),
+		}},
+		{Kind: sections.Benefits, Heading: "Why Join Nurseplus Care at Home?", Parts: []headings.Part{
+			{Role: headings.Text, Text: "Competitive salary", Item: true},
+			text(pitch),
+			text("You'll get 25 days holiday plus bank holidays and a company pension."),
+		}},
+	}
+	cs := Of(ss, func(string) bool { return false })
+	if got, want := kind(cs, sections.Summary).Text, "We're hiring a care coordinator in Leeds.\nWe are a primary school for pupils aged 3 to 11."; got != want {
+		t.Errorf("summary:\n got %q\nwant %q", got, want)
+	}
+	if got, want := kind(cs, sections.Benefits).Text, "- Competitive salary\nYou'll get 25 days holiday plus bank holidays and a company pension."; got != want {
+		t.Errorf("benefits:\n got %q\nwant %q", got, want)
+	}
+	want := "company: Acme has grown for forty years and our people are at the heart of everything we do.\ncompany: " + pitch
+	if got := kind(cs, Boilerplate).Text; got != want {
+		t.Errorf("boilerplate:\n got %q\nwant %q", got, want)
+	}
+}
+
+// A lone line naming a place, before the summary's first sentence, is the
+// job's location, in the details (finding 5): "Warrington" under the title.
+// After a sentence, it's left where it is.
+func TestPlaceLine(t *testing.T) {
+	UsePlaces([]string{"Warrington", "Leeds"})
+	t.Cleanup(func() { UsePlaces(nil) })
+	ss := []sections.Section{{Kind: sections.Summary, Parts: []headings.Part{
+		text("Warrington"),
+		text("We are looking to recruit a Heating Fitter to join our team."),
+		text("Leeds"),
+	}}}
+	cs := Of(ss, func(string) bool { return false })
+	if got, want := kind(cs, sections.Summary).Text, "We are looking to recruit a Heating Fitter to join our team.\nLeeds"; got != want {
+		t.Errorf("summary:\n got %q\nwant %q", got, want)
+	}
+	if f := kind(cs, sections.Details).Fields; len(f) != 1 || f[0] != (Field{"location", "Warrington"}) {
+		t.Errorf("the details' fields: %+v", f)
+	}
+	// So is a heading that only names a place, set in bold over the ad's
+	// opening, of no known kind; and a work pattern isn't a place, though
+	// an ad's location may say "Hybrid".
+	UsePlaces([]string{"Warrington", "Hybrid"})
+	ss = []sections.Section{
+		{Kind: sections.Summary, Parts: []headings.Part{text("Plumber")}},
+		{Kind: sections.Unmapped, Heading: "Warrington", Parts: []headings.Part{text("We are looking to recruit a Heating Fitter to join our team.")}},
+		{Kind: sections.Unmapped, Heading: "Hybrid", Parts: []headings.Part{text("You will split your week between home and our office in town.")}},
+	}
+	cs = Of(ss, func(string) bool { return false })
+	if f := kind(cs, sections.Details).Fields; len(f) != 1 || f[0] != (Field{"location", "Warrington"}) {
+		t.Errorf("the details' fields, from a heading: %+v", f)
+	}
+	if got := kind(cs, sections.Summary).Text; strings.Contains(got, "Warrington\n") {
+		t.Errorf("summary keeps the place: %q", got)
+	}
+}
+
+// An embedded line that repeats one before it in the ad, or the title, is
+// embedded once (finding 7); a sub-list's "Essential" or "Desirable" may
+// stand twice.
+func TestExactRepeats(t *testing.T) {
+	item := func(s string) headings.Part { return headings.Part{Role: headings.Text, Text: s, Item: true} }
+	ss := []sections.Section{
+		{Kind: sections.Summary, Parts: []headings.Part{text("We repair vans."), text("Vehicle Technician")}},
+		{Kind: sections.Requirements, Heading: "Essential", Parts: []headings.Part{item("Full UK driving licence"), item("Level 3 qualification")}},
+		{Kind: sections.Requirements, Heading: "Skills", Parts: []headings.Part{text("Essential"), item("Full UK driving licence."), item("Diagnostics experience")}},
+	}
+	a := AdOf("1", "Vehicle Technician", ss, func(string) bool { return false })
+	got := map[string]string{}
+	for _, c := range a.Chunks {
+		got[string(c.Kind)] = c.Text
+	}
+	if got["summary"] != "We repair vans." {
+		t.Errorf("summary: %q", got["summary"])
+	}
+	if want := "Essential\n- Full UK driving licence\n- Level 3 qualification\nEssential\n- Diagnostics experience"; got["requirements"] != want {
+		t.Errorf("requirements:\n got %q\nwant %q", got["requirements"], want)
+	}
+}

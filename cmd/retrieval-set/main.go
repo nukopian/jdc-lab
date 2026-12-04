@@ -65,6 +65,11 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	places, err := chunk.PlacesOf(source)
+	if err != nil {
+		log.Fatal(err)
+	}
+	chunk.UsePlaces(places)
 
 	byID := map[string]boilerplate.Divided{}
 	var ids []string
