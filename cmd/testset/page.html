@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Judging the test set</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#66645e;--line:#dcd9d0;--card:#fff;--on:#2f7d4f;--on-bg:#e8f3ec;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#18181a;--fg:#e9e7e2;--muted:#a29f97;--line:#3a3936;--card:#222224;--on:#5fbf86;--on-bg:#1d2f24}}
+*{box-sizing:border-box}body{margin:0;padding:24px 16px 48px;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+main{max-width:860px;margin:0 auto}h1{font-size:20px;margin:0 0 4px}.muted{color:var(--muted)}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:12px 0}.bar span{display:block;height:100%;background:var(--on)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:12px 0}
+.title{color:var(--muted);font-size:13px}.heading{font-weight:600;margin:6px 0 10px}.text{font-size:17px;white-space:pre-wrap;overflow-wrap:anywhere}
+.kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin:12px 0}
+.kinds button{text-align:left;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer}
+.kinds button b{display:block}.kinds button small{color:var(--muted)}
+.kinds button[aria-pressed=true]{border-color:var(--on);background:var(--on-bg)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}input[type=text]{flex:1;min-width:200px;font:inherit;padding:6px 8px}
+.row button{font:inherit;padding:6px 12px;cursor:pointer}
+</style></head><body><main>
+<h1>Judging the test set</h1>
+<p class="muted">One kind for each line, as <code>docs/KINDS.md</code> defines them. Keys: 1–8 a kind, 9 can't tell, ← → to move. Your judgements are kept in this browser as you go; download them when you're done.</p>
+<div class="row"><span id="count"></span><span class="muted" id="where"></span></div>
+<div class="bar"><span id="done"></span></div>
+<div class="card"><div class="title" id="adtitle"></div><div class="heading" id="heading"></div><div class="text" id="text"></div></div>
+<div class="kinds" id="kinds"></div>
+<div class="row"><input type="text" id="note" placeholder="A note, if any (Enter to keep it)"><button id="prev">← Previous</button><button id="next">Next →</button><button id="first">First not judged</button><button id="save">Download judgements</button></div>
+</main>
+<script id="data" type="application/json">@@DATA@@</script>
+<script>
+const lines=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i);
+const kinds=[['summary','What the job is, at a glance?'],['role','Describes the job, in prose?'],['responsibilities','Something the person will do?'],['requirements','Something the person must have or be?'],['desirable','Would help, but isn\'t needed?'],['benefits','Something the job offers?'],['details','A term of the job, to filter on?'],['boilerplate','Would read the same for another job?'],['cant_tell','Can\'t tell']];
+const key='jdc-2026-0040-test';let got={};try{got=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+const keep=()=>{try{localStorage.setItem(key,JSON.stringify(got))}catch(e){}};
+let at=0;
+const buttons=kinds.map(([k,q],i)=>{const b=document.createElement('button');const t=document.createElement('b');t.textContent=(i+1)+'. '+(k==='cant_tell'?'can\'t tell':k);const s=document.createElement('small');s.textContent=q;b.append(t,s);b.onclick=()=>pick(k);$('kinds').append(b);return b});
+function show(){const l=lines[at],g=got[l.id]||{};
+ $('adtitle').textContent=l.title;$('heading').textContent=l.heading||'(the ad\'s opening, before any heading)';$('text').textContent=l.text;
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(g.kind===kinds[i][0])));$('note').value=g.note||'';
+ const n=Object.keys(got).filter(id=>got[id].kind).length;$('count').textContent=n+' of '+lines.length+' judged';$('where').textContent=' · line '+(at+1);
+ $('done').style.width=(100*n/lines.length)+'%'}
+function pick(k){const l=lines[at];got[l.id]={...(got[l.id]||{}),kind:k,date:new Date().toISOString().slice(0,10)};keep();if(at<lines.length-1)at++;show()}
+function note(){const l=lines[at],v=$('note').value.trim();got[l.id]={...(got[l.id]||{}),note:v};if(!v)delete got[l.id].note;keep()}
+$('note').onkeydown=e=>{if(e.key==='Enter'){note();e.target.blur()}};$('note').onchange=note;
+$('prev').onclick=()=>{if(at>0)at--;show()};$('next').onclick=()=>{if(at<lines.length-1)at++;show()};
+$('first').onclick=()=>{const i=lines.findIndex(l=>!(got[l.id]&&got[l.id].kind));if(i>=0)at=i;show()};
+$('save').onclick=()=>{const out=lines.filter(l=>got[l.id]&&got[l.id].kind).map(l=>JSON.stringify({id:l.id,kind:got[l.id].kind,...(got[l.id].note?{note:got[l.id].note}:{}),date:got[l.id].date})).join('\n')+'\n';
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'application/x-ndjson'}));a.download='2026-0040-test.jsonl';document.body.append(a);a.click();a.remove()};
+document.onkeydown=e=>{if(e.target.tagName==='INPUT')return;const n=parseInt(e.key,10);if(n>=1&&n<=9){pick(kinds[n-1][0]);return}
+ if(e.key==='ArrowRight'){$('next').onclick()}else if(e.key==='ArrowLeft'){$('prev').onclick()}};
+show();
+</script></body></html>

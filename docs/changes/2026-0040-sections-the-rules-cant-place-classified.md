@@ -296,3 +296,31 @@ record says by how much it falls short.
   2026-0071's first round are placed; and, for a line of two kinds, its
   main point, then an order, boilerplate only if nothing in it is about
   the job, as 2026-0050 has it.
+- **The order changed,** on 2026-12-04: the test set is drawn where the
+  rules and the word-count classifier disagree (D3), so it needs the
+  flags (step 3) and the classifier (step 5) first. So: the judging
+  rules (step 2's first half), the flags, the word-count classifier,
+  then the test set drawn and laid out.
+- **The judging rules,** in the data store's
+  `judgements/2026-0040-judging.md`: one of KINDS.md's eight for each
+  line, or "can't tell", counted and left out of the scores; read with
+  its title and heading only, not what the rules or the classifier made
+  of it; KINDS.md's hard cases as written, a disagreement noted for the
+  next set.
+- **Step 3, the flags:** `chunk.Lines`, held by `TestLines`, gives every
+  line of text with its heading, the rules' kind and its flag, the first
+  of D9's four that fits; `cmd/lines` writes them for a run, and marks
+  the held-back ads. Over the latest run: 758,299 lines of 29,240 ads,
+  101,223 flagged, 13.3%, below D9's count of 17.6% once each line has
+  one flag.
+- **Step 5's baseline,** early: `internal/wordcount`, naive Bayes on a
+  line's words, pairs of words and its heading's words, trained on the
+  325,676 unflagged lines of the ads not held back; it agrees with the
+  rules on 83.3% of the held-back ads' unflagged lines. On their flagged
+  lines it disagrees with the rules on 50% (unmapped), 44% (header),
+  55% (employer) and 21% (wording).
+- **The test set,** drawn by `cmd/testset`, seed 4001: for each flag, 50
+  lines where the two disagree and 25 at random, 300 in all, in
+  `judgements/2026-0040-test-lines.jsonl`, with a page to judge them on,
+  `2026-0040-test.html`, offline, showing a line with only its ad's title
+  and heading. Waiting on the maintainer's judgement.

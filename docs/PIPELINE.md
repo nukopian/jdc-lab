@@ -1245,6 +1245,46 @@ and filtering pays most there (part time 0.90 against 0.40); remote was
 misread, in negations and other senses, and didn't help; it's read
 afresh since (see [Facts](#facts)), and not yet tried again.
 
+## Lines for a classifier
+
+**Packages** `internal/chunk` (`Lines`) and `internal/wordcount`,
+**programs** `cmd/lines` and `cmd/testset`.
+
+Roadmap 2026-0040's classifier places, after the rules, the lines they
+flag as unsure. `chunk.Lines` gives every line of text of an ad, with
+the heading of its section, the kind the rules gave it, one of
+[KINDS.md](KINDS.md)'s eight, a line in no chunk being boilerplate, and
+a **flag** where the rules are unsure: `unmapped`, in a section of no
+known kind; `header`, atop the ad before its first sentence;
+`employer`, the employer's prose; `wording`, placed by its wording
+alone. A line has one flag, the first of those that fits.
+
+```
+go run ./cmd/lines data/runs/latest/lines.jsonl
+go run ./cmd/testset data/runs/latest/lines.jsonl data/judgements
+```
+
+`cmd/lines` writes them for a run, one line a line, each ad once, and
+marks an ad **held back**, for the test set alone, when the first byte
+of the SHA-1 of its ID is even. On 2026-12-04: 758,299 lines of 29,240
+ads, 101,223 of them flagged (13.3%), in about 30 seconds; 200 MB, so
+it's kept out of the data store's git.
+
+`internal/wordcount` is the cheapest classifier of a line's kind, the
+baseline a model has to beat: naive Bayes on its words, pairs of words
+and its heading's words. `cmd/testset` trains it on the unflagged lines
+of the ads not held back, with the rules' kinds as labels, 325,676
+lines, and it agrees with the rules on 83.3% of the held-back ads'
+unflagged lines: it learns the kinds. On their flagged lines it
+disagrees with the rules far more: 50% of `unmapped` lines, 44% of
+`header`, 55% of `employer` and 21% of `wording`. From those,
+`cmd/testset` draws the **test set**: for each flag, 50 lines where the
+two disagree and 25 at random, 300 in all, with a fixed seed, written
+with the rules' and the classifier's kinds, and a page to judge them on
+by hand, offline, which shows each line with only its ad's title and
+heading. How they're judged is in the data store's
+`judgements/2026-0040-judging.md`.
+
 ## Improving it
 
 Each program leaves tables in `data/` that say where its stage falls

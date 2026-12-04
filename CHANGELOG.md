@@ -12,6 +12,15 @@ has the steps).
 
 ## Unreleased
 
+- What each kind of line is, for every way the lab labels lines, in
+  [docs/KINDS.md](docs/KINDS.md); every line of a run's ads with the
+  kind the rules gave it, and a flag where they're unsure, from
+  `cmd/lines`: 101,223 of 758,299 lines flagged; a word-count
+  classifier, the cheapest baseline, which agrees with the rules on
+  83.3% of the lines they're sure of; and `cmd/testset`, which draws a
+  test set of 300 flagged lines and lays it out to judge by hand
+  (roadmap 2026-0040, in progress;
+  [record](docs/changes/2026-0040-sections-the-rules-cant-place-classified.md)).
 - Found in the first round of reading the chunks by hand, on two more
   ads (roadmap 2026-0071):
   - The employer's account of itself is boilerplate, the maintainer's
