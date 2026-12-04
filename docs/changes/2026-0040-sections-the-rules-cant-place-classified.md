@@ -23,8 +23,8 @@ settled: trained and first measured in Python, run from Go once it
 earns its place. D8 settled: a small classifier, trained and run
 locally. D9 settled: four flags, a sixth of an ad's lines. D10
 settled: the review rounds check it, and "placed by" names it. D11
-open: is a task listed under a role heading the role, or a
-responsibility?
+settled: a task listed under a role heading is a responsibility, and
+either kind is ambiguous, not wrong, when scored.
 
 **Origin:** roadmap 2026-0040
 
@@ -163,7 +163,7 @@ responsibility?
   2026-12-04, as recommended: a reader can always tell a line the model
   placed from one the rules did, and every finding on it is a labelled
   example for the next training, as the rounds already keep them.
-- [ ] **D11.** Is a task listed under a role heading ("The Role:",
+- [x] **D11.** Is a task listed under a role heading ("The Role:",
   then "Carry out routine servicing") the role, or a responsibility?
   KINDS.md makes it a responsibility, "Carry out planned maintenance"
   being its own example, and the rules do; the maintainer judged 36 of
@@ -171,7 +171,13 @@ responsibility?
   and 3 responsibilities. Both are embedded, so it decides only which
   chunk they're in. Raised on 2026-12-04, from the test set's scores.
   Until it's settled, the wording rule is left as it is, and the
-  wording flag's score (34%) means little.
+  wording flag's score (34%) means little. Recommended: a
+  responsibility, as KINDS.md says, with the case added to its hard
+  cases, so every judge and labeller gives the same answer; and, in
+  scoring, role or responsibilities for such a line is ambiguous, not
+  wrong, counted apart, as both are embedded and only the chunk
+  differs. Settled on 2026-12-04, as recommended, the maintainer
+  finding such lines sometimes ambiguous: the rules are unchanged.
 
 ## Before it was reshaped
 
@@ -374,3 +380,8 @@ record says by how much it falls short.
   which the rules give the boilerplate; and the unmapped lines' go
   every way, with no one cheap fix: there a classifier would earn its
   place, measured against the rules as they now stand.
+- **D11 settled,** a task under a role heading a responsibility, and
+  role or responsibilities for one ambiguous when scored: 35 of the
+  test set's lines are so. Counted so, the rules place 81% of the
+  wording flag's lines rightly, and so does the word-count classifier;
+  54% and 53% of all the flagged lines.

@@ -1301,15 +1301,18 @@ most were drawn where the two disagree:
 | `unmapped` | 30,097 | 37% | 46% |
 | `header` | 4,700 | 50%, then 72% | 47% |
 | `employer` | 8,312 | 78% | 58% |
-| `wording` | 7,572 | 34% | 47% |
-| all | 50,681 | 44%, then 47% | 48% |
+| `wording` | 7,572 | 34%, 81% with D11 | 47%, 81% with D11 |
+| all | 50,681 | 44%, then 47%, 54% with D11 | 48%, 53% with D11 |
 
 About 50 lines a flag gives a margin of some 13 points a side. The
 header's misses were mostly lines of terms left in the summary, which
 the rules now put in the details. The wording's were list items under
 a role heading, "Carry out routine servicing", which the rules place
 as responsibilities and the maintainer judged role, against KINDS.md
-as written: a question of the definition, before any rule changes.
+as written: a question of the definition, not the rules. Such a line
+fits both, so KINDS.md keeps it a responsibility, and a score counts
+role or responsibilities for it as ambiguous, not wrong (2026-0040's
+D11): 35 lines, and the figures "with D11".
 
 ## Improving it
 

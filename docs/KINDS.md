@@ -131,6 +131,7 @@ placed so by the rules where they can.
 | "Essential" or "Desirable" over a list | requirements or desirable | it marks a sub-list |
 | A line about applying among the benefits | boilerplate | applying, wherever it is |
 | A duty among the benefits, or a requirement in the summary | responsibilities, requirements | a line's kind is its own, not its section's |
+| A task listed under a role heading ("The Role:", then "Carry out routine servicing") | responsibilities | a task is a task, whatever its heading; a reader may file it under the role, so a test scores either as ambiguous, not wrong |
 
 ## When a line is two kinds
 
