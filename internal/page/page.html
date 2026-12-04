@@ -40,7 +40,7 @@
     <h2>As chunks</h2>
     {{range .Chunks.Chunks}}
     <article class="chunk {{class .}}">
-      <h3><span class="kind">{{.Kind}}</span>{{with .Heading}} <span class="heading">“{{.}}”</span>{{end}}</h3>
+      <h3><span class="kind">{{.Kind}}</span></h3>
       <p class="use">{{.Use}} · about {{.Tokens}} tokens</p>
       <p class="placed">placed by {{.PlacedBy}}</p>
       <div class="text">
@@ -124,7 +124,6 @@ main { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24p
 .chunk.boilerplate { border-left-color: var(--boilerplate); background: var(--boilerplate-bg); }
 .chunk h3 { margin: 0; font-size: 16px; }
 .chunk .kind { text-transform: capitalize; }
-.chunk .heading { font-weight: normal; color: var(--muted); }
 .chunk.embed .use { color: var(--embed); }
 .chunk.metadata .use { color: var(--metadata); }
 .chunk.boilerplate .use { color: var(--boilerplate); }

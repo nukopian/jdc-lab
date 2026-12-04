@@ -40,7 +40,9 @@ has the steps).
   summary, role, responsibilities, requirements and benefits, in that
   order, whatever order the ad wrote them in. The chunks' JSON gives it
   too, as `normalised`, for any page built from them (roadmap 2026-0073;
-  [record](docs/changes/2026-0073-a-normalised-job-description.md)).
+  [record](docs/changes/2026-0073-a-normalised-job-description.md)). A
+  chunk's title on those pages is its kind alone, as what placed it, its
+  heading among it, is said a line below.
 - The sentences of a details section, left out of search as its
   metadata, are embedded: where their wording places them, or with the
   summary, unless they're found as boilerplate. 8,728 lines in 3,050

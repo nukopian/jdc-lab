@@ -113,3 +113,22 @@ func TestWriteNormalised(t *testing.T) {
 		t.Errorf("page shows the ad's own heading, About You, in the normalised description")
 	}
 }
+
+// A chunk's title is its kind alone: what placed it, its heading among
+// it, is said a line below.
+func TestChunkTitle(t *testing.T) {
+	c := chunk.Ad{ID: "1", Title: "Driver", Chunks: []chunk.Chunk{
+		{Kind: sections.Role, Heading: "The Role", Use: chunk.Embed, Text: "Drive the van.", Tokens: 4, PlacedBy: `the heading "The Role": "the role" in headings.txt`},
+	}}
+	var b strings.Builder
+	if err := Write(&b, Ad{Ad: ads.Ad{ID: "1", Title: "Driver"}, Chunks: c}, "Ads"); err != nil {
+		t.Fatal(err)
+	}
+	page := b.String()
+	if !strings.Contains(page, `<h3><span class="kind">role</span></h3>`) {
+		t.Errorf("the chunk's title isn't its kind alone")
+	}
+	if !strings.Contains(page, `placed by the heading &#34;The Role&#34;`) {
+		t.Errorf("what placed the chunk isn't said")
+	}
+}
