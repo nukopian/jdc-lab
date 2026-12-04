@@ -107,7 +107,7 @@ func AdOf(id, title string, ss []sections.Section, boilerplate func(string) bool
 	if title != "" {
 		cs = append(cs, Chunk{Kind: Title, Use: Embed, Text: title, Tokens: Tokens(title), PlacedBy: "the ad's title field"})
 	}
-	cs = append(cs, withoutRepeats(withoutTitle(Of(ss, boilerplate), title), title)...)
+	cs = append(cs, withoutRepeats(withoutTitle(of(ss, boilerplate, title), title), title)...)
 	return Totalled(Ad{ID: id, Title: title, Chunks: cs}, Whole(ss)+Tokens(title))
 }
 
@@ -196,6 +196,70 @@ func withoutRepeats(cs []Chunk, title string) []Chunk {
 	return out
 }
 
+// referral matches a referral scheme: "£100 Refer a Friend Scheme", "a
+// £200 referral fee if you refer a teacher".
+var referral = regexp.MustCompile(`(?i)\brefer(ring)?\s+(a\s+)?(friend|colleague|someone|teacher)s?\b|\breferral\s+(scheme|fee|bonus|reward|programme|program|incentive)s?\b`)
+
+// lookingFor matches what a sentence that says what the job is says.
+var lookingFor = regexp.MustCompile(`(?i)\b(looking for|recruiting|seeking|hiring|to join (our|the|their|a)|vacancy for|opportunity for (a|an))\b`)
+
+// jobSentence reports whether s says what the job is: who's sought, in a
+// word of the title. "TeacherActive … is looking for passionate Primary
+// Teachers & NQTs to work in schools across Carmarthenshire", for
+// "Primary Teachers Needed" (finding 11 of roadmap 2026-0071's first
+// round).
+func jobSentence(s, title string) bool {
+	if title == "" || !lookingFor.MatchString(s) {
+		return false
+	}
+	ws := contentWords(title)
+	for w := range contentWords(s) {
+		if ws[w] {
+			return true
+		}
+	}
+	return false
+}
+
+// notContent are words that say nothing of what a job is.
+var notContent = map[string]bool{"the": true, "and": true, "for": true, "with": true, "our": true, "you": true,
+	"your": true, "job": true, "role": true, "needed": true, "required": true, "wanted": true, "new": true, "urgently": true}
+
+// contentWords returns the words of s that can say what a job is: three
+// letters or more, a plural's s dropped.
+func contentWords(s string) map[string]bool {
+	ws := map[string]bool{}
+	for _, w := range strings.FieldsFunc(strings.ToLower(s), func(r rune) bool { return r < 'a' || r > 'z' }) {
+		if len(w) > 2 && !notContent[w] {
+			ws[strings.TrimSuffix(w, "s")] = true
+		}
+	}
+	return ws
+}
+
+// openingList returns the parts of a summary that are a list opening the
+// ad, by their index: three or more short items, of at most nine words,
+// with no sentence before them ("Immediate start", "Central London",
+// "Part time post 3 days a week"). They're its terms (finding 8).
+func openingList(ps []headings.Part) map[int]bool {
+	start := 0
+	for start < len(ps) && ps[start].Role == headings.Text && !ps[start].Item && len(strings.Fields(ps[start].Text)) < MinProseWords {
+		start++
+	}
+	end := start
+	for end < len(ps) && ps[end].Role == headings.Text && ps[end].Item && len(strings.Fields(ps[end].Text)) <= 9 {
+		end++
+	}
+	if end-start < 3 {
+		return nil
+	}
+	m := map[int]bool{}
+	for j := start; j < end; j++ {
+		m[j] = true
+	}
+	return m
+}
+
 // speaksAsEmployer matches a line that speaks as the employer does.
 var speaksAsEmployer = regexp.MustCompile(`(?i)\b(we|we're|we've|we'll|our|us)\b`)
 
@@ -234,6 +298,12 @@ func standard(s sections.Section) bool {
 // Of returns an ad's sections as chunks; boilerplate says whether a text
 // part was found to be boilerplate.
 func Of(ss []sections.Section, boilerplate func(string) bool) []Chunk {
+	return of(ss, boilerplate, "")
+}
+
+// of is Of, given the ad's title, so that a sentence saying what the job
+// is can be told (see jobSentence).
+func of(ss []sections.Section, boilerplate func(string) bool, title string) []Chunk {
 	read := factReader{}
 	var cs []Chunk
 	var gathered []string                // the boilerplate of the embedded chunks, applying and legal text, and the unmapped text
@@ -358,13 +428,45 @@ func Of(ss []sections.Section, boilerplate func(string) bool) []Chunk {
 		} else if s.Heading != "" && !standard(s) && s.Kind != sections.Benefits && s.Kind != sections.Company {
 			lines = append(lines, s.Heading)
 		}
-		for _, p := range s.Parts {
-			// The employer's account of itself is boilerplate, but for its
-			// setting, which is about the job (roadmap 2026-0053); finding
-			// 6 of roadmap 2026-0071's first round, the maintainer's choice.
-			if s.Kind == sections.Company && p.Role == headings.Text && !bp.SettingLine(p.Text) {
-				gathered = append(gathered, string(sections.Company)+": "+p.Text)
+		header := map[int]bool{}
+		if i == 0 && s.Kind == sections.Summary {
+			header = openingList(s.Parts)
+		}
+		for j, p := range s.Parts {
+			// A referral scheme is boilerplate, wherever it is, and its
+			// reward no pay (finding 10 of roadmap 2026-0071's first round).
+			if p.Role == headings.Text && referral.MatchString(p.Text) {
+				gathered = append(gathered, string(s.Kind)+": "+p.Text)
 				continue
+			}
+			// A list that opens the ad is its terms, in the details: a
+			// place as its location, a perk or requirement where its
+			// wording places it (finding 8).
+			if header[j] {
+				switch {
+				case placeLine(p.Text):
+					found.Fields = append(found.Fields, Field{Label: "location", Value: p.Text})
+				case byWording(p):
+				default:
+					found.Text += "\n" + line(p)
+					found.Facts = append(found.Facts, listed(read.find(p.Text))...)
+				}
+				continue
+			}
+			// The employer's account of itself is boilerplate, but for its
+			// setting, which is about the job (roadmap 2026-0053), and a
+			// sentence saying what the job is (finding 11); finding 6 of
+			// roadmap 2026-0071's first round, the maintainer's choice.
+			// Its list items stay, or go where their wording places them
+			// (finding 12).
+			if s.Kind == sections.Company && p.Role == headings.Text {
+				if !p.Item && !bp.SettingLine(p.Text) && !jobSentence(p.Text, title) {
+					gathered = append(gathered, string(sections.Company)+": "+p.Text)
+					continue
+				}
+				if p.Item && byWording(p) {
+					continue
+				}
 			}
 			// A lone line naming a place, atop the summary, before its
 			// first sentence, is the job's location (finding 5).
@@ -413,7 +515,9 @@ func Of(ss []sections.Section, boilerplate func(string) bool) []Chunk {
 			}
 			// Not the benefits: a job's perks are its own, however often
 			// its employer repeats them (roadmap 2026-0072).
-			if c.Use == Embed && s.Kind != sections.Benefits && p.Role == headings.Text && boilerplate(p.Text) {
+			// Nor a sentence saying what the job is, though an agency
+			// repeats it (finding 11).
+			if c.Use == Embed && s.Kind != sections.Benefits && p.Role == headings.Text && boilerplate(p.Text) && !jobSentence(p.Text, title) {
 				gathered = append(gathered, string(s.Kind)+": "+p.Text) // the gathered lines are a list
 				// Its facts likely of this job are listed in the details,
 				// but not those of what the employer says of itself.

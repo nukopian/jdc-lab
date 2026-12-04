@@ -161,4 +161,31 @@ planning.
   The embedded share went from 79.6% to 76.8%; of the chunks' tokens,
   77.7% are embedded, 1.6% metadata and 20.7% boilerplate, and none is
   left out otherwise.
+- **Step 4, three more ads, on 2026-12-04,** findings 8 to 14. Two were
+  regressions of finding 6's (b), the employer's account of itself as
+  boilerplate, which took more than it should: sentences that say what
+  the job is, in company sections (770), and the sections' list items
+  (2,119), mostly perks or the job's. The round caught them, as it's
+  meant to. Fixed, with failing tests first, as were two findings:
+  - 11: a sentence that says what the job is ("looking for", "to
+    join", naming a word of the title) stays embedded, with the
+    summary, in the company's text or repeated by an agency: 1,112 and
+    2,885 lines back from the boilerplate (with 12's).
+  - 12: a company section's list items stay, where their wording
+    places them, or with the summary, as before (b); not with the
+    benefits, as first proposed, as many are needs or duties.
+  - 8: a list of three or more short items opening the ad, before its
+    first sentence, is its terms, in the details, a place as its
+    location: 295 lines in 155 ads.
+  - 10: a referral scheme is boilerplate wherever it is, its reward no
+    pay, as the maintainer read it: about 1,800 lines; the 831 pay
+    facts lost are all referral rewards. A line naming other perks
+    besides goes with it.
+
+  Left: 9, lines in capitals over a list, as idea 2026-0076; 13, the
+  advertiser's name atop the ad, in idea 2026-0075; and 14, an
+  employer's account of what it does ("Nurseplus Care at Home provides
+  high-quality, person-centred care …"), which (b) now takes, and which
+  2026-0053's rules couldn't tell from a pitch: a classifier's job
+  (2026-0040). The embedded share went from 76.8% to 77.3%.
 

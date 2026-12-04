@@ -275,3 +275,72 @@ func TestExactRepeats(t *testing.T) {
 		t.Errorf("requirements:\n got %q\nwant %q", got["requirements"], want)
 	}
 }
+
+// A sentence that says what the job is stays embedded, with the summary,
+// though it's repeated across an agency's ads or in the company's text
+// (finding 11, of 2026-0071's first round); a company section's list
+// items stay too, as (b) takes its prose only (finding 12).
+func TestJobSentenceStays(t *testing.T) {
+	opening := "TeacherActive, a trusted supply teaching agency, is looking for passionate Primary Teachers & NQTs to work in schools across Carmarthenshire."
+	ss := []sections.Section{
+		{Kind: sections.Summary, Parts: []headings.Part{text(opening), text("Work that fits around you, every week of the year.")}},
+		{Kind: sections.Company, Heading: "About Nurseplus", Parts: []headings.Part{
+			text("We pride ourselves on our values and our people."),
+			text("We are now looking for a dedicated Primary Teacher to join our Hastings team."),
+			{Role: headings.Text, Text: "Season Ticket Loan Scheme", Item: true},
+		}},
+	}
+	repeated := map[string]bool{opening: true, "Work that fits around you, every week of the year.": true}
+	a := AdOf("1", "Primary Teachers Needed - Carmarthenshire", ss, func(s string) bool { return repeated[s] })
+	got := map[string]string{}
+	for _, c := range a.Chunks {
+		got[string(c.Kind)] = c.Text
+	}
+	if want := opening + "\nWe are now looking for a dedicated Primary Teacher to join our Hastings team.\n- Season Ticket Loan Scheme"; got["summary"] != want {
+		t.Errorf("summary:\n got %q\nwant %q", got["summary"], want)
+	}
+	if want := "summary: Work that fits around you, every week of the year.\ncompany: We pride ourselves on our values and our people."; got["boilerplate"] != want {
+		t.Errorf("boilerplate:\n got %q\nwant %q", got["boilerplate"], want)
+	}
+}
+
+// A list of short items that opens the ad, before its first sentence, is
+// its terms, in the details, a place as its location (finding 8); and a
+// referral scheme, wherever it is, is boilerplate, its reward no pay
+// (finding 10).
+func TestOpeningListAndReferrals(t *testing.T) {
+	UsePlaces([]string{"Central London"})
+	t.Cleanup(func() { UsePlaces(nil) })
+	item := func(s string) headings.Part { return headings.Part{Role: headings.Text, Text: s, Item: true} }
+	ss := []sections.Section{
+		{Kind: sections.Summary, Parts: []headings.Part{
+			item("Immediate start"), item("Central London"), item("Top London School"), item("Salary £190 - £300 per day"),
+			text("English teacher required for a high-achieving all-girls school in Central London."),
+			item("£100 Refer a Friend Scheme - earn rewards for referrals!"),
+		}},
+		{Kind: sections.Benefits, Heading: "Benefits", Parts: []headings.Part{item("Free parking"), item("Up to £250 refer a friend scheme")}},
+	}
+	cs := Of(ss, func(string) bool { return false })
+	if got, want := kind(cs, sections.Summary).Text, "English teacher required for a high-achieving all-girls school in Central London."; got != want {
+		t.Errorf("summary:\n got %q\nwant %q", got, want)
+	}
+	d := kind(cs, sections.Details)
+	if want := "- Immediate start\n- Top London School\n- Salary £190 - £300 per day"; d.Text != want {
+		t.Errorf("details:\n got %q\nwant %q", d.Text, want)
+	}
+	if len(d.Fields) != 1 || d.Fields[0] != (Field{"location", "Central London"}) {
+		t.Errorf("the details' fields: %+v", d.Fields)
+	}
+	var pay []string
+	for _, f := range d.Facts {
+		if f.Kind == "pay" {
+			pay = append(pay, f.Text)
+		}
+	}
+	if !slices.Equal(pay, []string{"£190 - £300 per day"}) {
+		t.Errorf("pay: %q, want the salary alone", pay)
+	}
+	if got, want := kind(cs, Boilerplate).Text, "summary: £100 Refer a Friend Scheme - earn rewards for referrals!\nbenefits: Up to £250 refer a friend scheme"; got != want {
+		t.Errorf("boilerplate:\n got %q\nwant %q", got, want)
+	}
+}

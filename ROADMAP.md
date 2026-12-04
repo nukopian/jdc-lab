@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0075.
+commits is 2026-0007. Last id: 2026-0076.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -484,3 +484,13 @@ Introduction", "Vacancy Specification", "About Nurseplus"), others the
 title in other words ("Teaching Assistant"). Add the commonest as
 phrases, and leave out a lone line that names the job as the title does,
 judged on a sample. Found in roadmap 2026-0071's first round.
+
+### 2026-0076. Lines in capitals over a list read as headings
+
+**Added:** 2026-12-04. **Size:** S (2)
+
+A line in capitals over a list, with no other mark of a heading, is a
+line of the summary, though it heads what follows: "WHY WORK WITH
+TEACHERACTIVE?" over perks, "NQT SPECIAL SUPPORT". 144 such lines in
+summaries, mixed with list items set in capitals ("- ADHD"), so a rule
+needs judging. Found in roadmap 2026-0071's first round.

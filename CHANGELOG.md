@@ -26,7 +26,20 @@ has the steps).
   - A line the ad repeats, or its title written again further down, is
     embedded once: 4,018 lines in 2,108 ads.
 
-  An ad's embedded text goes from 79.6% of its tokens to 76.8%, and
+  - A sentence that says what the job is, "… is looking for passionate
+    Primary Teachers & NQTs to work in schools across Carmarthenshire",
+    stays embedded, with the summary, though an agency repeats it or
+    it's in the company's text: 1,112 and 2,885 lines come back from
+    the boilerplate, the company's its list items among them, which
+    the employer's account of itself had taken.
+  - A list of short items opening the ad, "Immediate start", "Central
+    London", "Top London School", is its terms, in the details, a place
+    as its location: 295 lines in 155 ads.
+  - A referral scheme, "£100 Refer a Friend Scheme", is boilerplate
+    wherever it is, and its reward no pay: about 1,800 lines, 831 pay
+    facts.
+
+  An ad's embedded text goes from 79.6% of its tokens to 77.3%, and
   nothing is now left out but as boilerplate.
 - The benefits are embedded, as what a job offers is part of what a
   search finds, and of the normalised job description: an ad's

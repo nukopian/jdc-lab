@@ -762,7 +762,15 @@ pupils aged 3 to 11, a home for 40 residents), which is about the job
 and goes with the summary (roadmap 2026-0053); and so does prose under a
 "Why …" heading of the benefits that speaks as the employer ("At Acme,
 we are committed to …"), but for a perk said so. 15,059 company lines
-and 3,525 lines of such prose, in 5,419 ads, left the embeddings so.
+and 3,525 lines of such prose, in 5,419 ads, left the embeddings so;
+but a company section's list items stay, where their wording places
+them or with the summary, and a sentence that says what the job is
+("We are now looking for a … Care Coordinator to join our Hastings
+team", naming a word of the title) stays with the summary, as it does
+though an agency repeats it: 3,997 lines came back so. A referral
+scheme, wherever it is, is boilerplate, and its reward no pay; and a
+list of short items opening the ad, before its first sentence, is its
+terms, in the details, a place as its location.
 A lone place's name atop the summary, or a heading that's only one
 ("Warrington" in bold over the ad's opening), is the job's location, a
 field of the details, places being those the run's ads give as their
