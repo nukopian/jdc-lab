@@ -84,4 +84,18 @@ planning.
 
 ## What happened
 
-Nothing yet.
+- **Steps 1 and 2, on 2026-12-04.** The panel is 30 ads: the dozen in
+  the data store's `pages/`, all from the first sample, with what
+  `pages/` said of each when it was chosen, as some of it is out of
+  date; and 18 from the other three samples, one for each shape asked
+  of each: no heading found, a wall of text, a section placed by the
+  guess, text the guess left out, an agency's notice in the
+  boilerplate, sentences taken out of a details section, lines placed
+  by their wording, on-target pay, remote or hybrid work, the checks a
+  job requires, and a typical ad, every heading known. Each is chosen
+  from every ad of its sample with the shape, of 250 to 1,200 tokens,
+  by the lowest hash of its ID, so the choice can be made again. The
+  ten fresh ads are those with the lowest hash of their ID and the
+  round's date, from every ad not in the panel. The round's 40 pages
+  are built by `chunk -pages` from its list, with a notes file to fill
+  in beside them.
