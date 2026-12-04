@@ -62,10 +62,12 @@ requirements, requirement, what we're looking for, what we are looking for,
 	suitable candidate, perfect candidate, right candidate, candidate background,
 	will have, should have, your background, what you bring,
 	would like from you, applicants must, likely to have, what will you need,
-	need to have
+	need to have, key requirements, job requirements, the ideal candidate,
+	skills and experience, experience required
 
 responsibilities, responsibility, duty, main duties, key duties, duties required,
-	need to do,
+	need to do, key responsibilities, main responsibilities, job responsibilities,
+	duties and responsibilities, roles and responsibilities,
 	what you'll be doing, what you will be doing, what you'll do, what you will do,
 	what will you be doing, what you will be responsible for, you will be responsible,
 	your role, role responsibilities, day to day, day in the life, your day,

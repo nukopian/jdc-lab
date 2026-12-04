@@ -35,9 +35,9 @@ func TestOf(t *testing.T) {
 	}{
 		{Embed, `nothing before it: summary by default; the heading "About Brightway": it starts "about", the employer's own words, with the summary`,
 			"We deliver parcels across the north of England every day.\nAbout Brightway\nWe are a family firm."},
-		{Embed, `the heading "What you'll be doing": "what you'll be doing" in headings.txt`, "What you'll be doing\nDrive the van."},
+		{Embed, `the heading "What you'll be doing": "what you'll be doing" in headings.txt`, "Drive the van."},
 		{Metadata, `the heading "Job details": "job details" in headings.txt`, "Job details\nSalary: £30,000"},
-		{LeaveOut, `the line "How to apply": exactly a section's name`, "How to apply\nApply today."},
+		{LeaveOut, `the line "How to apply": exactly a section's name`, "Apply today."},
 	}
 	for i, tt := range tests {
 		c := cs[i]
@@ -132,7 +132,8 @@ func TestTotals(t *testing.T) {
 }
 
 // Boilerplate leaves embedded chunks for a chunk of its own; other
-// chunks keep theirs, as part of a list such as an advertiser's perks.
+// chunks keep theirs, as part of a list such as an advertiser's perks. A
+// heading that only names its kind isn't in its chunk's text.
 func TestBoilerplateGathered(t *testing.T) {
 	ss := []sections.Section{
 		{Kind: sections.Benefits, Heading: "Perks", Parts: []headings.Part{text("A virtual GP."), text("A pension plan.")}},
@@ -143,10 +144,10 @@ func TestBoilerplateGathered(t *testing.T) {
 	if len(cs) != 4 {
 		t.Fatalf("got %d chunks, want 3 and one of boilerplate", len(cs))
 	}
-	if got := kind(cs, sections.Benefits).Text; got != "Perks\nA virtual GP.\nA pension plan." {
+	if got := kind(cs, sections.Benefits).Text; got != "A virtual GP.\nA pension plan." {
 		t.Errorf("benefits: %q; want every line kept", got)
 	}
-	if got := kind(cs, sections.Requirements).Text; got != "You'll need\nA licence." {
+	if got := kind(cs, sections.Requirements).Text; got != "A licence." {
 		t.Errorf("requirements: %q; want the boilerplate gone", got)
 	}
 	if got := kind(cs, Boilerplate).Text; got != "requirements: A pension plan.\nsummary: A pension plan." {
@@ -158,7 +159,8 @@ func TestBoilerplateGathered(t *testing.T) {
 	}
 }
 
-// List items are shown as entries of a list.
+// List items are shown as entries of a list; a heading that only names
+// its kind ("You'll need") isn't.
 func TestListItems(t *testing.T) {
 	ss := []sections.Section{{Kind: sections.Requirements, Heading: "You'll need", Parts: []headings.Part{
 		text("Some of:"),
@@ -166,11 +168,11 @@ func TestListItems(t *testing.T) {
 		{Role: headings.Field, Text: "Hours: 40", Key: "hours", Value: "40", Item: true},
 	}}}
 	c := Of(ss, func(string) bool { return false })[0]
-	if c.Text != "You'll need\nSome of:\n- A licence.\n- Hours: 40" {
+	if c.Text != "Some of:\n- A licence.\n- Hours: 40" {
 		t.Errorf("got %q", c.Text)
 	}
 	// A list's dashes aren't words, so aren't counted as tokens.
-	if want := Tokens("You'll need Some of: A licence. Hours: 40"); c.Tokens != want {
+	if want := Tokens("Some of: A licence. Hours: 40"); c.Tokens != want {
 		t.Errorf("tokens: got %d, want %d", c.Tokens, want)
 	}
 }
@@ -288,7 +290,7 @@ func TestWording(t *testing.T) {
 	if got := kind(cs, sections.Summary).Text; got != "Join our team as a Project Manager." {
 		t.Errorf("summary: %q", got)
 	}
-	if got := kind(cs, sections.Role).Text; got != "About the Role\nYou'll take ownership of a diverse portfolio of projects.\nLead the estates team in delivering projects." {
+	if got := kind(cs, sections.Role).Text; got != "You'll take ownership of a diverse portfolio of projects.\nLead the estates team in delivering projects." {
 		t.Errorf("role: %q; want its prose kept", got)
 	}
 	req, resp, ben := kind(cs, sections.Requirements), kind(cs, sections.Responsibilities), kind(cs, sections.Benefits)
@@ -585,7 +587,7 @@ func TestOneChunkAKind(t *testing.T) {
 			t.Errorf("%d %s chunks, want one", n, k)
 		}
 	}
-	if want := "We make parts for cars.\nThe company\nWe're forty years old.\nWe are a full time team in Leeds, Monday to Friday."; summary.Text != want {
+	if want := "We make parts for cars.\nWe're forty years old.\nWe are a full time team in Leeds, Monday to Friday."; summary.Text != want {
 		t.Errorf("the summary:\n%s\nwant:\n%s", summary.Text, want)
 	}
 	seen := map[string]int{}
@@ -599,8 +601,9 @@ func TestOneChunkAKind(t *testing.T) {
 	}
 }
 
-// The employer's own words go with the summary, embedded, under their
-// heading; its standard text, repeated whatever the job, is boilerplate.
+// The employer's own words go with the summary, embedded, without a
+// heading that only names them; its standard text, repeated whatever the
+// job, is boilerplate.
 func TestCompanyWithTheSummary(t *testing.T) {
 	ss := []sections.Section{
 		{Kind: sections.Summary, Parts: []headings.Part{text("We're hiring a driver in Leeds.")}},
@@ -620,7 +623,7 @@ func TestCompanyWithTheSummary(t *testing.T) {
 		}
 	}
 	s := kind(cs, sections.Summary)
-	want := "We're hiring a driver in Leeds.\nAbout us\nWe're a family firm of forty years.\nWe place staff in temporary, contract and permanent roles."
+	want := "We're hiring a driver in Leeds.\nWe're a family firm of forty years.\nWe place staff in temporary, contract and permanent roles."
 	if s.Use != Embed || s.Text != want {
 		t.Errorf("the summary: %s\n%s\nwant:\n%s", s.Use, s.Text, want)
 	}

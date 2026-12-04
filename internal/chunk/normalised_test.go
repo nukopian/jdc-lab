@@ -34,9 +34,9 @@ func TestNormalised(t *testing.T) {
 	want := []string{
 		"title: Driver",
 		"summary: We deliver parcels across the city.",
-		"responsibilities: Duties / - Load the van",
-		"requirements: About You / - A full driving licence / Desirable / - Forklift licence",
-		"benefits: Perks / - Free parking",
+		"responsibilities: - Load the van",
+		"requirements: - A full driving licence / Desirable / - Forklift licence",
+		"benefits: - Free parking",
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("normalised:\n got %q\nwant %q", got, want)

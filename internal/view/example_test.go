@@ -36,7 +36,7 @@ func ExampleRender() {
 	//
 	// We deliver.
 	//
-	// ### benefits · “Benefits” · leave out · 7 tokens
+	// ### benefits · “Benefits” · leave out · 5 tokens
 	//
 	// *placed by the heading "Benefits": "benefits" in headings.txt*
 	//

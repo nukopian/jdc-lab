@@ -99,3 +99,39 @@ planning.
   round's date, from every ad not in the panel. The round's 40 pages
   are built by `chunk -pages` from its list, with a notes file to fill
   in beside them.
+- **Step 4, the first ad's findings, on 2026-12-04.** The maintainer
+  read one ad, a welder's, wrote four findings, and asked for them to be
+  fixed at once, to see how the fixes land on the other ads before
+  reading them. Each was found across the samples, and fixed, with a
+  failing test first and every ad chunked before and after:
+  - "Temporary" read as a work pattern from "temporary fencing": 797
+    ads read it only from a thing, 577 of them from one line,
+    "In-depth repairs, not roadside temporary fixes". The pattern
+    grammar skips "temporary" before such a thing.
+  - "Click APPLY now!" and a line on GDPR among the benefits: lines
+    about applying and notices have openings now, which move them out
+    of the benefits, 1,713 lines, and out of the summary, 379.
+  - The title again as the summary's first line: 9,022 ads.
+  - "Requirements" as the requirements' first line: the maintainer chose
+    to leave out of a chunk's text every heading that is wholly a
+    phrase of `headings.txt`, keeping "Essential" and "Desirable", over
+    the sub-lists; nine names of sections became phrases, among them
+    "Key Responsibilities", the second commonest heading.
+
+  An ad's embedded text went from 68.4% of its tokens to 67.2%, in
+  25,957 ads; `pipeline compare` showed only the new phrases moving
+  the sections: 541 more lines starting the section they name, and one
+  more heading run into a wall.
+- **Tried and reverted.** Asking the benefits whether they're
+  boilerplate, as the embedded chunks are, which the finding's note
+  ("should be considered boilerplate") suggested, would take 32,573
+  lines from 8,170 ads' benefits, half of them list items, nearly all a
+  large employer's real perks, repeated across its ads ("Generous
+  holidays - 23 days plus bank holidays"); so openings place them
+  instead. Counting the new openings in the guess placed 30 sections,
+  1,802 tokens, as applying or notices, some of them wrongly ("Suited
+  candidates previously hold roles such as:", "Start time:"), so the
+  guess leaves them out.
+- **For 2026-0072:** the same count says benefits embedded and asked of
+  the boilerplate (its D2) would lose those perks too; its D2 is open
+  again.

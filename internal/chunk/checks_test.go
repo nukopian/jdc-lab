@@ -31,7 +31,7 @@ func TestChecksInDetails(t *testing.T) {
 				t.Errorf("the details have text: %q", c.Text)
 			}
 		}
-		if c.Kind == sections.Requirements && c.Text != "Requirements\n"+line+"\nA valid DBS is needed." {
+		if c.Kind == sections.Requirements && c.Text != line+"\nA valid DBS is needed." {
 			t.Errorf("the requirements changed: %q", c.Text)
 		}
 	}

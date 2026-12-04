@@ -45,3 +45,10 @@ free parking, on site parking, pension, company pension, pension scheme,
 	company car, company van, you'll get, you will get, you will receive,
 	you'll receive, you'll have the opportunity,
 	you will have the opportunity => benefits
+
+what's next, click apply, apply now, to apply, how to apply, please apply,
+	if you are interested, if you're interested, ready to apply,
+	send your cv, send us your cv => apply
+
+your data, gdpr, by applying, privacy policy, for details of our privacy policy,
+	we are an equal opportunities, we are an equal opportunity => legal

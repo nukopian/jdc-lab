@@ -12,6 +12,28 @@ has the steps).
 
 ## Unreleased
 
+- Found in the first round of reading the chunks by hand (roadmap
+  2026-0071; [record](docs/changes/2026-0071-a-review-loop-for-the-chunks.md)),
+  on an ad for a welder, and fixed wherever else they were:
+  - A heading that only names its chunk's kind, "Requirements", "The
+    Role", "Key Responsibilities", is no longer embedded as the chunk's
+    first line: the chunk's kind says it. "Essential" and "Desirable"
+    stay, over the requirements' sub-lists. About 45,000 lines, 155,000
+    tokens, in 19,000 ads; and 1,427 embedded chunks that were a heading
+    and nothing else are 230. A few names of sections are new phrases
+    in `headings.txt` ("Key Responsibilities", "Key requirements"), so
+    541 more plain lines start the section they name.
+  - The title written again as the first line embedded, "Welder" over
+    the summary, isn't embedded twice: 9,022 ads.
+  - "Temporary" before a thing, "temporary fencing", "temporary works",
+    "temporary fixes", is no work pattern: 797 ads read it so, among
+    them permanent jobs.
+  - Lines about applying and notices among the benefits, "What's next?
+    Click APPLY now!", "Your data will be handled in line with GDPR",
+    go with applying and the legal text, by their openings: 1,713 lines.
+    The same openings take 379 such lines out of the summaries.
+
+  An ad's embedded text goes from 68.4% of its tokens to 67.2%.
 - Every page that shows an ad, the chunker's pages and the chunking
   service's, can show it as written or, in a tab behind it, as the
   normalised job description its chunks make: its title, then its

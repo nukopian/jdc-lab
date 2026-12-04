@@ -723,18 +723,24 @@ The ad's **title**, its title field, is a chunk of its own, first and
 embedded: titles embed well alone, and kept apart they don't dilute the
 summary. A title the ad writes again, as a "Job Title:" field, leaves
 the embedded chunks, so as not to be embedded twice, and is listed in
-the details, as every field is. A section
+the details, as every field is; so does a title written again as the
+first line embedded ("Welder" over the summary), in 9,022 ads before
+roadmap 2026-0071's first round. A section
 left with no text, all of it taken out so, isn't a chunk. An ad's chunks of each kind are one chunk, where the first
 of them stands: two summaries are one, the ad's own details and those
 gathered from its other sections are one, and the desirable join the
 requirements. Each section's heading is a line over its own lines,
 "Desirable" over desirable lines with none, so that "Essential" and
-"Desirable" are the requirements' sub-lists; what placed each is said
+"Desirable" are the requirements' sub-lists; but a heading that only
+names its kind, wholly a phrase of `headings.txt` ("Requirements", "The
+Role", "Key Responsibilities"), isn't in its chunk's text, as the
+chunk's kind says it, and stays the chunk's heading: about 45,000 lines,
+155,000 tokens, left the embeddings so, in the first round; what placed each is said
 in turn, and each fact is listed once. The summary, role, responsibilities, requirements and
 desirable chunks are embedded; details are metadata, with their fields;
 benefits, apply and legal are left out. The company's text, the
-employer's own words, goes with the summary, under its heading: not
-about the job, but close to it, and as an embedded chunk's lines are
+employer's own words, goes with the summary, under its heading, unless
+it only names it ("About Us"): not about the job, but close to it, and as an embedded chunk's lines are
 checked for boilerplate, its standard text, about half of it, is found
 there. Text found as boilerplate leaves the
 embedded chunks for a **boilerplate** chunk of its own, at the end,
@@ -797,7 +803,13 @@ have the opportunity" a benefit. The chunker applies them to a
 summary's lines and a role's list items, a role's own prose staying,
 before boilerplate is gathered, and puts each line in a chunk of its
 kind, saying which openings placed it. On the three samples, 8,524
-lines move, in 13% of ads; of 40 checked by eye, one was wrong.
+lines move, in 13% of ads; of 40 checked by eye, one was wrong. Lines
+about applying ("If you're interested…", "Click apply") and notices
+("Your data…", "By applying…") have openings too: they move such lines
+out of the summary, and out of the benefits, where nothing else would
+place them, 1,713 lines in the first round of roadmap 2026-0071; but
+they don't count in the guess, as "Apply now" can close a section about
+the candidate.
 
 ### Facts
 
@@ -825,7 +837,9 @@ a week, or, with no period, 80, a long week's, so "272 hours" of leave,
 "2026 Hours" after a date and "0600hrs" aren't hours, nor is "24 hours"
 inside "224 hours"; "Contract" as a field's label ("Contract type: Temp to
 Perm", "Contract: Permanent") is no work pattern, though other patterns
-before a colon are ("Part-Time: 25 hours per week");
+before a colon are ("Part-Time: 25 hours per week"), nor is "temporary"
+before a thing ("temporary fencing", "temporary works", "temporary
+fixes"), which was read in 797 ads;
 and in a range, "£25-28k", the top figure's k is the bottom's too; a
 bare "h" is hours only with a period after it ("24h support" isn't); a
 bare range of hours is a time only after a range of days; and a time
@@ -1451,6 +1465,10 @@ embedded, 3.1% metadata, 17.8% left out (benefits, apply, legal), and
 11.6% in the boilerplate chunk; company text is 3.3% of the tokens, and
 half of it boilerplate. Of the unmapped text, 6.3 points
 of an ad's tokens are placed by the guess, nearly all as the summary.
+On 2026-12-04, over the four samples, the first review round's fixes
+(roadmap 2026-0071) took the embedded share from 68.4% to 67.2%: a
+heading that only names its chunk's kind, and a title written again,
+no longer embedded.
 Facts are read in 35% of ads.
 
 Boilerplate's thresholds are counts of title groups, which a larger

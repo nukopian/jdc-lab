@@ -98,14 +98,59 @@ type Chunk struct {
 // alone; then its sections' chunks (see Of). The title is counted in the
 // ad's tokens. A title the ad writes as a field ("Job Title: …") leaves
 // the embedded chunks, so as not to be embedded twice, and is listed in
-// the details, as fields are.
+// the details, as fields are; and so does a title the ad writes again as
+// the first line it embeds (see withoutTitle).
 func AdOf(id, title string, ss []sections.Section, boilerplate func(string) bool) Ad {
 	var cs []Chunk
 	if title != "" {
 		cs = append(cs, Chunk{Kind: Title, Use: Embed, Text: title, Tokens: Tokens(title), PlacedBy: "the ad's title field"})
 	}
-	cs = append(cs, Of(ss, boilerplate)...)
+	cs = append(cs, withoutTitle(Of(ss, boilerplate), title)...)
 	return Totalled(Ad{ID: id, Title: title, Chunks: cs}, Whole(ss)+Tokens(title))
+}
+
+// withoutTitle returns cs without the first line of the first chunk to
+// embed, the summary's, where that line is the title again ("Welder"),
+// as the title chunk embeds it already; and without the chunk, if that
+// was all of it (roadmap 2026-0071).
+func withoutTitle(cs []Chunk, title string) []Chunk {
+	key := headings.Key(title)
+	i := slices.IndexFunc(cs, func(c Chunk) bool { return c.Use == Embed })
+	if key == "" || i < 0 {
+		return cs
+	}
+	first, rest, _ := strings.Cut(cs[i].Text, "\n")
+	if headings.Key(first) != key {
+		return cs
+	}
+	if rest == "" {
+		return slices.Delete(cs, i, i+1)
+	}
+	if cs[i].Heading == first {
+		cs[i].Heading = ""
+	}
+	cs[i].Text, cs[i].Tokens = rest, Tokens(rest)
+	return cs
+}
+
+// outOfBenefits reports whether a line among the benefits opens as a line
+// about applying or a notice does (see internal/wording).
+func outOfBenefits(p headings.Part) bool {
+	kind, _, ok := wording.Of(p.Text)
+	return ok && (kind == sections.Apply || kind == sections.Legal)
+}
+
+// standard reports whether a section's heading only names its kind, in
+// a phrase of headings.txt and no more ("Requirements", "The Role",
+// "Key Responsibilities"), so that its chunk, of that kind, needn't say
+// it again in its text; the chunk keeps it as its heading. "Essential"
+// and "Desirable" mark a requirements chunk's sub-lists, so they stay,
+// and so does a details section's heading, which may be a field's label
+// (roadmap 2026-0071).
+func standard(s sections.Section) bool {
+	key := headings.Key(s.Heading)
+	kind, named := sections.Named(key)
+	return named && s.Kind != sections.Details && kind != sections.Desirable && !strings.HasPrefix(key, "essential")
 }
 
 // Of returns an ad's sections as chunks; boilerplate says whether a text
@@ -199,7 +244,7 @@ func Of(ss []sections.Section, boilerplate func(string) bool) []Chunk {
 		}
 		c := Chunk{Kind: kind, Heading: s.Heading, PlacedBy: cmp.Or(placed, placedBy(s)), Use: use(kind)}
 		var lines []string
-		if s.Heading != "" {
+		if s.Heading != "" && !standard(s) {
 			lines = append(lines, s.Heading)
 		}
 		for _, p := range s.Parts {
@@ -212,6 +257,12 @@ func Of(ss []sections.Section, boilerplate func(string) bool) []Chunk {
 				case !byWording(p):
 					moved.Text += "\n" + line(p)
 				}
+				continue
+			}
+			// A line of the benefits that opens as applying or a notice
+			// does ("Click APPLY now!", "Your data will be handled …")
+			// goes there (roadmap 2026-0071).
+			if s.Kind == sections.Benefits && p.Role == headings.Text && !p.Item && outOfBenefits(p) && byWording(p) {
 				continue
 			}
 			// The company's lines of facts are the employer's, and stay.
@@ -586,7 +637,10 @@ func guess(ss []sections.Section, i int, boilerplate func(string) bool, read fac
 		if boilerplate(p.Text) {
 			repeated++
 		}
-		if k, phrase, ok := wording.Of(p.Text); ok {
+		// Applying and notices place a line of the benefits (see
+		// outOfBenefits), not a whole section: "Apply now" can close a
+		// section about the candidate.
+		if k, phrase, ok := wording.Of(p.Text); ok && k != sections.Apply && k != sections.Legal {
 			counts[k]++
 			if q := fmt.Sprintf("%q", phrase); !slices.Contains(phrases[k], q) && len(phrases[k]) < 3 {
 				phrases[k] = append(phrases[k], q)

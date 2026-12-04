@@ -164,7 +164,8 @@ func TestDaysWithoutStops(t *testing.T) {
 
 // "Contract" as a field's label states nothing ("Contract type: Temp to
 // Perm" is temp to perm, not a contract), though other patterns before a
-// colon are values; and a bonus isn't pay.
+// colon are values; "temporary" before a thing ("temporary fencing") is
+// no pattern; and a bonus isn't pay.
 func TestLabelsAndBonuses(t *testing.T) {
 	tests := []struct {
 		line string
@@ -183,6 +184,15 @@ func TestLabelsAndBonuses(t *testing.T) {
 		{"£30,000 plus bonus", []string{"pay: £30,000"}},
 		{"£30,000 per annum plus bonus", []string{"pay: £30,000 per annum"}},
 		{"£30k with bonus", []string{"pay: £30k"}},
+		// "Temporary" before a thing isn't the job's pattern (found in
+		// roadmap 2026-0071's first round, in 791 ads).
+		{"A leading installer of temporary fencing, site hoarding and barriers", nil},
+		{"In-depth repairs, not roadside temporary fixes", nil},
+		{"Temporary Works Coordinator (TWC) qualification", nil},
+		{"Housing for families in temporary accommodation", nil},
+		{"Install temporary traffic management and temp power", nil},
+		{"A temporary role, full time", []string{"pattern: temporary role", "pattern: full time"}},
+		{"Temporary, 3 months", []string{"pattern: Temporary"}},
 	}
 	for _, tt := range tests {
 		var got []string

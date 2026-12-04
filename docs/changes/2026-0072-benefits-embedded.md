@@ -3,8 +3,8 @@
 **Status:** open
 
 **Decisions:** D1 settled: its lines of facts go to the details. D2
-settled: its lines are asked of the boilerplate. D3 settled: figures,
-and 40 lines judged.
+open again: whether its lines are asked of the boilerplate. D3 settled:
+figures, and 40 lines judged.
 
 **Origin:** roadmap 2026-0072
 
@@ -13,10 +13,19 @@ and 40 lines judged.
 - [x] **D1.** What of the benefits' lines of facts ("£14.00 per hour",
   "Full-time, permanent position")? Settled on 2026-12-04: they go to
   the details, as they do from every embedded chunk.
-- [x] **D2.** Boilerplate? Settled on 2026-12-04: the benefits' lines
-  are asked whether they're boilerplate, as every embedded line is, so
-  text repeated across ads, a referral scheme or "Click APPLY now!",
-  goes to the boilerplate chunk.
+- [ ] **D2.** Boilerplate? Settled on 2026-12-04 as yes, the benefits'
+  lines asked whether they're boilerplate, as every embedded line is;
+  open again the same day, as 2026-0071's first round measured it:
+  asked, the benefits would lose 32,573 lines in 8,170 ads, half of them
+  list items, nearly all a large employer's real perks, repeated across
+  its ads, and so in its index ("Generous holidays - 23 days plus bank
+  holidays"). "Click APPLY now!" and the like go by their openings since
+  that round, so needn't be asked. The options: (a) not asked, so
+  every benefit is embedded, a referral scheme repeated across an
+  agency's ads too; (b) asked of prose lines only, not list items;
+  (c) asked, as settled first. Recommended: (a), as a job's perks are
+  its own however often its employer repeats them, as an employer's
+  account of the role is (2026-0050).
 - [x] **D3.** How is it checked? Settled on 2026-12-04: by how the share
   of an ad's tokens embedded moves, and what the boilerplate takes from
   the benefits; and 40 benefits lines judged, from ads held back by a

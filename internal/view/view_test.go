@@ -75,7 +75,7 @@ func TestRender(t *testing.T) {
 		{Kind: sections.Summary, Parts: []headings.Part{
 			{Role: headings.Repeat, Text: "Driver"},
 			{Role: headings.Text, Text: "We deliver *fast*."},
-			{Role: headings.Text, Text: "We are an equal opportunities employer."},
+			{Role: headings.Text, Text: "Brightway Logistics delivers for retailers nationwide."},
 		}},
 		{Kind: sections.Details, Heading: "Details", Parts: []headings.Part{
 			{Role: headings.Field, Text: "Salary: £30,000", Key: "salary", Value: "£30,000"},
@@ -84,7 +84,7 @@ func TestRender(t *testing.T) {
 			{Role: headings.Text, Text: "Start soon."},
 		}},
 	}
-	boiler := func(s string) bool { return s == "We are an equal opportunities employer." }
+	boiler := func(s string) bool { return s == "Brightway Logistics delivers for retailers nationwide." }
 	c := chunk.Totalled(chunk.Ad{ID: ad.ID, Title: ad.Title, Chunks: chunk.Of(ss, boiler)}, 30)
 	var b strings.Builder
 	if err := Render(&b, ad, c, Lost{}); err != nil {
@@ -98,7 +98,7 @@ func TestRender(t *testing.T) {
 		"### details · “Details” · metadata · ",
 		"Salary: £30,000\n\n- \\- Days only\n- Weekends off\n\nStart soon.\n\n",
 		"### boilerplate · leave out · ",
-		"- summary: We are an equal opportunities employer.\n",
+		"- summary: Brightway Logistics delivers for retailers nationwide.\n",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("Render's output lacks %q; it was:\n%s", want, got)

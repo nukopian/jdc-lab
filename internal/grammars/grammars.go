@@ -122,9 +122,14 @@ var patterns = func() *grammar.WordList {
 // match's made: "Perm" is permanent. "Contract" as a field's label
 // states nothing: before a colon, or "type", "length" or "duration", as
 // in "Contract: Permanent" or "Contract type: Temp to Perm". Other words
-// before a colon are values: "Part-Time: 25 hours per week".
+// before a colon are values: "Part-Time: 25 hours per week". Nor is
+// "temporary" before a thing that's temporary, not the job: "temporary
+// fencing", "temporary works", "temporary accommodation" (roadmap
+// 2026-0071).
 var Pattern = grammar.MustCompile(`grammar Pattern {
-    token TOP { <!before :i contract \s* [ ':' | :i [ type | length | duration ] >> ]> @patterns }
+    token TOP { <!before :i contract \s* [ ':' | :i [ type | length | duration ] >> ]> <!before <thing>> @patterns }
+    token thing { :i [ temporary | temp ] \s+ :i [ fix | fixes | works | accommodation | fencing | traffic | repair | repairs
+                                               | solutions | power | hoarding | barriers | structures | housing | lighting ] >> }
 }`, patterns)
 
 // Check names the checks a job can require, a rule for each, as a
