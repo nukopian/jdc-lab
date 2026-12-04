@@ -385,3 +385,14 @@ record says by how much it falls short.
   test set's lines are so. Counted so, the rules place 81% of the
   wording flag's lines rightly, and so does the word-count classifier;
   54% and 53% of all the flagged lines.
+- **Step 4 begun, on 2026-12-04:** `python/bin/label_lines.py` asks a
+  local model for a line's kind, giving it KINDS.md whole. The
+  candidates, checked for licence and size on Hugging Face: Gemma 4 E2B
+  (Apache 2.0, 10.2 GB), first; Qwen3.5 4B (Apache 2.0, 9.3 GB), a second family, next; both
+  load with the venv's transformers, and neither needs a tool
+  installed. Llama 3.2 and Gemma 3 were left out, being gated and under
+  their makers' own terms. D2's sample: 1,000 flagged lines of the ads
+  not held back, drawn with seed 4002, from which 40 of each kind the
+  model gives are to be judged. The model is to be run once over the
+  214 judged test lines too, its prompt fixed beforehand and not tuned
+  on them.

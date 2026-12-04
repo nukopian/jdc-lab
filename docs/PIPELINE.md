@@ -1314,6 +1314,25 @@ fits both, so KINDS.md keeps it a responsibility, and a score counts
 role or responsibilities for it as ambiguous, not wrong (2026-0040's
 D11): 35 lines, and the figures "with D11".
 
+**Labels from a local language model** (D2): `python/bin/label_lines.py`
+asks a model kept in `models/` for each line's kind, giving it
+[KINDS.md](KINDS.md) whole, with the line, its ad's title and its
+heading, and reads the first of the eight kinds its answer names. It
+reads lines as `cmd/lines` and `cmd/testset` write them, and nothing
+leaves the machine. Its labels are checked before any trains on them:
+40 of each kind, judged, at least 34 of 40 right. The models tried
+first are Gemma 4 E2B and Qwen3.5 4B, both Apache 2.0, downloaded from
+Hugging Face into `models/`:
+
+```
+HF_HUB_DISABLE_XET=1 python -c "from huggingface_hub import snapshot_download; snapshot_download('google/gemma-4-E2B-it', local_dir='models/gemma-4-E2B-it')"
+python python/bin/label_lines.py models/gemma-4-E2B-it LINES OUT
+```
+
+`HF_HUB_DISABLE_XET=1` downloads the plain way: Hugging Face's newer
+transfer stalled twice here. Its rate is per connection, so two
+downloads at once go faster than one after the other.
+
 ## Improving it
 
 Each program leaves tables in `data/` that say where its stage falls

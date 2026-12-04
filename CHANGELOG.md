@@ -21,6 +21,8 @@ has the steps).
   test set of 300 flagged lines and lays it out to judge by hand
   (roadmap 2026-0040, in progress;
   [record](docs/changes/2026-0040-sections-the-rules-cant-place-classified.md)).
+  And `python/bin/label_lines.py`, which asks a local language model,
+  kept in `models/`, for a line's kind by KINDS.md's definitions.
 - Short lines atop the ad that name places or state the job's terms,
   "Derby or Glasgow", "Harrow - Full-Time - October Start", are the
   details, no longer the summary's first lines: 909 lines in 823 ads.
