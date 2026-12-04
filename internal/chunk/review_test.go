@@ -94,3 +94,62 @@ func TestApplyAndLegalAreBoilerplate(t *testing.T) {
 		t.Errorf("the details' fields: %+v", f)
 	}
 }
+
+// The benefits are embedded (roadmap 2026-0072): a line of facts among
+// them goes to the details, as from any embedded chunk, but a line
+// repeated across ads stays, as a job's perks are its own however often
+// its employer repeats them (its D2).
+func TestBenefitsEmbedded(t *testing.T) {
+	perk := "Generous holidays - 23 days plus bank holidays, rising with service"
+	ss := []sections.Section{
+		{Kind: sections.Summary, Parts: []headings.Part{text("We deliver parcels.")}},
+		{Kind: sections.Benefits, Heading: "Benefits", Parts: []headings.Part{
+			{Role: headings.Text, Text: "£14.00 per hour", Item: true},
+			{Role: headings.Text, Text: perk, Item: true},
+			{Role: headings.Text, Text: "Free parking", Item: true},
+		}},
+	}
+	cs := Of(ss, func(s string) bool { return s == perk })
+	b := kind(cs, sections.Benefits)
+	if b.Use != Embed {
+		t.Errorf("benefits: %s, want embedded", b.Use)
+	}
+	if want := "- " + perk + "\n- Free parking"; b.Text != want {
+		t.Errorf("benefits:\n got %q\nwant %q", b.Text, want)
+	}
+	if got := kind(cs, Boilerplate).Text; got != "" {
+		t.Errorf("boilerplate: %q, want none", got)
+	}
+	var pay []string
+	for _, f := range kind(cs, sections.Details).Facts {
+		if f.Kind == "pay" {
+			pay = append(pay, f.Text)
+		}
+	}
+	if !slices.Equal(pay, []string{"£14.00 per hour"}) {
+		t.Errorf("the details' pay: %q", pay)
+	}
+}
+
+// A field whose label names the job's title ("Position:") leaves an
+// embedded chunk, but its facts are listed still: "Position: Permanent"
+// is a work pattern (found embedding the benefits, roadmap 2026-0072).
+func TestTitleFieldFacts(t *testing.T) {
+	for _, k := range []sections.Kind{sections.Benefits, sections.Summary} {
+		ss := []sections.Section{{Kind: k, Parts: []headings.Part{
+			{Role: headings.Field, Text: "Position: Permanent", Key: "position", Value: "Permanent", Item: true},
+			{Role: headings.Text, Text: "Free parking", Item: true},
+		}}}
+		cs := Of(ss, func(string) bool { return false })
+		var got []string
+		for _, f := range kind(cs, sections.Details).Facts {
+			got = append(got, f.Kind+": "+f.Text)
+		}
+		if !slices.Contains(got, "pattern: Permanent") {
+			t.Errorf("%s: the details' facts %q lack the pattern", k, got)
+		}
+		if strings.Contains(kind(cs, k).Text, "Position") {
+			t.Errorf("%s: the title field is embedded: %q", k, kind(cs, k).Text)
+		}
+	}
+}

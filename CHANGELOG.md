@@ -12,6 +12,20 @@ has the steps).
 
 ## Unreleased
 
+- The benefits are embedded, as what a job offers is part of what a
+  search finds, and of the normalised job description: an ad's
+  embedded text goes from 67.2% of its tokens to 80.8%, in 16,920 ads.
+  Their lines of facts, 7,526, go to the details, as an embedded
+  chunk's do, but they aren't asked whether they're boilerplate: asked,
+  they'd lose 32,573 lines of a large employer's real perks, repeated
+  across its ads. Of 40 lines judged, 26 are rightly embedded, short of
+  the 34 asked for: terms of the job the details list already, applying
+  and an agency's notices no opening finds, and headings of no known
+  phrase (roadmap 2026-0072;
+  [record](docs/changes/2026-0072-benefits-embedded.md)).
+- A field whose label names the job's title, "Position: Permanent",
+  leaves an embedded chunk with its facts listed still: 130 facts in 119
+  ads were lost so, 100 of them work patterns.
 - Found in the first round of reading the chunks by hand (roadmap
   2026-0071; [record](docs/changes/2026-0071-a-review-loop-for-the-chunks.md)),
   on an ad for a welder, and fixed wherever else they were:

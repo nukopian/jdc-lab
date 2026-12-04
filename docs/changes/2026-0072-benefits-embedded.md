@@ -1,12 +1,16 @@
 # 2026-0072. Benefits embedded
 
-**Status:** open
+**Status:** shipped, unreleased
 
 **Decisions:** D1 settled: its lines of facts go to the details. D2
 settled: its lines aren't asked of the boilerplate. D3 settled: figures,
 and 40 lines judged.
 
 **Origin:** roadmap 2026-0072
+
+**Started:** 2026-12-04, after 4d7acab6d77e737bae0cb5086bc0c3a467523e65
+
+**Finished:** 2026-12-04
 
 ## Decisions
 
@@ -66,4 +70,33 @@ and the CHANGELOG, and the judged lines pass, or what failed is said.
 
 ## What happened
 
-Nothing yet.
+- **Started** at the maintainer's ask, before the rest of 2026-0071's
+  first round was read, as the normalised job description, which
+  includes the benefits, is likely what gets embedded.
+- **Outcome:** the benefits are embedded; `TestBenefitsEmbedded` holds
+  D1 and D2, written first. Over 29,597 ads, chunked before and after
+  with the latest run's index, 16,942 change: the embedded share of an
+  ad's tokens goes from 67.2% to 80.8%; 7,526 benefits lines, lines of
+  facts, go to the details; nothing is taken as boilerplate.
+- **Found on the way:** a field whose label names the job's title
+  ("Position: Permanent") left an embedded chunk before its facts were
+  listed. Benefits were left out, so it hadn't shown there; embedding
+  them lost 11 facts, which found it. Fixed for every embedded chunk,
+  with `TestTitleFieldFacts` first: 130 facts gained in 119 ads (100
+  work patterns, 16 schedules, 11 pay, 3 hours), and none lost by kind
+  and value; 39 are listed in another spelling.
+- **D3:** of 40 lines, from the held-back ads (the first byte of the
+  SHA-1 of the ID even), drawn by ad with seed 7201, judged by Claude,
+  26 are rightly embedded, short of the 34 asked for. The 14 wrong:
+  5 terms of the job the details list already ("Hours: 8:30am - 5pm,
+  Monday to Friday", "Temporary contract based in Hailsham"); 4
+  applying, an agency's notice or its referral scheme, which no
+  opening finds ("Call James … to discuss the role and apply"); 3
+  headings of no known phrase ("Why This Role Stands Out", "The
+  Rewards"); a reference code; and a duty. All were in the benefits
+  before, left out; none is fixed here, to keep the sample a check.
+  Shipped short of the check by the maintainer's ask. The judgements
+  are in the data store, `judgements/2026-0072-*`.
+- **What's left:** the terms of the job in the benefits' prose, more
+  openings for applying and an agency's referral schemes, and those
+  headings, as phrases or as no more than labels.

@@ -28,7 +28,7 @@ func ExampleRender() {
 	// Output:
 	// ## Driver · 1
 	//
-	// *about 8 tokens: 3 embedded (37%), 0 unclassified (0%)*
+	// *about 8 tokens: 8 embedded (100%), 0 unclassified (0%)*
 	//
 	// ### summary · embed · 3 tokens
 	//
@@ -36,7 +36,7 @@ func ExampleRender() {
 	//
 	// We deliver.
 	//
-	// ### benefits · “Benefits” · leave out · 5 tokens
+	// ### benefits · “Benefits” · embed · 5 tokens
 	//
 	// *placed by the heading "Benefits": "benefits" in headings.txt*
 	//

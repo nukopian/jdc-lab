@@ -294,7 +294,9 @@ func Of(ss []sections.Section, boilerplate func(string) bool) []Chunk {
 			if c.Use == Embed && ((!aboutTheEmployer(s.Kind) && takeFacts(p)) || takeWording(s, p)) {
 				continue
 			}
-			if c.Use == Embed && p.Role == headings.Text && boilerplate(p.Text) {
+			// Not the benefits: a job's perks are its own, however often
+			// its employer repeats them (roadmap 2026-0072).
+			if c.Use == Embed && s.Kind != sections.Benefits && p.Role == headings.Text && boilerplate(p.Text) {
 				gathered = append(gathered, string(s.Kind)+": "+p.Text) // the gathered lines are a list
 				// Its facts likely of this job are listed in the details,
 				// but not those of what the employer says of itself.
@@ -313,6 +315,10 @@ func Of(ss []sections.Section, boilerplate func(string) bool) []Chunk {
 					found.Fields = append(found.Fields, f)
 				}
 				if c.Use == Embed && titleLabels[p.Key] {
+					// Its facts are listed still: "Position: Permanent".
+					if !aboutTheEmployer(s.Kind) {
+						found.Facts = append(found.Facts, listed(read.find(p.Text))...)
+					}
 					continue
 				}
 				c.Fields = append(c.Fields, f)
@@ -638,7 +644,8 @@ func Whole(ss []sections.Section) int {
 // use says what's done with a section of kind.
 func use(kind sections.Kind) string {
 	switch kind {
-	case sections.Summary, sections.Role, sections.Responsibilities, sections.Requirements, sections.Desirable:
+	case sections.Summary, sections.Role, sections.Responsibilities, sections.Requirements, sections.Desirable,
+		sections.Benefits: // what a job offers is part of what a search finds (roadmap 2026-0072)
 		return Embed
 	case sections.Details:
 		return Metadata

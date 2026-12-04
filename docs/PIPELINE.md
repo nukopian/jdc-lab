@@ -736,9 +736,16 @@ names its kind, wholly a phrase of `headings.txt` ("Requirements", "The
 Role", "Key Responsibilities"), isn't in its chunk's text, as the
 chunk's kind says it, and stays the chunk's heading: about 45,000 lines,
 155,000 tokens, left the embeddings so, in the first round; what placed each is said
-in turn, and each fact is listed once. The summary, role, responsibilities, requirements and
-desirable chunks are embedded; details are metadata, with their fields;
-benefits are left out. Applying and legal text, under its heading or by
+in turn, and each fact is listed once. The summary, role, responsibilities, requirements,
+desirable and benefits chunks are embedded; details are metadata, with
+their fields. The benefits are embedded since roadmap 2026-0072, as
+what a job offers is part of what a search finds, and of the normalised
+job description; their lines of facts go to the details, as an embedded
+chunk's do, but they aren't asked whether they're boilerplate, as a
+job's perks are its own however often its employer repeats them (asked,
+they'd lose 32,573 lines in 8,170 ads). A field whose label names the
+job's title ("Position: Permanent") leaves an embedded chunk with its
+facts listed still. Applying and legal text, under its heading or by
 its opening, is boilerplate, whatever it says, as far as search is
 concerned: its lines go to the boilerplate chunk, each with its kind,
 "apply:" or "legal:", and a field among them to the details (from
@@ -1473,7 +1480,8 @@ of an ad's tokens are placed by the guess, nearly all as the summary.
 On 2026-12-04, over the four samples, the first review round's fixes
 (roadmap 2026-0071) took the embedded share from 68.4% to 67.2%: a
 heading that only names its chunk's kind, and a title written again,
-no longer embedded.
+no longer embedded. The benefits, embedded the same day (roadmap
+2026-0072), took it to 80.8%.
 Facts are read in 35% of ads.
 
 Boilerplate's thresholds are counts of title groups, which a larger

@@ -69,20 +69,6 @@ same reading can later score, or train, a model as well as the rules.
 The plan is in its
 [record](docs/changes/2026-0071-a-review-loop-for-the-chunks.md).
 
-### 2026-0072. Benefits embedded
-
-**Serves:** embeddings
-
-**Size:** S (2)
-
-The benefits chunk, now left out, embedded: what a job offers is part of
-the job description a search is to find. Its lines of facts go to the
-details, as other embedded chunks' do, but they aren't asked of the
-boilerplate: 2026-0071's first round found it would take a large
-employer's real perks, repeated across its ads.
-The plan is in its
-[record](docs/changes/2026-0072-benefits-embedded.md).
-
 ## Next
 
 ### 2026-0069. Pay's basis and ranges read more closely
