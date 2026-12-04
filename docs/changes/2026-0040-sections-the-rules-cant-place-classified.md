@@ -13,8 +13,8 @@ training labels come from, but none from a hosted service. D3 open: the
 judged test set. D4 open: the baselines it must beat. D5 open: whether
 the employer's prose is in scope. D6 open: which base model. D7 open:
 run from Python or Go. D8 settled: a small classifier, trained and run
-locally. D9 settled: four flags, a sixth of an ad's lines. D10 open:
-how the review rounds check it.
+locally. D9 settled: four flags, a sixth of an ad's lines. D10
+settled: the review rounds check it, and "placed by" names it.
 
 **Origin:** roadmap 2026-0040
 
@@ -102,10 +102,13 @@ how the review rounds check it.
   is an upper bound too, as it holds lines the rules read with
   confidence, the title again, facts and places, which needn't be
   asked.
-- [ ] **D10.** How are its answers checked once it runs? Recommended:
+- [x] **D10.** How are its answers checked once it runs? Recommended:
   as the rules' are, by the review rounds (2026-0071): a chunk placed by
   it says so, as "placed by" says what placed every chunk, and its
-  findings are labelled examples for the next training.
+  findings are labelled examples for the next training. Settled on
+  2026-12-04, as recommended: a reader can always tell a line the model
+  placed from one the rules did, and every finding on it is a labelled
+  example for the next training, as the rounds already keep them.
 
 ## Before it was reshaped
 
