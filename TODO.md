@@ -6,7 +6,7 @@ completes it, and this file with the last.
 ## Try the local labelling models on D2's check (roadmap 2026-0040, step 4)
 
 **From:** jdc-lab's session, 2026-12-04 (jdc-lab 46db4d407fb83a928aa551bb34b595b7a714a40c, work uncommitted)
-**Waiting on:** nothing, once the two models are down
+**Waiting on:** nothing
 
 **What:** run Gemma 4 E2B, then Qwen3.5 4B, through
 `python/bin/label_lines.py`: first once over the 214 test lines the
@@ -21,18 +21,14 @@ No line goes to a hosted service (D8).
 
 **What's known:**
 
-- **The models:** being downloaded on Friday evening, both at once.
-  Hugging Face's rate is per connection, so two downloads together go
-  faster than one after the other.
-  - `google/gemma-4-E2B-it` into `models/gemma-4-E2B-it`: 10.2 GB, 4.4 GB
-    down at 22:30, expected around 00:20.
-  - `Qwen/Qwen3.5-4B` into `models/Qwen3.5-4B`: 9.3 GB, 2.8 GB down at
-    22:30, expected around 23:05.
+- **The models:** both down, on 2026-12-04 by 23:17, complete, with no
+  partial files left:
+  - `models/gemma-4-E2B-it`: one file, `model.safetensors`, 10.2 GB.
+  - `models/Qwen3.5-4B`: two files, 9.3 GB.
 
-  Check that each folder has its `.safetensors` files, and that
-  `.cache/huggingface/download` inside it holds no `.incomplete` file.
-  If one is missing, download it again (it starts from the beginning).
-  Use `HF_HUB_DISABLE_XET=1`: the Xet transfer stalled twice.
+  If either is lost, download it again with `HF_HUB_DISABLE_XET=1`, as
+  the Xet transfer stalled twice. Two downloads at once go faster than
+  one after the other.
 
   ```
   HF_HUB_DISABLE_XET=1 .venv/bin/python -I -c "from huggingface_hub import snapshot_download; snapshot_download('google/gemma-4-E2B-it', local_dir='models/gemma-4-E2B-it')"
@@ -76,19 +72,17 @@ No line goes to a hosted service (D8).
 
 **Steps:**
 
-1. Check that both models are down (see above). Delete any leftover
-   `.incomplete` files.
-2. Run `label_lines.py` on one line with each model. Fix loading if
+1. Run `label_lines.py` on one line with each model. Fix loading if
    needed, with a test, and time a line.
-3. Label the 214 judged test lines with each model, and score them
+2. Label the 214 judged test lines with each model, and score them
    against the maintainer's judgements, per flag, weighted, with and
    without D11, beside the rules (54%) and the word-count classifier
    (53%).
-4. Label D2's 1,000 lines with the better model (or both, if time
+3. Label D2's 1,000 lines with the better model (or both, if time
    allows). Draw 40 of each kind it gives, or all where there are fewer,
    and build a judging page like `cmd/testset`'s. This page asks whether
    each label is right, so the maintainer is shown the label.
-5. Record the results in 2026-0040's What happened. Update PIPELINE.md,
+4. Record the results in 2026-0040's What happened. Update PIPELINE.md,
    the CHANGELOG, and the README's Where it stands if a figure moves.
    Commit, push and check CI. Show the store's new files before
    committing them.
