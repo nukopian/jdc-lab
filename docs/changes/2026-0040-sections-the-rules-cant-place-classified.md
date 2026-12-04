@@ -11,7 +11,9 @@ keeps its name.
 **Decisions:** D1 open: what the model classifies. D2 open: where its
 training labels come from, but none from a hosted service. D3 open: the
 judged test set. D4 open: the baselines it must beat. D5 open: whether
-the employer's prose is in scope. D6 open: which base model. D7
+the employer's prose is in scope. D6
+settled: DistilBERT and bge-small both tried, the smaller kept unless
+the larger wins. D7
 settled: trained and first measured in Python, run from Go once it
 earns its place. D8 settled: a small classifier, trained and run
 locally. D9 settled: four flags, a sixth of an ad's lines. D10
@@ -66,11 +68,15 @@ settled: the review rounds check it, and "placed by" names it.
   (22 of 40). Recommended now: the employer's prose in scope, a pitch
   or an account of what it does, as one of the questions the model
   answers; repeated text in general not.
-- [ ] **D6.** Which base model? DistilBERT (about 66M parameters) is
+- [x] **D6.** Which base model? DistilBERT (about 66M parameters) is
   the usual small choice for fine-tuning; `BAAI/bge-small-en-v1.5`
   (about 33M) is already in the lab, smaller, and uses the same kind of
   WordPiece tokenizer. Recommended: try both, and keep the smaller
-  unless the larger wins on the judged set.
+  unless the larger wins on the judged set. Settled on 2026-12-04, as
+  recommended: both fine-tuned on the same labels and scored on the same
+  judged set, and `bge-small` kept unless DistilBERT places clearly
+  more lines right, as the smaller is quicker on a CPU and lighter to
+  run from Go. Both are local, so D8 holds either way.
 - [x] **D7.** Run from Python, offline, or from Go? A classifier
   returns a score for each kind, with no pooling, so from Go it needs
   only 2026-0036's tokenizer and ONNX Runtime, not all of 2026-0037.
