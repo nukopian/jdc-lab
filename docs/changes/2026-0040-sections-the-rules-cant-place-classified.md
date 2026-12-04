@@ -11,8 +11,8 @@ keeps its name.
 **Decisions:** D1 settled: the lines the rules flag, with their
 heading. D2 settled: the rules' confident placements, the rounds'
 findings and a local model's labels, each kind defined first. D3
-settled but for who judges: a few hundred flagged lines, never trained
-on. D4 settled: it must beat
+settled: a few hundred flagged lines, never trained on, judged by the
+maintainer. D4 settled: it must beat
 the guess and a word-count classifier. D5 settled: the employer's prose
 in scope, repeated text in general not. D6
 settled: DistilBERT and bge-small both tried, the smaller kept unless
@@ -61,7 +61,7 @@ settled: the review rounds check it, and "placed by" names it.
   of 40 right, as the lab's checks ask. Without a local model fit for
   it, the flagged lines' labels are the findings' alone. The mix is
   whatever these give, counted in this record before training.
-- [ ] **D3.** The judged test set: how many sections, chosen how, and
+- [x] **D3.** The judged test set: how many sections, chosen how, and
   judged by whom? It's never trained or tuned on. Recommended: one set
   of sections, a few hundred, shared with the cheaper ways in the
   roadmap's item (once idea 2026-0041), and chosen where those ways
@@ -74,7 +74,9 @@ settled: the review rounds check it, and "placed by" names it.
   whether a model ships, so they shouldn't be another model's, a hosted
   one's least, which D8 rules out. Recommended: the maintainer, by hand,
   against judging rules written down first, the lines laid out for it;
-  a few hundred lines is an hour or two.
+  a few hundred lines is an hour or two. Settled on 2026-12-04, as
+  recommended: the maintainer judges it by hand, so that no model's
+  opinion is what a model is measured against.
 - [x] **D4.** What must it beat? The guess, right for 39 to 43 in 50
   on text the rules couldn't place, and the word-count classifier of
   those cheaper ways, the cheapest model. Recommended: it's taken up
