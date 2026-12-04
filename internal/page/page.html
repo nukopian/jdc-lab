@@ -30,7 +30,7 @@
       <div class="ad normalised">
         {{range .Chunks.Normalised}}{{if eq .Kind "title"}}
         <h3 class="title">{{.Text}}</h3>{{else}}
-        <h4><span class="kind">{{.Kind}}</span>{{with .Heading}} <span class="heading">“{{.}}”</span>{{end}}</h4>
+        <h4><span class="kind">{{.Kind}}</span></h4>
         <div class="text">{{range partLines .}}{{if .Item}}<p class="item">{{.Text}}</p>{{else}}<p>{{.Text}}</p>{{end}}{{end}}</div>{{end}}
         {{else}}<p class="empty">(nothing to show)</p>{{end}}
       </div>
@@ -117,7 +117,6 @@ main { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24p
 .ad.normalised h3.title { margin: 0 0 4px; font-size: 18px; }
 .ad.normalised h4 { margin: 16px 0 4px; font-size: 15px; }
 .ad.normalised .kind { text-transform: capitalize; }
-.ad.normalised .heading { font-weight: normal; color: var(--muted); }
 .chunk { background: var(--card); border: 1px solid var(--line); border-left: 5px solid; border-radius: 8px; padding: 12px 16px; margin-bottom: 14px; overflow-wrap: anywhere; }
 .chunk.embed { border-left-color: var(--embed); }
 .chunk.metadata { border-left-color: var(--metadata); }

@@ -81,7 +81,8 @@ func TestWriteHome(t *testing.T) {
 }
 
 // Behind the ad as written, a tab shows it as its normalised job
-// description, each part under its kind's name (roadmap 2026-0073).
+// description, each part under its kind's name alone, not the ad's own
+// heading, which the part's text doesn't repeat (roadmap 2026-0073).
 func TestWriteNormalised(t *testing.T) {
 	c := chunk.Ad{ID: "1", Title: "Driver", Normalised: []chunk.Part{
 		{Kind: chunk.Title, Text: "Driver"},
@@ -101,11 +102,14 @@ func TestWriteNormalised(t *testing.T) {
 		`<h3 class="title">Driver</h3>`,
 		`<h4><span class="kind">summary</span></h4>`,
 		`<p>We &lt;deliver&gt; parcels.</p>`,
-		`<h4><span class="kind">requirements</span> <span class="heading">“About You”</span></h4>`,
+		`<h4><span class="kind">requirements</span></h4>`,
 		`<p class="item">A licence</p>`,
 	} {
 		if !strings.Contains(page, want) {
 			t.Errorf("page lacks %q", want)
 		}
+	}
+	if strings.Contains(page, "About You") {
+		t.Errorf("page shows the ad's own heading, About You, in the normalised description")
 	}
 }

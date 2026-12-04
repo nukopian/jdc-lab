@@ -75,4 +75,7 @@ normalised, from the one place that makes it.
   summary's first line, "Requirements" as the requirements' first line,
   and lines about applying among the benefits, three of that round's
   findings.
-- **Changes from the plan:** none.
+- **Changes from the plan:** at first each part showed the ad's own
+  heading beside its kind's name, as the chunks do; on the
+  maintainer's reading, the same day, each shows its kind's name alone,
+  the standard headings. The JSON keeps the ad's heading.
