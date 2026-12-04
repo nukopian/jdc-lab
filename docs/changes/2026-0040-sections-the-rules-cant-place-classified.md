@@ -9,8 +9,10 @@ keeps its name.
 **Status:** open
 
 **Decisions:** D1 settled: the lines the rules flag, with their
-heading. D2 open: where its training labels come from, but none from a
-hosted service. D3 open: the judged test set. D4 settled: it must beat
+heading. D2 settled: the rules' confident placements, the rounds'
+findings and a local model's labels, each kind defined first. D3
+settled but for who judges: a few hundred flagged lines, never trained
+on. D4 settled: it must beat
 the guess and a word-count classifier. D5 settled: the employer's prose
 in scope, repeated text in general not. D6
 settled: DistilBERT and bge-small both tried, the smaller kept unless
@@ -37,7 +39,7 @@ settled: the review rounds check it, and "placed by" names it.
   heading's scope, which the sections stage carries down, isn't lost;
   it says which kind the line is, into the kinds the rules use, and the
   rules' structure stays as it is.
-- [ ] **D2.** Where do its training labels come from? The rules'
+- [x] **D2.** Where do its training labels come from? The rules'
   confident placements are plentiful but teach the rules' own mistakes,
   and only what the rules can already do; a language model's labels
   reach the rest but carry their own quirks. Recommended: both, with
@@ -50,12 +52,29 @@ settled: the review rounds check it, and "placed by" names it.
   none. Since 2026-0071, each review round's findings are labelled
   examples too, the line, where it was and where it should be. Still
   open: the mix, rules' placements, findings, judged samples and a
-  local language model's labels, and how many of each.
+  local language model's labels, and how many of each. Settled on
+  2026-12-04, as recommended: each kind's definition is written down
+  first, from PIPELINE.md's; the labels are the rules' placements of
+  lines they don't flag (D9), the review rounds' findings, and, for the
+  flagged lines, a language model's, run on the lab's own machines,
+  checked by sample, 40 for each kind, before any trains it, at least 34
+  of 40 right, as the lab's checks ask. Without a local model fit for
+  it, the flagged lines' labels are the findings' alone. The mix is
+  whatever these give, counted in this record before training.
 - [ ] **D3.** The judged test set: how many sections, chosen how, and
   judged by whom? It's never trained or tuned on. Recommended: one set
   of sections, a few hundred, shared with the cheaper ways in the
   roadmap's item (once idea 2026-0041), and chosen where those ways
-  disagree most.
+  disagree most. Settled on 2026-12-04 but for who judges: in D1's
+  terms, a few hundred flagged lines, from the ads held back by a hash
+  of their IDs, across D9's four flags, chosen where the rules and the
+  word-count classifier disagree most, with a share drawn at random so
+  the set isn't only the hard cases; shared by every way measured, and
+  never trained or tuned on. Still open: who judges. Its labels decide
+  whether a model ships, so they shouldn't be another model's, a hosted
+  one's least, which D8 rules out. Recommended: the maintainer, by hand,
+  against judging rules written down first, the lines laid out for it;
+  a few hundred lines is an hour or two.
 - [x] **D4.** What must it beat? The guess, right for 39 to 43 in 50
   on text the rules couldn't place, and the word-count classifier of
   those cheaper ways, the cheapest model. Recommended: it's taken up
