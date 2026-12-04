@@ -324,3 +324,18 @@ record says by how much it falls short.
   `judgements/2026-0040-test-lines.jsonl`, with a page to judge them on,
   `2026-0040-test.html`, offline, showing a line with only its ad's title
   and heading. Waiting on the maintainer's judgement.
+- **D3's size, changed on 2026-12-04, the maintainer's choice:** 300
+  lines drawn, the first 200 judged, 50 for each flag. A paired
+  comparison of the classifier, the rules and the word-count classifier
+  on the same lines is sharper than one accuracy alone, whose margin is
+  about 7 points a side at 200. After 100 had been judged, the page was
+  reordered so its lines 101 to 200 bring each flag to 50, each flag's
+  lines in the order drawn; judgements are kept by line, so none was
+  lost.
+- **Two gaps in KINDS.md, from the judging notes,** to close before the
+  next test set, not this one: a line of mixed terms, a place and pay
+  ("Swansea - £172.98 per day"), which KINDS.md makes details, was left
+  as can't tell, so it should say a mix of terms is details still; and a
+  line that only labels what follows ("Ideal Recruit", over the
+  candidate), which KINDS.md doesn't place, was judged the kind it heads,
+  which it should say.
