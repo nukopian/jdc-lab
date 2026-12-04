@@ -8,10 +8,11 @@ keeps its name.
 
 **Status:** open
 
-**Decisions:** D1 open: what the model classifies. D2 open: where its
-training labels come from, but none from a hosted service. D3 open: the
-judged test set. D4 open: the baselines it must beat. D5 open: whether
-the employer's prose is in scope. D6
+**Decisions:** D1 settled: the lines the rules flag, with their
+heading. D2 open: where its training labels come from, but none from a
+hosted service. D3 open: the judged test set. D4 settled: it must beat
+the guess and a word-count classifier. D5 settled: the employer's prose
+in scope, repeated text in general not. D6
 settled: DistilBERT and bge-small both tried, the smaller kept unless
 the larger wins. D7
 settled: trained and first measured in Python, run from Go once it
@@ -23,14 +24,19 @@ settled: the review rounds check it, and "placed by" names it.
 
 ## Decisions
 
-- [ ] **D1.** What does the model classify? Each block, read with the
+- [x] **D1.** What does the model classify? Each block, read with the
   block before it as a pair, so that a heading informs the text under
   it; the whole text of a section the rules can't place; or that
   section's heading alone. A block read with one neighbour loses the
   heading's scope, which the sections stage carries down to every block
   under it. Recommended: the text of sections the rules can't place,
   and the lines of a list with no heading, as the idea says, leaving
-  the rules' structure as it is.
+  the rules' structure as it is. Settled on 2026-12-04, in D9's terms,
+  which widened the recommendation: each line the rules flag as unsure
+  (D9's four flags), read with its section's heading as context, so the
+  heading's scope, which the sections stage carries down, isn't lost;
+  it says which kind the line is, into the kinds the rules use, and the
+  rules' structure stays as it is.
 - [ ] **D2.** Where do its training labels come from? The rules'
   confident placements are plentiful but teach the rules' own mistakes,
   and only what the rules can already do; a language model's labels
@@ -50,12 +56,16 @@ settled: the review rounds check it, and "placed by" names it.
   of sections, a few hundred, shared with the cheaper ways in the
   roadmap's item (once idea 2026-0041), and chosen where those ways
   disagree most.
-- [ ] **D4.** What must it beat? The guess, right for 39 to 43 in 50
+- [x] **D4.** What must it beat? The guess, right for 39 to 43 in 50
   on text the rules couldn't place, and the word-count classifier of
   those cheaper ways, the cheapest model. Recommended: it's taken up
   only if it beats both on the judged set, as the lab prefers the
-  cheapest accurate technique.
-- [ ] **D5.** Is boilerplate in scope? The same model could judge
+  cheapest accurate technique. Settled on 2026-12-04, as recommended:
+  the rules' own placement of the flagged lines, the guess's among it,
+  and a word-count classifier (naive Bayes or logistic regression on
+  words and pairs of words, in Go), each scored on the same judged set;
+  the classifier is taken up only where it beats both.
+- [x] **D5.** Is boilerplate in scope? The same model could judge
   whether repeated text is boilerplate or an employer's own account of
   the role, which the verdict takes too often. Recommended: not until
   2026-0050 and 2026-0051 have fixed what rules can, and then as an
@@ -67,7 +77,11 @@ settled: the review rounds check it, and "placed by" names it.
   homes") with its pitch, as 2026-0053's rules couldn't tell them apart
   (22 of 40). Recommended now: the employer's prose in scope, a pitch
   or an account of what it does, as one of the questions the model
-  answers; repeated text in general not.
+  answers; repeated text in general not. Settled on 2026-12-04, as
+  recommended: the employer's prose, one of D9's flags, is placed by the
+  model, its account of what it does with the summary, as a setting is,
+  and its pitch as boilerplate; whether repeated text is boilerplate
+  stays the index's, outside this item.
 - [x] **D6.** Which base model? DistilBERT (about 66M parameters) is
   the usual small choice for fine-tuning; `BAAI/bge-small-en-v1.5`
   (about 33M) is already in the lab, smaller, and uses the same kind of
