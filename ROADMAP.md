@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0070.
+commits is 2026-0007. Last id: 2026-0071.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -55,7 +55,19 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-Nothing at the moment.
+### 2026-0071. A review loop for the chunks
+
+**Serves:** structure
+
+**Size:** M (3)
+
+A routine for reading the chunks by hand, before every release and
+whenever asked: a fixed panel of ads and a few fresh ones, notes on
+what's missed or in the wrong chunk, and an answer to each, a fix, an
+idea or a reason. Each finding is kept as a labelled example too, so the
+same reading can later score, or train, a model as well as the rules.
+The plan is in its
+[record](docs/changes/2026-0071-a-review-loop-for-the-chunks.md).
 
 ## Next
 

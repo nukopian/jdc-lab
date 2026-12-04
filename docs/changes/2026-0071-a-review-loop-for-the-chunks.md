@@ -1,0 +1,87 @@
+# 2026-0071. A review loop for the chunks
+
+**Status:** in progress
+
+**Decisions:** D1 settled: a fixed panel of about 30 ads, and 10 fresh
+each round. D2 settled: notes in a file first, marking on the page
+later. D3 settled: a round before every release, and whenever asked.
+D4 settled: the first round before the next release. D5 settled:
+findings kept as labelled examples, whatever made the chunks.
+
+**Origin:** roadmap 2026-0071
+
+**Started:** 2026-12-04
+
+## Decisions
+
+- [x] **D1.** Which ads are read? Settled on 2026-12-04: a fixed panel
+  of about 30, chosen to cover the shapes ads come in (walls of text, no
+  headings, sections of no known kind, an agency's, each sample), so
+  that one round can be compared with the last; and 10 fresh ads each
+  round, drawn by a hash of their IDs and the round's date, so that the
+  rules aren't tuned to the panel alone.
+- [x] **D2.** How is what's seen written down? Settled on 2026-12-04: in
+  a notes file in the private data store, as it quotes the ads: for each
+  finding, the ad, the line, where it is and where it should be. A mark
+  made on the chunking service's page, writing the same file, comes
+  later, once the routine has proved itself.
+- [x] **D3.** When? Settled on 2026-12-04: a round before every
+  release, as part of its wash-up, so that a release ships chunks a
+  person has read; and a round whenever the maintainer asks for one.
+  Time-boxed: one session to read, one to answer.
+- [x] **D4.** Is the first round before the next release? Settled on
+  2026-12-04: yes, so the release ships chunks that have been read, and
+  the round tries the routine on what 2026-0067 and 2026-0070 changed.
+- [x] **D5.** Does it last past rules? Settled on 2026-12-04: models and
+  training are likely to come (2026-0040), so each finding is kept as a
+  labelled example as well as a note: the line, the chunk it's in, the
+  chunk it should be in, and what became of it, in JSON Lines, as the
+  judged samples are. The review reads the chunks, not how they were
+  made, so a model's chunks are read the same way as the rules', and
+  the findings become a set to train on, or to score a model and the
+  rules alike, beside the judged samples.
+
+## The plan
+
+**Serves:** structure
+
+**What:** a routine for reading the chunks by hand, saying what's
+missed or in the wrong chunk, and answering each finding: fixed,
+made an idea, or left, and why.
+
+**Why:** each item's own check judges a sample of what it changed, but
+nothing reads whole ads for what no item has looked at. A person reading
+the chunks finds what the counts don't.
+
+**What's known:** `chunk -pages` builds an ad's page, before and after
+chunking, with why each chunk is where it is, and the data store's
+`pages/` holds a dozen, listed with why in `pages/ads.tsv`. Judged
+samples live in the store's `judgements/`, one verdict a line, with the
+rules they were judged by beside them. `pipeline compare` shows what a
+change moved between two runs.
+
+**Steps:**
+
+1. Choose the panel: about 30 ads across the shapes and samples, the
+   dozen in `pages/` among them, each listed with why it's there.
+2. Build the round's pages: the panel and 10 fresh ads, from the latest
+   run, with an index that says which is which.
+3. The maintainer reads them, and writes `reviews/DATE/notes.md` in the
+   data store: for each finding, the ad, the line, where it is, and
+   where it should be.
+4. Answer each finding: reproduce it, count it across every ad, and
+   write it to `reviews/DATE/findings.jsonl` as a labelled example
+   (D5). A cheap, common fix is made at once, with a failing test first
+   and a run before and after; anything bigger becomes an idea, with
+   its count. What became of each, fixed in a commit, an idea's id, or
+   left and why, goes in the same line.
+5. Write the routine down: a step in docs/MAINTAINING.md's releases,
+   beside the wash-up, and how to read a round in docs/PIPELINE.md.
+
+**Done when** the first round has been read and every finding answered,
+and the routine is written down, so that the next round needs no
+planning.
+
+## What happened
+
+Nothing yet.
