@@ -71,6 +71,36 @@ The plan is in its
 
 ## Next
 
+### 2026-0040. A small local classifier as a second step
+
+**Serves:** structure
+
+**Added:** 2026-10-30; to Later 2026-12-01; reshaped and to Next
+2026-12-04. **Size:** L (5)
+
+**What:** the rules place most of an ad, cheaply and explainably; a
+small classifier, trained and run on the lab's own machines, places
+what the rules flag as unsure: a section of no known kind, now guessed;
+the lines of a header block; the employer's prose, a pitch or an account
+of what it does ("Nurseplus Care at Home provides … care to individuals
+in their own homes"), which (b) of 2026-0071's first round now takes as
+boilerplate. It places them into the kinds the rules use, so its
+answers drop into the chunks and the normalised description as they
+are. No ad leaves the lab's machines, to train it or to use it.
+
+**Why:** 2026-0071's first round showed the rules' returns falling:
+each new rule reached hundreds of ads, not thousands, and a broad one
+took 3,997 lines it shouldn't have. What's left is judgement, not
+pattern: 2026-0053's rules told a setting from a pitch for 22 of 40.
+
+**Done when** its questions are settled, and it places the lines the
+rules flag better than the rules and the guess, on a judged set it
+never trains on, or the record says by how much it falls short. Run
+from Go, it needs the model's tokenizer in Go (2026-0036); used
+offline first, it needs none of 2026-0036 to 2026-0038. Its questions
+are in its
+[record](docs/changes/2026-0040-sections-the-rules-cant-place-classified.md).
+
 ### 2026-0069. Pay's basis and ranges read more closely
 
 **Serves:** metadata
@@ -218,92 +248,6 @@ Read an ad's "Keywords:" lists, now filed as details, and its title as
 fields of their own, the first step to linking them to the existing
 taxonomies, so that they're filtered on, not embedded.
 
-### 2026-0040. Sections the rules can't place, classified by their text
-
-**Serves:** structure
-
-**Added:** 2026-10-30; to Later 2026-12-01. **Size:** L (5)
-
-A small classifier, trained on the sections the rules already place,
-reads the text under a heading of no known kind, and the lines of a
-list with no heading, and says which kind it is, where it's confident;
-the guess still decides the rest. It has to beat the guess's 39 to 43
-in 50, on text the rules couldn't place. Run from Go, it needs
-2026-0036 to 2026-0038; used offline, to suggest phrases for
-`headings.txt`, it needs none of them.
-
-One way to build it: fine-tune a small encoder, such as DistilBERT, to
-classify text, trained on what the rules place with confidence and on
-a language model's labels for what they can't, and scored on text
-judged by hand that it never trains on. Exported to ONNX and quantised
-to int8, a model that size typically reads a block in a few
-milliseconds on a CPU. The same model might also tell boilerplate from
-an employer's own account of the role, which the verdict takes too
-often (2026-0050). Its open questions are in its
-[record](docs/changes/2026-0040-sections-the-rules-cant-place-classified.md).
-
-Roadmap 2026-0053 kept a company's setting where it says what the place
-is, whom it serves by age, or its size, but not where it says what the
-place does ("we provide specialist education for learners who need
-…"), which the same words as a pitch can't tell apart: a classifier
-could, and the 80 company texts judged for 2026-0053, settings and
-pitches, with 2026-0033's 54, are a first labelled set for it.
-
-The offline use has had a first try, `python/bin/heading_suggest.py`:
-on the three samples together, `BAAI/bge-small-en-v1.5` embeds 13,303
-mapped headings and 9,638 unmapped ones in under a minute, and each
-unmapped heading's ten nearest mapped ones vote for its kind. The vote
-gives back the rules' own kind for 85% of mapped headings, and 99% of
-those with nine-tenths of the vote or more, but that flatters it, as their neighbours
-share the phrases the rules matched. Read by eye, 32 of 40 unmapped
-headings with nine-tenths of the vote were given the kind a reader would:
-missing phrases ("what do you need", "to be considered you must",
-"caring and investing in you") and pay, places and hours read as
-headings. The misses are names of advertisers, slogans, job titles and
-codes, given a kind with as much confidence, after a mapped heading
-with the same name and a phrase ("why" and the name). Its suggestions
-are worth reading; applied as they stand, they'd be no better than the
-guess. Next: leave out headings that are mostly a name, and let a weak
-nearest neighbour say no kind. `BAAI/bge-base-en-v1.5` took three times
-as long and agreed on 71% of unmapped headings, for no clear gain. A
-section's text, not its heading, is still the part to classify.
-
-Cheaper ways to place what the rules can't come first, as baselines to
-beat or evidence to add (they were idea 2026-0041), each learning
-from the rules' own labels, most promising first. Each taken up becomes
-an item of its own, so that this one stays within L:
-
-- **Openings mined by kind:** count the first two to four words of the
-  lines in placed sections, and rank each opening by how often it
-  occurs and how consistently it belongs to one kind, to suggest
-  entries for `openings.txt`, as `heading_suggest.py` does for
-  `headings.txt`.
-- **Word counts, not embeddings:** a naive Bayes or logistic regression
-  classifier on words and pairs of words (TF-IDF), in Go: the baseline
-  any model has to beat.
-- **Place in the ad:** sections come in a fairly fixed order, so a
-  sequence model (an HMM, decoded with Viterbi) can place an unmapped
-  section by the kinds around it.
-- **Static embeddings:** a model distilled into a table of token
-  vectors (Model2Vec's `minishlab/potion-base-8M`), embedding by lookup
-  and average, without ONNX Runtime; one for the fair test (2026-0009).
-- **Names found before embedding:** a capitalised run found in mapped
-  headings such as "Why X" and "About X", or across an advertiser's
-  ads, left out or stripped, to stop `heading_suggest.py` giving names
-  a kind.
-- **Taxonomy hits as evidence:** many skills in a section point to
-  requirements (2026-0030), benefit words to benefits.
-- **Facts as evidence:** pay in a sentence, beside holidays or a
-  pension, points to benefits, and perks are among the guess's
-  misses; hours and patterns point to the role. Pay alone is
-  weak, as ads open with it too, so first count, in placed sections,
-  which kind each fact in a sentence sits in, and how many unmapped
-  sections have one. A fact that is mostly one kind's becomes evidence
-  in the guess, as openings are; one that isn't is a clue for place in
-  the ad.
-- **A judged set of sections:** sections judged by hand, chosen where
-  the ways above disagree most, to measure any of them on text the
-  rules couldn't place.
 
 ## Ideas
 

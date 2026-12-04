@@ -116,7 +116,7 @@ Newest first.
   (roadmap 2026-0047), shipped in v0.9.1
 - [The checks a job requires, read as metadata](2026-0062-the-checks-a-job-requires.md)
   (roadmap 2026-0062), shipped in v0.9.1
-- [Sections the rules can't place, classified by their text](2026-0040-sections-the-rules-cant-place-classified.md)
+- [A small local classifier as a second step](2026-0040-sections-the-rules-cant-place-classified.md)
   (roadmap 2026-0040), open
 - [Boilerplate's verdict checked](2026-0033-boilerplates-verdict-checked.md)
   (roadmap 2026-0033), shipped in v0.8.0

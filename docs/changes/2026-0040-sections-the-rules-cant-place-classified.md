@@ -1,11 +1,20 @@
-# 2026-0040. Sections the rules can't place, classified by their text
+# 2026-0040. A small local classifier as a second step
+
+Reshaped on 2026-12-04 from "Sections the rules can't place, classified
+by their text", after roadmap 2026-0071's first round: the classifier
+places what the rules flag as unsure, not only sections of no known
+kind, and it's trained and run on the lab's own machines. The record
+keeps its name.
 
 **Status:** open
 
 **Decisions:** D1 open: what the model classifies. D2 open: where its
-training labels come from. D3 open: the judged test set. D4 open: the
-baselines it must beat. D5 open: whether boilerplate is in scope. D6
-open: which base model. D7 open: run from Python or Go.
+training labels come from, but none from a hosted service. D3 open: the
+judged test set. D4 open: the baselines it must beat. D5 open: whether
+the employer's prose is in scope. D6 open: which base model. D7 open:
+run from Python or Go. D8 settled: a small classifier, trained and run
+locally. D9 open: what the rules flag as unsure. D10 open: how the
+review rounds check it.
 
 **Origin:** roadmap 2026-0040
 
@@ -27,6 +36,12 @@ open: which base model. D7 open: run from Python or Go.
   [PIPELINE.md](../PIPELINE.md) gives it, and the language model's
   labels checked by sample before training. Labels that follow
   slightly different conventions do more harm than too few labels.
+  Since 2026-12-04, by D8, no label comes from a hosted service: a
+  language model that labels runs on the lab's own machines, or there's
+  none. Since 2026-0071, each review round's findings are labelled
+  examples too, the line, where it was and where it should be. Still
+  open: the mix, rules' placements, findings, judged samples and a
+  local language model's labels, and how many of each.
 - [ ] **D3.** The judged test set: how many sections, chosen how, and
   judged by whom? It's never trained or tuned on. Recommended: one set
   of sections, a few hundred, shared with the cheaper ways in the
@@ -42,6 +57,14 @@ open: which base model. D7 open: run from Python or Go.
   the role, which the verdict takes too often. Recommended: not until
   2026-0050 and 2026-0051 have fixed what rules can, and then as an
   item of its own if it's needed, which keeps this one within L.
+  Since 2026-12-04: 2026-0050 has shipped and 2026-0051 was dropped,
+  and 2026-0071's first round made the employer's prose boilerplate, but
+  for its setting, which takes an account of what the employer does
+  ("Nurseplus Care at Home provides … care to individuals in their own
+  homes") with its pitch, as 2026-0053's rules couldn't tell them apart
+  (22 of 40). Recommended now: the employer's prose in scope, a pitch
+  or an account of what it does, as one of the questions the model
+  answers; repeated text in general not.
 - [ ] **D6.** Which base model? DistilBERT (about 66M parameters) is
   the usual small choice for fine-tuning; `BAAI/bge-small-en-v1.5`
   (about 33M) is already in the lab, smaller, and uses the same kind of
@@ -51,6 +74,107 @@ open: which base model. D7 open: run from Python or Go.
   returns a score for each kind, with no pooling, so from Go it needs
   only 2026-0036's tokenizer and ONNX Runtime, not all of 2026-0037.
   Recommended: offline in Python until it earns its place, then Go.
+
+- [x] **D8.** Where is it trained and run? Settled on 2026-12-04: a
+  small classifier, fine-tuned and run on the lab's own machines, as a
+  second step after the rules; no ad goes to a hosted service, to label,
+  train or use it, as the lab's question is to represent ads well
+  without one.
+- [ ] **D9.** What do the rules flag as unsure, for it to place? The
+  candidates: a section of no known kind, now guessed; the lines of a
+  header block, atop the ad before its first sentence; the employer's
+  prose (D5); a line placed by its wording alone. Recommended: those
+  four, each flag counted first, so the model's share of an ad's lines
+  is known before it's trained.
+- [ ] **D10.** How are its answers checked once it runs? Recommended:
+  as the rules' are, by the review rounds (2026-0071): a chunk placed by
+  it says so, as "placed by" says what placed every chunk, and its
+  findings are labelled examples for the next training.
+
+## Before it was reshaped
+
+The roadmap's entry, as it stood on 2026-12-04, word for word:
+
+> A small classifier, trained on the sections the rules already place,
+> reads the text under a heading of no known kind, and the lines of a
+> list with no heading, and says which kind it is, where it's confident;
+> the guess still decides the rest. It has to beat the guess's 39 to 43
+> in 50, on text the rules couldn't place. Run from Go, it needs
+> 2026-0036 to 2026-0038; used offline, to suggest phrases for
+> `headings.txt`, it needs none of them.
+>
+> One way to build it: fine-tune a small encoder, such as DistilBERT, to
+> classify text, trained on what the rules place with confidence and on
+> a language model's labels for what they can't, and scored on text
+> judged by hand that it never trains on. Exported to ONNX and quantised
+> to int8, a model that size typically reads a block in a few
+> milliseconds on a CPU. The same model might also tell boilerplate from
+> an employer's own account of the role, which the verdict takes too
+> often (2026-0050). Its open questions are in its
+> [record](docs/changes/2026-0040-sections-the-rules-cant-place-classified.md).
+>
+> Roadmap 2026-0053 kept a company's setting where it says what the place
+> is, whom it serves by age, or its size, but not where it says what the
+> place does ("we provide specialist education for learners who need
+> …"), which the same words as a pitch can't tell apart: a classifier
+> could, and the 80 company texts judged for 2026-0053, settings and
+> pitches, with 2026-0033's 54, are a first labelled set for it.
+>
+> The offline use has had a first try, `python/bin/heading_suggest.py`:
+> on the three samples together, `BAAI/bge-small-en-v1.5` embeds 13,303
+> mapped headings and 9,638 unmapped ones in under a minute, and each
+> unmapped heading's ten nearest mapped ones vote for its kind. The vote
+> gives back the rules' own kind for 85% of mapped headings, and 99% of
+> those with nine-tenths of the vote or more, but that flatters it, as their neighbours
+> share the phrases the rules matched. Read by eye, 32 of 40 unmapped
+> headings with nine-tenths of the vote were given the kind a reader would:
+> missing phrases ("what do you need", "to be considered you must",
+> "caring and investing in you") and pay, places and hours read as
+> headings. The misses are names of advertisers, slogans, job titles and
+> codes, given a kind with as much confidence, after a mapped heading
+> with the same name and a phrase ("why" and the name). Its suggestions
+> are worth reading; applied as they stand, they'd be no better than the
+> guess. Next: leave out headings that are mostly a name, and let a weak
+> nearest neighbour say no kind. `BAAI/bge-base-en-v1.5` took three times
+> as long and agreed on 71% of unmapped headings, for no clear gain. A
+> section's text, not its heading, is still the part to classify.
+>
+> Cheaper ways to place what the rules can't come first, as baselines to
+> beat or evidence to add (they were idea 2026-0041), each learning
+> from the rules' own labels, most promising first. Each taken up becomes
+> an item of its own, so that this one stays within L:
+>
+> - **Openings mined by kind:** count the first two to four words of the
+>   lines in placed sections, and rank each opening by how often it
+>   occurs and how consistently it belongs to one kind, to suggest
+>   entries for `openings.txt`, as `heading_suggest.py` does for
+>   `headings.txt`.
+> - **Word counts, not embeddings:** a naive Bayes or logistic regression
+>   classifier on words and pairs of words (TF-IDF), in Go: the baseline
+>   any model has to beat.
+> - **Place in the ad:** sections come in a fairly fixed order, so a
+>   sequence model (an HMM, decoded with Viterbi) can place an unmapped
+>   section by the kinds around it.
+> - **Static embeddings:** a model distilled into a table of token
+>   vectors (Model2Vec's `minishlab/potion-base-8M`), embedding by lookup
+>   and average, without ONNX Runtime; one for the fair test (2026-0009).
+> - **Names found before embedding:** a capitalised run found in mapped
+>   headings such as "Why X" and "About X", or across an advertiser's
+>   ads, left out or stripped, to stop `heading_suggest.py` giving names
+>   a kind.
+> - **Taxonomy hits as evidence:** many skills in a section point to
+>   requirements (2026-0030), benefit words to benefits.
+> - **Facts as evidence:** pay in a sentence, beside holidays or a
+>   pension, points to benefits, and perks are among the guess's
+>   misses; hours and patterns point to the role. Pay alone is
+>   weak, as ads open with it too, so first count, in placed sections,
+>   which kind each fact in a sentence sits in, and how many unmapped
+>   sections have one. A fact that is mostly one kind's becomes evidence
+>   in the guess, as openings are; one that isn't is a clue for place in
+>   the ad.
+> - **A judged set of sections:** sections judged by hand, chosen where
+>   the ways above disagree most, to measure any of them on text the
+>   rules couldn't place.
 
 ## The plan
 
