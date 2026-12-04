@@ -59,6 +59,63 @@ Nothing at the moment.
 
 ## Next
 
+### 2026-0069. Pay's basis and ranges read more closely
+
+**Serves:** metadata
+
+**Size:** S (2)
+
+**What:** what 2026-0066's checks found and left: an extra called
+earning potential read as the total ("by up to a further £8,000");
+"Earn £35,517 annually, with the opportunity to boost …" read as on
+target, not base; "£90k-120k uncapped OTE", "estimated earnings" and
+"basic annual earning potential" missed; and a range with its thousands
+on its top figure alone ("£42-48,000", read as from £42), in 88 ads.
+
+**Why:** pay as a filter (2026-0048) is only as fair as the pay it
+reads: a range read as from £42 drops its ad from "over £30,000".
+
+**Done when** each is read as its ad means, checked on ads not yet
+judged, of which few with an on-target figure are left in the held
+half.
+
+### 2026-0044. Hours per month and per fortnight
+
+**Serves:** metadata
+
+**Size:** XS (1)
+
+**What:** Hours knows only a day and a week, so "168 hours per month"
+and "84 Hours per Fortnight" are read as bare hours, and, over 80,
+dropped as implausible. Give Hours a month and a fortnight, with limits
+of their own, about 744 and 336, so such hours are read with their
+period.
+
+**Why:** hours as a filter (2026-0048) compares hours across periods,
+as pay is compared.
+
+**Done when** such hours are read with their period, and the run shows
+which facts moved.
+
+### 2026-0048. Pay and hours as filters in the retrieval test
+
+**Serves:** search
+
+**Size:** M (3). **Depends on:** 2026-0069 and 2026-0044
+
+**What:** test pay and hours as filters, as roadmap 2026-0034 tested
+place and work pattern: queries with a range ("Warehouse Operative over
+£30,000", "under 20 hours a week"), and pay compared across periods
+("£12 an hour" against "£25,000 a year").
+
+**Why:** place and work pattern paid as filters where the fact is read
+right, and pay now says whether it's the base or on target (2026-0066),
+so a filter on it can be fair.
+
+**Done when** each query is ranked embedded and filtered, judged as
+2026-0034's work patterns were, or by the fact's own text where it's
+plain, and the record says where filtering pays.
+
 ### 2026-0061. The service grown into a proof of concept
 
 **Serves:** deployment
@@ -80,26 +137,36 @@ API's contract and how it's versioned, which elements it returns, how
 boilerplate is judged for an ad never seen, and how it would run beside
 other services.
 
-### 2026-0048. Pay and hours as filters in the retrieval test
-
-**Serves:** search
-
-**Size:** M (3)
-
-**What:** test pay and hours as filters, as roadmap 2026-0034 tested
-place and work pattern: queries with a range ("Warehouse Operative over
-£30,000", "under 20 hours a week"), and pay compared across periods
-("£12 an hour" against "£25,000 a year").
-
-**Why:** place and work pattern paid as filters where the fact is read
-right, and pay now says whether it's the base or on target (2026-0066),
-so a filter on it can be fair.
-
-**Done when** each query is ranked embedded and filtered, judged as
-2026-0034's work patterns were, or by the fact's own text where it's
-plain, and the record says where filtering pays.
-
 ## Later
+
+### 2026-0042. Codes and straplines aren't headings
+
+**Serves:** structure
+
+**Added:** 2026-10-31; to Later 2026-12-04. **Size:** S (2)
+
+Job-board codes ("INDPSAL", "#LI-KC1") on a line of their own, in bold,
+are read as headings, in about 450 ads in the samples, and so are
+straplines of terms between bars ("Permanent | Full-time | 37.5 hours
+per week"), in about 400, some of them facts. Most are of no known
+kind, starting a section the guess places; one with a kind's word in it
+("Application Support | SQL") starts that kind's section, taking the
+ad's opening with it. Read a line of codes as text, and one of three or
+more terms between bars as text, or as facts. Found by roadmap
+2026-0026, which reads those set in italic alone, of no known kind, as
+text.
+
+### 2026-0064. A heading with nothing under it left out of the embeddings
+
+**Serves:** embeddings
+
+**Added:** 2026-12-01; to Later 2026-12-04. **Size:** S (2)
+
+1,459 chunks of the latest run's 29,240 ads, 990 of them the role's, are
+a heading and nothing else, as its lines all went to the details or the
+boilerplate, or never came, and are marked to embed. Whether a bare
+heading is worth embedding, or is to be left out, or is a title that
+says what the job is, judged on a sample.
 
 ### 2026-0063. An agency's range and a referral reward kept out of every fact
 
@@ -118,6 +185,17 @@ sentence can be in hundreds. An agency's range is missed, too, where it
 names one kind of contract ("daily supply, long term and permanent
 opportunities across all age groups", in about 240 ads), and a permanent
 job only offered is turned down in boilerplate alone.
+
+### 2026-0029. Keywords and titles read as fields
+
+**Serves:** taxonomies
+
+**Added:** 2026-10-30; to Later 2026-12-04. **Size:** S (2). **Split from:** 2026-0008
+(skills and occupations as taxonomy links, added 2026-10-25)
+
+Read an ad's "Keywords:" lists, now filed as details, and its title as
+fields of their own, the first step to linking them to the existing
+taxonomies, so that they're filtered on, not embedded.
 
 ### 2026-0040. Sections the rules can't place, classified by their text
 
@@ -253,15 +331,6 @@ emoji used as decoration gets a label it shouldn't ("📞 Participate in
 an on-call rota" would be a contact): a label could wait for text that
 reads as a value of it.
 
-### 2026-0029. Keywords and titles read as fields
-
-**Added:** 2026-10-30. **Size:** S (2). **Split from:** 2026-0008
-(skills and occupations as taxonomy links, added 2026-10-25)
-
-Read an ad's "Keywords:" lists, now filed as details, and its title as
-fields of their own, the first step to linking them to the existing
-taxonomies, so that they're filtered on, not embedded.
-
 ### 2026-0030. Skills linked to a skills taxonomy
 
 **Added:** 2026-10-30. **Size:** L (5). **Split from:** 2026-0008
@@ -327,30 +396,6 @@ tolerance, as the ONNX demo's scores are held in all three languages.
 Vectors normalised for an Elasticsearch `dense_vector` field with
 `dot_product`, and quantised (`int8_hnsw`) to cut its memory.
 
-### 2026-0042. Codes and straplines aren't headings
-
-**Added:** 2026-10-31. **Size:** S (2)
-
-Job-board codes ("INDPSAL", "#LI-KC1") on a line of their own, in bold,
-are read as headings, in about 450 ads in the samples, and so are
-straplines of terms between bars ("Permanent | Full-time | 37.5 hours
-per week"), in about 400, some of them facts. Most are of no known
-kind, starting a section the guess places; one with a kind's word in it
-("Application Support | SQL") starts that kind's section, taking the
-ad's opening with it. Read a line of codes as text, and one of three or
-more terms between bars as text, or as facts. Found by roadmap
-2026-0026, which reads those set in italic alone, of no known kind, as
-text.
-
-### 2026-0044. Hours per month and per fortnight
-
-**Added:** 2026-11-02. **Size:** XS (1)
-
-Hours knows only a day and a week, so "168 hours per month" and "84
-Hours per Fortnight" are read as bare hours, and, over 80, dropped as
-implausible. Give Hours a month and a fortnight, with limits of their
-own, about 744 and 336, so such hours are read with their period.
-
 ### 2026-0046. Divide each ad once for every stage
 
 **Added:** 2026-11-03. **Size:** M (3)
@@ -373,16 +418,6 @@ costs retrieval, for queries a title can't answer: skills, duties,
 conditions. The first retrieval test found nothing lost for job titles,
 which can't see it. Waits on idea 2026-0032's judged queries.
 
-### 2026-0064. A heading with nothing under it left out of the embeddings
-
-**Added:** 2026-12-01. **Size:** S (2)
-
-1,459 chunks of the latest run's 29,240 ads, 990 of them the role's, are
-a heading and nothing else, as its lines all went to the details or the
-boilerplate, or never came, and are marked to embed. Whether a bare
-heading is worth embedding, or is to be left out, or is a title that
-says what the job is, judged on a sample.
-
 ### 2026-0065. Characters cleaning misses, and a fold it makes needless
 
 **Added:** 2026-12-01. **Size:** S (2)
@@ -404,15 +439,3 @@ Status:** Inside", "**Start time:** …", "**Grade:** …") is a heading of
 no known kind over one line, as its label isn't a known field's: some of
 1,195 lone labels with a colon, and of the terms in 2026-0028's runs.
 "Please note:", 185 of them, isn't one. Found by 2026-0028.
-
-### 2026-0069. Pay's basis and ranges read more closely
-
-**Added:** 2026-12-01. **Size:** S (2)
-
-What 2026-0066's checks found and left: an extra called earning potential
-read as the total ("by up to a further £8,000"); "Earn £35,517 annually,
-with the opportunity to boost …" read as on target, not base; "£90k-120k
-uncapped OTE", "estimated earnings" and "basic annual earning potential"
-missed; and a range with its thousands on its top figure alone
-("£42-48,000", read as from £42), in 88 ads. Checked on ads not yet
-judged, of which few with an on-target figure are left in the held half.
