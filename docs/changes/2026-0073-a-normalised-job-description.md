@@ -78,4 +78,7 @@ normalised, from the one place that makes it.
 - **Changes from the plan:** at first each part showed the ad's own
   heading beside its kind's name, as the chunks do; on the
   maintainer's reading, the same day, each shows its kind's name alone,
-  the standard headings. The JSON keeps the ad's heading.
+  the standard headings. The JSON keeps the ad's heading. Then, again on
+  the maintainer's reading, the summary and role show as paragraphs with
+  no heading, under the title, and only the responsibilities,
+  requirements and benefits under their kinds' names.

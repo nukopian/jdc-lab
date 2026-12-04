@@ -30,7 +30,7 @@
       <div class="ad normalised">
         {{range .Chunks.Normalised}}{{if eq .Kind "title"}}
         <h3 class="title">{{.Text}}</h3>{{else}}
-        <h4><span class="kind">{{.Kind}}</span></h4>
+        {{if not (or (eq .Kind "summary") (eq .Kind "role"))}}<h4><span class="kind">{{.Kind}}</span></h4>{{end}}
         <div class="text">{{range partLines .}}{{if .Item}}<p class="item">{{.Text}}</p>{{else}}<p>{{.Text}}</p>{{end}}{{end}}</div>{{end}}
         {{else}}<p class="empty">(nothing to show)</p>{{end}}
       </div>

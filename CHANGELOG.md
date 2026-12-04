@@ -57,8 +57,9 @@ has the steps).
 - Every page that shows an ad, the chunker's pages and the chunking
   service's, can show it as written or, in a tab behind it, as the
   normalised job description its chunks make: its title, then its
-  summary, role, responsibilities, requirements and benefits, in that
-  order, whatever order the ad wrote them in. The chunks' JSON gives it
+  summary and role, as paragraphs with no heading, then its
+  responsibilities, requirements and benefits, each under its kind's
+  name, in that order, whatever order the ad wrote them in. The chunks' JSON gives it
   too, as `normalised`, for any page built from them (roadmap 2026-0073;
   [record](docs/changes/2026-0073-a-normalised-job-description.md)). A
   chunk's title on those pages is its kind alone, as what placed it, its

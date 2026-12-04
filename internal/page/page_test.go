@@ -81,12 +81,14 @@ func TestWriteHome(t *testing.T) {
 }
 
 // Behind the ad as written, a tab shows it as its normalised job
-// description, each part under its kind's name alone, not the ad's own
-// heading, which the part's text doesn't repeat (roadmap 2026-0073).
+// description: the title, then the summary and role as paragraphs with no
+// heading, then each other part under its kind's name alone, not the ad's
+// own heading, which the part's text doesn't repeat (roadmap 2026-0073).
 func TestWriteNormalised(t *testing.T) {
 	c := chunk.Ad{ID: "1", Title: "Driver", Normalised: []chunk.Part{
 		{Kind: chunk.Title, Text: "Driver"},
 		{Kind: sections.Summary, Text: "We <deliver> parcels."},
+		{Kind: sections.Role, Heading: "The Role", Text: "The Role\nDriving a van."},
 		{Kind: sections.Requirements, Heading: "About You", Text: "About You\n- A licence"},
 	}}
 	var b strings.Builder
@@ -100,8 +102,8 @@ func TestWriteNormalised(t *testing.T) {
 		`<label for="normalised">Normalised</label>`,
 		`<div class="ad written"><p>We deliver</p></div>`,
 		`<h3 class="title">Driver</h3>`,
-		`<h4><span class="kind">summary</span></h4>`,
 		`<p>We &lt;deliver&gt; parcels.</p>`,
+		`<p>Driving a van.</p>`,
 		`<h4><span class="kind">requirements</span></h4>`,
 		`<p class="item">A licence</p>`,
 	} {
@@ -109,8 +111,13 @@ func TestWriteNormalised(t *testing.T) {
 			t.Errorf("page lacks %q", want)
 		}
 	}
-	if strings.Contains(page, "About You") {
-		t.Errorf("page shows the ad's own heading, About You, in the normalised description")
+	if strings.Contains(page, "About You") || strings.Contains(page, "The Role") {
+		t.Errorf("page shows the ad's own heading in the normalised description")
+	}
+	for _, kind := range []string{"summary", "role"} {
+		if strings.Contains(page, `<span class="kind">`+kind+`</span>`) {
+			t.Errorf("the %s has a heading in the normalised description", kind)
+		}
 	}
 }
 
