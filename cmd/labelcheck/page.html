@@ -19,23 +19,28 @@ main{max-width:860px;margin:0 auto}h1{font-size:20px;margin:0 0 4px}.muted{color
 .kinds button.is-label{opacity:.45}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}input[type=text]{flex:1;min-width:200px;font:inherit;padding:6px 8px}
 .row button{font:inherit;padding:6px 12px;cursor:pointer}
+#save.due{background:#e8a33d;border-color:#e8a33d;color:#1d1d1b;font-weight:600}
+.warn{display:none;border:2px solid var(--off);background:var(--off-bg);border-radius:8px;padding:10px 14px;margin:12px 0}
 </style></head><body><main>
 <h1>Judging a model's labels</h1>
-<p class="muted">Is the model's label right, as <code>docs/KINDS.md</code> defines the kinds? Keys: Enter or Y if it's right; if not, 1–8 the line's kind, 9 can't tell; ← → to move. Your judgements are kept in this browser as you go; download them when you're done.</p>
+<p class="muted">Is the model's label right, as <code>docs/KINDS.md</code> defines the kinds? Keys: Enter or Y if it's right; if not, 1–8 the line's kind, 9 can't tell; ← → to move. Your judgements are kept in this browser as you go, but a browser can lose them: download them every so often, and Load the last download to carry on from it.</p>
+<div class="warn" id="warn">This browser isn't keeping your judgements: download them before you close or reload the page.</div>
 <div class="row"><span id="count"></span><span class="muted" id="where"></span></div>
 <div class="bar"><span id="done"></span></div>
 <div class="card"><div class="title" id="adtitle"></div><div class="heading" id="heading"></div><div class="text" id="text"></div></div>
 <div class="label"><span>The model says: <b id="label"></b></span><button class="right" id="right">Right (Enter)</button></div>
 <p class="muted" style="margin:12px 0 0">If it's wrong, the line is:</p>
 <div class="kinds" id="kinds"></div>
-<div class="row"><input type="text" id="note" placeholder="A note, if any (Enter to keep it)"><button id="prev">← Previous</button><button id="next">Next →</button><button id="first">First not judged</button><button id="save">Download judgements</button></div>
+<div class="row"><input type="text" id="note" placeholder="A note, if any (Enter to keep it)"><button id="prev">← Previous</button><button id="next">Next →</button><button id="first">First not judged</button><button id="save">Download judgements</button><button id="load">Load judgements…</button><input type="file" id="file" accept=".jsonl,.json,application/x-ndjson" hidden></div>
 </main>
 <script id="data" type="application/json">@@DATA@@</script>
 <script>
 const name=@@NAME@@,lines=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i);
 const kinds=[['summary','What the job is, at a glance?'],['role','Describes the job, in prose?'],['responsibilities','Something the person will do?'],['requirements','Something the person must have or be?'],['desirable','Would help, but isn\'t needed?'],['benefits','Something the job offers?'],['details','A term of the job, to filter on?'],['boilerplate','Would read the same for another job?'],['cant_tell','Can\'t tell']];
 const key='jdc-'+name;let got={};try{got=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
-const keep=()=>{try{localStorage.setItem(key,JSON.stringify(got))}catch(e){}};
+let saved=0;try{saved=Number(localStorage.getItem(key+'-saved')||0)}catch(e){}
+const judged=()=>Object.keys(got).filter(id=>got[id].kind).length;
+const keep=()=>{try{localStorage.setItem(key,JSON.stringify(got));$('warn').style.display='none'}catch(e){$('warn').style.display='block'}};
 let at=0;
 const buttons=kinds.map(([k,q],i)=>{const b=document.createElement('button');const t=document.createElement('b');t.textContent=(i+1)+'. '+(k==='cant_tell'?'can\'t tell':k);const s=document.createElement('small');s.textContent=q;b.append(t,s);b.onclick=()=>judge(k);$('kinds').append(b);return b});
 function show(){const l=lines[at],g=got[l.id]||{};
@@ -43,7 +48,8 @@ function show(){const l=lines[at],g=got[l.id]||{};
  $('label').textContent=l.label||'(no kind)';$('right').setAttribute('aria-pressed',String(g.right===true));
  buttons.forEach((b,i)=>{b.setAttribute('aria-pressed',String(g.right===false&&g.kind===kinds[i][0]));b.classList.toggle('is-label',kinds[i][0]===l.label)});$('note').value=g.note||'';
  const n=Object.keys(got).filter(id=>got[id].kind).length;$('count').textContent=n+' of '+lines.length+' judged';$('where').textContent=' · line '+(at+1);
- $('done').style.width=(100*n/lines.length)+'%'}
+ $('done').style.width=(100*n/lines.length)+'%';
+ const due=n-saved;$('save').classList.toggle('due',due>=10);$('save').textContent=due>0?'Download judgements ('+due+' not yet)':'Download judgements'}
 function judge(kind){const l=lines[at];got[l.id]={...(got[l.id]||{}),label:l.label,right:kind===l.label,kind:kind,date:new Date().toISOString().slice(0,10)};keep();if(at<lines.length-1)at++;show()}
 function note(){const l=lines[at],v=$('note').value.trim();got[l.id]={...(got[l.id]||{}),note:v};if(!v)delete got[l.id].note;keep()}
 $('right').onclick=()=>{if(lines[at].label)judge(lines[at].label)};
@@ -51,7 +57,15 @@ $('note').onkeydown=e=>{if(e.key==='Enter'){note();e.target.blur();e.stopPropaga
 $('prev').onclick=()=>{if(at>0)at--;show()};$('next').onclick=()=>{if(at<lines.length-1)at++;show()};
 $('first').onclick=()=>{const i=lines.findIndex(l=>!(got[l.id]&&got[l.id].kind));if(i>=0)at=i;show()};
 $('save').onclick=()=>{const out=lines.filter(l=>got[l.id]&&got[l.id].kind).map(l=>{const g=got[l.id];return JSON.stringify({id:l.id,label:g.label,right:g.right,kind:g.kind,...(g.note?{note:g.note}:{}),date:g.date})}).join('\n')+'\n';
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'application/x-ndjson'}));a.download=name+'.jsonl';document.body.append(a);a.click();a.remove()};
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'application/x-ndjson'}));a.download=name+'.jsonl';document.body.append(a);a.click();a.remove();
+ saved=judged();try{localStorage.setItem(key+'-saved',String(saved))}catch(e){}show()};
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const ids=new Set(lines.map(l=>l.id));let n=0,skipped=0;
+ for(const s of (await f.text()).split('\n')){if(!s.trim())continue;let j;try{j=JSON.parse(s)}catch(err){skipped++;continue}
+  if(!ids.has(j.id)||!j.kind){skipped++;continue}got[j.id]={label:j.label,right:j.right,kind:j.kind,...(j.note?{note:j.note}:{}),date:j.date};n++}
+ keep();saved=judged();try{localStorage.setItem(key+'-saved',String(saved))}catch(err){}e.target.value='';
+ alert('Loaded '+n+' judgements'+(skipped?', skipped '+skipped+' lines not of this page':'')+'.');$('first').onclick()};
+try{localStorage.setItem(key+'-probe','1');localStorage.removeItem(key+'-probe')}catch(e){$('warn').style.display='block'}
 document.onkeydown=e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='BUTTON'&&e.key==='Enter')return;
  if(e.key==='Enter'||e.key==='y'||e.key==='Y'){$('right').onclick();return}
  const n=parseInt(e.key,10);if(n>=1&&n<=9){judge(kinds[n-1][0]);return}

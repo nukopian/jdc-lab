@@ -64,7 +64,7 @@ func TestPageKeepsTheDataInItsScript(t *testing.T) {
 	if strings.Contains(s, "</script><b>") || strings.Contains(s, "@@") {
 		t.Error("the page holds unescaped text or a placeholder")
 	}
-	if !strings.Contains(s, `const name="2026-0040-d2"`) || !strings.Contains(s, `"label":"role"`) {
-		t.Error("the page lacks its name or the label")
+	if !strings.Contains(s, `const name="2026-0040-d2"`) || !strings.Contains(s, `"label":"role"`) || !strings.Contains(s, `id="load"`) {
+		t.Error("the page lacks its name, the label or its Load button")
 	}
 }
