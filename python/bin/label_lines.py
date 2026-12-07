@@ -13,9 +13,13 @@ once and starts each line from a copy of that state. --plain reads the
 whole prompt for every line instead, to check the two give the same
 labels.
 
+--mlx runs a model converted for MLX, such as a quantised one too large
+for memory at full size, on Apple silicon's GPU, through mlx_lm; the
+prompt, the caching and the answer read are the same.
+
 From the lab's folder, with direnv on (it puts python/lib on PYTHONPATH):
 
-    python python/bin/label_lines.py [--plain] models/gemma-4-E2B-it LINES OUT
+    python python/bin/label_lines.py [--plain] [--mlx] models/gemma-4-E2B-it LINES OUT
 """
 
 import argparse
@@ -95,16 +99,75 @@ class Labeller:
         ).strip()
 
 
+class MLXLabeller:
+    """Asks a model converted for MLX for lines' kinds, as Labeller does."""
+
+    def __init__(self, model_dir: str, kinds_md: str, plain: bool):
+        import mlx.core as mx
+        from mlx_lm import load
+        from mlx_lm.generate import generate_step
+        from mlx_lm.models.cache import make_prompt_cache
+        from mlx_lm.sample_utils import make_sampler
+
+        self.mx, self.generate_step = mx, generate_step
+        self.sampler = make_sampler(temp=0.0)
+        self.kinds_md = kinds_md
+        loaded = load(model_dir)
+        self.model: Any = loaded[0]
+        self.tokenizer: Any = loaded[1]
+        self.prefix: list[int] = []
+        self.cache: Any = None
+        if not plain:
+            a = self._encode("A", "", "a")
+            b = self._encode("Z", "z", "z z")
+            self.prefix = a[: shared_prefix(a, b)]
+            self.cache = make_prompt_cache(self.model)
+            self.model(mx.array(self.prefix)[None], cache=self.cache)
+            mx.eval([c.state for c in self.cache])
+
+    def _encode(self, title: str, heading: str, text: str) -> list[int]:
+        chat = messages(self.kinds_md, title, heading, text)
+        return list(
+            self.tokenizer.apply_chat_template(
+                chat, add_generation_prompt=True, enable_thinking=False
+            )
+        )
+
+    def ask(self, title: str, heading: str, text: str) -> str:
+        prompt = self._encode(title, heading, text)
+        cache = None
+        if self.cache is not None:
+            n = len(self.prefix)
+            if prompt[:n] != self.prefix:
+                raise ValueError("a prompt doesn't open with the definitions")
+            prompt, cache = prompt[n:], copy.deepcopy(self.cache)
+        got: list[int] = []
+        for token, _ in self.generate_step(
+            self.mx.array(prompt),
+            self.model,
+            max_tokens=8,
+            sampler=self.sampler,
+            prompt_cache=cache,
+        ):
+            t = int(token)
+            if t in self.tokenizer.eos_token_ids:
+                break
+            got.append(t)
+        return str(self.tokenizer.decode(got)).strip()
+
+
 def main():
     p = argparse.ArgumentParser(description="Labels lines with their kind.")
     p.add_argument("--plain", action="store_true", help="read each whole prompt")
+    p.add_argument("--mlx", action="store_true", help="run a model converted for MLX")
     p.add_argument("model")
     p.add_argument("lines")
     p.add_argument("out")
     args = p.parse_args()
 
     kinds_md = Path("docs/KINDS.md").read_text(encoding="utf-8")
-    labeller = Labeller(args.model, kinds_md, args.plain)
+    kind = MLXLabeller if args.mlx else Labeller
+    labeller = kind(args.model, kinds_md, args.plain)
     lines = [
         json.loads(s) for s in Path(args.lines).read_text(encoding="utf-8").splitlines()
     ]

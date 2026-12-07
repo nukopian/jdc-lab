@@ -1322,7 +1322,10 @@ reads lines as `cmd/lines` and `cmd/testset` write them, and nothing
 leaves the machine. Every prompt opens with the same definitions, so
 the model reads them once and starts each line from a copy of that
 state: Gemma takes 4.2 s a line so, not 12.2 s, with the same labels
-on the 30 lines run both ways; `--plain` reads each whole prompt. Its labels are checked before any trains on them:
+on the 30 lines run both ways; `--plain` reads each whole prompt.
+`--mlx` runs a model converted for MLX, quantised to fit in memory, on
+the same prompt: Gemma 4 E4B at 4 bits takes 0.3 s a line, and
+Qwen3.5 9B 1.1 s. Its labels are checked before any trains on them:
 40 of each kind, judged, at least 34 of 40 right. The models tried
 first are Gemma 4 E2B and Qwen3.5 4B, both Apache 2.0, downloaded from
 Hugging Face into `models/`:
