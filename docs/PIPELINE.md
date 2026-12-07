@@ -1254,7 +1254,7 @@ afresh since (see [Facts](#facts)), and not yet tried again.
 ## Lines for a classifier
 
 **Packages** `internal/chunk` (`Lines`) and `internal/wordcount`,
-**programs** `cmd/lines` and `cmd/testset`.
+**programs** `cmd/lines`, `cmd/testset` and `cmd/labelcheck`; `python/bin/label_lines.py`.
 
 Roadmap 2026-0040's classifier places, after the rules, the lines they
 flag as unsure. `chunk.Lines` gives every line of text of an ad, with
@@ -1335,6 +1335,16 @@ python python/bin/label_lines.py models/gemma-4-E2B-it LINES OUT
 `HF_HUB_DISABLE_XET=1` downloads the plain way: Hugging Face's newer
 transfer stalled twice here. Its rate is per connection, so two
 downloads at once go faster than one after the other.
+
+`cmd/labelcheck` lays out a model's labels to be checked: from the
+lines and the labels `label_lines.py` gave them, it draws 40 of each
+kind the model gave, or all where there are fewer, mixed, and writes a
+page that shows each line with its label and asks whether it's right,
+and if not, what the line is.
+
+```
+go run ./cmd/labelcheck data/runs/claude/2026-0040/d2-sample.jsonl data/runs/claude/2026-0040/d2-qwen.jsonl data/judgements
+```
 
 ## Improving it
 

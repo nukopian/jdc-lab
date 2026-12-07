@@ -22,7 +22,9 @@ has the steps).
   (roadmap 2026-0040, in progress;
   [record](docs/changes/2026-0040-sections-the-rules-cant-place-classified.md)).
   And `python/bin/label_lines.py`, which asks a local language model,
-  kept in `models/`, for a line's kind by KINDS.md's definitions.
+  kept in `models/`, for a line's kind by KINDS.md's definitions; and
+  `cmd/labelcheck`, which draws 40 of each kind a model gave and lays
+  them out to check by hand.
 - Short lines atop the ad that name places or state the job's terms,
   "Derby or Glasgow", "Harrow - Full-Time - October Start", are the
   details, no longer the summary's first lines: 909 lines in 823 ads.
