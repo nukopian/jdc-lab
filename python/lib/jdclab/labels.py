@@ -55,3 +55,14 @@ def kind_of(answer: str) -> str:
         if w in KINDS:
             return w
     return ""
+
+
+def shared_prefix(a: list[int], b: list[int]) -> int:
+    """Returns how many tokens two prompts open with alike: the length of
+    the prefix a model can read once and reuse for every line."""
+    n = 0
+    for x, y in zip(a, b, strict=False):
+        if x != y:
+            break
+        n += 1
+    return n

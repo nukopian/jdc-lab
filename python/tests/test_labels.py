@@ -1,4 +1,4 @@
-from jdclab.labels import KINDS, kind_of, messages
+from jdclab.labels import KINDS, kind_of, messages, shared_prefix
 
 
 def test_kinds_are_kinds_md_eight():
@@ -23,3 +23,10 @@ def test_messages_give_the_definitions_and_the_line():
     assert "Ad title: Welder" in ms[1]["content"]
     assert "Section heading: (none)" in ms[1]["content"]
     assert "Line: MIG welding" in ms[1]["content"]
+
+
+def test_shared_prefix_counts_the_tokens_two_prompts_open_with():
+    assert shared_prefix([1, 2, 3, 4], [1, 2, 9, 4]) == 2
+    assert shared_prefix([1, 2], [1, 2, 3]) == 2
+    assert shared_prefix([5], [6]) == 0
+    assert shared_prefix([], [1]) == 0

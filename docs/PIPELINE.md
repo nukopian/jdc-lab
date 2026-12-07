@@ -1319,7 +1319,10 @@ asks a model kept in `models/` for each line's kind, giving it
 [KINDS.md](KINDS.md) whole, with the line, its ad's title and its
 heading, and reads the first of the eight kinds its answer names. It
 reads lines as `cmd/lines` and `cmd/testset` write them, and nothing
-leaves the machine. Its labels are checked before any trains on them:
+leaves the machine. Every prompt opens with the same definitions, so
+the model reads them once and starts each line from a copy of that
+state: Gemma takes 4.2 s a line so, not 12.2 s, with the same labels
+on the 30 lines run both ways; `--plain` reads each whole prompt. Its labels are checked before any trains on them:
 40 of each kind, judged, at least 34 of 40 right. The models tried
 first are Gemma 4 E2B and Qwen3.5 4B, both Apache 2.0, downloaded from
 Hugging Face into `models/`:
