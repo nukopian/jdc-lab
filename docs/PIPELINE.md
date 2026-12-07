@@ -1254,7 +1254,8 @@ afresh since (see [Facts](#facts)), and not yet tried again.
 ## Lines for a classifier
 
 **Packages** `internal/chunk` (`Lines`) and `internal/wordcount`,
-**programs** `cmd/lines`, `cmd/testset` and `cmd/labelcheck`; `python/bin/label_lines.py`.
+**programs** `cmd/lines`, `cmd/testset`, `cmd/labelcheck` and `cmd/trainset`;
+`python/bin/label_lines.py` and `python/bin/train_classifier.py`.
 
 Roadmap 2026-0040's classifier places, after the rules, the lines they
 flag as unsure. `chunk.Lines` gives every line of text of an ad, with
@@ -1365,8 +1366,33 @@ by how often it gave each kind, it places 79% of those lines rightly,
 82% with D11, against the rules' 53% and 56%. On the 214 test lines,
 which favour no model, Qwen3.5 4B is the best of five, 73% with D11,
 against Gemma 4 E4B's 68%, Qwen3.5 2B's 67%, Gemma 4 E2B's 64% and the
-4-bit Qwen3.5 9B's 63%. The desirable, which it gave too seldom to check, takes the rules'
-examples too.
+4-bit Qwen3.5 9B's 63%. The desirable, which it gave too seldom to
+check, takes the rules' examples too. Qwen3.5 4B at 4 bits under MLX
+is 3 times as fast, 0.4 s a line, but places 71% with D11, and isn't
+the model D2 checked, so the full model labels the training lines.
+
+`cmd/trainset` gathers what the classifier learns from: up to 5,000 of
+each kind of the lines the rules place without a flag, drawn at random;
+the flagged lines the model labelled, where the label is one of the
+four kinds that passed; and the flagged lines judged by hand, with the
+kind judged. No line of a held-back ad is taken, and a tenth of the
+other ads, all of an ad's lines together, are kept aside to check the
+classifier against as it trains:
+
+```
+go run ./cmd/trainset -judged data/judgements/2026-0040-d2.jsonl data/runs/latest/lines.jsonl data/runs/claude/2026-0040/train.jsonl data/runs/claude/2026-0040/d2-qwen.jsonl data/runs/claude/2026-0040/train-qwen*.jsonl
+```
+
+`train_classifier.py` fine-tunes an encoder, such as
+`BAAI/bge-small-en-v1.5` or `distilbert-base-uncased`, with a head for
+the eight kinds, reading each line with its heading, as a pair. It
+keeps the pass that places the most of the kept-aside lines rightly,
+then places the test lines, writing labels as `label_lines.py` does, to
+be scored the same way:
+
+```
+python python/bin/train_classifier.py BAAI/bge-small-en-v1.5 data/runs/claude/2026-0040/train.jsonl models/classifier-bge-small --test data/judgements/2026-0040-test-lines.jsonl
+```
 
 ## Improving it
 

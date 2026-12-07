@@ -522,3 +522,41 @@ record says by how much it falls short.
   71% with D11, 3 points more: a single line of the definitions moves
   a model that much, so a prompt change is rescored before it's
   trusted.
+- **Step 4, the training labels, begun on 2026-12-07.** Qwen3.5 4B at
+  4 bits under MLX, 2.9 GB, places 71% of the test lines with D11, 65%
+  without, against the full model's 73% and 68%, and gives the same
+  label on 202 of 214, at 0.40 s a line, not 1.2 s. Being faster
+  doesn't make up for labels D2 didn't check, so the full model labels
+  the training lines. Rerun with D13's row in KINDS.md, it scores the
+  same, 73% and 68%, 211 of 214 labels unchanged, so the labels from
+  before and after the row are used together. Of the 49,542 flagged
+  lines of ads not held back, beyond D2's 1,000, it labels 9,000, then
+  20,000, then as many of the rest as it can by 08:45 on 2026-12-08,
+  all in one draw with seed 4004, about 40,000 in all, so that
+  training on fewer and more of them can show whether more labels pay.
+- **The training set's mix,** chosen here, and counted once the labels
+  are in. `cmd/trainset` takes up to 5,000 of each kind of the lines
+  the rules place without a flag, of 326,000: enough of every kind,
+  without the most common, requirements and responsibilities, drowning
+  the rest. Of the flagged lines, it takes the model's label where it's
+  one of the four kinds that passed D2, and the judged kind of the 290
+  D2 judged, but for the 4 judged can't tell, whatever the model said.
+  The review rounds' findings are left out: 14 so far, mostly of facts
+  misread, not of a line's kind. No line of a held-back ad is taken,
+  and the lines of a tenth of the other ads are kept aside, as val, to
+  pick the best pass of training by. On D2's 1,000 labels alone, it
+  takes 40,000 of the rules' lines, 285 of the model's and 286 judged.
+  A risk to watch when it's scored: the flagged lines' examples are of
+  four kinds only, so the classifier may learn that a line that looks
+  unsure is one of those four.
+- **Step 6 made ready.** `python/bin/train_classifier.py` fine-tunes an
+  encoder with a head for the eight kinds, reading a line with its
+  heading as a pair (D1), in a plain PyTorch loop, as transformers'
+  Trainer needs the `accelerate` package; it keeps the pass that places
+  the most of val rightly, then places the test lines, to be scored as
+  the language models were. Tried on 200 and 100 examples on the CPU,
+  with bge-small and DistilBERT (`distilbert-base-uncased`, 263 MB,
+  downloaded), it runs end to end. It trains once the labelling is
+  done, as both want the GPU. Three programs wrote JSON lines with a
+  copy of the same function each, and a fourth would have made it four,
+  so `internal/jsonl` now reads and writes them.
