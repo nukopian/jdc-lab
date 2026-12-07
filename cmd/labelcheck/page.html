@@ -62,9 +62,10 @@ $('save').onclick=()=>{const out=lines.filter(l=>got[l.id]&&got[l.id].kind).map(
 $('load').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const ids=new Set(lines.map(l=>l.id));let n=0,skipped=0;
  for(const s of (await f.text()).split('\n')){if(!s.trim())continue;let j;try{j=JSON.parse(s)}catch(err){skipped++;continue}
-  if(!ids.has(j.id)||!j.kind){skipped++;continue}got[j.id]={label:j.label,right:j.right,kind:j.kind,...(j.note?{note:j.note}:{}),date:j.date};n++}
+  if(!ids.has(j.id)||!j.kind||typeof j.right!=='boolean'||!j.date){skipped++;continue}got[j.id]={label:j.label,right:j.right,kind:j.kind,...(j.note?{note:j.note}:{}),date:j.date};n++}
+ if(!n){e.target.value='';alert('Nothing loaded: that file holds no judgements of this page. Load a file the Download button wrote.');return}
  keep();saved=judged();try{localStorage.setItem(key+'-saved',String(saved))}catch(err){}e.target.value='';
- alert('Loaded '+n+' judgements'+(skipped?', skipped '+skipped+' lines not of this page':'')+'.');$('first').onclick()};
+ alert('Loaded '+n+' judgements'+(skipped?', and skipped '+skipped+' lines that aren\'t judgements of this page':'')+'.');$('first').onclick()};
 try{localStorage.setItem(key+'-probe','1');localStorage.removeItem(key+'-probe')}catch(e){$('warn').style.display='block'}
 document.onkeydown=e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='BUTTON'&&e.key==='Enter')return;
  if(e.key==='Enter'||e.key==='y'||e.key==='Y'){$('right').onclick();return}
