@@ -23,7 +23,6 @@
 package main
 
 import (
-	"bufio"
 	_ "embed"
 	"encoding/json"
 	"flag"
@@ -34,6 +33,8 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+
+	"github.com/nukopian/jdc-lab/internal/jsonl"
 )
 
 // A line is one of cmd/lines' records, with the model's kind as Label.
@@ -68,11 +69,11 @@ func main() {
 	if flag.NArg() != 3 {
 		log.Fatal("usage: labelcheck [-per N] [-seed N] [-name NAME] LINES LABELS OUTDIR")
 	}
-	lines, err := readJSONL[line](flag.Arg(0))
+	lines, err := jsonl.Read[line](flag.Arg(0))
 	if err != nil {
 		log.Fatal(err)
 	}
-	labels, err := readJSONL[label](flag.Arg(1))
+	labels, err := jsonl.Read[label](flag.Arg(1))
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -86,7 +87,7 @@ func main() {
 	}
 
 	out := flag.Arg(2)
-	if err := writeLines(filepath.Join(out, *name+"-lines.jsonl"), set); err != nil {
+	if err := jsonl.Write(filepath.Join(out, *name+"-lines.jsonl"), set); err != nil {
 		log.Fatal(err)
 	}
 	if err := writePage(filepath.Join(out, *name+".html"), *name, set); err != nil {
@@ -100,26 +101,6 @@ func or(s, alt string) string {
 		return alt
 	}
 	return s
-}
-
-// readJSONL reads a file of one JSON object a line.
-func readJSONL[T any](path string) ([]T, error) {
-	f, err := os.Open(path)
-	if err != nil {
-		return nil, err
-	}
-	defer f.Close()
-	var out []T
-	sc := bufio.NewScanner(f)
-	sc.Buffer(make([]byte, 1<<20), 1<<24)
-	for sc.Scan() {
-		var v T
-		if err := json.Unmarshal(sc.Bytes(), &v); err != nil {
-			return nil, fmt.Errorf("%s: %w", path, err)
-		}
-		out = append(out, v)
-	}
-	return out, sc.Err()
 }
 
 // join gives each line its label, and fails if a line has none, so that
@@ -172,23 +153,6 @@ func draw(lines []line, per int, r *rand.Rand) ([]line, []count) {
 	}
 	r.Shuffle(len(set), func(i, j int) { set[i], set[j] = set[j], set[i] })
 	return set, counts
-}
-
-// writeLines writes the set, one line a line.
-func writeLines(path string, set []line) error {
-	f, err := os.Create(path)
-	if err != nil {
-		return err
-	}
-	enc := json.NewEncoder(f)
-	enc.SetEscapeHTML(false)
-	for _, l := range set {
-		if err := enc.Encode(l); err != nil {
-			f.Close()
-			return err
-		}
-	}
-	return f.Close()
 }
 
 // shown is what the page shows of a line: the model's label, but nothing

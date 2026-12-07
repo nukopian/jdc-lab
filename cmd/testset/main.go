@@ -37,6 +37,7 @@ import (
 	"strings"
 
 	"github.com/nukopian/jdc-lab/internal/chunk"
+	"github.com/nukopian/jdc-lab/internal/jsonl"
 	"github.com/nukopian/jdc-lab/internal/wordcount"
 )
 
@@ -135,30 +136,13 @@ func main() {
 	r.Shuffle(len(set), func(i, j int) { set[i], set[j] = set[j], set[i] })
 
 	out := flag.Arg(1)
-	if err := writeLines(filepath.Join(out, "2026-0040-test-lines.jsonl"), set); err != nil {
+	if err := jsonl.Write(filepath.Join(out, "2026-0040-test-lines.jsonl"), set); err != nil {
 		log.Fatal(err)
 	}
 	if err := writePage(filepath.Join(out, "2026-0040-test.html"), set); err != nil {
 		log.Fatal(err)
 	}
 	fmt.Printf("%d lines to judge, in %s\n", len(set), out)
-}
-
-// writeLines writes the set, one line a line.
-func writeLines(path string, set []line) error {
-	f, err := os.Create(path)
-	if err != nil {
-		return err
-	}
-	enc := json.NewEncoder(f)
-	enc.SetEscapeHTML(false)
-	for _, l := range set {
-		if err := enc.Encode(l); err != nil {
-			f.Close()
-			return err
-		}
-	}
-	return f.Close()
 }
 
 // shown is what the page shows of a line: nothing of what the rules or

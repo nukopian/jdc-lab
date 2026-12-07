@@ -21,8 +21,6 @@
 package main
 
 import (
-	"bufio"
-	"encoding/json"
 	"fmt"
 	"log"
 	"os"
@@ -30,6 +28,7 @@ import (
 
 	"github.com/nukopian/jdc-lab/internal/boilerplate"
 	"github.com/nukopian/jdc-lab/internal/chunk"
+	"github.com/nukopian/jdc-lab/internal/jsonl"
 	"github.com/nukopian/jdc-lab/internal/retrieval"
 )
 
@@ -91,10 +90,10 @@ func main() {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		log.Fatal(err)
 	}
-	if err := writeLines(filepath.Join(dir, "ads.jsonl"), texts); err != nil {
+	if err := jsonl.Write(filepath.Join(dir, "ads.jsonl"), texts); err != nil {
 		log.Fatal(err)
 	}
-	if err := writeLines(filepath.Join(dir, "queries.jsonl"), qs); err != nil {
+	if err := jsonl.Write(filepath.Join(dir, "queries.jsonl"), qs); err != nil {
 		log.Fatal(err)
 	}
 	relevant := 0
@@ -121,33 +120,11 @@ func main() {
 	if err := os.MkdirAll(factsDir, 0o755); err != nil {
 		log.Fatal(err)
 	}
-	if err := writeLines(filepath.Join(factsDir, "ads.jsonl"), ls); err != nil {
+	if err := jsonl.Write(filepath.Join(factsDir, "ads.jsonl"), ls); err != nil {
 		log.Fatal(err)
 	}
-	if err := writeLines(filepath.Join(factsDir, "queries.jsonl"), fqs); err != nil {
+	if err := jsonl.Write(filepath.Join(factsDir, "queries.jsonl"), fqs); err != nil {
 		log.Fatal(err)
 	}
 	fmt.Printf("%d ads, and %d queries of a title and a fact, written to %s\n", len(ls), len(fqs), factsDir)
-}
-
-// writeLines writes each of vs to path as a line of JSON.
-func writeLines[T any](path string, vs []T) (err error) {
-	f, err := os.Create(path)
-	if err != nil {
-		return err
-	}
-	defer func() {
-		if cerr := f.Close(); err == nil {
-			err = cerr
-		}
-	}()
-	w := bufio.NewWriter(f)
-	enc := json.NewEncoder(w)
-	enc.SetEscapeHTML(false)
-	for _, v := range vs {
-		if err := enc.Encode(v); err != nil {
-			return err
-		}
-	}
-	return w.Flush()
 }
