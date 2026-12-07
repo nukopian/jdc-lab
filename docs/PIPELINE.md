@@ -1346,6 +1346,16 @@ and if not, what the line is.
 go run ./cmd/labelcheck data/runs/claude/2026-0040/d2-sample.jsonl data/runs/claude/2026-0040/d2-qwen.jsonl data/judgements
 ```
 
+Two models were tried on the 214 judged test lines, with the prompt
+fixed beforehand, and scored as the rules are: Qwen3.5 4B places 68%
+of all the flagged lines rightly, 73% with D11, and Gemma 4 E2B 59%
+and 64%, against the rules' 47% and 54% and the word-count
+classifier's 48% and 53%. Qwen is better on every flag, though the
+rules still place the header's lines best (72% against 63%). Its
+weakest kind is the summary, 13 of 36 right. Qwen labelled D2's 1,000
+lines, and 290 of them, 40 of each kind and all 10 desirable, wait to
+be judged.
+
 ## Improving it
 
 Each program leaves tables in `data/` that say where its stage falls

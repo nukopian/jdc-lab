@@ -3,92 +3,50 @@
 Work for a later session. Each task is removed in the commit that
 completes it, and this file with the last.
 
-## Try the local labelling models on D2's check (roadmap 2026-0040, step 4)
+## Score the maintainer's judgements of Qwen's labels (roadmap 2026-0040, D2)
 
-**From:** jdc-lab's session, 2026-12-04 (jdc-lab 46db4d407fb83a928aa551bb34b595b7a714a40c, work uncommitted)
-**Waiting on:** nothing
+**From:** jdc-lab's session, 2026-12-07 (jdc-lab 348b4a5bf740c918041795683a80f2aaf6472186, work uncommitted)
+**Waiting on:** the maintainer's judgements, `2026-0040-d2.jsonl`, downloaded from the page
 
-**What:** run Gemma 4 E2B, then Qwen3.5 4B, through
-`python/bin/label_lines.py`: first once over the 214 test lines the
-maintainer judged, as a first look, then over D2's sample of 1,000
-flagged lines, and lay out 40 of each kind each model gives for the
-maintainer to judge. D2 passes a model at 34 of 40 right for each
-kind.
+**What:** count, for each kind Qwen3.5 4B gave, how many of the lines
+drawn the maintainer judged right, and say which kinds pass D2's bar,
+34 of 40.
 
-**Why:** D2 settled that the flagged lines' training labels come from a
-local language model, checked by sample before anything trains on them.
-No line goes to a hosted service (D8).
+**Why:** D2 keeps a local model's labels for training only once a
+sample of each kind is checked. The kinds that pass give the
+classifier its labels; those that fail show where the model falls
+short, and what the judged kinds say it should have been.
 
 **What's known:**
 
-- **The models:** both down, on 2026-12-04 by 23:17, complete, with no
-  partial files left:
-  - `models/gemma-4-E2B-it`: one file, `model.safetensors`, 10.2 GB.
-  - `models/Qwen3.5-4B`: two files, 9.3 GB.
+- **The lines judged:** the data store's
+  `judgements/2026-0040-d2-lines.jsonl`, 290: 40 of each kind and all
+  10 desirable, each with its flag, the rules' kind and Qwen's label.
+  The page is `judgements/2026-0040-d2.html`; how to judge, in
+  `judgements/2026-0040-judging.md`.
+- **The judgements** download as `2026-0040-d2.jsonl`, one a line: id,
+  label, right (true or false), kind (the label when right, else the
+  judged kind or `cant_tell`), note, date. Put the file in the store's
+  `judgements/`, and show it before committing it.
+- **D12 is open:** Qwen gave only 10 desirable of 1,000, so that kind
+  can't meet 34 of 40 as written. Report its count, and ask the
+  maintainer to settle D12.
+- **D11** applies here too: a task under a role heading labelled role
+  or responsibilities is ambiguous, not wrong. Count those apart.
 
-  If either is lost, download it again with `HF_HUB_DISABLE_XET=1`, as
-  the Xet transfer stalled twice. Two downloads at once go faster than
-  one after the other.
-
-  ```
-  HF_HUB_DISABLE_XET=1 .venv/bin/python -I -c "from huggingface_hub import snapshot_download; snapshot_download('google/gemma-4-E2B-it', local_dir='models/gemma-4-E2B-it')"
-  HF_HUB_DISABLE_XET=1 .venv/bin/python -I -c "from huggingface_hub import snapshot_download; snapshot_download('Qwen/Qwen3.5-4B', local_dir='models/Qwen3.5-4B')"
-  ```
-
-- **The labeller:** `python/bin/label_lines.py MODEL LINES OUT`, its
-  logic in `python/lib/jdclab/labels.py`, tested. It has not yet been
-  run against a real model. It loads with `AutoModelForCausalLM`, but
-  Gemma 4 and Qwen3.5 are `…ForConditionalGeneration` models, so it may
-  need `AutoModelForImageTextToText`, or the processor in place of the
-  tokenizer: try one line first. Its prompt is fixed: don't tune it on
-  the 214 test lines, which nothing is trained or tuned on (D3).
-- **The test lines:** the data store's `judgements/2026-0040-test-lines.jsonl`
-  (300 drawn), with the maintainer's 214 judgements in
-  `judgements/2026-0040-test.jsonl`.
-- **The rules' current kinds,** for scoring: write them with
-  `go run ./cmd/lines data/runs/latest/lines.jsonl`, which writes them to
-  that file (its output is only a summary), and give that file to the
-  scorer as LINES-WITH-KINDS. The scores so far,
-  with the method, are in the record's What happened and in PIPELINE.md's
-  "Lines for a classifier".
-- **The scorer:** `data/runs/claude/2026-0040/score.py`, a scratch script,
-  with `pop.txt`, the held-back lines of each flag. It weights each flag's
-  judged lines back to all held-back lines, by whether the rules and the
-  word-count classifier agreed when the line was drawn; `AMB=1` counts
-  D11's ambiguous lines. Usage:
-  `python3 score.py TEST-LINES JUDGEMENTS pop.txt [LINES-WITH-KINDS]`. To
-  score a model, add its kinds as a third column beside the rules and the
-  word-count classifier. If it's to be kept, make it a program with
-  tests.
-- **D2's sample:** `data/runs/claude/2026-0040/d2-sample.jsonl`, 1,000
-  flagged lines of the ads not held back, drawn with seed 4002 (597
-  unmapped, 173 employer, 154 wording, 76 header). It's git-ignored
-  scratch. Show it to the maintainer before committing it to the store's
-  `judgements/`.
-
-**Files:** `python/bin/label_lines.py`, `python/lib/jdclab/labels.py`,
-`python/tests/test_labels.py`, `docs/KINDS.md`,
-`docs/changes/2026-0040-sections-the-rules-cant-place-classified.md`,
-`docs/PIPELINE.md`; in the data store, `judgements/` and
-`runs/claude/2026-0040/`.
+**Files:** `docs/changes/2026-0040-sections-the-rules-cant-place-classified.md`,
+`docs/PIPELINE.md`, `README.md`; in the data store, `judgements/`.
 
 **Steps:**
 
-1. Run `label_lines.py` on one line with each model. Fix loading if
-   needed, with a test, and time a line.
-2. Label the 214 judged test lines with each model, and score them
-   against the maintainer's judgements, per flag, weighted, with and
-   without D11, beside the rules (54%) and the word-count classifier
-   (53%).
-3. Label D2's 1,000 lines with the better model (or both, if time
-   allows). Draw 40 of each kind it gives, or all where there are fewer,
-   and build a judging page like `cmd/testset`'s. This page asks whether
-   each label is right, so the maintainer is shown the label.
-4. Record the results in 2026-0040's What happened. Update PIPELINE.md,
-   the CHANGELOG, and the README's Where it stands if a figure moves.
-   Commit, push and check CI. Show the store's new files before
-   committing them.
+1. Check the judgements' ids are the 290 drawn, and count per label:
+   right, wrong, can't tell, and D11's ambiguous lines; with what the
+   wrong ones were judged.
+2. Record it in 2026-0040's What happened, and which kinds pass. Update
+   PIPELINE.md, and the README's Where it stands if what the lab can do
+   moves.
+3. Commit the judgements to the store, and the lab's changes; push,
+   and check CI.
 
-**Done when:** both models have been scored on the 214 lines, and D2's
-page for the better model is in the store, ready for the maintainer to
-judge.
+**Done when:** the judgements are in the store, and the record says
+which of Qwen's kinds pass D2's bar.

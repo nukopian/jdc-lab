@@ -24,7 +24,8 @@ earns its place. D8 settled: a small classifier, trained and run
 locally. D9 settled: four flags, a sixth of an ad's lines. D10
 settled: the review rounds check it, and "placed by" names it. D11
 settled: a task listed under a role heading is a responsibility, and
-either kind is ambiguous, not wrong, when scored.
+either kind is ambiguous, not wrong, when scored. D12 open: how to check
+a kind the model gives too seldom for 40.
 
 **Origin:** roadmap 2026-0040
 
@@ -178,6 +179,10 @@ either kind is ambiguous, not wrong, when scored.
   wrong, counted apart, as both are embedded and only the chunk
   differs. Settled on 2026-12-04, as recommended, the maintainer
   finding such lines sometimes ambiguous: the rules are unchanged.
+- [ ] **D12.** How is a kind the model seldom gives checked? Of D2's
+  1,000 lines, Qwen3.5 4B labelled 10 desirable, so D2's 40 can't be
+  drawn, and 34 of 40 can't be met. Raised on 2026-12-07, when D2's
+  sample was labelled. The other seven kinds can be judged meanwhile.
 
 ## Before it was reshaped
 
@@ -396,3 +401,36 @@ record says by how much it falls short.
   model gives are to be judged. The model is to be run once over the
   214 judged test lines too, its prompt fixed beforehand and not tuned
   on them.
+- **Step 4, the models tried, on 2026-12-07.** Both load with the
+  venv's `transformers` as `AutoModelForCausalLM`, once the labeller
+  moves the model with `.to()` rather than `device_map`, which needs
+  the `accelerate` package. Every prompt opens with KINDS.md, so the
+  model reads it once and starts each line from a copy of that cache:
+  the same labels on 30 lines run both ways with Gemma and 6 with Qwen,
+  in 4.2 s a line, not 12.2 s, for Gemma, and 3.3 s, not 32 s, for Qwen
+  (1.2 s on D2's sample, with less else running). On the 214 judged
+  test lines, the prompt as fixed on 2026-12-04, scored as the rules'
+  are, weighted by flag:
+
+  | | Rules | Word-count | Gemma 4 E2B | Qwen3.5 4B |
+  |---|---|---|---|---|
+  | unmapped | 37% | 46% | 59% | 69% |
+  | header | 72% | 47% | 61% | 63% |
+  | employer | 78% | 58% | 70% | 81% |
+  | wording | 34% | 47% | 46% | 52% |
+  | wording, with D11 | 81% | 81% | 83% | 83% |
+  | all | 47% | 48% | 59% | 68% |
+  | all, with D11 | 54% | 53% | 64% | 73% |
+
+  Qwen is better on every flag, though the rules still place the
+  header's lines best; the two models agree on 176 of the 214 lines.
+  Both miss the same lines most: lines judged the role they call
+  responsibilities (32 each, D11's lines, so not counted wrong with
+  it), and the summary, of which Qwen gets 13 of 36 right; Qwen gets the
+  benefits 5 of 7 (Gemma 1) and boilerplate 42 of 54 (Gemma 35). Qwen
+  labelled D2's 1,000 lines: 288 boilerplate, 227 responsibilities,
+  192 details, 78 summary, 71 role, 69 requirements, 65 benefits and
+  10 desirable, every answer a kind. `cmd/labelcheck` drew 40 of each,
+  all 10 desirable (D12), with seed 4003, 290 lines, and laid them out
+  to judge, the label shown; they're in the data store's
+  `judgements/`, waiting on the maintainer.
