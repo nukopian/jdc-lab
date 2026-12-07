@@ -1362,10 +1362,10 @@ to 39 of 40 right with D11, and so are kept to train on; its
 boilerplate (33), benefits (28) and details (20) fail, and those kinds'
 examples come from the rules' confident placements instead. Weighted
 by how often it gave each kind, it places 79% of those lines rightly,
-82% with D11, against the rules' 53% and 56%. Qwen3.5 9B and Gemma 4
-E4B, quantised to 4 bits, and Qwen3.5 2B do no better on them (74%,
-69% and 65%), though the lines, drawn by Qwen3.5 4B's labels, favour
-it. The desirable, which it gave too seldom to check, takes the rules'
+82% with D11, against the rules' 53% and 56%. On the 214 test lines,
+which favour no model, Qwen3.5 4B is the best of five, 73% with D11,
+against Gemma 4 E4B's 68%, Qwen3.5 2B's 67%, Gemma 4 E2B's 64% and the
+4-bit Qwen3.5 9B's 63%. The desirable, which it gave too seldom to check, takes the rules'
 examples too.
 
 ## Improving it

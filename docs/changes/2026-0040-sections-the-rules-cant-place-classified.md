@@ -499,3 +499,26 @@ record says by how much it falls short.
   it: Gemma's E4B no better than its E2B, and Qwen's 9B at 4 bits
   below its 4B at full precision. The judgements are in the data
   store, as `judgements/2026-0040-d2.jsonl`.
+- **The other models on the test lines, on 2026-12-07.** D2's check
+  drew its lines by Qwen3.5 4B's labels, so the three other models
+  downloaded were run on the 214 judged test lines too, with KINDS.md
+  as the first two read it, before D13's row:
+
+  | | Rules | Word-count | Gemma 4 E2B | Gemma 4 E4B | Qwen3.5 2B | Qwen3.5 4B | Qwen3.5 9B |
+  |---|---|---|---|---|---|---|---|
+  | unmapped | 37% | 46% | 59% | 62% | 63% | 69% | 54% |
+  | header | 72% | 47% | 61% | 64% | 49% | 63% | 57% |
+  | employer | 78% | 58% | 70% | 78% | 81% | 81% | 83% |
+  | wording | 34% | 47% | 46% | 57% | 52% | 52% | 37% |
+  | wording, with D11 | 81% | 81% | 83% | 83% | 80% | 83% | 83% |
+  | all | 47% | 48% | 59% | 64% | 63% | 68% | 56% |
+  | all, with D11 | 54% | 53% | 64% | 68% | 67% | 73% | 63% |
+
+  Qwen3.5 4B stays the best, so its labels are the ones kept. Gemma 4
+  E4B and Qwen3.5 9B are quantised to 4 bits and run with `--mlx`, at
+  0.28 s and 0.73 s a line, Qwen3.5 2B at 0.53 s. The 9B does worse
+  than the 2B, calling more of the wording's tasks the role. With
+  KINDS.md as it is now, D13's row added, Gemma 4 E4B scores 67% and
+  71% with D11, 3 points more: a single line of the definitions moves
+  a model that much, so a prompt change is rescored before it's
+  trusted.
