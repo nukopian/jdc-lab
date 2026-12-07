@@ -153,6 +153,15 @@ The embedding models come from Hugging Face. They're downloaded on
 first use into Hugging Face's cache (`~/.cache/huggingface`), not into
 the lab.
 
+`mlx-lm` runs language models on Apple silicon's GPU, quantised, so a
+model too large for memory at full size fits. It and `mlx` install
+only on an Apple-silicon Mac: elsewhere `pip` skips them, and what
+needs them won't run. To check:
+
+```
+.venv/bin/python -c 'import mlx.core as mx; print(mx.metal.is_available())'
+```
+
 ## ONNX Runtime
 
 Two copies, one for each language:
