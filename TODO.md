@@ -46,7 +46,9 @@ No line goes to a hosted service (D8).
   (300 drawn), with the maintainer's 214 judgements in
   `judgements/2026-0040-test.jsonl`.
 - **The rules' current kinds,** for scoring: write them with
-  `go run ./cmd/lines data/runs/latest/lines.jsonl`. The scores so far,
+  `go run ./cmd/lines data/runs/latest/lines.jsonl`, which writes them to
+  that file (its output is only a summary), and give that file to the
+  scorer as LINES-WITH-KINDS. The scores so far,
   with the method, are in the record's What happened and in PIPELINE.md's
   "Lines for a classifier".
 - **The scorer:** `data/runs/claude/2026-0040/score.py`, a scratch script,
