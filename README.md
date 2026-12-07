@@ -82,8 +82,10 @@ embeddings, and a large language model only where those fall short.
   unsure of, about one in eight, they place rightly about half the
   time, 54% on 214 judged by hand, and so does a word-count classifier,
   53%: the bar a small classifier has to clear. A small language model
-  run locally, Qwen3.5 4B, places 73% of them rightly, so its labels
-  are being checked by hand before a classifier learns from them.
+  run locally, Qwen3.5 4B, places 73% of them rightly, and its labels
+  for four kinds, the summary, the role, the responsibilities and the
+  requirements, are right often enough, checked by hand, for a
+  classifier to learn from.
 - **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,
   and why: now, a routine for reading the chunks by hand before each
   release, and a small classifier, trained and run locally, as a

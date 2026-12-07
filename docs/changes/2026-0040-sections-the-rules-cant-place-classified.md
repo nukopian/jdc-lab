@@ -24,8 +24,9 @@ earns its place. D8 settled: a small classifier, trained and run
 locally. D9 settled: four flags, a sixth of an ad's lines. D10
 settled: the review rounds check it, and "placed by" names it. D11
 settled: a task listed under a role heading is a responsibility, and
-either kind is ambiguous, not wrong, when scored. D12 open: how to check
-a kind the model gives too seldom for 40.
+either kind is ambiguous, not wrong, when scored. D12 settled: a kind
+the model gives too seldom for 40 takes the rules' examples. D13
+settled: bare pay is the details.
 
 **Origin:** roadmap 2026-0040
 
@@ -179,10 +180,27 @@ a kind the model gives too seldom for 40.
   wrong, counted apart, as both are embedded and only the chunk
   differs. Settled on 2026-12-04, as recommended, the maintainer
   finding such lines sometimes ambiguous: the rules are unchanged.
-- [ ] **D12.** How is a kind the model seldom gives checked? Of D2's
+- [x] **D12.** How is a kind the model seldom gives checked? Of D2's
   1,000 lines, Qwen3.5 4B labelled 10 desirable, so D2's 40 can't be
   drawn, and 34 of 40 can't be met. Raised on 2026-12-07, when D2's
   sample was labelled. The other seven kinds can be judged meanwhile.
+  Settled on 2026-12-07, after D2's check, which judged 8 of the 10
+  right: such a kind is treated as one that fails, its examples taken
+  from the rules' confident placements and the rounds' findings, not
+  the model; the cheapest way, needing no more labelling or judging.
+- [x] **D13.** Is a line of bare pay ("Salary £50K", "£13.45 per
+  hour") the details or the benefits? KINDS.md makes it the details,
+  a term to filter on ("£14.00 per hour", details), and the rules and
+  Qwen agree; the maintainer judged 4 such lines the benefits in D2's
+  check. It decides whether pay is embedded with the benefits, and
+  how such lines are scored. Raised on 2026-12-07, from D2's check.
+  Recommended: the details, as KINDS.md says, pay being read as a
+  fact either way, with the case added to its hard cases. Settled on
+  2026-12-07, as recommended: the four lines count as right in D2's
+  check. Pay with perks named beside it ("Up to £34,000 + £4,800 Car
+  Allowance + Fuel Card") stays the benefits, as judged. The case is in
+  KINDS.md's hard cases, so the labeller's prompt carries it from now
+  on; the labels judged came from the prompt before.
 
 ## Before it was reshaped
 
@@ -434,3 +452,50 @@ record says by how much it falls short.
   all 10 desirable (D12), with seed 4003, 290 lines, and laid them out
   to judge, the label shown; they're in the data store's
   `judgements/`, waiting on the maintainer.
+- **D2's check of Qwen3.5 4B's labels, on 2026-12-07.** The maintainer
+  judged the 290 lines drawn, the label shown: 227 right, 59 wrong and
+  4 can't tell. Of each kind, right of 40, with D11's lines (a role or
+  responsibility under a role heading, labelled the other) counted
+  apart:
+
+  | Label | Right | With D11 | Judged instead, when wrong |
+  |---|---|---|---|
+  | summary | 38 | 38 | boilerplate 1, role 1 |
+  | role | 33 | 39 | responsibilities 6, requirements 1 |
+  | responsibilities | 35 | 38 | role 3, requirements 2 |
+  | requirements | 36 | 36 | desirable 2, summary 2 |
+  | boilerplate | 33 | 33 | summary 3, requirements 2, role 1; 1 can't tell |
+  | benefits | 28 | 28 | role 7, boilerplate 5 |
+  | details | 16 | 16 | summary 6, benefits 5, requirements 3, desirable 3, boilerplate 2, role 2; 3 can't tell |
+  | desirable | 8 of 10 | 8 of 10 | requirements 2 |
+
+  Four kinds pass D2's bar of 34 of 40: the summary, the requirements,
+  and the role and the responsibilities with D11. Boilerplate misses by
+  one. The benefits fail on the opportunity a job offers, judged the
+  role (7), and on promises too vague to be perks, judged boilerplate
+  (5). The details fail most, on short lines that aren't terms: a
+  subject, a skill, a trade, a heading-like phrase. Four of their
+  misses are bare pay ("Salary £50K", "£13.45 per hour") judged the
+  benefits, where KINDS.md makes them details: by D13 they're right,
+  and the details still fail, 20 of 40. So, by D2,
+  the classifier takes Qwen's labels for the four kinds that pass, and
+  its other kinds' examples from the rules' confident placements and
+  the rounds' findings; by D12, the desirable's too, whatever its 8
+  of 10.
+
+  Weighted by how often Qwen gave each label in the 1,000, and with
+  D13's four lines right, it places 79% of the flagged lines rightly,
+  82% with D11, against 73% on the test lines. The other models were run on the same 290 (`--mlx` for
+  the two quantised to 4 bits), and the rules' kinds scored too, in the
+  same way:
+
+  | | Rules | Qwen3.5 2B | Gemma 4 E2B | Gemma 4 E4B | Qwen3.5 9B | Qwen3.5 4B |
+  |---|---|---|---|---|---|---|
+  | right | 53% | 65% | 69% | 69% | 74% | 79% |
+  | with D11 | 56% | 67% | 72% | 73% | 76% | 82% |
+
+  These favour Qwen3.5 4B: the lines were drawn by its labels, and
+  judged with them shown. Even so, the larger models do no better than
+  it: Gemma's E4B no better than its E2B, and Qwen's 9B at 4 bits
+  below its 4B at full precision. The judgements are in the data
+  store, as `judgements/2026-0040-d2.jsonl`.

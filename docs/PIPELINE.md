@@ -1356,8 +1356,17 @@ and 64%, against the rules' 47% and 54% and the word-count
 classifier's 48% and 53%. Qwen is better on every flag, though the
 rules still place the header's lines best (72% against 63%). Its
 weakest kind is the summary, 13 of 36 right. Qwen labelled D2's 1,000
-lines, and 290 of them, 40 of each kind and all 10 desirable, wait to
-be judged.
+lines, and 290 of them, 40 of each kind and all 10 desirable, were
+judged: its summary, requirements, role and responsibilities pass, 36
+to 39 of 40 right with D11, and so are kept to train on; its
+boilerplate (33), benefits (28) and details (20) fail, and those kinds'
+examples come from the rules' confident placements instead. Weighted
+by how often it gave each kind, it places 79% of those lines rightly,
+82% with D11, against the rules' 53% and 56%. Qwen3.5 9B and Gemma 4
+E4B, quantised to 4 bits, and Qwen3.5 2B do no better on them (74%,
+69% and 65%), though the lines, drawn by Qwen3.5 4B's labels, favour
+it. The desirable, which it gave too seldom to check, takes the rules'
+examples too.
 
 ## Improving it
 

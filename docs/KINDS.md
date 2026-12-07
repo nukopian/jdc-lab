@@ -132,6 +132,7 @@ placed so by the rules where they can.
 | A line about applying among the benefits | boilerplate | applying, wherever it is |
 | A duty among the benefits, or a requirement in the summary | responsibilities, requirements | a line's kind is its own, not its section's |
 | A task listed under a role heading ("The Role:", then "Carry out routine servicing") | responsibilities | a task is a task, whatever its heading; a reader may file it under the role, so a test scores either as ambiguous, not wrong |
+| Pay alone ("Salary £50K", "£13.45 per hour") | details | a term to filter on, though a reader may count it an offer; pay with perks beside it ("+ Car Allowance + Fuel Card") is the benefits |
 
 ## When a line is two kinds
 
