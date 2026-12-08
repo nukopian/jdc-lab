@@ -1048,6 +1048,10 @@ const MinProseWords = 8
 
 // prose reports whether a line of a details section, with its facts fs,
 // is a sentence: at least MinProseWords words, and not a line of facts.
-func prose(line string, fs []facts.Fact) bool {
+func prose(line string, fs []facts.Fact) bool { return Prose(line, fs) }
+
+// Prose reports whether a line of a details section, with its facts fs,
+// is a sentence, as prose says: exported for roadmap 2026-0079's sieve.
+func Prose(line string, fs []facts.Fact) bool {
 	return len(strings.Fields(line)) >= MinProseWords && !factLine(line, fs)
 }

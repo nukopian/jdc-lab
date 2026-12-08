@@ -21,18 +21,44 @@ func TestChunksInOrderFieldsInTheDetails(t *testing.T) {
 	for _, c := range a.Chunks {
 		kinds = append(kinds, string(c.Kind))
 	}
-	if got := strings.Join(kinds, ","); got != "title,details,uncategorised" {
-		t.Fatalf("chunks %s, want title,details,uncategorised", got)
+	if got := strings.Join(kinds, ","); got != "title,details,requirements,uncategorised" {
+		t.Fatalf("chunks %s, want title,details,requirements,uncategorised", got)
 	}
 	if d := a.Chunks[1]; len(d.Fields) != 1 || d.Fields[0].Value != "£30,000" || d.Use != chunk.Metadata {
 		t.Errorf("details %+v, want the salary field, as metadata", d)
 	}
-	u := a.Chunks[2]
-	if want := "We're hiring a welder in Leeds.\nRequirements\n- Coded welding\n- A forklift licence"; u.Text != want {
+	if r := a.Chunks[2]; r.Text != "Requirements\n- Coded welding\n- A forklift licence" || r.Use != chunk.Embed {
+		t.Errorf("requirements %q (%s), want its heading over its items, embedded", r.Text, r.Use)
+	}
+	u := a.Chunks[3]
+	if want := "We're hiring a welder in Leeds."; u.Text != want {
 		t.Errorf("uncategorised %q, want %q", u.Text, want)
 	}
 	if u.Use != chunk.LeaveOut || u.Unmapped != u.Tokens || a.Unclassified != u.Tokens {
 		t.Errorf("uncategorised %+v, ad's unclassified %d: want it left out, every token counted", u, a.Unclassified)
+	}
+}
+
+func TestHeadingsGiveSixKinds(t *testing.T) {
+	h := `<p>We're hiring.</p><p><b>Responsibilities</b></p><ul><li>Weld frames</li></ul>` +
+		`<p><b>Desirable</b></p><ul><li>A forklift licence</li></ul>` +
+		`<p><b>About Us</b></p><p>We make frames for vans and lorries across the north.</p>` +
+		`<p><b>Job Details</b></p><p>Full time</p><p>You will be working on a range of exciting projects for our clients.</p>`
+	got := map[string]string{}
+	for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Welder", HTML: h}), "Welder") {
+		got[l.Text] = string(l.Kind)
+	}
+	for text, want := range map[string]string{
+		"Weld frames":        "role",          // the responsibilities, in six kinds
+		"A forklift licence": "requirements",  // the desirable
+		"We're hiring.":      "uncategorised", // no heading: for the order step
+		"We make frames for vans and lorries across the north.": "uncategorised", // the employer's heading: for later steps
+		"Full time": "details", // a term under a details heading
+		"You will be working on a range of exciting projects for our clients.": "uncategorised", // prose under one: for later steps
+	} {
+		if got[text] != want {
+			t.Errorf("%q: %s, want %s", text, got[text], want)
+		}
 	}
 }
 

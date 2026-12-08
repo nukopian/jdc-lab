@@ -1242,6 +1242,14 @@ Its steps so far:
    again and 427 places; of the header's 9,461 lines, 4,405 are left.
    Judged, places 38 of 40 and the title again 33, its misses lines
    adding a second job, a shift or a setting.
+3. **Known headings:** a line under a heading of a job's kind takes it,
+   in six kinds, but for prose under a details heading, which says what
+   the job is (2026-0070). 557,341 lines. Where the chunker differs,
+   26,214 lines, mostly boilerplate to it, it was right on 120 of 200
+   judged and the sieve on 33: an ad's footer, applying, notices and
+   the employer's pitch, sits under its last heading, and a list of
+   duties under a summary heading is the role. The subject step (D12)
+   is to come before this one, and take those first.
 
 Every other line is in one chunk of kind `uncategorised`, left out,
 its tokens counted as unclassified. `cmd/lines -sieve` writes every

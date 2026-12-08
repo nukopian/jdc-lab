@@ -353,3 +353,42 @@ chunker's default, or this record says why not.
   "Health Care Assistant - days") and turned down 6 that add as few, so
   the rule stays, and what such a line adds is left out of the
   embeddings, there to see in its chunk: one for the review rounds.
+- **Step 5, known headings, on 2026-12-08, built before the subject
+  step, which D12 put first.** A line under a heading of a job's kind
+  (summary, role, responsibilities, requirements, desirable, benefits,
+  details) takes it, in six kinds, whether no step placed it or the
+  facts step left it the job's without a kind; a heading goes over its
+  lines in their chunk. Prose under a details heading is left for the
+  later steps (`chunk.Prose`, 2026-0070), which at first it wasn't:
+  5,952 lines the chunker embeds as the summary were details. A
+  heading's kind is the one the shared stages read, so every heading
+  they learn to map, the sieve places by too.
+
+  On every ad: 557,341 lines placed by their heading; the sieve's
+  chunks embed 65.4% of the ads' text, the chunker's 77.3%, and 31.4%
+  is uncategorised. The chunker gives 26,214 of those lines another
+  kind, all but a few hundred boilerplate where the sieve gives the
+  heading's: 12,215 under the requirements, 9,496 the benefits, 2,449
+  the role. Judged blind in six kinds, by KINDS.md, 40 of each of the
+  five commonest differences:
+
+  | sieve | chunker | sieve right | chunker right | neither |
+  |---|---|---|---|---|
+  | requirements | boilerplate | 13 | 18 | 9 |
+  | benefits | boilerplate | 3 | 34 | 3 |
+  | role | boilerplate | 9 | 17 | 14 |
+  | summary | role | 0 | 40 | 0 |
+  | summary | boilerplate | 8 | 11 | 21 |
+
+  The chunker was right on 120 of the 200, the sieve on 33. What a
+  heading gives isn't what's under it at an ad's foot: applying
+  ("Apply today with your CV…"), privacy and equal-opportunities
+  notices, an agency's notice of itself and the employer's pitch sit
+  under the last heading, as nothing heads them. The chunker finds them
+  as text ads repeat; they're boilerplate by what they're about, the
+  recruiter or the employer, which is D12's step, settled to come
+  before the kinds and built after them here. And under a summary
+  heading ("Overview", "Position Overview"), a list of duties is the
+  role, by the wording the chunker reads it by. Next, then: the subject
+  step before the headings, the chunker's wording for a summary
+  heading's tasks, and the same 200 lines scored again.

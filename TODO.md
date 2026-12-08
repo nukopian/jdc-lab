@@ -1,28 +1,27 @@
 # To do
 
-## Roadmap 2026-0079, step 5: lines under a known heading
+## Roadmap 2026-0079, step 6 before 5: who a line is about, then the headings again
 
-**From:** jdc-lab's session, 2026-12-08 (jdc-lab ce195d35888db79f61002594297550f1830ea0c4, step 4 committed with this task)
+**From:** jdc-lab's session, 2026-12-08 (jdc-lab c034494e6d13774b361b3b1c72549b3314d51324, step 5 committed with this task)
 **Waiting on:** nothing
 
-**What:** the sieve's third step (D3 of the
-[record](docs/changes/2026-0079-a-sieve-beside-the-chunker.md)): a line
-under a heading of a known kind takes that kind, in six (D1): the
-responsibilities the role's, the desirable the requirements'. That
-includes the job's lines the facts step left without a kind (`job`),
-and lines the chunker would call boilerplate for being repeated
-across ads (D5: repetition never decides a kind). Headings of the
-employer's, applying and legal kinds (company, apply, legal) are left
-for the subject step (D12) and the leftover (D8).
+**What:** D12's subject step, before the headings step, as D12 settled
+(after the facts, before the kinds): a line that's the recruiter's or
+the employer's, applying, legal and privacy notices, an agency's notice
+of itself, the employer's pitch, is left for the leftover (D8), not
+given its heading's kind. And under a summary heading, a list item the
+chunker reads as a task by its wording is the role. See step 5 in the
+[record](docs/changes/2026-0079-a-sieve-beside-the-chunker.md).
 
-**What's known:** `sections.Section.Kind` is the kind its heading gave,
-before any guess; the record's Measured first found 27,889 boilerplate
-lines under a heading of a job kind.
+**What's known:** `internal/wording` reads an item's opening;
+`chunk.AgencyNotice` and the cues in `internal/chunk` (`outOfBenefits`,
+`speaksAsEmployer`, `speaksForAdvertiser`) find the recruiter's and the
+employer's text; the 200 judged lines of step 5 are in the data store's
+`runs/claude/2026-0079/headings-*`.
 
-**Steps:** a step in `internal/sieve` after the header; counted on
-every ad with `cmd/lines -sieve`, by kind; 40 lines of each kind
-judged, as before; and the 214 test lines scored in six kinds with
-`cmd/testscore`, now that the sieve gives kinds to compare.
+**Steps:** a subject step in `internal/sieve` before the headings;
+the wording rule for a summary heading's items; the same 200 lines
+scored again against the judge; lines counted on every ad.
 
-**Done when** each kind's lines are counted, a sample judged, and the
-record says what the step took.
+**Done when** the 200 lines are scored again, the sieve's share right
+beside the chunker's, and the record says what moved.

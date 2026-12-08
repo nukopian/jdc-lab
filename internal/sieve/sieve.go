@@ -13,18 +13,22 @@
 //     if it's only facts (see facts.go).
 //  2. The header block (D7): a line atop the ad only of places is the
 //     job's location, and the title again is left out (see header.go).
+//  3. Known headings: a line under a heading of a job's kind takes it, in
+//     six kinds (see headings.go).
 //
 // Every other line is uncategorised, in one chunk, left out and counted
 // as what's left to place.
 package sieve
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/nukopian/jdc-lab/internal/ads"
 	"github.com/nukopian/jdc-lab/internal/chunk"
 	"github.com/nukopian/jdc-lab/internal/facts"
 	"github.com/nukopian/jdc-lab/internal/headings"
+	"github.com/nukopian/jdc-lab/internal/score"
 	"github.com/nukopian/jdc-lab/internal/sections"
 )
 
@@ -48,8 +52,9 @@ type Line struct {
 	// line, the one that said whose it isn't.
 	By string `json:"by,omitempty"`
 	// Facts are the job's facts read in the line.
-	Facts []facts.Fact `json:"-"`
-	item  bool
+	Facts  []facts.Fact `json:"-"`
+	item   bool
+	headed bool // its section has a heading
 }
 
 // OfAd returns an ad's chunks, from its HTML, as the sieve places them:
@@ -73,7 +78,7 @@ func Lines(ss []sections.Section, title string) []Line {
 	for _, s := range ss {
 		for _, p := range s.Parts {
 			if p.Role == headings.Text {
-				ls = append(ls, Line{Text: p.Text, Heading: s.Heading, Section: s.Kind, Kind: Uncategorised, item: p.Item})
+				ls = append(ls, Line{Text: p.Text, Heading: s.Heading, Section: s.Kind, Kind: Uncategorised, item: p.Item, headed: s.Heading != ""})
 			}
 		}
 	}
@@ -83,6 +88,7 @@ func Lines(ss []sections.Section, title string) []Line {
 		if header[i] {
 			placeByHeader(&ls[i], title)
 		}
+		placeByHeading(&ls[i], ls[i].headed)
 	}
 	return ls
 }
@@ -104,8 +110,8 @@ func atTop(ss []sections.Section, n int) []bool {
 
 // Of places an ad's sections' lines in chunks: the details, the lines
 // only of facts, with the ad's fields, the places atop it as its
-// location, and the job's facts listed; the job's lines no step has
-// given a kind; the title again, left out; and the uncategorised, with
+// location, and the job's facts listed; the summary, role, requirements
+// and benefits; the job's lines no step has given a kind; the title again, left out; and the uncategorised, with
 // the sections' headings, in the ad's order.
 func Of(ss []sections.Section, title string) []chunk.Chunk {
 	ls := Lines(ss, title)
@@ -115,7 +121,15 @@ func Of(ss []sections.Section, title string) []chunk.Chunk {
 	at := 0
 	for _, s := range ss {
 		if s.Heading != "" {
-			byKind[Uncategorised] = append(byKind[Uncategorised], s.Heading)
+			// A heading goes over its lines, in the chunk its kind gave
+			// them; or, if none took it, with the uncategorised.
+			k := Uncategorised
+			if six := sections.Kind(score.Six(string(s.Kind))); slices.ContainsFunc(ls[at:at+textParts(s)], func(l Line) bool {
+				return l.Kind == six && strings.Contains(l.By, ByHeading)
+			}) {
+				k = six
+			}
+			byKind[k] = append(byKind[k], s.Heading)
 		}
 		for _, p := range s.Parts {
 			switch {
@@ -143,6 +157,11 @@ func Of(ss []sections.Section, title string) []chunk.Chunk {
 		cs = append(cs, made(sections.Details, chunk.Metadata, "the sieve: lines only of the job's facts (D4)", d, func(c *chunk.Chunk) {
 			c.Fields, c.Facts = fields, fs
 		}))
+	}
+	for _, k := range []sections.Kind{sections.Summary, sections.Role, sections.Requirements, sections.Benefits} {
+		if ls := byKind[k]; len(ls) > 0 {
+			cs = append(cs, made(k, chunk.Embed, "the sieve: its heading", ls, nil))
+		}
 	}
 	if j := byKind[Job]; len(j) > 0 {
 		cs = append(cs, made(Job, chunk.Embed, "the sieve: the job's facts among other words (D4); no step has given their kind", j, nil))
@@ -172,4 +191,15 @@ func text(l Line) string {
 		return "- " + l.Text
 	}
 	return l.Text
+}
+
+// textParts returns how many of a section's parts are lines of text.
+func textParts(s sections.Section) int {
+	n := 0
+	for _, p := range s.Parts {
+		if p.Role == headings.Text {
+			n++
+		}
+	}
+	return n
 }
