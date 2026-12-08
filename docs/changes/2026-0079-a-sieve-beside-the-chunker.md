@@ -2,14 +2,18 @@
 
 **Status:** open
 
-**Decisions:** D1 open: six kinds, the pairs merged. D2 open: what the
-sieve shares with the chunker, and the switch. D3 open: the order of
-its steps. D4 open: which facts mark a line as the job's. D5 open:
-repetition decides embedding, not kind. D6 open: what marks a new
-section. D7 open: the header block distilled. D8 open: the leftover,
-boilerplate and uncategorised. D9 open: how the two are compared. D10
-open: the classifier's place. D11 open: the pages' tabs. D12 open:
-who or what a line is about, before its kind.
+**Decisions:** D1 settled: six kinds, the pairs filled out in order.
+D2 settled: every stage before placement shared, a switch. D3 settled:
+facts, the header block, known headings, order, the classifier, the
+leftover. D4 open: which facts mark a line as the job's. D5 settled:
+repetition decides embedding, never kind. D6 settled: a new section
+needs a mark, measured with care afterwards. D7 settled: the header
+block distilled to facts, title and places. D8 settled: sure
+boilerplate, and the rest uncategorised and counted. D9 settled: the
+differences judged, the judged sets in six kinds, the panel, the time.
+D10 settled: the classifier in six kinds, on what order leaves unsure.
+D11 settled: the pages' chunks in tabs, the sieve's first. D12
+settled: who a line is about, a second label before its kind.
 
 **Origin:** roadmap 2026-0079, from a discussion on 2026-12-08, after
 judging 2026-0040's test lines
@@ -79,66 +83,98 @@ test lines of 2026-0040, with a scratch program, not shipped.
 
 ## Decisions
 
-- [ ] **D1.** Six kinds? The role takes in the responsibilities, and
+- [x] **D1.** Six kinds? The role takes in the responsibilities, and
   the requirements the desirable, in the sieve, KINDS.md, the judged
   sets (mapped, not judged again) and the classifier's labels;
   2026-0080 splits them again by their shape. Recommended: yes, as
   measured above; the chunks keep the eight until 2026-0080 can give
   them back, so the sieve's chunks show the merged pairs meanwhile.
-- [ ] **D2.** What the sieve shares, and how it's chosen? Recommended:
+  Settled on 2026-12-08, as recommended: the role and the requirements
+  are filled out with every line of their pairs, in the order they
+  come.
+- [x] **D2.** What the sieve shares, and how it's chosen? Recommended:
   every stage before placement, blocks, headings, facts and places,
   shared; only placing the lines differs, chosen by a switch on
   `chunk`, `chunkd` and the pipeline, so both run on the same ads and
   can be compared line by line.
-- [ ] **D3.** The order of its steps? Recommended: facts; the header
+  Settled on 2026-12-08, as recommended.
+- [x] **D3.** The order of its steps? Recommended: facts; the header
   block (D7); lines under a known heading; the rest in order (D6); the
   classifier on what order leaves unsure (D10); the leftover (D8). Open
   within it: where the employer's account of itself is taken, which
   the rules place well (78% of the employer's flagged lines).
+  Settled on 2026-12-08, as recommended.
 - [ ] **D4.** Which facts mark a line as the job's? Measured: pay,
   hours and schedules mostly do, work patterns mostly don't, and
   referral rewards look like pay. Recommended: pay, hours, schedule and
   postcode do, with 2026-0063's cues for an agency's range and a
   referral reward; a work pattern alone doesn't.
-- [ ] **D5.** Repetition across ads: kind, or embedding? Recommended:
+  Unsure where a work pattern sits near the top, so measured on
+  2026-12-08, of the lines with one: in an ad's first three tenths,
+  822 are boilerplate and 12,659 not, and those 822 read as the job's
+  own ("The duration of the contract is 12 months"); in its last two
+  tenths, 4,347 and 4,049, the boilerplate there mostly the recruiter
+  describing itself, a range of patterns ("acts as an employment agency
+  for permanent recruitment and an employment business for the supply
+  of temporary workers"); under the applying and legal headings, all
+  1,703 boilerplate. What tells them apart is who the line is about
+  (D12) more than where it is. Proposed: pay, hours, schedules and
+  postcodes mark a line as the job's, but for referral rewards
+  (2026-0063's cues); a work pattern does when its sentence names one
+  pattern and isn't the recruiter's about itself; a range of patterns
+  is the recruiter's, wherever it is; and in the first three tenths of
+  an ad, or before its first heading, a work pattern is the job's unless
+  the sentence is plainly the recruiter's.
+- [x] **D5.** Repetition across ads: kind, or embedding? Recommended:
   it no longer decides a line's kind; a line repeated across many ads
   keeps the kind its heading or place gives it, and repetition decides
   only whether it's embedded, so an employer's standard requirement is
   still a requirement, listed, not embedded again in every ad.
-- [ ] **D6.** What marks a new section? A line goes on with the section
+  Settled on 2026-12-08, as recommended: repetition alone is no reason
+  to give a line a kind, boilerplate least of all.
+- [x] **D6.** What marks a new section? A line goes on with the section
   before it unless something marks a new one. Recommended: a known
   heading always does; so do a change between prose and a list, a run
   of facts, and the employer's prose; the summary is taken as first
   until something else starts. Measured: 92% of lines are the kind of
   the line before or one new to the ad, and 64% of ads open with the
   summary.
-- [ ] **D7.** The header block: facts out, then what's the title again,
+  Settled on 2026-12-08, as recommended, and measured with care once
+  built, so that a wrong start carried down an ad is seen: how often
+  the order's call is overturned by a later step, and the judged lines
+  that follow a misplaced one.
+- [x] **D7.** The header block: facts out, then what's the title again,
   by a looser match than every word (a share of the words, or the
   title's words in any order), places by the gazetteer; what's left
   goes on to the next steps. Recommended, with the match judged on a
   sample.
-- [ ] **D8.** The leftover: what's surely boilerplate, and the rest
+  Settled on 2026-12-08, as recommended.
+- [x] **D8.** The leftover: what's surely boilerplate, and the rest
   uncategorised? Recommended: boilerplate where the evidence is
   strong, repeated across employers, or under an applying, legal or
   company heading; the rest uncategorised, counted in every run as a
   figure to bring down, and laid out to judge, as `cmd/labelcheck`
   does, to feed the rules and the classifier.
-- [ ] **D9.** How are the two compared? The judged lines are all
+  Settled on 2026-12-08, as recommended.
+- [x] **D9.** How are the two compared? The judged lines are all
   flagged, the hardest, so they say nothing of the lines the chunker
   places well. Recommended: on every ad, the lines whose kind the two
   differ on, counted, with a sample of them judged by hand; the 214
   test lines and D2's 290 of 2026-0040, scored in six kinds; the
   review panel of 2026-0071; and the time over every ad.
-- [ ] **D10.** The classifier's place? 2026-0040's bge-small places what
+  Settled on 2026-12-08, as recommended.
+- [x] **D10.** The classifier's place? 2026-0040's bge-small places what
   the rules flag; in the sieve, it would place what order leaves
   unsure, in six kinds, retrained on six. Recommended: so; 2026-0040's
   step 7, running it from Go, waits on this, so as not to build it into
   a chunker about to change.
-- [ ] **D11.** The pages' tabs? Every page that shows an ad beside its
+  Settled on 2026-12-08, as recommended.
+- [x] **D11.** The pages' tabs? Every page that shows an ad beside its
   chunks, `chunk -pages` and `chunkd`'s, shows the chunker's and the
   sieve's chunks in tabs, the sieve's first. Recommended: so, the
   normalised job description following the tab chosen.
-- [ ] **D12.** Who or what is a line about: the job, the candidate, the
+  Settled on 2026-12-08, as recommended.
+- [x] **D12.** Who or what is a line about: the job, the candidate, the
   client or the recruiter? Raised on 2026-12-08 as the top of a
   decomposition from the top down: once a line's subject is known, it
   can be only one of a few kinds within it, so the second choice is
@@ -159,3 +195,4 @@ test lines of 2026-0040, with a scratch program, not shipped.
   its place, taken after the facts and before the kinds; tried first by
   judging about 100 lines by subject, to see whether it's easier to
   judge than the kind, and scoring the cues and Qwen against them.
+  Settled on 2026-12-08, as recommended.
