@@ -8,7 +8,8 @@ its steps. D4 open: which facts mark a line as the job's. D5 open:
 repetition decides embedding, not kind. D6 open: what marks a new
 section. D7 open: the header block distilled. D8 open: the leftover,
 boilerplate and uncategorised. D9 open: how the two are compared. D10
-open: the classifier's place. D11 open: the pages' tabs.
+open: the classifier's place. D11 open: the pages' tabs. D12 open:
+who or what a line is about, before its kind.
 
 **Origin:** roadmap 2026-0079, from a discussion on 2026-12-08, after
 judging 2026-0040's test lines
@@ -137,3 +138,24 @@ test lines of 2026-0040, with a scratch program, not shipped.
   chunks, `chunk -pages` and `chunkd`'s, shows the chunker's and the
   sieve's chunks in tabs, the sieve's first. Recommended: so, the
   normalised job description following the tab chosen.
+- [ ] **D12.** Who or what is a line about: the job, the candidate, the
+  client or the recruiter? Raised on 2026-12-08 as the top of a
+  decomposition from the top down: once a line's subject is known, it
+  can be only one of a few kinds within it, so the second choice is
+  small and closed. Roughly: the job, the summary, the role and its
+  duties, and the details, the setting among them; the candidate, the
+  requirements, the desirable and the checks; the client, the
+  employer's account of itself; the recruiter, an agency's notice,
+  applying, legal text and referral rewards. It divides what's now
+  boilerplate into the client's text and the recruiter's, which are kept
+  differently, and answers D5's question, as the job and the candidate
+  are embedded and the client and the recruiter mostly not. Its cues are
+  cheap: who speaks to whom, "you will", "we are", "our client", "the
+  successful candidate". A line is classed by what it's about, not by
+  who says it: "our client is a leading school" is the recruiter's
+  words about the client. The benefits are the job's terms. A line
+  mixing two, an agency's notice with a term of the job, is split by
+  its sentences. Recommended: a second label beside the kind, not in
+  its place, taken after the facts and before the kinds; tried first by
+  judging about 100 lines by subject, to see whether it's easier to
+  judge than the kind, and scoring the cues and Qwen against them.
