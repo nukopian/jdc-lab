@@ -149,11 +149,11 @@ func TestSplit(t *testing.T) {
 
 func TestNormalize(t *testing.T) {
 	for in, want := range map[string]string{
-		"Café Ångström":  "cafe angstrom",
-		"İstanbul":       "istanbul", // NFD first, so the dot above goes
-		"a\tb c":         "a b c",
+		"Café Ångström":       "cafe angstrom",
+		"İstanbul":            "istanbul", // NFD first, so the dot above goes
+		"a\tb c":              "a b c",
 		"zero\u200bwidth\x0b": "zerowidth",
-		"中文":             " 中  文 ",
+		"中文":                  " 中  文 ",
 	} {
 		if got := Normalize(in); got != want {
 			t.Errorf("Normalize(%q) = %q, want %q", in, got, want)
