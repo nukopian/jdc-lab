@@ -431,3 +431,44 @@ chunker's default, or this record says why not.
   welcome from English teachers at any stage"). On every ad: 38,798
   lines boilerplate, 144,383 uncategorised, and 24,166 placed otherwise
   than by the chunker, of 758,299.
+- **The client's half of who a line is about, on 2026-12-08.** In
+  prose, the employer speaking of itself in words of pride, awards,
+  history, values or standing is its pitch, boilerplate ("We're proud
+  to have been recognised as Employer of the Year"); not its setting,
+  what it is, whom it serves and its size (`boilerplate.SettingLine`,
+  2026-0053), which is the summary; nor a line saying who's sought,
+  however proudly ("TeacherActive is proud to be working with a SEMH
+  provision… looking to appoint…"), which is the job's, as the
+  chunker's `jobSentence` has it; nor a perk offered to the reader. The
+  recruiter's statements of policy, equal opportunities, diversity,
+  safeguarding, count only in prose: in a list's item they're a
+  requirement ("Committed to safeguarding and inclusive education").
+  Sparing a call to apply in a line that shares a word with the title
+  was tried and dropped: the judge takes "If you're an experienced SEN
+  Teaching Assistant…, please apply" as applying, and it lost 25 lines
+  of step 6's sample to save fewer.
+
+  A fresh 200, none judged before, 40 of each of the five commonest
+  differences, judged blind (the judge read each line's first 300
+  characters): the sieve right on 105 and the chunker on 73 at first,
+  about 49% to 36% weighted by the differences' sizes, the pitch taking
+  sentences that say who's sought; 118 to 73 with that guard. Over all
+  600 lines judged where the two differ, scored as the sieve now stands:
+
+  | sample | sieve right | chunker right |
+  |---|---|---|
+  | step 5's | 148 | 120 |
+  | step 6's | 121 | 54 |
+  | the client's | 118 | 73 |
+  | all 600 | 387 | 247 |
+
+  The cues were refined with each sample in view, so the margin flatters
+  the sieve somewhat; each fresh sample, scored before its refinement,
+  had it ahead too. On every ad: 45,835 lines boilerplate, 7,377 of them
+  the pitch; 138,983 uncategorised; the two differ on 24,529 of 758,299.
+  Where the sieve still loses, a benefits or requirements heading holds
+  text that isn't of its kind, most often at the section's end. The
+  maintainer noted that such a line is easy to spot at the end of the
+  wrong section, and as easy to place again: a step that re-places a
+  line, as well as one that places it, is to be planned for, alongside
+  D6's count of the calls a later step overturns.

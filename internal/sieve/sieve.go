@@ -14,7 +14,7 @@
 //  2. The header block (D7): a line atop the ad only of places is the
 //     job's location, and the title again is left out (see header.go).
 //  3. Who a line is about (D12): the recruiter's, applying and notices,
-//     is boilerplate (see subject.go).
+//     and the client's, its pitch, are boilerplate (see subject.go).
 //  4. Known headings: a line under a heading of a job's kind takes it, in
 //     six kinds, or, under a summary heading, the kind its wording gives
 //     (see headings.go).
@@ -91,7 +91,7 @@ func Lines(ss []sections.Section, title string) []Line {
 		if header[i] {
 			placeByHeader(&ls[i], title)
 		}
-		placeBySubject(&ls[i])
+		placeBySubject(&ls[i], title)
 		placeByHeading(&ls[i], ls[i].headed)
 	}
 	return ls

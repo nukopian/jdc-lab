@@ -192,17 +192,25 @@ func TestTheRecruitersLinesAreBoilerplate(t *testing.T) {
 		`<p>All applications will be treated in the strictest confidence.</p>` +
 		`<p>Apply today with your CV for immediate consideration.</p>` +
 		`<p>Acme Ltd are acting as an Employment Agency in relation to this role.</p>` +
-		`<p><b>Overview</b></p><ul><li>Manage customer orders from receipt to delivery</li></ul>`
+		`<p><b>Overview</b></p><ul><li>Manage customer orders from receipt to delivery</li></ul>` +
+		`<p><b>Requirements</b></p><ul><li>Committed to safeguarding and inclusive education</li></ul>` +
+		`<p>If you are a qualified Welder looking for your next role, apply today.</p>` +
+		`<p><b>About Us</b></p><p>Acme is proud to be working with a school in Leeds who are looking to appoint a Welder.</p>` +
+		`<p><b>Why join us?</b></p><p>We're proud to have been recognised as Employer of the Year for three years running.</p>`
 	got := map[string]string{}
 	for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Welder", HTML: h}), "Welder") {
 		got[l.Text] = string(l.Kind) + " by " + l.By
 	}
 	for text, want := range map[string]string{
 		"Coded welding": "requirements by " + ByHeading,
-		"All applications will be treated in the strictest confidence.":         "boilerplate by " + ByNotice,
-		"Apply today with your CV for immediate consideration.":                 "boilerplate by " + ByApplying,
-		"Acme Ltd are acting as an Employment Agency in relation to this role.": "boilerplate by " + ByNotice,
-		"Manage customer orders from receipt to delivery":                       "role by " + ByWording,
+		"All applications will be treated in the strictest confidence.":                           "boilerplate by " + ByNotice,
+		"Apply today with your CV for immediate consideration.":                                   "boilerplate by " + ByApplying,
+		"Acme Ltd are acting as an Employment Agency in relation to this role.":                   "boilerplate by " + ByNotice,
+		"Manage customer orders from receipt to delivery":                                         "role by " + ByWording,
+		"We're proud to have been recognised as Employer of the Year for three years running.":    "boilerplate by " + ByPitch,
+		"Acme is proud to be working with a school in Leeds who are looking to appoint a Welder.": "uncategorised by ",            // who's sought: the job's
+		"Committed to safeguarding and inclusive education":                                       "requirements by " + ByHeading, // an item: a requirement
+		"If you are a qualified Welder looking for your next role, apply today.":                  "boilerplate by " + ByApplying, // who's sought, then how to apply: applying, as judged
 	} {
 		if got[text] != want {
 			t.Errorf("%q: %s, want %s", text, got[text], want)
