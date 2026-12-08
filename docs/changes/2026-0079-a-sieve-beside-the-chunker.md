@@ -253,4 +253,12 @@ chunker's default, or this record says why not.
 
 ## What happened
 
-- Nothing yet.
+- **Step 1, on 2026-12-08:** [KINDS.md](../KINDS.md#six-kinds-for-the-sieve)
+  gives the six kinds beside the eight, which the chunker keeps.
+  Scoring was a scratch script till now; `internal/score` and
+  `cmd/testscore` score in eight kinds or six, with or without
+  2026-0040's D11, weighting each flag back as before, and give the
+  same figures as the scratch scoring for every method: 47%, 48%, 58%
+  and 68% in eight kinds for the rules, the word-count classifier,
+  bge-small and Qwen3.5 4B; 54%, 53%, 65% and 73% with D11; 59%, 62%,
+  74% and 79% in six.

@@ -1257,8 +1257,9 @@ afresh since (see [Facts](#facts)), and not yet tried again.
 
 ## Lines for a classifier
 
-**Packages** `internal/chunk` (`Lines`) and `internal/wordcount`,
-**programs** `cmd/lines`, `cmd/testset`, `cmd/labelcheck` and `cmd/trainset`;
+**Packages** `internal/chunk` (`Lines`), `internal/wordcount` and
+`internal/score`, **programs** `cmd/lines`, `cmd/testset`,
+`cmd/testscore`, `cmd/labelcheck` and `cmd/trainset`;
 `python/bin/label_lines.py` and `python/bin/train_classifier.py`.
 
 Roadmap 2026-0040's classifier places, after the rules, the lines they
@@ -1318,6 +1319,20 @@ as written: a question of the definition, not the rules. Such a line
 fits both, so KINDS.md keeps it a responsibility, and a score counts
 role or responsibilities for it as ambiguous, not wrong (2026-0040's
 D11): 35 lines, and the figures "with D11".
+
+`cmd/testscore` scores them so, from the run's lines, the test lines,
+the judgements and any model's labels, in eight kinds or, with `-kinds
+6`, in the six of [roadmap 2026-0079](changes/2026-0079-a-sieve-beside-the-chunker.md)'s
+sieve, the role taking in the responsibilities and the requirements the
+desirable ([KINDS.md](KINDS.md#six-kinds-for-the-sieve)):
+
+```
+go run ./cmd/testscore -kinds 6 data/runs/latest/lines.jsonl data/judgements/2026-0040-test-lines.jsonl data/judgements/2026-0040-test.jsonl bge-small=models/classifier-bge-small/test-labels.jsonl
+```
+
+In six kinds the rules place 59% of the flagged lines rightly, the
+word-count classifier 62%, bge-small 74% and Qwen3.5 4B 79%, 5 to 9
+points more than with D11.
 
 **Labels from a local language model** (D2): `python/bin/label_lines.py`
 asks a model kept in `models/` for each line's kind, giving it

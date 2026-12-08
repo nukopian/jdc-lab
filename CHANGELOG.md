@@ -146,6 +146,15 @@ has the steps).
   responsibilities: they were headings of no known kind, in 21 and 18
   ads, so their lines were guessed at one by one. 7 headings are newly
   mapped, in 44 ads.
+- Six kinds, for roadmap 2026-0079's sieve: the role takes in the
+  responsibilities, and the requirements the desirable
+  ([KINDS.md](docs/KINDS.md#six-kinds-for-the-sieve)); and
+  `cmd/testscore`, which scores the kinds given to roadmap 2026-0040's
+  test lines, by the rules, the word-count classifier or a model, in
+  eight kinds or six, as the scratch scoring did. In six, the rules
+  place 59% of the flagged lines rightly, bge-small 74% and Qwen3.5 4B
+  79% (roadmap 2026-0079, in progress;
+  [record](docs/changes/2026-0079-a-sieve-beside-the-chunker.md)).
 - Chunking every ad of the samples takes 28 s, where it took 16 s on
   2026-11-30: the rules added since, for facts and boilerplate, each
   cost 0.5 s to 2.6 s, timed at each commit on the same ads. Roadmap

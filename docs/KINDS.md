@@ -151,3 +151,24 @@ A line is never split: a paragraph that's half pitch, half role is the
 role, as it says something of the job, and an employer's account of
 the role isn't boilerplate however often it's repeated
 ([roadmap 2026-0050](changes/2026-0050-an-employers-own-account-of-the-role.md)).
+
+## Six kinds, for the sieve
+
+[Roadmap 2026-0079](changes/2026-0079-a-sieve-beside-the-chunker.md)'s
+sieve places lines in six kinds, not eight: the **role** takes in the
+responsibilities, and the **requirements** the desirable, each filled
+out with every line of its pair in the order they come. Telling those
+pairs apart line by line was the hardest call in judging, for people
+and models alike; [roadmap 2026-0080](../ROADMAP.md#2026-0080-role-and-requirements-split-by-their-shape)
+splits them again by the shape of the section, prose from a list and
+the essential from the desirable that follows. The chunker keeps the
+eight meanwhile.
+
+| Eight kinds | Six kinds |
+|---|---|
+| `role`, `responsibilities` | `role` |
+| `requirements`, `desirable` | `requirements` |
+| the rest | the same |
+
+Labels and judgements given in eight kinds are scored in six by
+mapping them so, not by judging again: `cmd/testscore -kinds 6`.
