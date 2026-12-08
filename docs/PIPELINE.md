@@ -1272,10 +1272,11 @@ Its steps so far:
    51,003 lines (6.7%) and 12,499 of the job's without a kind are left,
    for the classifier.
 
-On 2026-0040's 214 test lines in six kinds, the sieve with bge-small
-on the lines it leaves places 79% of the flagged lines rightly, as
-Qwen3.5 4B does, against the rules' 59%; the header's lines are its
-weak spot, 66% to the rules' 72%. Over every ad, `chunk -sieve` takes
+On 2026-0040's 214 test lines in six kinds, the sieve with bge-small,
+retrained in six kinds (`train_classifier.py --kinds 6`), on the lines
+it leaves places 81% of the flagged lines rightly, above Qwen3.5 4B's
+79%, against the rules' 59%; with the eight-kind model, 79%. The
+header's lines are its weak spot, 66% to the rules' 72%. Over every ad, `chunk -sieve` takes
 32 s, the chunker 28 s.
 
 Judged where the sieve and the chunker differ, 600 lines in three

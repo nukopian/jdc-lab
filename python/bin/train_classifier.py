@@ -1,7 +1,9 @@
 """Trains a small classifier of a line's kind, and runs it on the test lines.
 
 It fine-tunes BASE, an encoder such as BAAI/bge-small-en-v1.5 or
-distilbert-base-uncased, with a head for docs/KINDS.md's eight kinds, on
+distilbert-base-uncased, with a head for docs/KINDS.md's eight kinds, or
+with --kinds 6 the six of roadmap 2026-0079's sieve, its labels mapped
+to them, on
 TRAIN, the examples cmd/trainset writes: each line read with its
 heading, as a pair. It trains on the examples whose split is train, and
 after each pass over them measures the share of the val examples it
@@ -16,7 +18,7 @@ or tunes on those lines (D3).
 The work is in jdclab.classify, which python/tests/test_classify.py
 tests. From the lab's folder, with direnv on:
 
-    python python/bin/train_classifier.py [--epochs N] [--limit N] [--device D] BASE TRAIN OUT [--test LINES]
+    python python/bin/train_classifier.py [--kinds 8|6] [--epochs N] [--limit N] [--device D] BASE TRAIN OUT [--test LINES]
 """
 
 import argparse
@@ -33,8 +35,7 @@ from transformers import (
     get_linear_schedule_with_warmup,
 )
 
-from jdclab.classify import ID, batches, pair, per_kind
-from jdclab.labels import KINDS
+from jdclab.classify import batches, kinds, pair, per_kind, six
 
 
 def read(path: str) -> list[dict]:
@@ -45,17 +46,18 @@ def read(path: str) -> list[dict]:
 class Classifier:
     """An encoder with a head for the eight kinds, and its tokenizer."""
 
-    def __init__(self, base: str, device: str, max_len: int):
+    def __init__(self, base: str, device: str, max_len: int, labels: tuple[str, ...]):
         tok = AutoTokenizer.from_pretrained(base)
         if tok is None:
             raise SystemExit(f"{base} has no tokenizer")
         self.tok = tok
         self.model = AutoModelForSequenceClassification.from_pretrained(
             base,
-            num_labels=len(KINDS),
-            id2label=dict(enumerate(KINDS)),
-            label2id=ID,
+            num_labels=len(labels),
+            id2label=dict(enumerate(labels)),
+            label2id={k: i for i, k in enumerate(labels)},
         ).to(device)
+        self.labels = labels
         self.device = device
         self.max_len = max_len
 
@@ -77,7 +79,7 @@ class Classifier:
         out: list[str] = []
         for b in batches(rows, size):
             logits = self.model(**self.encode(b)).logits
-            out.extend(KINDS[i] for i in logits.argmax(-1).tolist())
+            out.extend(self.labels[i] for i in logits.argmax(-1).tolist())
         return out
 
 
@@ -87,6 +89,13 @@ def main() -> None:
     p.add_argument("train")
     p.add_argument("out")
     p.add_argument("--test", help="the judged test lines, to place once trained")
+    p.add_argument(
+        "--kinds",
+        type=int,
+        default=8,
+        choices=(8, 6),
+        help="eight kinds, or the sieve's six",
+    )
     p.add_argument("--epochs", type=int, default=3)
     p.add_argument("--batch", type=int, default=32)
     p.add_argument("--lr", type=float, default=5e-5)
@@ -105,7 +114,11 @@ def main() -> None:
 
     random.seed(a.seed)
     torch.manual_seed(a.seed)
+    labels = kinds(a.kinds)
     rows = read(a.train)
+    if a.kinds == 6:
+        rows = [{**r, "kind": six(r["kind"])} for r in rows]
+    ids = {k: i for i, k in enumerate(labels)}
     train = [r for r in rows if r["split"] == "train"]
     val = [r for r in rows if r["split"] == "val"]
     if a.limit:
@@ -116,7 +129,7 @@ def main() -> None:
         flush=True,
     )
 
-    c = Classifier(a.base, a.device, a.max_len)
+    c = Classifier(a.base, a.device, a.max_len, labels)
     opt = torch.optim.AdamW(c.model.parameters(), lr=a.lr)
     steps = a.epochs * ((len(train) + a.batch - 1) // a.batch)
     sched = get_linear_schedule_with_warmup(opt, steps // 10, steps)
@@ -127,7 +140,7 @@ def main() -> None:
         random.shuffle(train)
         start, total = time.time(), 0.0
         for i, b in enumerate(batches(train, a.batch), 1):
-            y = torch.tensor([ID[r["kind"]] for r in b], device=a.device)
+            y = torch.tensor([ids[r["kind"]] for r in b], device=a.device)
             loss = c.model(**c.encode(b), labels=y).loss
             loss.backward()
             opt.step()

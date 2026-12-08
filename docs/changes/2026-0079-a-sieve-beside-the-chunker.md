@@ -586,3 +586,23 @@ chunker's default, or this record says why not.
   test set's page made a package of, the test set's own page the same
   byte for byte). His judgements score the sieve and the chunker, and
   the Claude judge.
+- **Step 8, the classifier in six kinds, on 2026-12-08** (D10).
+  `train_classifier.py --kinds 6` maps a training set's kinds to six
+  (`jdclab.classify.six`, as Go's `score.Six`) and trains a six-kind
+  head. bge-small, so trained on 2026-0040's set, the rules' sure lines,
+  Qwen's labels and the lines judged, three passes, 27 minutes, places
+  94.8% of val rightly, 93.5% in eight. On the 214 test lines in six
+  kinds, the sieve with it on the lines the sieve leaves:
+
+  | flag | rules | bge-small, 8 | bge-small, 6 | sieve + 8 | sieve + 6 |
+  |---|---|---|---|---|---|
+  | unmapped | 43% | 81% | 83% | 82% | 85% |
+  | header | 72% | 45% | 45% | 66% | 66% |
+  | employer | 78% | 56% | 57% | 69% | 69% |
+  | wording | 90% | 84% | 84% | 90% | 90% |
+  | all | 59% | 74% | 76% | 79% | 81% |
+
+  81%, above Qwen3.5 4B's 79%, with no language model at run time; the
+  gain is all on the unmapped lines, the classifier's. It runs in Python
+  for now, on the test lines; run on every line the sieve leaves, and
+  from Go, is 2026-0040's step 7. The header's lines stay the weak spot.

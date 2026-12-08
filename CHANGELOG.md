@@ -175,8 +175,9 @@ has the steps).
   openings, and a line closing a section that isn't of its kind placed
   again. On 600 lines judged where it and the chunker differ, the sieve
   was right on 388 and the chunker on 243; on the 214 test lines in six
-  kinds, with bge-small on the 7% of lines it leaves, 79%, as Qwen3.5 4B
-  does, against the rules' 59%. Over every ad it takes 32 s, the chunker
+  kinds, with bge-small, retrained in six kinds
+  (`train_classifier.py --kinds 6`), on the 7% of lines it leaves, 81%,
+  above Qwen3.5 4B's 79%, against the rules' 59%. Over every ad it takes 32 s, the chunker
   28 s. The cues it reads a line by are grammars in `internal/grammars`,
   their phrases and patterns in a data file, `cues.txt`. `cmd/sievecheck`
   draws lines where it and the chunker differ, to judge by hand on a
