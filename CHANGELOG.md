@@ -19,7 +19,9 @@ has the steps).
   visa sponsorship offered is a benefit. Statements of safeguarding and
   the right to work come last in their chunk. And `-classify`, with
   `-sieve`, has the classifier, run from Go, place what the sieve
-  leaves (roadmap 2026-0079, D17, and 2026-0040, step 7;
+  leaves; without it, the job's lines no step gave a kind are the
+  summary, where it puts 87% of them, so the sieve no longer has a
+  "job" chunk (roadmap 2026-0079, D17, and 2026-0040, step 7;
   [record](docs/changes/2026-0079-a-sieve-beside-the-chunker.md)).
 - The six-kind classifier runs from Go, with no Python:
   `python/bin/export_classifier.py` exports it to ONNX,

@@ -25,6 +25,9 @@
 //     notices' headings' lines are placed, an unmapped heading's by its
 //     lines' openings, and a line closing a section that isn't of its
 //     kind is placed again (see order.go).
+//  7. With Options.Classify, the classifier places the lines no step
+//     placed and the job's lines no step gave a kind; without it, those
+//     job's lines are the summary (see placeJobLines).
 //
 // Every other line is uncategorised, in one chunk, left out and counted
 // as what's left to place.
@@ -49,6 +52,8 @@ const (
 	Uncategorised sections.Kind = "uncategorised"
 	// Job is the kind of a line surely the job's, whose kind no step has
 	// given yet: a sentence stating a term of the job among other words.
+	// It's held between the steps; those no step places are the summary
+	// (see placeJobLines).
 	Job sections.Kind = "job"
 )
 
@@ -169,6 +174,8 @@ func (o Options) Lines(ss []sections.Section, title string) ([]Line, error) {
 		if err := classify(ls, o.Classify); err != nil {
 			return nil, err
 		}
+	} else {
+		placeJobLines(ls)
 	}
 	if o.Sentences {
 		ls = takeOut(ls, title)
@@ -178,7 +185,9 @@ func (o Options) Lines(ss []sections.Section, title string) ([]Line, error) {
 
 // classify places with f the lines no step placed, and the job's lines
 // no step gave a kind, whose facts keep them from the boilerplate (D4):
-// such a line takes the likeliest kind that isn't.
+// such a line takes the likeliest kind that isn't. On the test lines it
+// places them better than placeJobLines does, 81% to 79% of all six
+// kinds, as it finds a line of pay terms the details.
 func classify(ls []Line, f func(headings, texts []string) ([][]string, error)) error {
 	var hs, ts []string
 	var which []int
@@ -223,8 +232,7 @@ func atTop(ss []sections.Section, n int) []bool {
 
 // Of places an ad's sections' lines in chunks, in the order the
 // chunker gives its own: what's embedded, the summary, role,
-// requirements and benefits, and the job's lines no step has given a
-// kind; then the details, the lines only of facts, with the ad's fields,
+// requirements and benefits; then the details, the lines only of facts, with the ad's fields,
 // the places atop it as its location, and the job's facts listed; then
 // what's left out, the boilerplate, the title again, and the
 // uncategorised, with the sections' headings no lines of theirs took.
@@ -301,9 +309,6 @@ func (o Options) Of(ss []sections.Section, title string) ([]chunk.Chunk, error) 
 		if ls := byKind[k]; len(ls) > 0 {
 			cs = append(cs, made(k, chunk.Embed, "the sieve, each line by its step's rule (cmd/lines -sieve gives them)", ls, nil))
 		}
-	}
-	if j := byKind[Job]; len(j) > 0 {
-		cs = append(cs, made(Job, chunk.Embed, "the sieve: the job's facts among other words (D4); no step has given their kind", j, nil))
 	}
 	if d := byKind[sections.Details]; len(d) > 0 || len(fields) > 0 || len(fs) > 0 {
 		cs = append(cs, made(sections.Details, chunk.Metadata, "the sieve: lines only of the job's facts (D4)", d, func(c *chunk.Chunk) {

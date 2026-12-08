@@ -695,4 +695,17 @@ record says by how much it falls short.
   a time, a few lines a batch; all the leftover lines at once, sorted,
   took 5 m 50 s, so a run should gather them across ads.
   D17's cues (2026-0079) were built with it, and judged.
+- **Can the sieve place them itself? On 2026-12-08,** the maintainer
+  asked. The job's lines, yes: the classifier puts 87% of them in the
+  summary, so without it they're the summary (`placeJobLines`). Scored
+  on the test lines it's 79% of all six kinds against the classifier's
+  81%, unmapped 81% against 85%: the classifier rightly finds the AWR
+  line boilerplate and two lines of pay terms ("c. £225,000 per annum +
+  Executive Car + Bonus + Benefits") the details, which a rule for a
+  short line of pay can't match (at 8 words or fewer, 26% of such lines
+  are the details in its labels). So both, the maintainer's choice: the
+  classifier places them when it runs, the rule when it doesn't. The
+  lines no step placed no simple rule matches: the section's own kind
+  agrees with the classifier on 12% of them, the summary on 37%; the
+  headings over some of them are 2026-0081's, promoted to Next.
 

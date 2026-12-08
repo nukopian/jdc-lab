@@ -25,7 +25,24 @@ const (
 	// again: a line closing a section, a heading's kind given it, whose
 	// opening says another kind.
 	ByReplaced = "placed again, at its section's end, by its wording"
+	// ByJobLine is a line of the job's facts among other words that no
+	// step gave a kind: the summary.
+	ByJobLine = "the job's, with no other kind, the summary"
 )
+
+// placeJobLines places in the summary each line the facts step found the
+// job's (D4) that no later step gave a kind, when there's no classifier
+// to place them. They're in the ad's opening,
+// or under a heading no rule knows, and are its account of the job: the
+// classifier, asked, put 87% of them (9,677 of 11,097) in the summary,
+// and most of the rest it called boilerplate, which their facts rule out.
+func placeJobLines(ls []Line) {
+	for i := range ls {
+		if ls[i].Kind == Job {
+			set(&ls[i], sections.Summary, ByJobLine)
+		}
+	}
+}
 
 // unplaced says whether no step has given a line its kind yet: it's
 // uncategorised and no step said whose it isn't, or the job's without a

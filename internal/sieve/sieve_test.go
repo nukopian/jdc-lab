@@ -92,7 +92,7 @@ func TestFactsPlaceTheJobsLines(t *testing.T) {
 		{"£30,000 per annum", true, "details", ByPay},
 		{"40 hours per week", false, "details", ByHours},
 		{"Monday to Friday, 8am to 4pm", false, "details", BySchedule},
-		{"This is a full-time, permanent role working with a friendly team in our busy workshop.", false, "job", ByPattern},
+		{"This is a full-time, permanent role working with a friendly team in our busy workshop.", false, "summary", ByPattern + ", " + ByJobLine},
 		{"Refer a friend and earn up to £250 for every successful referral.", false, "boilerplate", ByNotice},
 		{"Acme Recruitment acts as an employment agency for permanent recruitment and an employment business for temporary workers.", true, "boilerplate", ByRecruiter},
 		{"We offer temporary, contract and permanent roles across the region.", false, "boilerplate", ByRecruiter},
@@ -100,14 +100,14 @@ func TestFactsPlaceTheJobsLines(t *testing.T) {
 		{"Temporary or permanent", true, "details", ByRangeAtTop + ", " + ByTerms}, // the job's terms atop the ad, as the chunker has them
 		{"There is the option to make the role permanent for the right person in time.", false, "uncategorised", ""},
 		{"Coded welding experience is essential.", false, "uncategorised", ""},
-		{"This is a permanent contract with a friendly team in our busy workshop.", false, "job", ByPattern}, // one pattern, not a range
+		{"This is a permanent contract with a friendly team in our busy workshop.", false, "summary", ByPattern + ", " + ByJobLine}, // one pattern, not a range
 		{"There may be an opportunity to move to a permanent contract, although this is not guaranteed.", false, "uncategorised", ""},
 		{"Within 48 hours of your shift you will be paid.", false, "uncategorised", ""},
 		{"We have over 40 years of experience. We have placed 200 candidates into permanent positions.", false, "boilerplate", ByRecruiter},
 		{"Whether you want to work full-time or part-time, we can help.", false, "boilerplate", ByRecruiter},
 		{"Support contract renewals and customer retention activities.", false, "uncategorised", ""},
-		{"This is a 6 month contract with a view to extend.", false, "job", ByPattern},
-		{"6 month contract", false, "job", ByPattern}, // "6 month" set apart by no separator: not only facts (chunk.FactLine)
+		{"This is a 6 month contract with a view to extend.", false, "summary", ByPattern + ", " + ByJobLine},
+		{"6 month contract", false, "summary", ByPattern + ", " + ByJobLine}, // "6 month" set apart by no separator: not only facts (chunk.FactLine)
 		{"Acme Limited, 1 High Street, Bracknell, RG12 1RT.", false, "uncategorised", ""},
 	} {
 		l := lineOf(t, c.text, c.top)
@@ -343,8 +343,8 @@ func TestSafeguardingAndTheRightToWorkGoLast(t *testing.T) {
 }
 
 // TestClassifyPlacesWhatsLeft checks that Classify places the lines no
-// step placed and the job's lines without a kind, and only those, and
-// that a job's line, with its facts, isn't made boilerplate (D4).
+// step placed and the job's lines no step gave a kind, and only those,
+// and that a job's line, with its facts, isn't made boilerplate (D4).
 func TestClassifyPlacesWhatsLeft(t *testing.T) {
 	h := `<p><b>Requirements</b></p><ul><li>Coded welding</li></ul>` +
 		`<p><b>Odds and Ends</b></p><p>The workshop sits by the canal.</p><p>The pay is £14.50 per hour, and the crew of fabricators you join is friendly and patient.</p>`
@@ -358,26 +358,21 @@ func TestClassifyPlacesWhatsLeft(t *testing.T) {
 		}
 		return out, nil
 	}
-	before := Lines(ss, "Welder")
 	got, err := Options{Classify: always}.Lines(ss, "Welder")
 	if err != nil {
 		t.Fatal(err)
 	}
-	for i, l := range got {
-		was := before[i]
-		left := was.Kind == Uncategorised || was.Kind == Job
-		switch {
-		case !left && (l.Kind != was.Kind || l.By != was.By):
-			t.Errorf("%q: placed by %s, then %s by %s", l.Text, was.Kind, l.Kind, l.By)
-		case left && was.Kind == Job && l.Kind != "role":
-			t.Errorf("%q, the job's: %s, want role, the likeliest but boilerplate", l.Text, l.Kind)
-		case left && was.Kind == Uncategorised && l.Kind != "boilerplate":
-			t.Errorf("%q, left: %s, want boilerplate", l.Text, l.Kind)
-		case left && !strings.Contains(l.By, ByClassifier):
-			t.Errorf("%q: by %q, want the classifier", l.Text, l.By)
+	want := map[string]string{
+		"Coded welding":                   "requirements by " + ByHeading,
+		"The workshop sits by the canal.": "boilerplate by " + ByClassifier,
+		"The pay is £14.50 per hour, and the crew of fabricators you join is friendly and patient.": "role by pay, " + ByClassifier, // the likeliest but boilerplate
+	}
+	for _, l := range got {
+		if g := string(l.Kind) + " by " + l.By; g != want[l.Text] {
+			t.Errorf("%q: %s, want %s", l.Text, g, want[l.Text])
 		}
 	}
-	if len(asked) == 0 || slices.Contains(asked, "Coded welding") {
+	if fmt.Sprint(asked) != "[The workshop sits by the canal. The pay is £14.50 per hour, and the crew of fabricators you join is friendly and patient.]" {
 		t.Errorf("asked of %q: want only the lines left", asked)
 	}
 }

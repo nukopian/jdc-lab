@@ -1281,8 +1281,10 @@ Its steps so far:
    boilerplate; under an unmapped heading, the kind most of its lines'
    openings give. A line closing a section that its heading placed and
    its opening contradicts is placed again by its opening (1,209 lines).
-   51,003 lines (6.7%) and 12,499 of the job's without a kind are left,
-   for the classifier.
+   51,003 lines (6.7%) and 12,499 of the job's without a kind were left
+   then, for the classifier; with D17, 55,348 and 11,097 (the right to
+   work no longer a work pattern). The job's are the summary when the
+   classifier isn't run (see `-classify` below).
 
 On 2026-0040's 214 test lines in six kinds, the sieve with bge-small,
 retrained in six kinds (`train_classifier.py --kinds 6`), on the lines
@@ -1311,7 +1313,10 @@ lines no step placed, and the job's lines without a kind, which it
 can't make boilerplate, as their facts are the job's (D4), so they take
 its next likeliest kind; of 11,097 such lines it called 1,491
 boilerplate, mostly a large employer's own pay and hours, repeated
-across its ads. On the test lines it gives Python's kinds but for that
+across its ads. Without the classifier, the job's lines without a kind
+are the summary, the ad's account of the job, where it puts 87% of
+them; it does better on the test lines, 81% to 79% of all six kinds,
+as it finds a line of pay terms the details. On the test lines it gives Python's kinds but for that
 rule, on one line; 81% in six kinds. Over every ad, `lines -sieve
 -classify` takes 9 m 43 s, each ad's few lines a batch of their own.
 
