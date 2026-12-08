@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0085.
+commits is 2026-0007. Last id: 2026-0086.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -510,18 +510,6 @@ sieve guards against both (`ofTheJob`, `ofOnePhrase`); the grammar
 should read them right instead, for the chunker and the sieve alike,
 judged on a sample, the details' facts compared before and after.
 
-### 2026-0083. The classifier quantized, for speed
-
-**Added:** 2026-12-08. **Size:** S (2)
-
-The six-kind classifier takes about 6 minutes of a run's time for the
-lines the sieve leaves, against the sieve's 40 s. ONNX Runtime's dynamic
-quantization (8-bit weights, `onnxruntime.quantization`) usually runs a
-BERT model two to three times faster on a CPU, but its logits no longer
-match Python's to 1e-4 (2026-0036's D2): to be measured on the test
-lines and over a run, the kinds that change counted, and kept only if
-the score holds.
-
 ### 2026-0084. An employer's setting told by what it does
 
 **Added:** 2026-12-08. **Size:** S (2)
@@ -534,3 +522,16 @@ one wording alone. A cue for a setting told by its service, or the
 classifier asked of the company heading's lines, measured on the
 settings and pitches judged so far.
 
+### 2026-0086. A smaller model for the classifier
+
+**Added:** 2026-12-08. **Size:** M (3)
+
+The six-kind classifier, bge-small, 12 layers, takes about 5½ of the 6
+minutes `chunk` spends over every ad. A 6-layer encoder, such as
+all-MiniLM-L6-v2, retrained in six kinds as bge-small was, would be
+about twice as fast: kept only if the test lines score as well. To try
+if 2026-0081's rules don't bring the time down enough. Measured first,
+on 10,000 of the lines the sieve leaves: running the model in several
+sessions at once gains at most 11%, Core ML won't run it, and 8-bit
+quantization (2026-0083, dropped) runs 1.85 times faster but loses 4
+points of the test lines.
