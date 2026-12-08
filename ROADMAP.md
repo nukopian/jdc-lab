@@ -122,6 +122,9 @@ sieve, the lines it leaves are counted again, and the test lines score
 no worse; each learned rule checked on judged lines, as it inherits the
 labels' mistakes.
 
+Taken up on 2026-12-08, to cut the classifier's runtime; its questions
+are in its [record](docs/changes/2026-0081-rules-learned-from-a-models-labels.md).
+
 ### 2026-0069. Pay's basis and ranges read more closely
 
 **Serves:** metadata
