@@ -1290,6 +1290,16 @@ cue's phrases and patterns in a data file, `cues.txt`, to extend as
 ads show more ("please apply, get in touch => applying"), and
 `grammars.Holds` to ask a line for one.
 
+`cmd/sievecheck` draws lines the sieve and the chunker place
+differently, in six kinds, from the commonest differences, half of them
+lines the Claude judge has judged where there are enough, and lays them
+out on a page to judge by hand, blind to both, as the test set's is
+(`internal/judgepage`, which both use):
+
+```
+go run ./cmd/sievecheck -claude data/runs/claude/2026-0079/headings-verdicts.jsonl data/runs/latest/lines.jsonl data/runs/claude/sieve-lines.jsonl data/judgements
+```
+
 Every other line is in one chunk of kind `uncategorised`, left out,
 its tokens counted as unclassified. `cmd/lines -sieve` writes every
 line as the sieve places it, with the rule that did, and counts them:

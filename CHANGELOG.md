@@ -178,7 +178,9 @@ has the steps).
   kinds, with bge-small on the 7% of lines it leaves, 79%, as Qwen3.5 4B
   does, against the rules' 59%. Over every ad it takes 32 s, the chunker
   28 s. The cues it reads a line by are grammars in `internal/grammars`,
-  their phrases and patterns in a data file, `cues.txt`. `cmd/lines -sieve` writes every line as the
+  their phrases and patterns in a data file, `cues.txt`. `cmd/sievecheck`
+  draws lines where it and the chunker differ, to judge by hand on a
+  page, blind to both. `cmd/lines -sieve` writes every line as the
   sieve places it, with its rule.
 - Chunking every ad of the samples takes 28 s, where it took 16 s on
   2026-11-30: the rules added since, for facts and boilerplate, each

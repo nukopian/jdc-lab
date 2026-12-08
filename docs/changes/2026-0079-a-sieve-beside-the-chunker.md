@@ -577,3 +577,12 @@ chunker's default, or this record says why not.
   phrase was dropped, not revived. The sieve's lines over every ad are
   the same byte for byte; it takes 24 s, as with the gates, which the
   grammars make needless.
+- **A sample for the maintainer, on 2026-12-08.** The Claude judge's
+  rubric was wrong at least twice (hybrid working, D13), and most of
+  the figures above rest on it, so 100 lines where the sieve and the
+  chunker differ, 20 of each of the five commonest differences, half of
+  them lines the Claude judge has judged, were drawn for the maintainer
+  to judge blind (`cmd/sievecheck`, its page `internal/judgepage`, the
+  test set's page made a package of, the test set's own page the same
+  byte for byte). His judgements score the sieve and the chunker, and
+  the Claude judge.

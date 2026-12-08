@@ -25,7 +25,6 @@ package main
 
 import (
 	"bufio"
-	_ "embed"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -34,10 +33,10 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
-	"strings"
 
 	"github.com/nukopian/jdc-lab/internal/chunk"
 	"github.com/nukopian/jdc-lab/internal/jsonl"
+	"github.com/nukopian/jdc-lab/internal/judgepage"
 	"github.com/nukopian/jdc-lab/internal/wordcount"
 )
 
@@ -55,9 +54,6 @@ type line struct {
 	// Wordcount is the word-count classifier's kind, filled in here.
 	Wordcount string `json:"wordcount,omitempty"`
 }
-
-//go:embed page.html
-var page string
 
 var flags = []string{chunk.FlagUnmapped, chunk.FlagHeader, chunk.FlagEmployer, chunk.FlagWording}
 
@@ -145,26 +141,11 @@ func main() {
 	fmt.Printf("%d lines to judge, in %s\n", len(set), out)
 }
 
-// shown is what the page shows of a line: nothing of what the rules or
-// the classifier made of it.
-type shown struct {
-	ID      string `json:"id"`
-	Title   string `json:"title"`
-	Heading string `json:"heading"`
-	Text    string `json:"text"`
-}
-
-// writePage writes the page to judge the set on. Its data is JSON, which
-// encoding/json writes with <, > and & escaped, so no text can end the
-// script it's in.
+// writePage writes the page to judge the set on (see internal/judgepage).
 func writePage(path string, set []line) error {
-	ss := make([]shown, len(set))
+	ls := make([]judgepage.Line, len(set))
 	for i, l := range set {
-		ss[i] = shown{l.ID, l.Title, l.Heading, l.Text}
+		ls[i] = judgepage.Line{ID: l.ID, Title: l.Title, Heading: l.Heading, Text: l.Text}
 	}
-	data, err := json.Marshal(ss)
-	if err != nil {
-		return err
-	}
-	return os.WriteFile(path, []byte(strings.Replace(page, "@@DATA@@", string(data), 1)), 0o644)
+	return judgepage.Write(path, "Judging the test set", "jdc-2026-0040-test", "2026-0040-test.jsonl", ls)
 }
