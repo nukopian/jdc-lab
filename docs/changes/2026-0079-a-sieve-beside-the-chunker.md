@@ -828,3 +828,27 @@ chunker's default, or this record says why not.
   and the benefits. Whole paragraphs of the opening that the pitch rule
   calls boilerplate are another matter, left for the comparison: he
   judged two of them boilerplate and two the summary.
+- **The comparison, on 2026-12-08** (D9), the sieve with `-sentences`
+  against the chunker:
+
+  | measure | chunker | sieve |
+  |---|---|---|
+  | every ad, 758,299 paragraphs: the same kind | 85.4% | |
+  | another kind | 5.6% | |
+  | left for the classifier | | 9.0% |
+  | the maintainer's 91 paragraphs where they differ | 20 right | 63 right |
+  | his 60 sentences of mixed paragraphs, and 42 fresh taken out | | 49, 39 right |
+  | the 214 test lines in six kinds | 59% | 42% alone; 60% with the chunker's kind for what it leaves; 82% with bge-small in six kinds |
+  | the review round's findings of a line's kind, 6 checkable | about even | about even |
+  | `chunk` over every ad, interleaved | 28.6–30.2 s | 38.8–39.9 s |
+  | embedded share | 77.3% | 75.2% |
+  | chunks | 178,846 | 198,711 |
+
+  The sieve places a line rightly more often wherever it was judged, by
+  the maintainer three times as often where the two differ, mostly
+  boilerplate against a job's kind. On the hardest lines its gain is
+  the classifier's: with the chunker's kind for the lines it leaves it's
+  level with the rules, 60% to 59%. It's slower by about 10 s, embeds
+  2 points less, and lacks the chunker's rule for the employer's pitch
+  under a "Why join us" heading (the review round's finding 6). The 85%
+  of lines where the two agree weren't judged.
