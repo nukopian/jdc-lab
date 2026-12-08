@@ -17,6 +17,6 @@
 **Also, as the maintainer added on 2026-12-08** (the record's last note):
 
 - The classifier reads the sieve's "Job" lines (a fact, no kind) as well as the uncategorised ones, so no line ships as "job"; their facts still keep them from boilerplate.
-- "Permanent" is a work pattern only when said of the job (the grammars' ofTheJob cue, as "contract" has it); ad 225669248's "permanent, unrestricted UK working rights" is a requirement. Check "contract" in the Job lines that speak of eligibility too ("eligible young people on the contract").
+- 2026-0079's D17, once settled: a sentence that says the candidate must hold the right to work, or that sponsorship isn't offered, is a requirement wherever it is (a rightToWork cue), and a fact is the job's only if its whole sentence is about the job, so the "permanent" of "permanent, unrestricted UK working rights" (ad 225669248) gives no work pattern; "contract" tested the same way ("eligible young people on the contract"). 40 of the moved lines judged before it's kept.
 
 **Done when** `chunk` places every ad by the sieve and the classifier, in Go, the test lines scoring as in Python (82% in six kinds), and the record says what it costs in time.

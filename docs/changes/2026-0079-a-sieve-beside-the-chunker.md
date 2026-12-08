@@ -18,7 +18,8 @@ settled: who a line is about, a second label before its kind. D13
 settled: who'd suit, then a call to apply, is a desirable requirement.
 D14 settled, amended: a job paragraph's boilerplate sentences taken
 out, a boilerplate paragraph kept whole. D15 settled: a safeguarding statement is a requirement. D16
-settled: enhanced pay is a benefit.
+settled: enhanced pay is a benefit. D17 open: the right to work a
+requirement, and a fact read by its whole sentence.
 
 **Origin:** roadmap 2026-0079, from a discussion on 2026-12-08, after
 judging 2026-0040's test lines
@@ -270,6 +271,32 @@ test lines of 2026-0040, with a scratch program, not shipped.
   wherever it is; the job's base rate stays the details. KINDS.md gains
   it as a hard case.
   Settled on 2026-12-08 by the maintainer, as recommended.
+- [ ] **D17.** Is a statement of the right to work a requirement, and
+  does it keep a fact from the job? The maintainer found "NOTE: Only
+  candidates with permanent, unrestricted UK working rights will be
+  considered, as visa sponsorship is not offered for this position."
+  as "job", held by its "permanent" as a work pattern (D4). Of the run's
+  lines that speak of the right to work, working rights, eligibility or
+  permission to work, a work permit or sponsorship, about 2,500, 1,570
+  are requirements, by their heading or as D15's safeguarding; the
+  rest are uncategorised (315), benefits (308), boilerplate under an
+  applying or legal heading (about 340), the role (about 175), the
+  summary (about 130) or the job's (about 45). Some aren't requirements:
+  "professional qualification sponsorship" is a benefit, "Run
+  compliance reporting (right to work, …)" a duty, and visa sponsorship
+  offered a benefit. Recommended, as the maintainer put it, reading the
+  whole sentence, not the word: a sentence that says what the candidate
+  must hold (the right to work, working rights, eligibility or
+  permission to work, a valid permit) or that sponsorship isn't
+  offered is a requirement, wherever it is, as D15's safeguarding is,
+  by a grammar cue, rightToWork, that needs it said as a need ("must",
+  "only", "have", "hold", "unable to offer", "no sponsorship"), not
+  only named. And a fact is the job's only if its sentence is about
+  the job: in a sentence the cue holds, "permanent", "full" or
+  "unrestricted" is of the candidate's right, not a work pattern, so it
+  gives no fact; the same test of the sentence, not the word, for
+  "contract" ("eligible young people on the contract"). 40 of the
+  lines it moves judged before it's kept. Done with 2026-0040's step 7.
 
 ## The plan
 
