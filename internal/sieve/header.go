@@ -1,10 +1,10 @@
 package sieve
 
 import (
-	"regexp"
 	"strings"
 
 	"github.com/nukopian/jdc-lab/internal/chunk"
+	"github.com/nukopian/jdc-lab/internal/grammars"
 	"github.com/nukopian/jdc-lab/internal/headings"
 	"github.com/nukopian/jdc-lab/internal/sections"
 )
@@ -55,19 +55,15 @@ func placeByHeader(l *Line, title string) {
 	}
 }
 
-// speaks matches a line in which someone speaks, to the reader or for
-// the employer: "We're hiring", "Are you a welder".
-var speaks = regexp.MustCompile(`(?i)\b(we|we're|we've|you|you're|your|our|us|i|i'm)\b`)
-
 // titleAgain reports whether a line is the title again: not a sentence,
-// nor anyone speaking (see speaks), it has at least two of the title's
+// nor anyone speaking (the grammars' speaks cue), it has at least two of the title's
 // content words, or all of a title of one, and adds at most three of
 // its own ("Legionella Remedial Plumber" for "Plumber
 // Legionella", "Registered Manager - South Shields" for "Registered
 // Manager - Adult social care").
 func titleAgain(line, title string) bool {
 	t := strings.TrimSpace(line)
-	if strings.HasSuffix(t, ".") || strings.HasSuffix(t, "!") || strings.HasSuffix(t, "?") || speaks.MatchString(t) {
+	if strings.HasSuffix(t, ".") || strings.HasSuffix(t, "!") || strings.HasSuffix(t, "?") || grammars.Holds(grammars.CueSpeaks, t) {
 		return false // a sentence, or someone speaking: what the job is, not its title
 	}
 	tw := chunk.ContentWords(title)

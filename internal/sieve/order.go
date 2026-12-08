@@ -3,6 +3,7 @@ package sieve
 import (
 	bp "github.com/nukopian/jdc-lab/internal/boilerplate"
 	"github.com/nukopian/jdc-lab/internal/chunk"
+	"github.com/nukopian/jdc-lab/internal/grammars"
 	"github.com/nukopian/jdc-lab/internal/score"
 	"github.com/nukopian/jdc-lab/internal/sections"
 	"github.com/nukopian/jdc-lab/internal/wording"
@@ -92,7 +93,7 @@ func placeByOrder(ls []Line, ss []sections.Section) (replaced int) {
 				set(l, chunk.Boilerplate, ByNoticeHead)
 			case s.Kind == sections.Company && w != "":
 				set(l, w, ByEmployerJob)
-			case s.Kind == sections.Company && (bp.SettingLine(l.Text) || l.Kind == Job || sought.MatchString(l.Text)):
+			case s.Kind == sections.Company && (bp.SettingLine(l.Text) || l.Kind == Job || grammars.Holds(grammars.CueSought, l.Text)):
 				set(l, sections.Summary, BySetting)
 			case s.Kind == sections.Company:
 				set(l, chunk.Boilerplate, ByEmployer)

@@ -1284,6 +1284,12 @@ time, those worded as D13 judged again by it, the sieve as it now
 stands is right on 388 and the chunker on 243. The sieve still loses where a benefits or requirements heading
 holds a line that isn't of its kind, most often at the section's end.
 
+The cues the sieve reads a line by, whose it is and what a fact in it
+means, are grammars in `internal/grammars`, beside the facts': each
+cue's phrases and patterns in a data file, `cues.txt`, to extend as
+ads show more ("please apply, get in touch => applying"), and
+`grammars.Holds` to ask a line for one.
+
 Every other line is in one chunk of kind `uncategorised`, left out,
 its tokens counted as unclassified. `cmd/lines -sieve` writes every
 line as the sieve places it, with the rule that did, and counts them:

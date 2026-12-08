@@ -558,3 +558,22 @@ chunker's default, or this record says why not.
   chunker's 28 s. Its cues are Go patterns in the code; they're to be
   grammars, phrases as data, as `internal/wording` reads its openings,
   next.
+- **The cues as grammars, on 2026-12-08,** as the maintainer asked, in
+  the lab's collection, `internal/grammars`, beside the facts' grammars:
+  sixteen cues, applying, notices, policy, the pitch, who's sought and
+  the rest, each a grammar of its own (`grammars.Holds`), read from a
+  data file, `cues.txt`. A cue's phrases are a word list, as headings
+  and openings are, found anywhere in a line as whole words in any case;
+  what turns on a figure, a gap of a few words or where in the line it
+  is, a pattern list in Raku's syntax (`cue ~ pattern`). Each cue its
+  own grammar, so that one cue's phrase doesn't hide another's at the
+  same place, as the longest phrase wins in a list. Compared with the Go
+  patterns they replace on every line and sentence of every ad, 14 of
+  16 agreed at once; `applying` missed "an up to date CV", a space in a
+  character class being ignored in Raku's syntax unless escaped, which
+  was fixed; and `policy` found 175 lines more, "safeguarding,
+  equality, diversity", which the Go pattern had meant to and never
+  did, as it wanted a space before the comma: mostly duties, so the
+  phrase was dropped, not revived. The sieve's lines over every ad are
+  the same byte for byte; it takes 24 s, as with the gates, which the
+  grammars make needless.

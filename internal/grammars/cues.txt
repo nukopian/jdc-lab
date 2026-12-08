@@ -1,0 +1,154 @@
+# The cues roadmap 2026-0079's sieve reads a line by: whose it is, the
+# recruiter's or the client's, and what a fact in it means.
+#
+# Two kinds of rule, each a cue's:
+#
+#   phrases => cue    phrases found anywhere in a line, as whole words, in
+#                     any case, as headings.txt and openings.txt have them
+#   cue ~ pattern     a pattern in Raku's regex syntax, for a cue that
+#                     turns on a figure, a gap of a few words, or where in
+#                     the line it is (:i for any case; << and >> are word
+#                     boundaries; spaces in a pattern match nothing, so a
+#                     space in the text is ' ' or \s)
+#
+# A line holds a cue if it holds any of its phrases or patterns. Each cue
+# is a grammar of its own (see Holds), so one cue's phrase never hides
+# another's.
+
+# A call to apply or to get in touch.
+apply now, apply today, apply online, apply here, apply directly,
+	apply via, apply through, apply with, please apply,
+	we'd love to hear from you, wed love to hear from you, get in touch,
+	would like to know more, would like to find out more,
+	would like to hear more, want to know more, want to find out more,
+	want to hear more, like to know more, like to find out more,
+	like to hear more, to find out more,
+	to discuss the role, to discuss the position, to discuss the opportunity,
+	to discuss the vacancy, to discuss this role, to discuss this position,
+	to discuss this opportunity, to discuss this vacancy => applying
+applying ~ :i << click ' ' [ 'on ' ]? <[ \' \" ‘ “ ]>? apply >>
+applying ~ :i << [ send | forward | submit | email ] ' ' [ 'us ' ]? [ your | an ' ' up <[\-\ ]> to <[\-\ ]> date | 'a copy of your' ] ' ' [ cv | 'c.v.' | resume | application ] >>
+applying ~ :i << for ' ' [ more | further ] ' ' [ information | details ] >> . ** 0..40 << [ contact | call | email ] >>
+
+# A notice to applicants: the recruiter's of itself, of privacy, of how
+# applications are handled, of a referral scheme.
+employment agency, employment business, conduct of employment agencies,
+	acting as a employment, acting as an employment,
+	acting as a recruitment, acting as an recruitment,
+	privacy policy, privacy notice, privacy statement, strictest confidence,
+	unsuccessful candidates, unsuccessful applicants, unsuccessful applications,
+	only successful candidates, only successful applicants,
+	only shortlisted candidates, only shortlisted applicants,
+	do not respond to all, do not respond to every, do not reply to all,
+	do not reply to every, don't respond to all, don't respond to every,
+	don't reply to all, don't reply to every, cannot respond to all,
+	cannot respond to every, cannot reply to all, cannot reply to every,
+	can't respond to all, can't respond to every, can't reply to all,
+	can't reply to every,
+	have not heard within, have not heard back within,
+	have not heard from us within, have not heard back from us within,
+	consider the environment before printing,
+	refer a friend, referral a friend, refer scheme, referral scheme,
+	referral bonus, referral reward, follow us, follow @, by applying, gdpr,
+	data protection, registered candidate, registered office,
+	reserve the right => notice
+notice ~ :i ^ \W* 'thank you' \W* $
+
+# A statement of policy: equal opportunities, diversity, safeguarding.
+equal opportunity, equal opportunities, protected characteristic,
+	protected characteristics, diverse workforce, diverse and inclusive,
+	inclusive employer, inclusive workplace, committed to safeguarding,
+	committed to equality, committed to diversity,
+	committed to creating an inclusive, encourage applications from,
+	encourages applications from, equality in employment,
+	equality and diversity, we value diversity => policy
+
+# The employer's account of itself: pride, awards, history, values,
+# standing.
+proud, award, awards, awarded, award-winning, recognised as, recognised by,
+	recognised for, recognized as, recognized by, recognized for,
+	employer of the year, employer of choice, best place to work,
+	best places to work, best companies to work, best company to work,
+	investors in people, history, heritage, founded, our values, our culture,
+	our mission, our vision, our people, our ethos, our story,
+	heart of everything we, heart of everything that, heart of all we,
+	heart of all that, one of the uk's, one of the uks, one of the country's,
+	one of the countrys, one of the world's, one of the worlds,
+	one of the largest, one of the leading, one of the fastest,
+	one of the biggest, leading provider, leading supplier,
+	leading specialist, leading employer, leading recruiter, leading agency,
+	leading company, leading business, premier provider, premier supplier,
+	premier specialist, premier employer, premier recruiter, premier agency,
+	premier company, premier business, choosing us, we believe, family-run,
+	family run, family-owned, family owned, guided by our, present on every,
+	present in every => pitch
+pitch ~ :i << established ' ' [ in | since ] ' ' \d
+pitch ~ :i << since ' ' [ 18 | 19 | 20 ] \d \d >>
+
+# An employer speaking of itself.
+we, we're, we've, we'll, our, us, is one of, are one of, is a leading,
+	are a leading, is the leading, are the leading, is proud, are proud,
+	the group, the company, the business, the organisation,
+	the organization, the firm => speaksOfItself
+
+# Someone speaking, to the reader or for the employer.
+we, we're, we've, you, you're, your, our, us, i, i'm => speaks
+
+# Who's sought: the job's, however it's said.
+looking for, looking to appoint, looking to recruit, looking to hire,
+	looking to employ, recruiting, seeking, hiring, on the lookout,
+	to appoint, to join our, to join the, to join their, to join a,
+	vacancy for, opportunity for a, opportunity for an => sought
+
+# Something offered to the reader.
+you look forward, you enjoy, you receive, you get, you benefit,
+	you be rewarded, you'll look forward, you'll enjoy, you'll receive,
+	you'll get, you'll benefit, you'll be rewarded, you will look forward,
+	you will enjoy, you will receive, you will get, you will benefit,
+	you will be rewarded, you can look forward, you can enjoy,
+	you can receive, you can get, you can benefit, you can be rewarded,
+	you would look forward, you would enjoy, you would receive,
+	you would get, you would benefit, you would be rewarded => offered
+
+# A recruiter offering the range of work it has.
+whether you, we specialise, pick your, whatever your, whatever you => flexibility
+flexibility ~ :i << we ' ' have ' ' [ 'over ' | 'more than ' ]? \d+ ' ' years >>
+
+# A company's legal address, not a place of work.
+registered office, registered address, limited, ltd, llp, plc,
+	trading division, trading name, trading as, t/a => company
+
+# Hours or a schedule that aren't the job's: a time to reply, a business
+# open all day, the hours to call.
+24/7, telephone us, telephone me, telephone our, telephone the office,
+	phone us, phone me, phone our, phone the office, ring us, ring me,
+	ring our, ring the office, call us, call me, call our, call the office,
+	call the team, contact us, contact me, contact our, contact the office,
+	contact the team, email us, email me, email our, email the office,
+	email the team => notTheJobs
+notTheJobs ~ :i << within \s+ \d+ \s* [ hours | hrs | 'working days' ] >>
+notTheJobs ~ :i << 24 \s* [ hours | hrs ] \s* [ a | per ] \s* day >>
+notTheJobs ~ :i << telephone >> . ** 0..40 << between >>
+
+# Permanence only perhaps offered later.
+not guaranteed => laterPermanent
+laterPermanent ~ :i << [ opportunity | chance | option | possibility ] >> . ** 0..30 << [ move | moving | go | going | transfer | convert ] >> . ** 0..20 << permanent >>
+laterPermanent ~ :i << offer [ ing | ed ]? >> . ** 0..20 << permanent ' ' [ position | contract | role | post | job ] >>
+
+# The words that make "contract" part of another work pattern's phrase,
+# read of what comes before it: "permanent contract".
+qualified ~ :i << [ permanent | temporary | temp | fixed <[\-\ ]> term | short <[\-\ ]> term | long <[\-\ ]> term | rolling | ongoing | full <[\-\ ]> time | part <[\-\ ]> time ] \s+ $
+
+# "Contract" said of the job, as a work pattern.
+ofTheJob ~ :i << contract [ or ]? \s+ [ role | position | basis | job | post | assignment | opportunity | vacancy | worker | length | duration | period | until | of \s+ \d | for \s+ \d ] >>
+ofTheJob ~ :i << [ on | via | under ] \s+ [ a | an | this ]? \s* contract >>
+ofTheJob ~ :i << contract \s* <[ | / , : ( – \- ]>
+ofTheJob ~ :i ^ \W* contract \W* $
+ofTheJob ~ :i << [ month | week | year | day ] s? >> . ** 0..15 << contract >>
+ofTheJob ~ :i << contract >> . ** 0..15 << \d+ \s* [ month | week | year ] s? >>
+ofTheJob ~ :i << this ' ' [ 'is a' | 'is an' | 'role is a' ] >> . ** 0..20 << contract >>
+
+# A line opening by saying who'd suit the job, and one saying only that
+# the reader is interested.
+whoSuits ~ :i ^ \W* if ' ' you [ <[ \' ’ ]> re | ' are' | ' have' | ' possess' | ' hold' | ' feel you' | ' think you' | ' believe you' ] >>
+interested ~ :i ^ \W* if ' ' you [ <[ \' ’ ]> re | ' are' | ' feel' | ' would be' ]? ' '? [ interested | keen | 'happy to apply' | 'ready to apply' ] >>
