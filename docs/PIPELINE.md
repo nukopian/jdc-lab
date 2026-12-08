@@ -1242,14 +1242,23 @@ Its steps so far:
    again and 427 places; of the header's 9,461 lines, 4,405 are left.
    Judged, places 38 of 40 and the title again 33, its misses lines
    adding a second job, a shift or a setting.
-3. **Known headings:** a line under a heading of a job's kind takes it,
+3. **Who a line is about** (D12), the recruiter's half: applying, by
+   its opening or a call to apply within it, and notices, an agency's
+   notice of itself, privacy, equal opportunities, how applications are
+   handled, a referral scheme, are boilerplate, wherever they are. An
+   ad's footer sits under its last heading, so this comes before the
+   headings.
+4. **Known headings:** a line under a heading of a job's kind takes it,
    in six kinds, but for prose under a details heading, which says what
-   the job is (2026-0070). 557,341 lines. Where the chunker differs,
-   26,214 lines, mostly boilerplate to it, it was right on 120 of 200
-   judged and the sieve on 33: an ad's footer, applying, notices and
-   the employer's pitch, sits under its last heading, and a list of
-   duties under a summary heading is the role. The subject step (D12)
-   is to come before this one, and take those first.
+   the job is (2026-0070); and under a summary heading, a line, or under
+   a role heading, an item, takes the kind its wording gives ("Overview",
+   then "Manage customer orders…", is the role).
+
+Judged where the sieve and the chunker differ, a fresh 200, 40 of each
+of the five commonest differences, the sieve was right on 113 and the
+chunker on 54; weighted by how many lines each difference has, about
+51% and 31%. The sieve still loses where a benefits or requirements
+heading holds the employer's pitch, the client's half of D12, to come.
 
 Every other line is in one chunk of kind `uncategorised`, left out,
 its tokens counted as unclassified. `cmd/lines -sieve` writes every

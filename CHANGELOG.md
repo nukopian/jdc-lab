@@ -164,11 +164,12 @@ has the steps).
   hours and postcodes were all right, work patterns 34. Its second
   distils the lines atop the ad: places become the location, and the
   title again is left out, 1,965 lines; judged, places 38 of 40 and the
-  title again 33. Its third gives a line its heading's kind, in six
-  kinds; judged where it and the chunker differ, the chunker was right
-  more often, 120 of 200 to 33, as an ad's footer sits under its last
-  heading, so the subject step comes before it next. `cmd/lines -sieve`
-  writes every line as the sieve places it, with its rule.
+  title again 33. Its third finds the recruiter's lines, applying and
+  notices, as boilerplate by what they say, before its fourth gives a
+  line its heading's kind, in six kinds, or under a summary heading the
+  kind its wording gives. Judged on a fresh 200 where it and the chunker
+  differ, the sieve was right on 113 and the chunker on 54. `cmd/lines
+  -sieve` writes every line as the sieve places it, with its rule.
 - Chunking every ad of the samples takes 28 s, where it took 16 s on
   2026-11-30: the rules added since, for facts and boilerplate, each
   cost 0.5 s to 2.6 s, timed at each commit on the same ads. Roadmap

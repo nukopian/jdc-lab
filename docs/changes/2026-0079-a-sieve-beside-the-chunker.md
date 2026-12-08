@@ -392,3 +392,42 @@ chunker's default, or this record says why not.
   role, by the wording the chunker reads it by. Next, then: the subject
   step before the headings, the chunker's wording for a summary
   heading's tasks, and the same 200 lines scored again.
+- **Step 6, who a line is about, the recruiter's half, before the
+  headings, on 2026-12-08.** A line that's the recruiter's is
+  boilerplate (D12, D8): applying, by its opening (`internal/wording`)
+  or a call to apply within it ("Apply today with your CV", "please
+  apply", "to find out more"); a notice, by its opening or within it, an
+  agency's notice of itself, privacy, equal opportunities, how
+  applications are handled ("treated in the strictest confidence", "we
+  reserve the right to close the vacancy early"), a referral scheme; and
+  the lines the facts step found the recruiter's. The agency cue is
+  narrower than `chunk.AgencyNotice`, whose "acts as a" would take a
+  duty ("Act as the first point of contact"). And the headings step
+  reads a summary heading's lines, and a role heading's items, by their
+  wording, as the chunker does: "Overview", then "Manage customer
+  orders…", is the role.
+
+  On step 5's 200 judged lines the sieve was then right on 130, the
+  chunker on 120, and on 139 once the footer's phrases the sample showed
+  were added; so a fresh 200 were drawn, 40 of each of the five
+  commonest differences now, none judged before, and judged blind as
+  before:
+
+  | sieve | chunker | sieve right | chunker right | neither |
+  |---|---|---|---|---|
+  | boilerplate | requirements | 33 | 4 | 3 |
+  | boilerplate | benefits | 35 | 1 | 4 |
+  | boilerplate | summary | 25 | 8 | 7 |
+  | benefits | boilerplate | 10 | 21 | 9 |
+  | requirements | boilerplate | 10 | 20 | 10 |
+
+  The sieve was right on 113 and the chunker on 54. Weighted by how many
+  lines each difference has, of the 20,225 they cover, about 51% and
+  31%. Where the sieve still loses, a benefits or requirements heading
+  holds the employer's pitch ("We're proud to have been recognised as
+  Employer of the Year"), the client's half of D12, still to come; and
+  its cues take a few lines of the job's ("Committed to safeguarding and
+  inclusive education" among the requirements, "Applications are
+  welcome from English teachers at any stage"). On every ad: 38,798
+  lines boilerplate, 144,383 uncategorised, and 24,166 placed otherwise
+  than by the chunker, of 758,299.

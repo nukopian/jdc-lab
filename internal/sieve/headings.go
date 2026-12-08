@@ -5,10 +5,16 @@ import (
 	"github.com/nukopian/jdc-lab/internal/facts"
 	"github.com/nukopian/jdc-lab/internal/score"
 	"github.com/nukopian/jdc-lab/internal/sections"
+	"github.com/nukopian/jdc-lab/internal/wording"
 )
 
-// ByHeading is the rule of the headings step.
-const ByHeading = "its heading"
+// The rules of the headings step.
+const (
+	ByHeading = "its heading"
+	// ByWording places a line under a summary heading, or an item under
+	// a role heading, by how it opens (internal/wording).
+	ByWording = "its heading, then its wording"
+)
 
 // jobKinds are the kinds of heading whose lines the headings step gives
 // their kind: the job's, and the candidate's. The employer's, applying
@@ -34,11 +40,21 @@ func placeByHeading(l *Line, headed bool) {
 		// Prose under a details heading says what the job is, not a term
 		// to filter on (roadmap 2026-0070): for the later steps.
 	case l.Kind == Job, l.Kind == Uncategorised && l.By == "":
-		l.Kind = sections.Kind(score.Six(string(l.Section)))
+		kind, rule := l.Section, ByHeading
+		// Under a summary heading, a line, or under a role heading, a
+		// list's item, that opens as a task, a requirement or a benefit
+		// is that, as the chunker reads it ("Overview", then "Manage
+		// customer orders…").
+		if l.Section == sections.Summary || l.Section == sections.Role && l.item {
+			if k, _, ok := wording.Of(l.Text); ok && jobKinds[k] {
+				kind, rule = k, ByWording
+			}
+		}
+		l.Kind = sections.Kind(score.Six(string(kind)))
 		if l.By == "" {
-			l.By = ByHeading
+			l.By = rule
 		} else {
-			l.By += ", " + ByHeading
+			l.By += ", " + rule
 		}
 	}
 }

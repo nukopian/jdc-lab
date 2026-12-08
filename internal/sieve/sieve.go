@@ -13,8 +13,11 @@
 //     if it's only facts (see facts.go).
 //  2. The header block (D7): a line atop the ad only of places is the
 //     job's location, and the title again is left out (see header.go).
-//  3. Known headings: a line under a heading of a job's kind takes it, in
-//     six kinds (see headings.go).
+//  3. Who a line is about (D12): the recruiter's, applying and notices,
+//     is boilerplate (see subject.go).
+//  4. Known headings: a line under a heading of a job's kind takes it, in
+//     six kinds, or, under a summary heading, the kind its wording gives
+//     (see headings.go).
 //
 // Every other line is uncategorised, in one chunk, left out and counted
 // as what's left to place.
@@ -88,6 +91,7 @@ func Lines(ss []sections.Section, title string) []Line {
 		if header[i] {
 			placeByHeader(&ls[i], title)
 		}
+		placeBySubject(&ls[i])
 		placeByHeading(&ls[i], ls[i].headed)
 	}
 	return ls
@@ -165,6 +169,9 @@ func Of(ss []sections.Section, title string) []chunk.Chunk {
 	}
 	if j := byKind[Job]; len(j) > 0 {
 		cs = append(cs, made(Job, chunk.Embed, "the sieve: the job's facts among other words (D4); no step has given their kind", j, nil))
+	}
+	if b := byKind[chunk.Boilerplate]; len(b) > 0 {
+		cs = append(cs, made(chunk.Boilerplate, chunk.LeaveOut, "the sieve: the recruiter's, applying and notices (D12)", b, nil))
 	}
 	if t := byKind[TitleAgain]; len(t) > 0 {
 		cs = append(cs, made(TitleAgain, chunk.LeaveOut, "the sieve: the title again, atop the ad (D7)", t, nil))

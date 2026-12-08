@@ -92,9 +92,9 @@ func TestFactsPlaceTheJobsLines(t *testing.T) {
 		{"40 hours per week", false, "details", ByHours},
 		{"Monday to Friday, 8am to 4pm", false, "details", BySchedule},
 		{"This is a full-time, permanent role working with a friendly team in our busy workshop.", false, "job", ByPattern},
-		{"Refer a friend and earn up to £250 for every successful referral.", false, "uncategorised", ""},
-		{"Acme Recruitment acts as an employment agency for permanent recruitment and an employment business for temporary workers.", true, "uncategorised", ByRecruiter},
-		{"We offer temporary, contract and permanent roles across the region.", false, "uncategorised", ByRecruiter},
+		{"Refer a friend and earn up to £250 for every successful referral.", false, "boilerplate", ByNotice},
+		{"Acme Recruitment acts as an employment agency for permanent recruitment and an employment business for temporary workers.", true, "boilerplate", ByRecruiter},
+		{"We offer temporary, contract and permanent roles across the region.", false, "boilerplate", ByRecruiter},
 		{"Temporary / Permanent", true, "details", ByRangeAtTop},
 		{"Temporary or permanent", true, "job", ByRangeAtTop}, // "or" is a word: not only facts (chunk.FactLine)
 		{"There is the option to make the role permanent for the right person in time.", false, "uncategorised", ""},
@@ -102,8 +102,8 @@ func TestFactsPlaceTheJobsLines(t *testing.T) {
 		{"This is a permanent contract with a friendly team in our busy workshop.", false, "job", ByPattern}, // one pattern, not a range
 		{"There may be an opportunity to move to a permanent contract, although this is not guaranteed.", false, "uncategorised", ""},
 		{"Within 48 hours of your shift you will be paid.", false, "uncategorised", ""},
-		{"We have over 40 years of experience. We have placed 200 candidates into permanent positions.", false, "uncategorised", ByRecruiter},
-		{"Whether you want to work full-time or part-time, we can help.", false, "uncategorised", ByRecruiter},
+		{"We have over 40 years of experience. We have placed 200 candidates into permanent positions.", false, "boilerplate", ByRecruiter},
+		{"Whether you want to work full-time or part-time, we can help.", false, "boilerplate", ByRecruiter},
 		{"Support contract renewals and customer retention activities.", false, "uncategorised", ""},
 		{"This is a 6 month contract with a view to extend.", false, "job", ByPattern},
 		{"6 month contract", false, "job", ByPattern}, // "6 month" set apart by no separator: not only facts (chunk.FactLine)
@@ -183,6 +183,29 @@ func TestTitleAgain(t *testing.T) {
 	} {
 		if got := titleAgain(c.line, c.title); got != c.want {
 			t.Errorf("titleAgain(%q, %q) = %v, want %v", c.line, c.title, got, c.want)
+		}
+	}
+}
+
+func TestTheRecruitersLinesAreBoilerplate(t *testing.T) {
+	h := `<p>We're hiring.</p><p><b>Requirements</b></p><ul><li>Coded welding</li></ul>` +
+		`<p>All applications will be treated in the strictest confidence.</p>` +
+		`<p>Apply today with your CV for immediate consideration.</p>` +
+		`<p>Acme Ltd are acting as an Employment Agency in relation to this role.</p>` +
+		`<p><b>Overview</b></p><ul><li>Manage customer orders from receipt to delivery</li></ul>`
+	got := map[string]string{}
+	for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Welder", HTML: h}), "Welder") {
+		got[l.Text] = string(l.Kind) + " by " + l.By
+	}
+	for text, want := range map[string]string{
+		"Coded welding": "requirements by " + ByHeading,
+		"All applications will be treated in the strictest confidence.":         "boilerplate by " + ByNotice,
+		"Apply today with your CV for immediate consideration.":                 "boilerplate by " + ByApplying,
+		"Acme Ltd are acting as an Employment Agency in relation to this role.": "boilerplate by " + ByNotice,
+		"Manage customer orders from receipt to delivery":                       "role by " + ByWording,
+	} {
+		if got[text] != want {
+			t.Errorf("%q: %s, want %s", text, got[text], want)
 		}
 	}
 }
