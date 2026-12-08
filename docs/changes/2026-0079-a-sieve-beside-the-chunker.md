@@ -701,3 +701,23 @@ chunker's default, or this record says why not.
   heading of the requirements; and the company heading's rule takes the
   job's lines too ("Professional, client facing demeanour", "6 months to
   1 year service: 2 weeks full pay").
+- **Step 11, first: D15, D16 and the maintainer's notes, on
+  2026-12-08.** Each change scored on his 91 lines judged a kind, the
+  chunker right on 20 of them throughout:
+
+  | change | sieve right |
+  |---|---|
+  | as he judged it | 49 |
+  | a statement of safeguarding a requirement, pay above the job's rate a benefit, wherever they are (D15, D16; cues `safeguarding`, `enhancedPay`), before the boilerplate cues | 56 |
+  | "The Opportunity" heads the role (17 of 23 lines judged under it were the role), the sieve's alone, the chunker's headings unchanged; under the company's heading, only the employer's prose speaking of itself boilerplate | 57 |
+  | footer phrases his notes found, applying through a job board, reasonable adjustments, a salary's disclaimer; "If you're considering…" and "If you'd like to…" only interest, not D13; no D13 under an applying heading | 63 |
+
+  Over every ad, D15 took about 3,700 lines into the requirements, 2,673
+  of them from boilerplate, and D16 about 2,000 into the benefits. On
+  the Claude judge's 800 lines the sieve went from 519 to 512 right,
+  as its verdicts came before D15 and D16 and call a safeguarding
+  statement boilerplate. The phrases were found in his sample, so the
+  63 flatters them; they're the footer's general wording, not one ad's.
+  Few misses left open a section, as he'd seen; more close one, a
+  salary note, a values statement, which the closing run's re-placing
+  doesn't catch, as it moves a line only to another job's kind.

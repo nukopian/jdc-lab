@@ -3,14 +3,22 @@ package sieve
 import (
 	"github.com/nukopian/jdc-lab/internal/chunk"
 	"github.com/nukopian/jdc-lab/internal/facts"
+	"github.com/nukopian/jdc-lab/internal/headings"
 	"github.com/nukopian/jdc-lab/internal/score"
 	"github.com/nukopian/jdc-lab/internal/sections"
 	"github.com/nukopian/jdc-lab/internal/wording"
 )
 
+// headsTheRole are the keys of headings the shared stages map to the
+// summary whose lines are the role: "The Opportunity" (the maintainer,
+// on 2026-12-08: 17 of 23 lines judged under it were the role). The
+// sieve's own, so the chunker is unchanged.
+var headsTheRole = map[string]bool{"the opportunity": true}
+
 // The rules of the headings step.
 const (
-	ByHeading = "its heading"
+	ByHeading     = "its heading"
+	ByRoleHeading = "its heading, which heads the role"
 	// ByWording places a line under a summary heading, or an item under
 	// a role heading, by how it opens (internal/wording).
 	ByWording = "its heading, then its wording"
@@ -41,6 +49,9 @@ func placeByHeading(l *Line, headed bool) {
 		// to filter on (roadmap 2026-0070): for the later steps.
 	case l.Kind == Job, l.Kind == Uncategorised && l.By == "":
 		kind, rule := l.Section, ByHeading
+		if l.Section == sections.Summary && headsTheRole[headings.Key(l.Heading)] {
+			kind, rule = sections.Role, ByRoleHeading
+		}
 		// Under a summary heading, a line, or under a role heading, a
 		// list's item, that opens as a task, a requirement or a benefit
 		// is that, as the chunker reads it ("Overview", then "Manage

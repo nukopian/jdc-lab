@@ -13,12 +13,15 @@
 //     if it's only facts (see facts.go).
 //  2. The header block (D7): a line atop the ad only of places is the
 //     job's location, and the title again is left out (see header.go).
-//  3. Who a line is about (D12): the recruiter's, applying and notices,
+//  3. What a line says, whatever its heading: a statement of
+//     safeguarding a requirement (D15), pay above the job's rate a
+//     benefit (D16) (see kinds.go).
+//  4. Who a line is about (D12): the recruiter's, applying and notices,
 //     and the client's, its pitch, are boilerplate (see subject.go).
-//  4. Known headings: a line under a heading of a job's kind takes it, in
+//  5. Known headings: a line under a heading of a job's kind takes it, in
 //     six kinds, or, under a summary heading, the kind its wording gives
 //     (see headings.go).
-//  5. Order (D6): the opening is the summary, the company's and the
+//  6. Order (D6): the opening is the summary, the company's and the
 //     notices' headings' lines are placed, an unmapped heading's by its
 //     lines' openings, and a line closing a section that isn't of its
 //     kind is placed again (see order.go).
@@ -95,6 +98,7 @@ func Lines(ss []sections.Section, title string) []Line {
 		if header[i] {
 			placeByHeader(&ls[i], title)
 		}
+		placeByWhatItSays(&ls[i])
 		placeBySubject(&ls[i], title)
 		placeByHeading(&ls[i], ls[i].headed)
 	}

@@ -37,8 +37,19 @@ func TestCues(t *testing.T) {
 		{CueWhoSuits, "If you’re an experienced welder, apply today.", true}, // a curly apostrophe
 		{CueInterested, "If you're interested, apply today.", true},
 		{CueInterested, "If you're an experienced welder, apply today.", false},
+		{CueInterested, "If you are considering your next teaching role, get in touch.", true},
+		{CueInterested, "If you'd like to know more, call us.", true},
+		{CueNotice, "If you require reasonable adjustments at any stage, please let us know.", true},
+		{CueApplying, "When registering to this job board you will be redirected to the online application form.", true},
 		{CueSpeaks, "Are you a welder", true},
 		{CueSpeaksOfItself, "The company makes frames.", true},
+		{CueSafeguarding, "The school is committed to safeguarding and promoting the welfare of children.", true},
+		{CueSafeguarding, "All appointments are subject to an enhanced DBS check.", true},
+		{CueSafeguarding, "We are an equal opportunities employer.", false},
+		{CuePolicy, "The school is committed to safeguarding and promoting the welfare of children.", false}, // a requirement now (D15)
+		{CueEnhancedPay, "Premium overtime rates at an additional £1 per hour", true},
+		{CueEnhancedPay, "Enhanced evening and weekend pay at an additional 50p per hour", true},
+		{CueEnhancedPay, "£13.45 per hour", false},
 	} {
 		if got := Holds(c.cue, c.line); got != c.want {
 			t.Errorf("Holds(%s, %q) = %v, want %v", c.cue, c.line, got, c.want)
@@ -48,12 +59,13 @@ func TestCues(t *testing.T) {
 
 func TestEveryCueCompiles(t *testing.T) {
 	for _, cue := range []string{CueApplying, CueNotice, CuePolicy, CuePitch, CueSpeaksOfItself, CueSpeaks, CueSought, CueOffered,
-		CueFlexibility, CueCompany, CueNotTheJobs, CueLaterPermanent, CueQualified, CueOfTheJob, CueWhoSuits, CueInterested} {
+		CueFlexibility, CueCompany, CueNotTheJobs, CueLaterPermanent, CueQualified, CueOfTheJob, CueWhoSuits, CueInterested,
+		CueSafeguarding, CueEnhancedPay} {
 		if cues[cue] == nil {
 			t.Errorf("no grammar for %s in cues.txt", cue)
 		}
 	}
-	if len(cues) != 16 {
-		t.Errorf("%d cues in cues.txt, want the 16 named", len(cues))
+	if len(cues) != 18 {
+		t.Errorf("%d cues in cues.txt, want the 18 named", len(cues))
 	}
 }

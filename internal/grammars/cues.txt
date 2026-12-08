@@ -25,7 +25,9 @@ apply now, apply today, apply online, apply here, apply directly,
 	like to hear more, to find out more,
 	to discuss the role, to discuss the position, to discuss the opportunity,
 	to discuss the vacancy, to discuss this role, to discuss this position,
-	to discuss this opportunity, to discuss this vacancy => applying
+	to discuss this opportunity, to discuss this vacancy,
+	redirected to the online application, when registering to this job board,
+	registering to this job board => applying
 applying ~ :i << click ' ' [ 'on ' ]? <[ \' \" ‘ “ ]>? apply >>
 applying ~ :i << [ send | forward | submit | email ] ' ' [ 'us ' ]? [ your | an ' ' up <[\-\ ]> to <[\-\ ]> date | 'a copy of your' ] ' ' [ cv | 'c.v.' | resume | application ] >>
 applying ~ :i << for ' ' [ more | further ] ' ' [ information | details ] >> . ** 0..40 << [ contact | call | email ] >>
@@ -51,13 +53,15 @@ employment agency, employment business, conduct of employment agencies,
 	refer a friend, referral a friend, refer scheme, referral scheme,
 	referral bonus, referral reward, follow us, follow @, by applying, gdpr,
 	data protection, registered candidate, registered office,
-	reserve the right => notice
+	reserve the right, reasonable adjustments, reasonable adjustment,
+	salary will be determined, salary advertised is, the actual salary,
+	salary offered will be => notice
 notice ~ :i ^ \W* 'thank you' \W* $
 
 # A statement of policy: equal opportunities, diversity, safeguarding.
 equal opportunity, equal opportunities, protected characteristic,
 	protected characteristics, diverse workforce, diverse and inclusive,
-	inclusive employer, inclusive workplace, committed to safeguarding,
+	inclusive employer, inclusive workplace,
 	committed to equality, committed to diversity,
 	committed to creating an inclusive, encourage applications from,
 	encourages applications from, equality in employment,
@@ -152,3 +156,24 @@ ofTheJob ~ :i << this ' ' [ 'is a' | 'is an' | 'role is a' ] >> . ** 0..20 << co
 # the reader is interested.
 whoSuits ~ :i ^ \W* if ' ' you [ <[ \' ’ ]> re | ' are' | ' have' | ' possess' | ' hold' | ' feel you' | ' think you' | ' believe you' ] >>
 interested ~ :i ^ \W* if ' ' you [ <[ \' ’ ]> re | ' are' | ' feel' | ' would be' ]? ' '? [ interested | keen | 'happy to apply' | 'ready to apply' ] >>
+interested ~ :i ^ \W* if ' ' you [ <[ \' ’ ]> re | ' are' ]? ' '? [ considering | 'thinking about' | 'thinking of' ] >>
+interested ~ :i ^ \W* if ' ' you [ <[ \' ’ ]> d | ' would' ] ' like to' >>
+
+# A statement of safeguarding, and the checks it brings: a requirement,
+# whatever the heading over it (2026-0079, D15).
+committed to safeguarding, safeguarding and promoting the welfare,
+	safeguarding and promote the welfare, safer recruitment, enhanced dbs,
+	dbs check, dbs checks, dbs disclosure, subject to an enhanced,
+	subject to a dbs, subject to satisfactory checks,
+	subject to satisfactory references => safeguarding
+
+# Pay above the job's rate, for overtime, unsocial hours or as a premium:
+# a perk of pay, the benefits, wherever it is (2026-0079, D16).
+premium overtime, overtime rates, overtime rate, overtime pay,
+	overtime paid, overtime available, paid overtime, guaranteed overtime,
+	enhanced pay, enhanced rates, enhanced rate, enhanced evening,
+	enhanced weekend, enhanced night, enhanced bank holiday,
+	time and a half, double time, shift allowance, unsocial hours,
+	night allowance, weekend allowance, weekend enhancement,
+	weekend enhancements, bank holiday pay, call out allowance,
+	call-out allowance, on call allowance, on-call allowance => enhancedPay

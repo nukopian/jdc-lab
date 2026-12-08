@@ -210,9 +210,9 @@ func TestTheRecruitersLinesAreBoilerplate(t *testing.T) {
 		"Acme Ltd are acting as an Employment Agency in relation to this role.":                   "boilerplate by " + ByNotice,
 		"Manage customer orders from receipt to delivery":                                         "role by " + ByWording,
 		"We're proud to have been recognised as Employer of the Year for three years running.":    "boilerplate by " + ByPitch,
-		"Acme is proud to be working with a school in Leeds who are looking to appoint a Welder.": "summary by " + BySetting,       // who's sought: the job's
-		"Committed to safeguarding and inclusive education":                                       "requirements by " + ByHeading,  // an item: a requirement
-		"If you are a qualified Welder looking for your next role, apply today.":                  "requirements by " + ByWhoSuits, // who'd suit, then a call: D13
+		"Acme is proud to be working with a school in Leeds who are looking to appoint a Welder.": "summary by " + BySetting,           // who's sought: the job's
+		"Committed to safeguarding and inclusive education":                                       "requirements by " + BySafeguarding, // a statement of safeguarding (D15)
+		"If you are a qualified Welder looking for your next role, apply today.":                  "requirements by " + ByWhoSuits,     // who'd suit, then a call: D13
 		"If you're interested, apply today and we will be in touch.":                              "boilerplate by " + ByApplying,
 	} {
 		if got[text] != want {
@@ -237,6 +237,24 @@ func TestOrderPlacesWhatsLeft(t *testing.T) {
 		"Carry out welding repairs": "role",         // an unmapped heading, most of its lines tasks
 		"Read the drawings":         "role",         // the same heading's majority
 		"Coded welding":             "requirements", // its heading's, not at the end's run
+	} {
+		if got[text] != want {
+			t.Errorf("%q: %s, want %s", text, got[text], want)
+		}
+	}
+}
+
+func TestWhatALineSaysSettlesItsKind(t *testing.T) {
+	h := `<p><b>The school offers:</b></p><p>The school is committed to safeguarding and promoting the welfare of children. All appointments are subject to an enhanced DBS check.</p>` +
+		`<p><b>Requirements</b></p><ul><li>Premium overtime rates at an additional £1 per hour</li><li>Coded welding</li></ul>`
+	got := map[string]string{}
+	for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Welder", HTML: h}), "Welder") {
+		got[l.Text] = string(l.Kind)
+	}
+	for text, want := range map[string]string{
+		"The school is committed to safeguarding and promoting the welfare of children. All appointments are subject to an enhanced DBS check.": "requirements", // whatever the heading (D15)
+		"Premium overtime rates at an additional £1 per hour": "benefits", // whatever the heading (D16)
+		"Coded welding": "requirements",
 	} {
 		if got[text] != want {
 			t.Errorf("%q: %s, want %s", text, got[text], want)

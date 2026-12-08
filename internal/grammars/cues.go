@@ -28,6 +28,8 @@ const (
 	CueOfTheJob       = "ofTheJob"       // "contract" said of the job
 	CueWhoSuits       = "whoSuits"       // a line opening by saying who'd suit
 	CueInterested     = "interested"     // a line opening by saying the reader is interested
+	CueSafeguarding   = "safeguarding"   // a statement of safeguarding, and its checks
+	CueEnhancedPay    = "enhancedPay"    // pay above the job's rate
 )
 
 //go:embed cues.txt

@@ -1,6 +1,8 @@
 package sieve
 
 import (
+	"strings"
+
 	bp "github.com/nukopian/jdc-lab/internal/boilerplate"
 	"github.com/nukopian/jdc-lab/internal/chunk"
 	"github.com/nukopian/jdc-lab/internal/grammars"
@@ -49,7 +51,9 @@ func wordingKind(text string) sections.Kind {
 // likewise; under an applying or legal heading, boilerplate; under the
 // company's, a line worded as a kind that kind, its setting, a line of
 // the job's facts or saying who's sought the summary (bp.SettingLine),
-// and the rest of its own text boilerplate (D8); and under an unmapped heading, the kind most
+// its own prose, speaking of itself, boilerplate (D8), and anything else,
+// a list's item or a line of terms under a heading the stages took for
+// the company's, for the classifier; and under an unmapped heading, the kind most
 // of its lines' openings give, if at least half of them give one. What's
 // left waits for the classifier (D10).
 //
@@ -95,7 +99,7 @@ func placeByOrder(ls []Line, ss []sections.Section) (replaced int) {
 				set(l, w, ByEmployerJob)
 			case s.Kind == sections.Company && (bp.SettingLine(l.Text) || l.Kind == Job || grammars.Holds(grammars.CueSought, l.Text)):
 				set(l, sections.Summary, BySetting)
-			case s.Kind == sections.Company:
+			case s.Kind == sections.Company && !l.item && len(strings.Fields(l.Text)) >= chunk.MinProseWords && grammars.Holds(grammars.CueSpeaksOfItself, l.Text):
 				set(l, chunk.Boilerplate, ByEmployer)
 			case majority != "" && w != "":
 				set(l, w, ByUnmapped)
@@ -151,7 +155,7 @@ func placeAgain(sec []Line) int {
 	n := 0
 	for j := len(sec) - 1; j >= 0; j-- {
 		l := &sec[j]
-		if l.By != ByHeading {
+		if l.By != ByHeading && l.By != ByRoleHeading {
 			continue // the footer and the like, placed by what they say: step past
 		}
 		w := wordingKind(l.Text)

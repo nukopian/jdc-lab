@@ -21,7 +21,8 @@ const (
 )
 
 // placeBySubject places a line opening by saying who'd suit the job, a
-// call to apply after it or not, in the requirements (D13); and leaves a
+// call to apply after it or not, in the requirements (D13), but under an
+// applying heading, where it's applying; and leaves a
 // line that's the recruiter's or the client's, not the job's (D12): applying, by its opening (internal/wording) or a
 // call to apply within it, though it says who's sought first ("If
 // you're an experienced welder…, please apply"); a notice, by its opening,
@@ -41,7 +42,7 @@ func placeBySubject(l *Line, title string) {
 	if !(l.Kind == Uncategorised && l.By == "" || l.Kind == Job) {
 		return
 	}
-	if grammars.Holds(grammars.CueWhoSuits, l.Text) && !grammars.Holds(grammars.CueInterested, l.Text) {
+	if l.Section != sections.Apply && grammars.Holds(grammars.CueWhoSuits, l.Text) && !grammars.Holds(grammars.CueInterested, l.Text) {
 		l.Kind = sections.Requirements // its facts kept: "a permanent role in Croydon"
 		if l.By == "" {
 			l.By = ByWhoSuits
