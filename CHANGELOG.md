@@ -143,6 +143,10 @@ has the steps).
   responsibilities: they were headings of no known kind, in 21 and 18
   ads, so their lines were guessed at one by one. 7 headings are newly
   mapped, in 44 ads.
+- Chunking every ad of the samples takes 28 s, where it took 16 s on
+  2026-11-30: the rules added since, for facts and boilerplate, each
+  cost 0.5 s to 2.6 s, timed at each commit on the same ads. Roadmap
+  2026-0077 is to win some of it back.
 
 ## v0.9.1 (2026-12-01)
 

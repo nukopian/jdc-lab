@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0076.
+commits is 2026-0007. Last id: 2026-0077.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -422,3 +422,16 @@ line of the summary, though it heads what follows: "WHY WORK WITH
 TEACHERACTIVE?" over perks, "NQT SPECIAL SUPPORT". 144 such lines in
 summaries, mixed with list items set in capitals ("- ADHD"), so a rule
 needs judging. Found in roadmap 2026-0071's first round.
+
+### 2026-0077. Chunking back to its speed before December
+
+**Added:** 2026-12-08. **Size:** M (3)
+
+Chunking every ad of the samples took 16 s on 2026-11-30 and takes 28 s
+now, the same ads on the same machine, timed at each commit. Four
+commits added 8 of the 12 seconds: job sentences and company list items
+back from the boilerplate (+2.6 s), the employer's account of itself
+and places (+2.1 s), remote and hybrid (+1.8 s), and the checks a job
+requires (+1.6 s). Each adds work, so some cost is due; time each part
+by the clock, then profile those four, and keep what pays, as the
+2026-11-03 work did. Found while timing roadmap 2026-0040's classifier.

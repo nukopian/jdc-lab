@@ -710,11 +710,15 @@ chunks.
 Given many ads, `chunk` and `shape` find them all in one reading of the
 run's ads, so a few thousand cost little more than one: 500 ads spread
 through the samples took 111 s when each was looked for on its own, and
-take 3 s. Chunking every ad of the samples, all 28,000, takes about
-17 s, about 1,650 ads a second, since roadmap 2026-0043 read facts only in
-lines that can hold them, grammar v0.4.3 and v0.5.2 matched them
-faster, with fewer allocations (see [Facts](#facts)), and keys and
-cleaned text were made faster on 2026-11-03 (26 s before):
+take 3 s. Chunking every ad of the samples, all 29,239, takes about
+28 s, about 1,050 ads a second. It took 17 s on 2026-11-03 (26 s
+before), once roadmap 2026-0043 read facts only in lines that can hold
+them, grammar v0.4.3 and v0.5.2 matched them faster, with fewer
+allocations (see [Facts](#facts)), and keys and cleaned text were made
+faster. The facts and boilerplate rules added from 2026-12-01 to
+2026-12-04 took it to 28 s, timed at each commit on the same ads;
+[roadmap 2026-0077](../ROADMAP.md#2026-0077-chunking-back-to-its-speed-before-december)
+is to win some of it back:
 
 ```
 xargs go run ./cmd/chunk -json < ids.txt > chunks.jsonl
