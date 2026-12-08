@@ -85,10 +85,25 @@ func placeByFacts(l *Line, top bool) {
 	var by []string
 	recruiter := false
 	ss := sentences.Split(l.Text)
+	// The facts first: the cues are asked only of a line holding one,
+	// which most don't, and they cost far more than reading facts.
+	found := make([][]facts.Fact, len(ss))
+	any := false
+	for i, s := range ss {
+		found[i] = facts.Find(s)
+		any = any || len(found[i]) > 0
+	}
+	if !any {
+		return
+	}
 	notice := slices.ContainsFunc(ss, func(s string) bool { return chunk.AgencyNotice(s) || flexibility.MatchString(s) })
 	var all []facts.Fact
-	for _, s := range ss {
-		fs := ofOnePhrase(s, chunk.WithoutOffered(s, facts.Find(s)))
+	for i, s := range ss {
+		fs := found[i]
+		if len(fs) == 0 {
+			continue
+		}
+		fs = ofOnePhrase(s, chunk.WithoutOffered(s, fs))
 		if laterPermanent.MatchString(s) {
 			fs = slices.DeleteFunc(fs, func(f facts.Fact) bool {
 				return f.Kind == "pattern" && strings.EqualFold(f.Values["value"], "permanent")

@@ -497,3 +497,64 @@ chunker's default, or this record says why not.
   the requirements, 21 boilerplate, every one of those only a call to
   apply or contact. The sieve is right on 73 of the 76, the chunker on
   19; over all 600 judged where the two differ, 388 to 243.
+- **Step 7, the rest in order, on 2026-12-08.** After the headings, the
+  lines no step placed (D6): the ad's opening, before any heading, is
+  the summary until a list begins, but for a line whose opening gives
+  another kind (`internal/wording`) and a line of the job's facts, which
+  wait for the classifier, as an ad with no headings sets out its terms
+  and perks after its summary; prose under a details heading is the
+  summary or what its opening gives, as the chunker has it (2026-0070);
+  under an applying or legal heading, boilerplate; under the company's,
+  a line worded as a kind is that, its setting, a line of the job's
+  facts or saying who's sought the summary, and the rest boilerplate
+  (D8); and under an unmapped heading, the kind most of its lines'
+  openings give, if half of them give one. At first the company's rule
+  took every line under its heading as boilerplate, the job's lines
+  ("This is a full-time, permanent role…") with them; the tests caught
+  it. And the re-placing the maintainer asked for: a line closing a
+  section, placed by its heading, whose opening says another kind ("Free
+  parking" closing the requirements), is placed again by its opening,
+  past any line no heading placed: 1,209 lines, 617 to the role, 435 to
+  the requirements and 157 to the benefits.
+
+  On every ad: uncategorised from 137,370 lines to 51,003 (6.7%), and
+  12,499 the job's without a kind, for the classifier; the sieve's
+  chunks embed 75.1% of the ads' text, the chunker's 77.3%. On
+  2026-0040's 214 test lines, in six kinds (`cmd/testscore -kinds 6`):
+
+  | flag | rules | bge-small | sieve | sieve, bge-small on what it leaves |
+  |---|---|---|---|---|
+  | unmapped | 43% | 81% | 20% | 82% |
+  | header | 72% | 45% | 50% | 66% |
+  | employer | 78% | 56% | 69% | 69% |
+  | wording | 90% | 84% | 90% | 90% |
+  | all | 59% | 74% | 41% | 79% |
+
+  The sieve with the classifier on the lines it leaves places 79% of
+  the flagged lines rightly, as Qwen3.5 4B does, against the rules' 59%
+  and the classifier's 74% alone; bge-small was trained on eight kinds,
+  scored here in six. The header's lines are its weak spot, 66% against
+  the rules' 72%. A fresh 200 judged blind, 40 of each of the five
+  commonest differences after the step: the sieve right on 117, the
+  chunker on 45, about 46% to 30% weighted. By the rule that placed the
+  sieve's line, the opening's summary was right on 12 of 36 before the
+  list and the facts ended it; a heading's kind on 5 of 26 where the
+  chunker says boilerplate, more of an ad's footer under its last
+  heading, AI screening notices, "No CV required", "If your past
+  experience doesn't match perfectly…": a tail better left to the
+  classifier and to rules learned from a model's labels (2026-0081) than
+  to more patterns.
+
+  **Speed.** With the steps since facts, `chunk -sieve` over every ad
+  took 80 s, three runs, against the chunker's 28 s. By the clock and a
+  profile, the sieve's own patterns took 47 of its 56 s: the subject
+  step tried its applying, notice, policy and pitch patterns on every
+  line, and the facts step its cues on every sentence before asking
+  whether it held a fact. Now the facts step reads the facts first and
+  asks the cues only of a line holding one, and each of the subject's
+  patterns is asked only of a line holding one of its words. The
+  sieve's lines over every ad are the same byte for byte; the sieve
+  takes 24 s rather than 71 s, and `chunk -sieve` 32 s, against the
+  chunker's 28 s. Its cues are Go patterns in the code; they're to be
+  grammars, phrases as data, as `internal/wording` reads its openings,
+  next.

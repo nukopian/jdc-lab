@@ -169,8 +169,15 @@ has the steps).
   say, before its fourth gives a line its heading's kind, in six kinds,
   or under a summary heading the kind its wording gives; a line saying
   who'd suit and then calling them to apply is a desirable requirement
-  (KINDS.md's new hard case). On 600 lines judged where it and the
-  chunker differ, the sieve was right on 388 and the chunker on 243. `cmd/lines -sieve` writes every line as the
+  (KINDS.md's new hard case). Its fifth places the rest in order: the
+  ad's opening the summary until a list begins, the company's and the
+  notices' headings' lines, an unmapped heading's by its lines'
+  openings, and a line closing a section that isn't of its kind placed
+  again. On 600 lines judged where it and the chunker differ, the sieve
+  was right on 388 and the chunker on 243; on the 214 test lines in six
+  kinds, with bge-small on the 7% of lines it leaves, 79%, as Qwen3.5 4B
+  does, against the rules' 59%. Over every ad it takes 32 s, the chunker
+  28 s. `cmd/lines -sieve` writes every line as the
   sieve places it, with its rule.
 - Chunking every ad of the samples takes 28 s, where it took 16 s on
   2026-11-30: the rules added since, for facts and boilerplate, each

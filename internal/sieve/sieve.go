@@ -18,6 +18,10 @@
 //  4. Known headings: a line under a heading of a job's kind takes it, in
 //     six kinds, or, under a summary heading, the kind its wording gives
 //     (see headings.go).
+//  5. Order (D6): the opening is the summary, the company's and the
+//     notices' headings' lines are placed, an unmapped heading's by its
+//     lines' openings, and a line closing a section that isn't of its
+//     kind is placed again (see order.go).
 //
 // Every other line is uncategorised, in one chunk, left out and counted
 // as what's left to place.
@@ -94,6 +98,7 @@ func Lines(ss []sections.Section, title string) []Line {
 		placeBySubject(&ls[i], title)
 		placeByHeading(&ls[i], ls[i].headed)
 	}
+	placeByOrder(ls, ss)
 	return ls
 }
 

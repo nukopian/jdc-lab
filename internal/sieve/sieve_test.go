@@ -21,21 +21,20 @@ func TestChunksInOrderFieldsInTheDetails(t *testing.T) {
 	for _, c := range a.Chunks {
 		kinds = append(kinds, string(c.Kind))
 	}
-	if got := strings.Join(kinds, ","); got != "title,details,requirements,uncategorised" {
-		t.Fatalf("chunks %s, want title,details,requirements,uncategorised", got)
+	if got := strings.Join(kinds, ","); got != "title,details,summary,requirements" {
+		t.Fatalf("chunks %s, want title,details,summary,requirements", got)
 	}
 	if d := a.Chunks[1]; len(d.Fields) != 1 || d.Fields[0].Value != "£30,000" || d.Use != chunk.Metadata {
 		t.Errorf("details %+v, want the salary field, as metadata", d)
 	}
-	if r := a.Chunks[2]; r.Text != "Requirements\n- Coded welding\n- A forklift licence" || r.Use != chunk.Embed {
+	if su := a.Chunks[2]; su.Text != "We're hiring a welder in Leeds." || su.Use != chunk.Embed {
+		t.Errorf("summary %q (%s), want the opening, embedded", su.Text, su.Use)
+	}
+	if r := a.Chunks[3]; r.Text != "Requirements\n- Coded welding\n- A forklift licence" || r.Use != chunk.Embed {
 		t.Errorf("requirements %q (%s), want its heading over its items, embedded", r.Text, r.Use)
 	}
-	u := a.Chunks[3]
-	if want := "We're hiring a welder in Leeds."; u.Text != want {
-		t.Errorf("uncategorised %q, want %q", u.Text, want)
-	}
-	if u.Use != chunk.LeaveOut || u.Unmapped != u.Tokens || a.Unclassified != u.Tokens {
-		t.Errorf("uncategorised %+v, ad's unclassified %d: want it left out, every token counted", u, a.Unclassified)
+	if a.Unclassified != 0 {
+		t.Errorf("unclassified %d, want none: every line placed", a.Unclassified)
 	}
 }
 
@@ -49,12 +48,12 @@ func TestHeadingsGiveSixKinds(t *testing.T) {
 		got[l.Text] = string(l.Kind)
 	}
 	for text, want := range map[string]string{
-		"Weld frames":        "role",          // the responsibilities, in six kinds
-		"A forklift licence": "requirements",  // the desirable
-		"We're hiring.":      "uncategorised", // no heading: for the order step
-		"We make frames for vans and lorries across the north.": "uncategorised", // the employer's heading: for later steps
+		"Weld frames":        "role",         // the responsibilities, in six kinds
+		"A forklift licence": "requirements", // the desirable
+		"We're hiring.":      "summary",      // the opening
+		"We make frames for vans and lorries across the north.": "boilerplate", // the employer's own text, not its setting (D8)
 		"Full time": "details", // a term under a details heading
-		"You will be working on a range of exciting projects for our clients.": "uncategorised", // prose under one: for later steps
+		"You will be working on a range of exciting projects for our clients.": "summary", // prose under one: the summary, as the chunker has it
 	} {
 		if got[text] != want {
 			t.Errorf("%q: %s, want %s", text, got[text], want)
@@ -75,7 +74,7 @@ func lineOf(t *testing.T, text string, top bool) Line {
 	t.Helper()
 	h := "<p>" + text + "</p>"
 	if !top {
-		h = "<p><b>About us</b></p>" + strings.Repeat("<p>We make things that people use every day.</p>", 9) + h
+		h = "<p><b>Zebra Crossing</b></p>" + strings.Repeat("<p>We make things that people use every day.</p>", 9) + h
 	}
 	ls := Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Welder", HTML: h}), "Welder")
 	return ls[len(ls)-1]
@@ -96,7 +95,7 @@ func TestFactsPlaceTheJobsLines(t *testing.T) {
 		{"Acme Recruitment acts as an employment agency for permanent recruitment and an employment business for temporary workers.", true, "boilerplate", ByRecruiter},
 		{"We offer temporary, contract and permanent roles across the region.", false, "boilerplate", ByRecruiter},
 		{"Temporary / Permanent", true, "details", ByRangeAtTop},
-		{"Temporary or permanent", true, "job", ByRangeAtTop}, // "or" is a word: not only facts (chunk.FactLine)
+		{"Temporary or permanent", true, "job", ByRangeAtTop}, // "or" is a word: not only facts (chunk.FactLine); the job's facts, for the classifier
 		{"There is the option to make the role permanent for the right person in time.", false, "uncategorised", ""},
 		{"Coded welding experience is essential.", false, "uncategorised", ""},
 		{"This is a permanent contract with a friendly team in our busy workshop.", false, "job", ByPattern}, // one pattern, not a range
@@ -148,9 +147,9 @@ func TestHeaderBlockDistilled(t *testing.T) {
 	want := []struct{ kind, by string }{
 		{"title again", ByTitle},
 		{"details", ByPlace},
-		{"uncategorised", ""}, // not the title, not a place: for later steps
-		{"uncategorised", ""},
-		{"uncategorised", ""}, // after the first sentence: not the header
+		{"summary", ByOpening}, // not the title, not a place: the opening
+		{"summary", ByOpening},
+		{"summary", ByOpening}, // after the first sentence: not the header, but the opening
 	}
 	if len(ls) != len(want) {
 		t.Fatalf("%d lines, want %d: %+v", len(ls), len(want), ls)
@@ -209,10 +208,33 @@ func TestTheRecruitersLinesAreBoilerplate(t *testing.T) {
 		"Acme Ltd are acting as an Employment Agency in relation to this role.":                   "boilerplate by " + ByNotice,
 		"Manage customer orders from receipt to delivery":                                         "role by " + ByWording,
 		"We're proud to have been recognised as Employer of the Year for three years running.":    "boilerplate by " + ByPitch,
-		"Acme is proud to be working with a school in Leeds who are looking to appoint a Welder.": "uncategorised by ",             // who's sought: the job's
+		"Acme is proud to be working with a school in Leeds who are looking to appoint a Welder.": "summary by " + BySetting,       // who's sought: the job's
 		"Committed to safeguarding and inclusive education":                                       "requirements by " + ByHeading,  // an item: a requirement
 		"If you are a qualified Welder looking for your next role, apply today.":                  "requirements by " + ByWhoSuits, // who'd suit, then a call: D13
 		"If you're interested, apply today and we will be in touch.":                              "boilerplate by " + ByApplying,
+	} {
+		if got[text] != want {
+			t.Errorf("%q: %s, want %s", text, got[text], want)
+		}
+	}
+}
+
+func TestOrderPlacesWhatsLeft(t *testing.T) {
+	h := `<p>We're hiring a welder in Leeds to join our busy team.</p>` +
+		`<p><b>Requirements</b></p><ul><li>Coded welding</li><li>Free parking</li></ul>` +
+		`<p><b>About Acme</b></p><p>We make frames and parts for vans and lorries for customers across the north.</p>` +
+		`<p><b>Your Day</b></p><ul><li>Carry out welding repairs</li><li>Maintain the welding bays</li><li>Read the drawings</li></ul>` +
+		`<p><b>Next Steps</b></p><p>Our recruitment team will review your details.</p>`
+	got := map[string]string{}
+	for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Welder", HTML: h}), "Welder") {
+		got[l.Text] = string(l.Kind)
+	}
+	for text, want := range map[string]string{
+		"We're hiring a welder in Leeds to join our busy team.": "summary", // the opening
+		"Free parking":              "benefits",     // closing the requirements, its opening a benefit's: placed again
+		"Carry out welding repairs": "role",         // an unmapped heading, most of its lines tasks
+		"Read the drawings":         "role",         // the same heading's majority
+		"Coded welding":             "requirements", // its heading's, not at the end's run
 	} {
 		if got[text] != want {
 			t.Errorf("%q: %s, want %s", text, got[text], want)

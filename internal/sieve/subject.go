@@ -65,6 +65,27 @@ var offered = regexp.MustCompile(`(?i)\byou('ll| will| can| would)? (look forwar
 // speaksOfItself matches a line in which an employer speaks of itself.
 var speaksOfItself = regexp.MustCompile(`(?i)\b(we|we're|we've|we'll|our|us)\b|\b(is|are) (one of|a leading|the leading|proud)\b|\bthe (group|company|business|organisation|organization|firm)\b`)
 
+// The words without one of which applying, notice, policy and pitch
+// can't match: asked first of a line in lower case, as the patterns cost
+// far more (see mentions). Each pattern's every alternative holds one.
+var (
+	applyingWords = []string{"apply", "discuss", "cv", "c.v.", "resume", "application", "hear from you", "in touch", "know more", "find out more", "hear more", "information", "details"}
+	noticeWords   = []string{"employment", "acting as", "privacy", "confidence", "successful", "shortlisted", "respond", "reply", "heard", "environment", "refer", "follow", "applying", "gdpr", "data protection", "registered", "reserve the right", "thank you"}
+	policyWords   = []string{"equal", "protected", "divers", "inclusive", "committed", "encourage"}
+	pitchWords    = []string{"proud", "award", "recogni", "employer of", "to work", "investors", "history", "heritage", "founded", "established", "since", "our ", "heart of", "one of the", "leading", "premier", "choosing us", "we believe", "family", "guided", "present"}
+)
+
+// mentions reports whether lower, a line in lower case, holds any of
+// words: a cheap test before a costly pattern.
+func mentions(lower string, words []string) bool {
+	for _, w := range words {
+		if strings.Contains(lower, w) {
+			return true
+		}
+	}
+	return false
+}
+
 // placeBySubject places a line opening by saying who'd suit the job, a
 // call to apply after it or not, in the requirements (D13); and leaves a
 // line that's the recruiter's or the client's, not the job's (D12): applying, by its opening (internal/wording) or a
@@ -105,13 +126,15 @@ func placeBySubject(l *Line, title string) {
 		}
 	}
 	prose := !l.item && len(strings.Fields(l.Text)) >= chunk.MinProseWords
+	lower := strings.ToLower(l.Text)
 	switch {
 	case by != "":
-	case applying.MatchString(l.Text):
+	case mentions(lower, applyingWords) && applying.MatchString(l.Text):
 		by = ByApplying
-	case notice.MatchString(l.Text), prose && policy.MatchString(l.Text):
+	case mentions(lower, noticeWords) && notice.MatchString(l.Text),
+		prose && mentions(lower, policyWords) && policy.MatchString(l.Text):
 		by = ByNotice
-	case prose && employersPitch(l.Text):
+	case prose && mentions(lower, pitchWords) && employersPitch(l.Text):
 		by = ByPitch
 	default:
 		return

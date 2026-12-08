@@ -207,12 +207,14 @@ func TestLinkToAnyID(t *testing.T) {
 func TestSievePlacesTheLines(t *testing.T) {
 	a := ads.Ad{ID: "1", Title: "Welder", HTML: "<p>We're hiring a welder in Leeds.</p>"}
 	s := New([]ads.Ad{a}, nil)
-	if c := s.Chunk(a); c.Chunks[len(c.Chunks)-1].Kind == "uncategorised" {
-		t.Fatal("the chunker left a line uncategorised: the sieve was on before Sieve")
+	bySieve := func(c chunk.Ad) bool {
+		return strings.HasPrefix(c.Chunks[len(c.Chunks)-1].PlacedBy, "the sieve")
+	}
+	if bySieve(s.Chunk(a)) {
+		t.Fatal("the sieve placed the lines before Sieve was called")
 	}
 	s.Sieve()
-	c := s.Chunk(a)
-	if last := c.Chunks[len(c.Chunks)-1]; last.Kind != "uncategorised" || last.Use != chunk.LeaveOut {
-		t.Errorf("by the sieve, the last chunk is %+v, want the uncategorised lines, left out", last)
+	if c := s.Chunk(a); !bySieve(c) {
+		t.Errorf("after Sieve, the last chunk is %+v, want one the sieve placed", c.Chunks[len(c.Chunks)-1])
 	}
 }

@@ -1260,6 +1260,24 @@ Its steps so far:
    a role heading, an item, takes the kind its wording gives ("Overview",
    then "Manage customer orders…", is the role).
 
+5. **The rest in order** (D6): the ad's opening, before any heading,
+   is the summary until a list begins, but for a line its opening gives
+   another kind and a line of the job's facts; prose under a details
+   heading the summary or what its opening gives (2026-0070); under an
+   applying or legal heading, boilerplate; under the company's, its
+   setting, the job's facts and who's sought the summary, the rest
+   boilerplate; under an unmapped heading, the kind most of its lines'
+   openings give. A line closing a section that its heading placed and
+   its opening contradicts is placed again by its opening (1,209 lines).
+   51,003 lines (6.7%) and 12,499 of the job's without a kind are left,
+   for the classifier.
+
+On 2026-0040's 214 test lines in six kinds, the sieve with bge-small
+on the lines it leaves places 79% of the flagged lines rightly, as
+Qwen3.5 4B does, against the rules' 59%; the header's lines are its
+weak spot, 66% to the rules' 72%. Over every ad, `chunk -sieve` takes
+32 s, the chunker 28 s.
+
 Judged where the sieve and the chunker differ, 600 lines in three
 samples of 200, 40 of each of the five commonest differences at the
 time, those worded as D13 judged again by it, the sieve as it now

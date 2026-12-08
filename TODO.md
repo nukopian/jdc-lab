@@ -1,29 +1,50 @@
 # To do
 
-## Roadmap 2026-0079, step 7: the rest in order
+## Roadmap 2026-0079: the sieve's cues as grammars
 
-**From:** jdc-lab's session, 2026-12-08 (jdc-lab e8c11f28449ee0ee3970d59b2c3a4f1346ed7252, the client's half committed with this task)
+**From:** jdc-lab's session, 2026-12-08 (jdc-lab df92fa0b6324d94d9c03a2e14148c6853b035cdd, step 7 committed with this task)
 **Waiting on:** nothing
 
-**What:** D6, in the
-[record](docs/changes/2026-0079-a-sieve-beside-the-chunker.md): a line
-no step placed goes on with the section before it, unless something
-marks a new one: a known heading always; a change between prose and a
-list, a run of facts, the employer's prose; the summary taken as first
-until something else starts. Measured with care: every call a later
-step overturns counted, and the judged lines that follow a misplaced
-one. With it, the re-placing the maintainer asked for: a line at the
-end of a section that isn't of its kind, placed again.
+**What:** the sieve's own cues, Go patterns in `internal/sieve` today
+(applying, notices, policy, the pitch, who's sought, offered, who'd
+suit, interested, the recruiter's flexibility, a company's address, a
+time to reply, permanence later, "contract" said of the job), as
+grammars: phrases as data in a file, read by the grammar package as
+`internal/wording` reads `openings.txt`, and small grammars for the few
+that turn on structure (a line's opening, a phrase near another). The
+maintainer asked for it on 2026-12-08: the cue list grows, as the known
+headings will, and is better kept as data.
 
-**What's known:** 138,983 lines uncategorised and 14,905 the job's
-without a kind on every ad; 92% of lines are the kind of the line
-before or one new to the ad, 64% of ads open with the summary (the
-record's Measured first); `cmd/testscore -kinds 6` scores the sieve on
-2026-0040's 214 test lines, most of them still uncategorised.
+**What's known:** `internal/wording` (a word list, `FoldCase`,
+`WholeWords`, `MapOnly`, found at a line's start) and
+`internal/grammars` (the facts' grammars, found anywhere); the sieve's
+lines over every ad, as now, to hold the conversion to byte for byte
+(`cmd/lines -sieve`); its time, 24 s for `sieve.Lines` and 32 s for
+`chunk -sieve`. Raise grammar friction only where it blocks or clearly
+costs.
 
-**Steps:** the order step in `internal/sieve`, after the headings; its
-calls counted by what marked them; the test lines scored; a fresh 200
-judged where the sieve and the chunker differ.
+**Steps:** a phrases file and a word-list grammar for the cues that are
+phrases found anywhere; small grammars for the rest; the gates
+(`mentions`) dropped where a grammar makes them needless; the sieve's
+lines compared byte for byte, and its time.
 
-**Done when** the order step's lines are counted and judged, the test
-lines scored in six kinds, and the record says what moved.
+**Done when** the cues are grammars, the sieve's lines over every ad
+are the same byte for byte, and its time is no worse.
+
+## Roadmap 2026-0079, step 8: the classifier on what the sieve leaves
+
+**From:** jdc-lab's session, 2026-12-08 (jdc-lab df92fa0b6324d94d9c03a2e14148c6853b035cdd, step 7 committed with this task)
+**Waiting on:** the cues as grammars, above
+
+**What:** D10: bge-small retrained in six kinds, on the sieve's lines
+as training data's source where they're sure, and run on the 6.7% of
+lines the sieve leaves, in Python for now. Scored on the 214 test lines
+in six kinds, where the sieve with the eight-kind bge-small already
+gives 79%.
+
+**Steps:** the training set in six kinds (`cmd/trainset`), retrained;
+the sieve's unplaced lines written out (`cmd/lines -sieve`) and placed;
+the test lines scored.
+
+**Done when** the retrained classifier's lines are scored, beside the
+eight-kind model's 79%.
