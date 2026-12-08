@@ -21,7 +21,8 @@
 //
 // With -sieve, roadmap 2026-0079's sieve places the lines (see
 // internal/sieve), not the chunker: the stages before placement are the
-// same.
+// same; with -sentences too, it places a paragraph of sentences sentence
+// by sentence (D14).
 //
 // With -pages, it writes the ads FILE lists as web pages, each ad as
 // posted beside its chunks (see internal/page), into FILE's folder: a
@@ -68,6 +69,7 @@ func main() {
 	title := flag.String("title", "", "the title of an ad given as HTML")
 	pages := flag.String("pages", "", "write the ads this file lists as pages, beside it")
 	bySieve := flag.Bool("sieve", false, "place the lines by roadmap 2026-0079's sieve, not the chunker")
+	bySentence := flag.Bool("sentences", false, "with -sieve, a paragraph of sentences placed sentence by sentence (D14)")
 	flag.Parse()
 	if *pages == "" && flag.NArg() == 0 {
 		log.Fatal("usage: chunk [-json | -yaml] [-sieve] [-run DIR] [-title TITLE] AD...\n       chunk -pages FILE [-run DIR]")
@@ -90,7 +92,7 @@ func main() {
 	chunk.UsePlaces(places)
 	place := chunk.OfAd
 	if *bySieve {
-		place = sieve.OfAd
+		place = sieve.Options{Sentences: *bySentence}.OfAd
 	}
 	chunked := func(a ads.Ad) chunk.Ad { return place(a, isBoilerplate) }
 	if *pages != "" {

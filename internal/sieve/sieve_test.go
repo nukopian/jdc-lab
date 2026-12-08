@@ -276,3 +276,44 @@ func TestHeaderTermsAreDetails(t *testing.T) {
 		t.Error("a line of the title's words, with a work pattern, taken for terms: it says what the job is")
 	}
 }
+
+func TestSentencesPlacedOneByOne(t *testing.T) {
+	h := `<p><b>Desirable</b></p><p>This is a permanent role. You must have the right to work in the UK. Acme are acting as an employment agency in relation to this vacancy.</p>`
+	ss := chunk.SectionsOf(ads.Ad{ID: "1", Title: "Welder", HTML: h})
+	whole := Lines(ss, "Welder")
+	if len(whole) != 1 || whole[0].Sentence != 0 {
+		t.Fatalf("by default, %d lines, want the paragraph whole: %+v", len(whole), whole)
+	}
+	split := Options{Sentences: true}.Lines(ss, "Welder")
+	if len(split) != 3 {
+		t.Fatalf("by sentence, %d lines, want 3: %+v", len(split), split)
+	}
+	for i, l := range split {
+		if l.Sentence != i+1 || l.Part() != 0 {
+			t.Errorf("sentence %d: Sentence %d, Part %d; want %d and the paragraph's 0", i, l.Sentence, l.Part(), i+1)
+		}
+	}
+	if split[2].Kind != "boilerplate" || split[1].Kind != "requirements" {
+		t.Errorf("kinds %s, %s, %s: want the agency's notice boilerplate, the right to work a requirement", split[0].Kind, split[1].Kind, split[2].Kind)
+	}
+}
+
+func TestSentencesOfOneKindJoinedInTheirChunk(t *testing.T) {
+	h := `<p><b>Requirements</b></p><p>You must hold a CSCS card. You must have two years of experience. Apply today with your CV.</p>`
+	cs := Options{Sentences: true}.Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Welder", HTML: h}), "Welder")
+	var req, bp string
+	for _, c := range cs {
+		switch c.Kind {
+		case "requirements":
+			req = c.Text
+		case "boilerplate":
+			bp = c.Text
+		}
+	}
+	if want := "Requirements\nYou must hold a CSCS card. You must have two years of experience."; req != want {
+		t.Errorf("requirements %q, want the two sentences joined again under the heading, %q", req, want)
+	}
+	if bp != "Apply today with your CV." {
+		t.Errorf("boilerplate %q, want the call to apply alone", bp)
+	}
+}

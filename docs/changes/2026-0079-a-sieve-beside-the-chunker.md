@@ -731,3 +731,35 @@ chunker's default, or this record says why not.
   header's lines from 66% to 73%, the rules' 72%; on all 214 test lines
   in six kinds, the sieve with the six-kind classifier from 81% to 82%.
   The maintainer's judged lines are unchanged, 63 of 91.
+- **D14 behind its switch, on 2026-12-08.** `sieve.Options{Sentences:
+  true}`, and `-sentences` with `-sieve` on `cmd/lines` and `chunk`,
+  place a paragraph of more than one sentence sentence by sentence,
+  every step for each, its position in the ad its paragraph's; in the
+  chunks, a paragraph's sentences of one kind in a row are joined again.
+  A sentence's ID is its paragraph's and its place, "225657272:3.2". Off,
+  the sieve's lines and the chunker's are the same byte for byte. On,
+  over every ad:
+
+  | | by paragraph | by sentence |
+  |---|---|---|
+  | lines | 758,299 | 837,673 |
+  | paragraphs split | | 65,057 (8.6%), into 144,431 sentences |
+  | split into more than one kind | | 17,981 (2.4% of all paragraphs) |
+  | sentences placed otherwise than their paragraph | | 22,624 |
+  | embedded share | 75.4% | 75.8% |
+  | left for the classifier | 9.5% | 10.2% |
+  | `chunk -sieve`, every ad | 37 s | 38 s |
+
+  The commonest: 3,328 sentences of a paragraph placed boilerplate are
+  requirements, 2,851 benefits; 1,551 of one placed requirements are
+  boilerplate. Of the maintainer's 100 lines, 36 are more than one
+  sentence and 24 split into more than one kind: "We're looking for a
+  Technical Operator…" summary then requirements, as his note had it;
+  "Our clients are seeking an experienced Property Valuer…" summary,
+  requirements, summary, boilerplate, his "mix of summary and desirable
+  requirements". Split, the cues' gaps show sentence by sentence: "HRGO
+  are a recruitment agency…" isn't the notice cue's, and a heading's kind
+  still takes a sentence of another ("Then get in touch! Kingston Barnes
+  is currently recruiting…" under a benefits heading). His verdicts are
+  of paragraphs, so they can't say whether a sentence is placed rightly;
+  a sample of sentences, judged, would.

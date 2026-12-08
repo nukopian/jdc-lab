@@ -64,7 +64,7 @@ func wordingKind(text string) sections.Kind {
 func placeByOrder(ls []Line, ss []sections.Section) (replaced int) {
 	at := 0
 	for i, s := range ss {
-		n := textParts(s)
+		n := linesOf(ls[at:], i)
 		sec := ls[at : at+n]
 		at += n
 		opening := i == 0 && s.Heading == ""

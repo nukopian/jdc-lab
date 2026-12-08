@@ -1296,6 +1296,12 @@ cue's phrases and patterns in a data file, `cues.txt`, to extend as
 ads show more ("please apply, get in touch => applying"), and
 `grammars.Holds` to ask a line for one.
 
+`-sentences`, with `-sieve`, places a paragraph of more than one
+sentence sentence by sentence (D14), every step for each, and joins a
+paragraph's sentences of one kind again in their chunk: 8.6% of
+paragraphs are split, 2.4% into more than one kind. It's being
+measured before it's kept, so it's off unless asked for.
+
 `cmd/sievecheck` draws lines the sieve and the chunker place
 differently, in six kinds, from the commonest differences, half of them
 lines the Claude judge has judged where there are enough, and lays them

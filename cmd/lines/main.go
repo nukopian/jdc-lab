@@ -6,11 +6,13 @@
 //
 // With -sieve, it writes the lines as roadmap 2026-0079's sieve places
 // them (see internal/sieve), with the rule that placed each, and counts
-// them by kind and rule.
+// them by kind and rule; with -sentences too, a paragraph of sentences
+// sentence by sentence (D14), each ID the paragraph's and the sentence's,
+// "225657272:3.2".
 //
 // Usage:
 //
-//	lines [-run DIR] [-sieve] OUT
+//	lines [-run DIR] [-sieve [-sentences]] OUT
 //
 // For example:
 //
@@ -66,9 +68,10 @@ func main() {
 	log.SetFlags(0)
 	run := flag.String("run", "data/runs/latest", "the run whose ads and boilerplate to use")
 	bySieve := flag.Bool("sieve", false, "the lines as roadmap 2026-0079's sieve places them")
+	bySentence := flag.Bool("sentences", false, "with -sieve, a paragraph of sentences placed sentence by sentence (D14)")
 	flag.Parse()
-	if flag.NArg() != 1 {
-		log.Fatal("usage: lines [-run DIR] [-sieve] OUT")
+	if flag.NArg() != 1 || *bySentence && !*bySieve {
+		log.Fatal("usage: lines [-run DIR] [-sieve [-sentences]] OUT")
 	}
 	verdicts, err := boilerplate.Verdicts(filepath.Join(*run, "boilerplate", "repeated.tsv"))
 	if err != nil {
@@ -103,8 +106,12 @@ func main() {
 		nAds++
 		ss := chunk.SectionsOf(a)
 		if *bySieve {
-			for n, l := range sieve.Lines(ss, a.Title) {
-				r := sieved{ID: fmt.Sprintf("%s:%d", a.ID, n+1), Ad: a.ID, Title: a.Title, Held: held(a.ID), Line: l}
+			for _, l := range (sieve.Options{Sentences: *bySentence}).Lines(ss, a.Title) {
+				id := fmt.Sprintf("%s:%d", a.ID, l.Part()+1)
+				if l.Sentence > 0 {
+					id += fmt.Sprintf(".%d", l.Sentence)
+				}
+				r := sieved{ID: id, Ad: a.ID, Title: a.Title, Held: held(a.ID), Line: l}
 				if err := enc.Encode(r); err != nil {
 					log.Fatal(err)
 				}

@@ -40,6 +40,7 @@ import (
 	"github.com/nukopian/jdc-lab/internal/headings"
 	"github.com/nukopian/jdc-lab/internal/score"
 	"github.com/nukopian/jdc-lab/internal/sections"
+	"github.com/nukopian/jdc-lab/internal/sentences"
 )
 
 // The kinds the sieve gives that the chunker doesn't.
@@ -61,41 +62,93 @@ type Line struct {
 	// By names the rule that placed the line, or for an uncategorised
 	// line, the one that said whose it isn't.
 	By string `json:"by,omitempty"`
+	// Sentence is the line's place among its paragraph's sentences, from
+	// 1, where the paragraph was split into them (Options.Sentences, D14),
+	// or 0 where it's the whole paragraph.
+	Sentence int `json:"sentence,omitempty"`
 	// Facts are the job's facts read in the line.
 	Facts  []facts.Fact `json:"-"`
 	item   bool
 	headed bool // its section has a heading
+	part   int  // the paragraph it is or was split from, by its place in the ad's lines of text
+	sec    int  // its section, by its place in the ad's sections
+}
+
+// Part returns the place of the paragraph a line is or was split from,
+// among an ad's lines of text, from 0: what chunk.Lines numbers its lines
+// by, whether or not the sieve split them.
+func (l Line) Part() int { return l.part }
+
+// Options say how the sieve places an ad's lines; its functions are
+// Options{}'s.
+type Options struct {
+	// Sentences places a paragraph of more than one sentence sentence by
+	// sentence (D14), each sentence a line placed on its own, and joins a
+	// paragraph's sentences of one kind again in its chunk, so a section
+	// reads as written.
+	Sentences bool
 }
 
 // OfAd returns an ad's chunks, from its HTML, as the sieve places them:
 // chunk.OfAd's counterpart. boilerplate says whether a text was found to
 // be boilerplate.
 func OfAd(a ads.Ad, boilerplate func(string) bool) chunk.Ad {
-	return AdOf(a.ID, a.Title, chunk.SectionsOf(a), boilerplate)
+	return Options{}.OfAd(a, boilerplate)
+}
+
+// OfAd returns an ad's chunks, from its HTML, as the sieve places them
+// with o.
+func (o Options) OfAd(a ads.Ad, boilerplate func(string) bool) chunk.Ad {
+	return o.AdOf(a.ID, a.Title, chunk.SectionsOf(a), boilerplate)
 }
 
 // AdOf returns an ad's chunks from its sections, as the sieve places
 // them, with its title first and its totals: chunk.AdOf's counterpart.
 func AdOf(id, title string, ss []sections.Section, boilerplate func(string) bool) chunk.Ad {
-	return chunk.Titled(id, title, ss, Of(ss, title))
+	return Options{}.AdOf(id, title, ss, boilerplate)
+}
+
+// AdOf returns an ad's chunks from its sections, as the sieve places
+// them with o.
+func (o Options) AdOf(id, title string, ss []sections.Section, boilerplate func(string) bool) chunk.Ad {
+	return chunk.Titled(id, title, ss, o.Of(ss, title))
 }
 
 // Lines returns an ad's lines of text, from its sections and its title,
 // each with the kind the sieve gave it: the lines chunk.Lines gives, in
 // its order.
-func Lines(ss []sections.Section, title string) []Line {
+func Lines(ss []sections.Section, title string) []Line { return Options{}.Lines(ss, title) }
+
+// Lines returns an ad's lines as the sieve places them with o: with
+// Sentences, a paragraph of more than one sentence as a line for each.
+func (o Options) Lines(ss []sections.Section, title string) []Line {
 	var ls []Line
-	for _, s := range ss {
+	part := 0
+	for si, s := range ss {
 		for _, p := range s.Parts {
-			if p.Role == headings.Text {
-				ls = append(ls, Line{Text: p.Text, Heading: s.Heading, Section: s.Kind, Kind: Uncategorised, item: p.Item, headed: s.Heading != ""})
+			if p.Role != headings.Text {
+				continue
 			}
+			texts := []string{p.Text}
+			if o.Sentences {
+				if ws := sentences.Split(p.Text); len(ws) > 1 {
+					texts = ws
+				}
+			}
+			for k, t := range texts {
+				l := Line{Text: t, Heading: s.Heading, Section: s.Kind, Kind: Uncategorised, item: p.Item, headed: s.Heading != "", part: part, sec: si}
+				if len(texts) > 1 {
+					l.Sentence = k + 1
+				}
+				ls = append(ls, l)
+			}
+			part++
 		}
 	}
-	top, header := atTop(ss, len(ls)), atHeader(ss)
+	top, header := atTop(ss, part), atHeader(ss)
 	for i := range ls {
-		placeByFacts(&ls[i], top[i])
-		if header[i] {
+		placeByFacts(&ls[i], top[ls[i].part])
+		if header[ls[i].part] {
 			placeByHeader(&ls[i], title)
 		}
 		placeByWhatItSays(&ls[i])
@@ -128,18 +181,22 @@ func atTop(ss []sections.Section, n int) []bool {
 // the places atop it as its location, and the job's facts listed; then
 // what's left out, the boilerplate, the title again, and the
 // uncategorised, with the sections' headings no lines of theirs took.
-func Of(ss []sections.Section, title string) []chunk.Chunk {
-	ls := Lines(ss, title)
+func Of(ss []sections.Section, title string) []chunk.Chunk { return Options{}.Of(ss, title) }
+
+// Of places an ad's sections' lines in chunks as the sieve does with o: a
+// paragraph's sentences of one kind, one after another, joined again.
+func (o Options) Of(ss []sections.Section, title string) []chunk.Chunk {
+	ls := o.Lines(ss, title)
 	byKind := map[sections.Kind][]string{}
 	var fs []facts.Fact
 	var fields []chunk.Field
-	at := 0
-	for _, s := range ss {
+	at := 0 // the first of ls not yet taken
+	for si, s := range ss {
 		if s.Heading != "" {
 			// A heading goes over its lines, in the chunk its kind gave
 			// them; or, if none took it, with the uncategorised.
 			k := Uncategorised
-			if six := sections.Kind(score.Six(string(s.Kind))); slices.ContainsFunc(ls[at:at+textParts(s)], func(l Line) bool {
+			if six := sections.Kind(score.Six(string(s.Kind))); slices.ContainsFunc(ls[at:at+linesOf(ls[at:], si)], func(l Line) bool {
 				return l.Kind == six && strings.Contains(l.By, ByHeading)
 			}) {
 				k = six
@@ -151,14 +208,23 @@ func Of(ss []sections.Section, title string) []chunk.Chunk {
 			case p.Role == headings.Field:
 				fields = append(fields, chunk.Field{Label: p.Key, Value: p.Value})
 			case p.Role == headings.Text:
-				l := ls[at]
-				at++
-				if l.By == ByPlace {
-					fields = append(fields, chunk.Field{Label: "location", Value: l.Text})
-					continue
+				// The paragraph's lines: one, or a line for each sentence,
+				// those of one kind in a row joined again.
+				part, prev := ls[at].part, sections.Kind("")
+				for ; at < len(ls) && ls[at].part == part; at++ {
+					l := ls[at]
+					switch {
+					case l.By == ByPlace:
+						fields = append(fields, chunk.Field{Label: "location", Value: l.Text})
+					case l.Kind == prev && l.Sentence > 1:
+						last := len(byKind[l.Kind]) - 1
+						byKind[l.Kind][last] += " " + l.Text
+					default:
+						byKind[l.Kind] = append(byKind[l.Kind], text(l))
+					}
+					fs = append(fs, l.Facts...)
+					prev = l.Kind
 				}
-				byKind[l.Kind] = append(byKind[l.Kind], text(l))
-				fs = append(fs, l.Facts...)
 			default:
 				byKind[Uncategorised] = append(byKind[Uncategorised], p.Text)
 			}
@@ -211,13 +277,12 @@ func text(l Line) string {
 	return l.Text
 }
 
-// textParts returns how many of a section's parts are lines of text.
-func textParts(s sections.Section) int {
+// linesOf returns how many of ls, from its first, are of the section at
+// sec.
+func linesOf(ls []Line, sec int) int {
 	n := 0
-	for _, p := range s.Parts {
-		if p.Role == headings.Text {
-			n++
-		}
+	for n < len(ls) && ls[n].sec == sec {
+		n++
 	}
 	return n
 }
