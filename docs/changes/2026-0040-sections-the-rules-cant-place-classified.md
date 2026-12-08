@@ -674,3 +674,25 @@ record says by how much it falls short.
     eligibility, visas, sponsorship or the right to work; some, such
     as "eligible young people on the contract", are the same mistake
     with "contract", which the cue is to be checked against too.
+- **Step 7 begun, on 2026-12-08.** `sieve.Options.Classify` takes the
+  classifier (`classifier.Classifier.Ranked`, each line's kinds the
+  likeliest first), and places with it the lines no step placed and the
+  "Job" lines, as the maintainer added; a "Job" line the classifier
+  calls boilerplate takes its next likeliest kind, as its facts are the
+  job's (D4 of 2026-0079). That rule was checked, not assumed: of the
+  11,097 "Job" lines, the classifier calls 1,491 boilerplate, and a
+  sample of 25 were nearly all a large employer's own pay and hours
+  ("A competitive base salary of £40,170, with on-target earnings of up
+  to £52,000"), repeated across its ads, which is likely what taught it;
+  the one right was "Pay in line with the Agency Worker Regulations…
+  paid equally to a permanent employee", whose "permanent" is a false
+  fact. `-classify` on `cmd/lines` and `chunk`. On the 214 test lines in
+  six kinds, Go's kinds are Python's on 299 of 300 lines, that AWR line
+  the difference, 81% either way, unmapped 85% against 83%. (The record
+  of 2026-0079 gives 82% after its step 11; scored now, the same way,
+  it's 81%, before D17 as after: still to be traced.) Over every ad,
+  `lines -sieve -classify` took 9 m 43 s, the classifier asked an ad at
+  a time, a few lines a batch; all the leftover lines at once, sorted,
+  took 5 m 50 s, so a run should gather them across ads.
+  D17's cues (2026-0079) were built with it, and judged.
+

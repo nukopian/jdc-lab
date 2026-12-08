@@ -12,6 +12,7 @@ package classifier
 
 import (
 	"bufio"
+	"cmp"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -82,6 +83,19 @@ func Load(dir string) (*Classifier, error) {
 	return &Classifier{Labels: labels, BatchSize: BatchSize, tok: tok, session: session}, nil
 }
 
+// Open starts ONNX Runtime and loads the classifier from Dir, for a
+// program run from the lab's folder. Call Close, then Stop, when done.
+func Open() (*Classifier, error) {
+	if err := Start(); err != nil {
+		return nil, fmt.Errorf("ONNX Runtime: %w (docs/SETUP.md)", err)
+	}
+	c, err := Load(Dir)
+	if err != nil {
+		return nil, fmt.Errorf("the classifier: %w (python/bin/export_classifier.py, docs/SETUP.md)", err)
+	}
+	return c, nil
+}
+
 // Close releases the model.
 func (c *Classifier) Close() error { return c.session.Destroy() }
 
@@ -96,6 +110,32 @@ func (c *Classifier) Kinds(ps []Pair) ([]string, error) {
 		kinds[i] = c.Labels[argmax(l)]
 	}
 	return kinds, nil
+}
+
+// Ranked returns, for each line and its heading, the kinds from the
+// likeliest to the least: the form sieve.Options.Classify takes.
+func (c *Classifier) Ranked(headings, texts []string) ([][]string, error) {
+	ps := make([]Pair, len(texts))
+	for i := range ps {
+		ps[i] = Pair{headings[i], texts[i]}
+	}
+	ls, err := c.Logits(ps)
+	if err != nil {
+		return nil, err
+	}
+	out := make([][]string, len(ls))
+	for i, l := range ls {
+		order := make([]int, len(l))
+		for j := range order {
+			order[j] = j
+		}
+		slices.SortStableFunc(order, func(a, b int) int { return cmp.Compare(l[b], l[a]) })
+		out[i] = make([]string, len(order))
+		for j, k := range order {
+			out[i][j] = c.Labels[k]
+		}
+	}
+	return out, nil
 }
 
 // Logits returns each pair's logits, one for each of Labels. The pairs are

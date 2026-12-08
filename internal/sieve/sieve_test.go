@@ -247,14 +247,18 @@ func TestOrderPlacesWhatsLeft(t *testing.T) {
 
 func TestWhatALineSaysSettlesItsKind(t *testing.T) {
 	h := `<p><b>The school offers:</b></p><p>The school is committed to safeguarding and promoting the welfare of children. All appointments are subject to an enhanced DBS check.</p>` +
-		`<p><b>Requirements</b></p><ul><li>Premium overtime rates at an additional £1 per hour</li><li>Coded welding</li></ul>`
+		`<p><b>Requirements</b></p><ul><li>Premium overtime rates at an additional £1 per hour</li><li>Coded welding</li></ul>` +
+		`<p><b>Benefits</b></p><ul><li>Only candidates with permanent, unrestricted UK working rights will be considered, as visa sponsorship is not offered for this position.</li>` +
+		`<li>Visa sponsorship is available for the right candidate.</li></ul>`
 	got := map[string]string{}
 	for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Welder", HTML: h}), "Welder") {
 		got[l.Text] = string(l.Kind)
 	}
 	for text, want := range map[string]string{
-		"The school is committed to safeguarding and promoting the welfare of children. All appointments are subject to an enhanced DBS check.": "requirements", // whatever the heading (D15)
-		"Premium overtime rates at an additional £1 per hour": "benefits", // whatever the heading (D16)
+		"Only candidates with permanent, unrestricted UK working rights will be considered, as visa sponsorship is not offered for this position.": "requirements", // whatever the heading, its "permanent" no work pattern (D17)
+		"Visa sponsorship is available for the right candidate.":                                                                                   "benefits",     // offered (D17)
+		"The school is committed to safeguarding and promoting the welfare of children. All appointments are subject to an enhanced DBS check.":    "requirements", // whatever the heading (D15)
+		"Premium overtime rates at an additional £1 per hour":                                                                                      "benefits",     // whatever the heading (D16)
 		"Coded welding": "requirements",
 	} {
 		if got[text] != want {
@@ -285,7 +289,10 @@ func TestSentencesTakesTheRecruitersOutOfAJobParagraph(t *testing.T) {
 	if whole := Lines(ss, "Welder"); len(whole) != 2 {
 		t.Fatalf("by default, %d lines, want the two paragraphs whole", len(whole))
 	}
-	got := Options{Sentences: true}.Lines(ss, "Welder")
+	got, err := Options{Sentences: true}.Lines(ss, "Welder")
+	if err != nil {
+		t.Fatal(err)
+	}
 	var lines []string
 	for _, l := range got {
 		lines = append(lines, fmt.Sprintf("%s|%s|%d|%d", l.Text, l.Kind, l.Part(), l.Sentence))
@@ -302,7 +309,10 @@ func TestSentencesTakesTheRecruitersOutOfAJobParagraph(t *testing.T) {
 
 func TestSentencesLeavesTheSummarysPitch(t *testing.T) {
 	h := `<p>We're hiring a welder in Leeds to join our busy team. We're proud to have been recognised as Employer of the Year. Thank you.</p>`
-	got := Options{Sentences: true}.Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Welder", HTML: h}), "Welder")
+	got, err := Options{Sentences: true}.Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Welder", HTML: h}), "Welder")
+	if err != nil {
+		t.Fatal(err)
+	}
 	var texts []string
 	for _, l := range got {
 		texts = append(texts, string(l.Kind)+": "+l.Text)
@@ -313,5 +323,61 @@ func TestSentencesLeavesTheSummarysPitch(t *testing.T) {
 	}
 	if fmt.Sprint(texts) != fmt.Sprint(want) {
 		t.Errorf("lines %q, want %q: the pitch stays in the summary, the notice comes out", texts, want)
+	}
+}
+
+func TestSafeguardingAndTheRightToWorkGoLast(t *testing.T) {
+	h := `<p><b>Requirements</b></p><ul><li>All appointments are subject to an enhanced DBS check.</li>` +
+		`<li>You must have the right to work in the UK.</li><li>Coded welding</li><li>A forklift licence</li></ul>`
+	for _, c := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Welder", HTML: h}), "Welder") {
+		if c.Kind != "requirements" {
+			continue
+		}
+		want := "Requirements\n- Coded welding\n- A forklift licence\n- All appointments are subject to an enhanced DBS check.\n- You must have the right to work in the UK."
+		if c.Text != want {
+			t.Errorf("requirements:\n%s\nwant\n%s", c.Text, want)
+		}
+		return
+	}
+	t.Error("no requirements chunk")
+}
+
+// TestClassifyPlacesWhatsLeft checks that Classify places the lines no
+// step placed and the job's lines without a kind, and only those, and
+// that a job's line, with its facts, isn't made boilerplate (D4).
+func TestClassifyPlacesWhatsLeft(t *testing.T) {
+	h := `<p><b>Requirements</b></p><ul><li>Coded welding</li></ul>` +
+		`<p><b>Odds and Ends</b></p><p>The workshop sits by the canal.</p><p>The pay is £14.50 per hour, and the crew of fabricators you join is friendly and patient.</p>`
+	ss := chunk.SectionsOf(ads.Ad{ID: "1", Title: "Welder", HTML: h})
+	var asked []string
+	always := func(headings, texts []string) ([][]string, error) {
+		asked = append(asked, texts...)
+		out := make([][]string, len(texts))
+		for i := range out {
+			out[i] = []string{"boilerplate", "role", "summary", "requirements", "benefits", "details"}
+		}
+		return out, nil
+	}
+	before := Lines(ss, "Welder")
+	got, err := Options{Classify: always}.Lines(ss, "Welder")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, l := range got {
+		was := before[i]
+		left := was.Kind == Uncategorised || was.Kind == Job
+		switch {
+		case !left && (l.Kind != was.Kind || l.By != was.By):
+			t.Errorf("%q: placed by %s, then %s by %s", l.Text, was.Kind, l.Kind, l.By)
+		case left && was.Kind == Job && l.Kind != "role":
+			t.Errorf("%q, the job's: %s, want role, the likeliest but boilerplate", l.Text, l.Kind)
+		case left && was.Kind == Uncategorised && l.Kind != "boilerplate":
+			t.Errorf("%q, left: %s, want boilerplate", l.Text, l.Kind)
+		case left && !strings.Contains(l.By, ByClassifier):
+			t.Errorf("%q: by %q, want the classifier", l.Text, l.By)
+		}
+	}
+	if len(asked) == 0 || slices.Contains(asked, "Coded welding") {
+		t.Errorf("asked of %q: want only the lines left", asked)
 	}
 }

@@ -50,6 +50,24 @@ func TestCues(t *testing.T) {
 		{CueEnhancedPay, "Premium overtime rates at an additional £1 per hour", true},
 		{CueEnhancedPay, "Enhanced evening and weekend pay at an additional 50p per hour", true},
 		{CueEnhancedPay, "£13.45 per hour", false},
+		{CueRightToWork, "NOTE: Only candidates with permanent, unrestricted UK working rights will be considered, as visa sponsorship is not offered for this position.", true},
+		{CueRightToWork, "Right to work in the UK", true},
+		{CueRightToWork, "Hold Right to Work in the UK", true},
+		{CueRightToWork, "All applicants must have the legal right to work in the UK.", true},
+		{CueRightToWork, "We are unable to offer any kind of visa sponsorship for this role.", true},
+		{CueRightToWork, "We can't offer sponsorship.", true},
+		{CueRightToWork, "Visa sponsorship: not available", true},
+		{CueRightToWork, "Please be aware that we will only accept applications from candidates that have a valid work permit to work in the UK.", true},
+		{CueRightToWork, "Run compliance reporting and reminders (right to work, document renewals, security checks)", false}, // a duty
+		{CueRightToWork, "Visa sponsorship is available for the right candidate.", false},
+		{CueRightToWork, "Excellent staff development including professional qualification sponsorship", false},
+		{CueSponsorship, "Visa sponsorship is available for the right candidate.", true},
+		{CueSponsorship, "Excellent staff development including professional qualification sponsorship", false},
+		{CueRightToWork, "Visa Sponsorship Available: No", true},
+		{CueSponsorship, "The employer will sponsor the clearance process.", false},
+		{CueRightToWork, "Ability to meet the requirements for UK visa sponsorship.", true},
+		{CueSponsorship, "Any website or individual requesting money for a Certificate of Sponsorship (CoS) is a fraud.", false},
+		{CueSponsorship, "Ability to meet the requirements for UK visa sponsorship.", false},
 	} {
 		if got := Holds(c.cue, c.line); got != c.want {
 			t.Errorf("Holds(%s, %q) = %v, want %v", c.cue, c.line, got, c.want)
@@ -60,12 +78,12 @@ func TestCues(t *testing.T) {
 func TestEveryCueCompiles(t *testing.T) {
 	for _, cue := range []string{CueApplying, CueNotice, CuePolicy, CuePitch, CueSpeaksOfItself, CueSpeaks, CueSought, CueOffered,
 		CueFlexibility, CueCompany, CueNotTheJobs, CueLaterPermanent, CueQualified, CueOfTheJob, CueWhoSuits, CueInterested,
-		CueSafeguarding, CueEnhancedPay} {
+		CueSafeguarding, CueEnhancedPay, CueRightToWork, CueSponsorship} {
 		if cues[cue] == nil {
 			t.Errorf("no grammar for %s in cues.txt", cue)
 		}
 	}
-	if len(cues) != 18 {
-		t.Errorf("%d cues in cues.txt, want the 18 named", len(cues))
+	if len(cues) != 20 {
+		t.Errorf("%d cues in cues.txt, want the 20 named", len(cues))
 	}
 }

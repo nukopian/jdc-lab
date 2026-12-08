@@ -8,11 +8,12 @@
 // them (see internal/sieve), with the rule that placed each, and counts
 // them by kind and rule; with -sentences too, a paragraph of sentences
 // sentence by sentence (D14), each ID the paragraph's and the sentence's,
-// "225657272:3.2".
+// "225657272:3.2"; with -classify too, what the sieve leaves placed by
+// roadmap 2026-0040's classifier, run from Go (see internal/classifier).
 //
 // Usage:
 //
-//	lines [-run DIR] [-sieve [-sentences]] OUT
+//	lines [-run DIR] [-sieve [-sentences] [-classify]] OUT
 //
 // For example:
 //
@@ -38,6 +39,7 @@ import (
 	"github.com/nukopian/jdc-lab/internal/ads"
 	"github.com/nukopian/jdc-lab/internal/boilerplate"
 	"github.com/nukopian/jdc-lab/internal/chunk"
+	"github.com/nukopian/jdc-lab/internal/classifier"
 	"github.com/nukopian/jdc-lab/internal/headings"
 	"github.com/nukopian/jdc-lab/internal/sieve"
 )
@@ -69,9 +71,19 @@ func main() {
 	run := flag.String("run", "data/runs/latest", "the run whose ads and boilerplate to use")
 	bySieve := flag.Bool("sieve", false, "the lines as roadmap 2026-0079's sieve places them")
 	bySentence := flag.Bool("sentences", false, "with -sieve, a paragraph of sentences placed sentence by sentence (D14)")
+	classify := flag.Bool("classify", false, "with -sieve, what it leaves placed by the classifier (roadmap 2026-0040)")
 	flag.Parse()
-	if flag.NArg() != 1 || *bySentence && !*bySieve {
-		log.Fatal("usage: lines [-run DIR] [-sieve [-sentences]] OUT")
+	if flag.NArg() != 1 || (*bySentence || *classify) && !*bySieve {
+		log.Fatal("usage: lines [-run DIR] [-sieve [-sentences] [-classify]] OUT")
+	}
+	o := sieve.Options{Sentences: *bySentence}
+	if *classify {
+		c, err := classifier.Open()
+		if err != nil {
+			log.Fatal(err)
+		}
+		defer c.Close()
+		o.Classify = c.Ranked
 	}
 	verdicts, err := boilerplate.Verdicts(filepath.Join(*run, "boilerplate", "repeated.tsv"))
 	if err != nil {
@@ -106,7 +118,11 @@ func main() {
 		nAds++
 		ss := chunk.SectionsOf(a)
 		if *bySieve {
-			for _, l := range (sieve.Options{Sentences: *bySentence}).Lines(ss, a.Title) {
+			ls, err := o.Lines(ss, a.Title)
+			if err != nil {
+				log.Fatal(err)
+			}
+			for _, l := range ls {
 				id := fmt.Sprintf("%s:%d", a.ID, l.Part()+1)
 				if l.Sentence > 0 {
 					id += fmt.Sprintf(".%d", l.Sentence)

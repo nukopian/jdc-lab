@@ -4,7 +4,7 @@
 // many tokens it is, and what placed it in its section; boilerplate and
 // unmapped text are gathered in a chunk of their own.
 //
-//	chunk [-json | -yaml] [-sieve] [-run DIR] [-title TITLE] AD...
+//	chunk [-json | -yaml] [-sieve [-sentences] [-classify]] [-run DIR] [-title TITLE] AD...
 //	chunk -pages FILE [-run DIR]
 //
 // An AD is an ad's ID in the run's ads, or a file of an ad's HTML, or "-"
@@ -22,7 +22,8 @@
 // With -sieve, roadmap 2026-0079's sieve places the lines (see
 // internal/sieve), not the chunker: the stages before placement are the
 // same; with -sentences too, it places a paragraph of sentences sentence
-// by sentence (D14).
+// by sentence (D14); with -classify too, roadmap 2026-0040's classifier,
+// run from Go, places what the sieve leaves (see internal/classifier).
 //
 // With -pages, it writes the ads FILE lists as web pages, each ad as
 // posted beside its chunks (see internal/page), into FILE's folder: a
@@ -56,6 +57,7 @@ import (
 	"github.com/nukopian/jdc-lab/internal/ads"
 	"github.com/nukopian/jdc-lab/internal/boilerplate"
 	"github.com/nukopian/jdc-lab/internal/chunk"
+	"github.com/nukopian/jdc-lab/internal/classifier"
 	"github.com/nukopian/jdc-lab/internal/headings"
 	"github.com/nukopian/jdc-lab/internal/page"
 	"github.com/nukopian/jdc-lab/internal/sieve"
@@ -70,7 +72,11 @@ func main() {
 	pages := flag.String("pages", "", "write the ads this file lists as pages, beside it")
 	bySieve := flag.Bool("sieve", false, "place the lines by roadmap 2026-0079's sieve, not the chunker")
 	bySentence := flag.Bool("sentences", false, "with -sieve, a paragraph of sentences placed sentence by sentence (D14)")
+	classify := flag.Bool("classify", false, "with -sieve, what it leaves placed by the classifier (roadmap 2026-0040)")
 	flag.Parse()
+	if (*bySentence || *classify) && !*bySieve {
+		log.Fatal("chunk: -sentences and -classify go with -sieve")
+	}
 	if *pages == "" && flag.NArg() == 0 {
 		log.Fatal("usage: chunk [-json | -yaml] [-sieve] [-run DIR] [-title TITLE] AD...\n       chunk -pages FILE [-run DIR]")
 	}
@@ -92,7 +98,22 @@ func main() {
 	chunk.UsePlaces(places)
 	place := chunk.OfAd
 	if *bySieve {
-		place = sieve.Options{Sentences: *bySentence}.OfAd
+		o := sieve.Options{Sentences: *bySentence}
+		if *classify {
+			c, err := classifier.Open()
+			if err != nil {
+				log.Fatal(err)
+			}
+			defer c.Close()
+			o.Classify = c.Ranked
+		}
+		place = func(a ads.Ad, bp func(string) bool) chunk.Ad {
+			c, err := o.OfAd(a, bp)
+			if err != nil {
+				log.Fatal(err)
+			}
+			return c
+		}
 	}
 	chunked := func(a ads.Ad) chunk.Ad { return place(a, isBoilerplate) }
 	if *pages != "" {

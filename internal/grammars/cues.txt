@@ -177,3 +177,28 @@ premium overtime, overtime rates, overtime rate, overtime pay,
 	night allowance, weekend allowance, weekend enhancement,
 	weekend enhancements, bank holiday pay, call out allowance,
 	call-out allowance, on call allowance, on-call allowance => enhancedPay
+
+# The right to work as a need of the candidate's, or sponsorship not
+# offered: a requirement, wherever it is (2026-0079, D17). It must be
+# said as a need, not only named, so that a duty ("compliance reporting
+# (right to work, …)") isn't one. A sentence holding it gives no work
+# pattern: its "permanent" or "full" is the candidate's right's.
+rightToWork ~ :i ^ \W* [ [ full | valid | uk | the | a | an | unrestricted | current ] ' ' ]? [ right | rights | eligibility | permission | entitlement ] ' to ' [ 'live and ' ]? work >>
+rightToWork ~ :i << [ must | only | require | requires | required | requirement | need | needs | essential | have | has | hold | holds | possess | valid | full | unrestricted | proof | evidence | eligible | accept | considered | consider ] >> . ** 0..60 << [ right | rights | eligibility | permission | entitlement | entitled | eligible | authorised | authorized | able ] ' to ' [ 'live and ' | 'remain and ' | 'legally ' ]? work >>
+rightToWork ~ :i << [ must | only | require | requires | required | need | needs | essential | have | hold | holds | possess | valid | full | unrestricted | proof | eligible | accept ] >> . ** 0..60 << [ 'working rights' | 'work rights' | 'work permit' | 'working visa' | 'work visa' | visa ] >>
+rightToWork ~ :i << [ no | not | unable | cannot | without | nor | never ] >> . ** 0..40 << sponsor
+rightToWork ~ :i n <[ \' ’ ]> t >> . ** 0..40 << sponsor
+rightToWork ~ :i << sponsor \w* >> . ** 0..30 << [ not | no | unavailable | n <[ \' ’ ]> t ] >>
+rightToWork ~ :i << [ meet | meets | eligible | eligibility | qualify | qualifies | requirements | criteria ] >> . ** 0..30 << sponsor
+
+# Visa sponsorship offered: a benefit (D17, the maintainer's addition:
+# any mention of visa sponsorship is looked at closer). Only an offer:
+# named alone, a "Certificate of Sponsorship" in a warning against
+# fraud, or "the requirements for visa sponsorship", it isn't one.
+# Asked after rightToWork, which takes it when it's not offered.
+sponsorship available, sponsorship is available,
+	sponsorship offered, sponsorship is offered, sponsorship provided,
+	sponsorship can be provided, sponsorship can be offered,
+	offer sponsorship, offer visa sponsorship, offers sponsorship,
+	offers visa sponsorship, provide sponsorship, provide visa sponsorship,
+	sponsor your visa => sponsorship

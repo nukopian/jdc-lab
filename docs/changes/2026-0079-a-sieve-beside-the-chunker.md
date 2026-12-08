@@ -891,3 +891,31 @@ chunker's default, or this record says why not.
   7), not now with the chunker's kind as its fallback, which would run
   both placements to be level on the hardest lines. Back to Next, its
   last step waiting on 2026-0040.
+- **D17, on 2026-12-08,** built for 2026-0040's step 7: the grammars'
+  rightToWork and sponsorship cues, asked in the step that places a
+  line by what it says, after safeguarding; and in the facts step, a
+  sentence the rightToWork cue holds, or naming sponsorship, gives no
+  work pattern. On every ad, 2,667 lines are requirements by D17, 1,314
+  of them moved: 404 from the boilerplate (most under an applying or
+  legal heading), 326 uncategorised, 293 from the benefits, 120 the
+  role, 118 the summary, 46 the job's, 7 the details; and 9 are visa
+  sponsorship offered, the benefits. The maintainer judged 40 of the
+  moved lines: the 38 moved to the requirements all right; the 2 to
+  the benefits both wrong, "the requirements for UK visa sponsorship",
+  a requirement, and a warning against paying for a Certificate of
+  Sponsorship, boilerplate. So the sponsorship cue now needs an offer
+  ("sponsorship available", "we offer visa sponsorship"), not the words
+  alone; meeting the requirements for sponsorship, and "Visa
+  Sponsorship Available: No", are the right to work's. 7 lines moved
+  besides, as a section's closing run, which the order step places
+  again by its opening, now ends where a right-to-work line was:
+  "Provide a minimum of two references…", the role, and 3 lines under
+  "Additional Information" uncategorised. "Contract" in "eligible young
+  people on the contract" is untouched: the cue doesn't hold there, and
+  it's the ofTheJob cue's pattern for "contract," that reads it.
+- **Statements of safeguarding and the right to work last in their
+  chunk, on 2026-12-08,** the maintainer's choice: a search should find
+  them, but they say less of the job than the rest of the section, so
+  they come after it, and weigh least in the chunk's vector. Lines
+  placed by D15 or D17 go at the end of their kind's chunk, in order.
+

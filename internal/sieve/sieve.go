@@ -90,42 +90,59 @@ type Options struct {
 	// sentence, a boilerplate paragraph's sentences lost the cue that
 	// marked it, and came out the job's).
 	Sentences bool
+	// Classify, if set, places the lines no step placed, and the job's
+	// lines no step gave a kind, each read with its heading: it returns
+	// for each the six kinds, the likeliest first (roadmap 2026-0040's
+	// classifier, as classifier.Classifier.Ranked gives them).
+	Classify func(headings, texts []string) ([][]string, error)
 }
+
+// ByClassifier is the rule of a line the classifier placed.
+const ByClassifier = "the classifier (2026-0040)"
 
 // OfAd returns an ad's chunks, from its HTML, as the sieve places them:
 // chunk.OfAd's counterpart. boilerplate says whether a text was found to
 // be boilerplate.
 func OfAd(a ads.Ad, boilerplate func(string) bool) chunk.Ad {
-	return Options{}.OfAd(a, boilerplate)
+	c, _ := Options{}.OfAd(a, boilerplate) // with no classifier, it can't fail
+	return c
 }
 
 // OfAd returns an ad's chunks, from its HTML, as the sieve places them
-// with o.
-func (o Options) OfAd(a ads.Ad, boilerplate func(string) bool) chunk.Ad {
+// with o; only its classifier can fail.
+func (o Options) OfAd(a ads.Ad, boilerplate func(string) bool) (chunk.Ad, error) {
 	return o.AdOf(a.ID, a.Title, chunk.SectionsOf(a), boilerplate)
 }
 
 // AdOf returns an ad's chunks from its sections, as the sieve places
 // them, with its title first and its totals: chunk.AdOf's counterpart.
 func AdOf(id, title string, ss []sections.Section, boilerplate func(string) bool) chunk.Ad {
-	return Options{}.AdOf(id, title, ss, boilerplate)
+	c, _ := Options{}.AdOf(id, title, ss, boilerplate)
+	return c
 }
 
 // AdOf returns an ad's chunks from its sections, as the sieve places
 // them with o.
-func (o Options) AdOf(id, title string, ss []sections.Section, boilerplate func(string) bool) chunk.Ad {
-	return chunk.Titled(id, title, ss, o.Of(ss, title))
+func (o Options) AdOf(id, title string, ss []sections.Section, boilerplate func(string) bool) (chunk.Ad, error) {
+	cs, err := o.Of(ss, title)
+	if err != nil {
+		return chunk.Ad{}, err
+	}
+	return chunk.Titled(id, title, ss, cs), nil
 }
 
 // Lines returns an ad's lines of text, from its sections and its title,
 // each with the kind the sieve gave it: the lines chunk.Lines gives, in
 // its order.
-func Lines(ss []sections.Section, title string) []Line { return Options{}.Lines(ss, title) }
+func Lines(ss []sections.Section, title string) []Line {
+	ls, _ := Options{}.Lines(ss, title)
+	return ls
+}
 
 // Lines returns an ad's lines as the sieve places them with o: with
 // Sentences, a job paragraph's boilerplate sentences as lines of their
-// own (see takeOut).
-func (o Options) Lines(ss []sections.Section, title string) []Line {
+// own (see takeOut); with Classify, what no step placed placed by it.
+func (o Options) Lines(ss []sections.Section, title string) ([]Line, error) {
 	var ls []Line
 	part := 0
 	for si, s := range ss {
@@ -148,10 +165,45 @@ func (o Options) Lines(ss []sections.Section, title string) []Line {
 		placeByHeading(&ls[i], ls[i].headed)
 	}
 	placeByOrder(ls, ss)
+	if o.Classify != nil {
+		if err := classify(ls, o.Classify); err != nil {
+			return nil, err
+		}
+	}
 	if o.Sentences {
 		ls = takeOut(ls, title)
 	}
-	return ls
+	return ls, nil
+}
+
+// classify places with f the lines no step placed, and the job's lines
+// no step gave a kind, whose facts keep them from the boilerplate (D4):
+// such a line takes the likeliest kind that isn't.
+func classify(ls []Line, f func(headings, texts []string) ([][]string, error)) error {
+	var hs, ts []string
+	var which []int
+	for i, l := range ls {
+		if l.Kind == Uncategorised || l.Kind == Job {
+			which = append(which, i)
+			hs = append(hs, l.Heading)
+			ts = append(ts, l.Text)
+		}
+	}
+	if len(which) == 0 {
+		return nil
+	}
+	ranked, err := f(hs, ts)
+	if err != nil {
+		return err
+	}
+	for n, i := range which {
+		k := sections.Kind(ranked[n][0])
+		if ls[i].Kind == Job && k == chunk.Boilerplate {
+			k = sections.Kind(ranked[n][1])
+		}
+		set(&ls[i], k, ByClassifier)
+	}
+	return nil
 }
 
 // atTop says, for each of an ad's n lines, whether it's near the ad's
@@ -176,13 +228,22 @@ func atTop(ss []sections.Section, n int) []bool {
 // the places atop it as its location, and the job's facts listed; then
 // what's left out, the boilerplate, the title again, and the
 // uncategorised, with the sections' headings no lines of theirs took.
-func Of(ss []sections.Section, title string) []chunk.Chunk { return Options{}.Of(ss, title) }
+func Of(ss []sections.Section, title string) []chunk.Chunk {
+	cs, _ := Options{}.Of(ss, title)
+	return cs
+}
 
 // Of places an ad's sections' lines in chunks as the sieve does with o: a
-// paragraph's sentences of one kind, one after another, joined again.
-func (o Options) Of(ss []sections.Section, title string) []chunk.Chunk {
-	ls := o.Lines(ss, title)
+// paragraph's sentences of one kind, one after another, joined again;
+// statements of safeguarding and the right to work at the end of their
+// kind's chunk (see goesLast).
+func (o Options) Of(ss []sections.Section, title string) ([]chunk.Chunk, error) {
+	ls, err := o.Lines(ss, title)
+	if err != nil {
+		return nil, err
+	}
 	byKind := map[sections.Kind][]string{}
+	last := map[sections.Kind][]string{} // what goes after the rest of its kind (see goesLast)
 	var fs []facts.Fact
 	var fields []chunk.Field
 	at := 0 // the first of ls not yet taken
@@ -205,25 +266,32 @@ func (o Options) Of(ss []sections.Section, title string) []chunk.Chunk {
 			case p.Role == headings.Text:
 				// The paragraph's lines: one, or a line for each sentence,
 				// those of one kind in a row joined again.
-				part, prev := ls[at].part, sections.Kind("")
+				part, prev, prevLast := ls[at].part, sections.Kind(""), false
 				for ; at < len(ls) && ls[at].part == part; at++ {
 					l := ls[at]
+					to := byKind
+					if goesLast(l) {
+						to = last
+					}
 					switch {
 					case l.By == ByPlace:
 						fields = append(fields, chunk.Field{Label: "location", Value: l.Text})
-					case l.Kind == prev && l.Sentence > 1:
-						last := len(byKind[l.Kind]) - 1
-						byKind[l.Kind][last] += " " + l.Text
+					case l.Kind == prev && l.Sentence > 1 && goesLast(l) == prevLast:
+						n := len(to[l.Kind]) - 1
+						to[l.Kind][n] += " " + l.Text
 					default:
-						byKind[l.Kind] = append(byKind[l.Kind], text(l))
+						to[l.Kind] = append(to[l.Kind], text(l))
 					}
 					fs = append(fs, l.Facts...)
-					prev = l.Kind
+					prev, prevLast = l.Kind, goesLast(l)
 				}
 			default:
 				byKind[Uncategorised] = append(byKind[Uncategorised], p.Text)
 			}
 		}
+	}
+	for k, ls := range last {
+		byKind[k] = append(byKind[k], ls...)
 	}
 	for i := range fs {
 		fs[i].From = 0
@@ -251,7 +319,16 @@ func (o Options) Of(ss []sections.Section, title string) []chunk.Chunk {
 	if u := byKind[Uncategorised]; len(u) > 0 {
 		cs = append(cs, made(Uncategorised, chunk.LeaveOut, "the sieve: no step placed it", u, func(c *chunk.Chunk) { c.Unmapped = c.Tokens }))
 	}
-	return cs
+	return cs, nil
+}
+
+// goesLast reports whether a line goes at the end of its kind's chunk:
+// a statement of safeguarding (D15) or of the right to work (D17), which
+// a search should find but which says less of the job than the rest of
+// its section, so it weighs least in the chunk's vector (the
+// maintainer's choice, on 2026-12-08).
+func goesLast(l Line) bool {
+	return strings.Contains(l.By, BySafeguarding) || strings.Contains(l.By, ByRightToWork)
 }
 
 // made returns a chunk of kind, its lines joined, and set as more says.

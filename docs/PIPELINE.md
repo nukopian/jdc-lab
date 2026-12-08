@@ -1256,7 +1256,16 @@ Its steps so far:
    headings. But a line that opens by saying who'd suit and then calls
    them to apply ("If you're an experienced SEN Teaching Assistant…, we'd
    love to hear from you") is a desirable requirement (D13, KINDS.md),
-   in the requirements, with its facts.
+   in the requirements, with its facts. Before it, what a line says
+   settles its kind whatever its heading: a statement of safeguarding is
+   a requirement (D15), pay above the job's rate a benefit (D16), and
+   the right to work needed, or visa sponsorship not offered, a
+   requirement, its "permanent" or "full" no work pattern, while visa
+   sponsorship offered is a benefit (D17): 2,667 lines, 1,314 moved,
+   404 of them from the boilerplate; judged, 38 of 40 moved rightly,
+   the cue for an offer then narrowed. Statements of safeguarding and
+   the right to work go at the end of their chunk, as they say less of
+   the job than the rest of their section.
 4. **Known headings:** a line under a heading of a job's kind takes it,
    in six kinds, but for prose under a details heading, which says what
    the job is (2026-0070); and under a summary heading, a line, or under
@@ -1295,6 +1304,20 @@ means, are grammars in `internal/grammars`, beside the facts': each
 cue's phrases and patterns in a data file, `cues.txt`, to extend as
 ads show more ("please apply, get in touch => applying"), and
 `grammars.Holds` to ask a line for one.
+
+`-classify`, with `-sieve`, on `cmd/lines` and `chunk`, has
+2026-0040's classifier, run from Go, place what the sieve leaves: the
+lines no step placed, and the job's lines without a kind, which it
+can't make boilerplate, as their facts are the job's (D4), so they take
+its next likeliest kind; of 11,097 such lines it called 1,491
+boilerplate, mostly a large employer's own pay and hours, repeated
+across its ads. On the test lines it gives Python's kinds but for that
+rule, on one line; 81% in six kinds. Over every ad, `lines -sieve
+-classify` takes 9 m 43 s, each ad's few lines a batch of their own.
+
+```
+go run ./cmd/lines -sieve -classify data/runs/claude/sieve-classified.jsonl
+```
 
 `-sentences`, with `-sieve`, takes out of a job's paragraph of more
 than one sentence any sentence that's the recruiter's or the client's

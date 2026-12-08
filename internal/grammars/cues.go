@@ -30,6 +30,8 @@ const (
 	CueInterested     = "interested"     // a line opening by saying the reader is interested
 	CueSafeguarding   = "safeguarding"   // a statement of safeguarding, and its checks
 	CueEnhancedPay    = "enhancedPay"    // pay above the job's rate
+	CueRightToWork    = "rightToWork"    // the right to work needed, or sponsorship not offered
+	CueSponsorship    = "sponsorship"    // visa sponsorship, offered unless rightToWork says not
 )
 
 //go:embed cues.txt

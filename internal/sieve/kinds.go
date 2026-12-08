@@ -1,6 +1,8 @@
 package sieve
 
 import (
+	"strings"
+
 	"github.com/nukopian/jdc-lab/internal/grammars"
 	"github.com/nukopian/jdc-lab/internal/sections"
 )
@@ -10,7 +12,22 @@ import (
 const (
 	BySafeguarding = "a statement of safeguarding, a requirement (D15)"
 	ByEnhancedPay  = "pay above the job's rate, a benefit (D16)"
+	ByRightToWork  = "the right to work needed, or sponsorship not offered, a requirement (D17)"
+	BySponsorship  = "visa sponsorship offered, a benefit (D17)"
 )
+
+// aboutRightToWork reports whether s may speak of the right to work or
+// sponsorship, to ask the cues of it (D17): a cheap test first, as most
+// lines don't.
+func aboutRightToWork(s string) bool {
+	l := strings.ToLower(s)
+	for _, w := range []string{"right", "sponsor", "visa", "permit", "eligib", "permission", "entitle", "authori"} {
+		if strings.Contains(l, w) {
+			return true
+		}
+	}
+	return false
+}
 
 // placeByWhatItSays places a line whose kind its words settle, wherever
 // it is and whatever its heading: a statement of safeguarding, and the
@@ -20,7 +37,9 @@ const (
 // take a safeguarding statement for a notice, and takes the lines no
 // step placed, the job's lines the facts step left, the facts step's
 // details, which enhanced pay isn't, and the facts step's recruiter's
-// lines, as a safeguarding statement can name the agency.
+// lines, as a safeguarding statement can name the agency. The right to
+// work needed, or visa sponsorship not offered, is a requirement, and
+// visa sponsorship offered a benefit (D17), in the same way.
 func placeByWhatItSays(l *Line) {
 	open := l.Kind == Uncategorised && (l.By == "" || l.By == ByRecruiter) ||
 		l.Kind == Job || l.Kind == sections.Details && l.By != ByPlace
@@ -30,5 +49,10 @@ func placeByWhatItSays(l *Line) {
 		set(l, sections.Requirements, BySafeguarding)
 	case grammars.Holds(grammars.CueEnhancedPay, l.Text):
 		set(l, sections.Benefits, ByEnhancedPay)
+	case !aboutRightToWork(l.Text):
+	case grammars.Holds(grammars.CueRightToWork, l.Text):
+		set(l, sections.Requirements, ByRightToWork)
+	case grammars.Holds(grammars.CueSponsorship, l.Text):
+		set(l, sections.Benefits, BySponsorship)
 	}
 }

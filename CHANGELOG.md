@@ -12,6 +12,15 @@ has the steps).
 
 ## Unreleased
 
+- The sieve places the right to work needed, or visa sponsorship not
+  offered, as a requirement, whatever the heading over it, and its
+  "permanent" or "full" is no longer the job's work pattern: 1,314
+  lines move, 404 out of the boilerplate, 293 out of the benefits;
+  visa sponsorship offered is a benefit. Statements of safeguarding and
+  the right to work come last in their chunk. And `-classify`, with
+  `-sieve`, has the classifier, run from Go, place what the sieve
+  leaves (roadmap 2026-0079, D17, and 2026-0040, step 7;
+  [record](docs/changes/2026-0079-a-sieve-beside-the-chunker.md)).
 - The six-kind classifier runs from Go, with no Python:
   `python/bin/export_classifier.py` exports it to ONNX,
   `internal/wordpiece` tokenizes as bge-small does, matching Python's

@@ -45,7 +45,8 @@ func ofOnePhrase(sentence string, fs []facts.Fact) []facts.Fact {
 // a time to reply or to call (the grammars' notTheJobs cue); a work pattern does,
 // unless it names a range of contracts away from the ad's top (top), or
 // is "contract" not said of the job (the grammars' ofTheJob cue); a
-// permanent pattern only offered doesn't, and "contract" ending another
+// permanent pattern only offered doesn't, nor any in a sentence of the
+// right to work or sponsorship (D17), and "contract" ending another
 // pattern's phrase is part of it (see ofOnePhrase). No fact of a line
 // with a recruiter's notice or account of itself (chunk.AgencyNotice, and
 // the grammars' flexibility cue) is the job's. A line of the job's facts is details if it's only
@@ -74,6 +75,11 @@ func placeByFacts(l *Line, top bool) {
 			continue
 		}
 		fs = ofOnePhrase(s, chunk.WithoutOffered(s, fs))
+		if aboutRightToWork(s) && (strings.Contains(strings.ToLower(s), "sponsor") || grammars.Holds(grammars.CueRightToWork, s)) {
+			// Of the candidate's right to work, or sponsorship: its
+			// "permanent" or "full" is the right's, not the job's (D17).
+			fs = slices.DeleteFunc(fs, func(f facts.Fact) bool { return f.Kind == "pattern" })
+		}
 		if grammars.Holds(grammars.CueLaterPermanent, s) {
 			fs = slices.DeleteFunc(fs, func(f facts.Fact) bool {
 				return f.Kind == "pattern" && strings.EqualFold(f.Values["value"], "permanent")
