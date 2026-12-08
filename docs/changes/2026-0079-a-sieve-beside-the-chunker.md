@@ -14,7 +14,8 @@ boilerplate, and the rest uncategorised and counted. D9 settled: the
 differences judged, the judged sets in six kinds, the panel, the time.
 D10 settled: the classifier in six kinds, on what order leaves unsure.
 D11 settled: the pages' chunks in tabs, the sieve's first. D12
-settled: who a line is about, a second label before its kind.
+settled: who a line is about, a second label before its kind. D13
+settled: who'd suit, then a call to apply, is a desirable requirement.
 
 **Origin:** roadmap 2026-0079, from a discussion on 2026-12-08, after
 judging 2026-0040's test lines
@@ -200,6 +201,17 @@ test lines of 2026-0040, with a scratch program, not shipped.
   judging about 100 lines by subject, to see whether it's easier to
   judge than the kind, and scoring the cues and Qwen against them.
   Settled on 2026-12-08, as recommended.
+- [x] **D13.** A line saying who'd suit and then calling them to apply
+  ("If you're an experienced SEN Teaching Assistant looking for a
+  permanent role in Croydon, we'd love to hear from you"): applying, or
+  of the candidate? Raised on 2026-12-08 from step 6's judging, where
+  the judge, by a rubric of mine, took it as applying, and the sieve
+  too. Settled on 2026-12-08 by the maintainer: a desirable requirement
+  masquerading as a call to action, so the requirements in six kinds,
+  with any facts it states of the job; a line that says nothing of who'd
+  suit ("If you're interested, apply today") is applying still. KINDS.md
+  gives it as a hard case, and the judged lines so worded are judged
+  again by it.
 
 ## The plan
 
@@ -472,3 +484,16 @@ chunker's default, or this record says why not.
   wrong section, and as easy to place again: a step that re-places a
   line, as well as one that places it, is to be planned for, alongside
   D6's count of the calls a later step overturns.
+- **D13, who'd suit then a call to apply, on 2026-12-08.** The
+  maintainer took "If you're an experienced SEN Teaching Assistant
+  looking for a permanent role in Croydon, we'd love to hear from you",
+  which the judge had called applying, as a desirable requirement
+  masquerading as a call to action (D13). KINDS.md has it as a hard
+  case; the sieve places a line opening "If you're", "If you are" or
+  "If you have" in the requirements, with its facts, unless it says only
+  that the reader is interested. 11,004 lines open so, 7,049 of which
+  the sieve had called applying; 9,172 are now the requirements. The 76
+  judged lines so worded were judged again by KINDS.md's new row: 55
+  the requirements, 21 boilerplate, every one of those only a call to
+  apply or contact. The sieve is right on 73 of the 76, the chunker on
+  19; over all 600 judged where the two differ, 388 to 243.

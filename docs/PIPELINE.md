@@ -1250,7 +1250,10 @@ Its steps so far:
    itself in words of pride, awards, history or standing, but not its
    setting nor who's sought. All are boilerplate, wherever they are. An
    ad's footer sits under its last heading, so this comes before the
-   headings.
+   headings. But a line that opens by saying who'd suit and then calls
+   them to apply ("If you're an experienced SEN Teaching Assistant…, we'd
+   love to hear from you") is a desirable requirement (D13, KINDS.md),
+   in the requirements, with its facts.
 4. **Known headings:** a line under a heading of a job's kind takes it,
    in six kinds, but for prose under a details heading, which says what
    the job is (2026-0070); and under a summary heading, a line, or under
@@ -1259,8 +1262,8 @@ Its steps so far:
 
 Judged where the sieve and the chunker differ, 600 lines in three
 samples of 200, 40 of each of the five commonest differences at the
-time, the sieve as it now stands is right on 387 and the chunker on
-247. The sieve still loses where a benefits or requirements heading
+time, those worded as D13 judged again by it, the sieve as it now
+stands is right on 388 and the chunker on 243. The sieve still loses where a benefits or requirements heading
 holds a line that isn't of its kind, most often at the section's end.
 
 Every other line is in one chunk of kind `uncategorised`, left out,

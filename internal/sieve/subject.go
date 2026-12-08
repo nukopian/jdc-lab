@@ -15,6 +15,19 @@ const (
 	ByApplying = "the recruiter's: applying"
 	ByNotice   = "the recruiter's: a notice"
 	ByPitch    = "the client's: its pitch"
+	// ByWhoSuits places a line saying who'd suit, then calling them to
+	// apply, in the requirements (D13).
+	ByWhoSuits = "who'd suit, then a call to apply (D13)"
+)
+
+// whoSuits matches a line that opens by saying who'd suit the job ("If
+// you're an experienced SEN Teaching Assistant…", "If you have strong
+// organisational skills…"), and interested matches one that says only
+// that the reader is interested ("If you're interested, apply today"),
+// which is applying.
+var (
+	whoSuits   = regexp.MustCompile(`(?i)^\W*if you('re|’re| are| have| possess| hold| feel you| think you| believe you)\b`)
+	interested = regexp.MustCompile(`(?i)^\W*if you('re|’re| are| feel| would be)? ?(interested|keen|happy to apply|ready to apply)\b|^\W*if you('re|’re| are) (interested|keen)\b`)
 )
 
 // applying matches a call to apply or to get in touch, wherever it is in
@@ -52,8 +65,9 @@ var offered = regexp.MustCompile(`(?i)\byou('ll| will| can| would)? (look forwar
 // speaksOfItself matches a line in which an employer speaks of itself.
 var speaksOfItself = regexp.MustCompile(`(?i)\b(we|we're|we've|we'll|our|us)\b|\b(is|are) (one of|a leading|the leading|proud)\b|\bthe (group|company|business|organisation|organization|firm)\b`)
 
-// placeBySubject leaves a line that's the recruiter's or the client's,
-// not the job's (D12): applying, by its opening (internal/wording) or a
+// placeBySubject places a line opening by saying who'd suit the job, a
+// call to apply after it or not, in the requirements (D13); and leaves a
+// line that's the recruiter's or the client's, not the job's (D12): applying, by its opening (internal/wording) or a
 // call to apply within it, though it says who's sought first ("If
 // you're an experienced welder…, please apply"); a notice, by its opening,
 // or within it, an agency's notice of itself or a notice to applicants
@@ -70,6 +84,15 @@ func placeBySubject(l *Line, title string) {
 		return
 	}
 	if !(l.Kind == Uncategorised && l.By == "" || l.Kind == Job) {
+		return
+	}
+	if whoSuits.MatchString(l.Text) && !interested.MatchString(l.Text) {
+		l.Kind = sections.Requirements // its facts kept: "a permanent role in Croydon"
+		if l.By == "" {
+			l.By = ByWhoSuits
+		} else {
+			l.By += ", " + ByWhoSuits
+		}
 		return
 	}
 	by := ""

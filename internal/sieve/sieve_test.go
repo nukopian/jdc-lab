@@ -195,6 +195,7 @@ func TestTheRecruitersLinesAreBoilerplate(t *testing.T) {
 		`<p><b>Overview</b></p><ul><li>Manage customer orders from receipt to delivery</li></ul>` +
 		`<p><b>Requirements</b></p><ul><li>Committed to safeguarding and inclusive education</li></ul>` +
 		`<p>If you are a qualified Welder looking for your next role, apply today.</p>` +
+		`<p>If you're interested, apply today and we will be in touch.</p>` +
 		`<p><b>About Us</b></p><p>Acme is proud to be working with a school in Leeds who are looking to appoint a Welder.</p>` +
 		`<p><b>Why join us?</b></p><p>We're proud to have been recognised as Employer of the Year for three years running.</p>`
 	got := map[string]string{}
@@ -208,9 +209,10 @@ func TestTheRecruitersLinesAreBoilerplate(t *testing.T) {
 		"Acme Ltd are acting as an Employment Agency in relation to this role.":                   "boilerplate by " + ByNotice,
 		"Manage customer orders from receipt to delivery":                                         "role by " + ByWording,
 		"We're proud to have been recognised as Employer of the Year for three years running.":    "boilerplate by " + ByPitch,
-		"Acme is proud to be working with a school in Leeds who are looking to appoint a Welder.": "uncategorised by ",            // who's sought: the job's
-		"Committed to safeguarding and inclusive education":                                       "requirements by " + ByHeading, // an item: a requirement
-		"If you are a qualified Welder looking for your next role, apply today.":                  "boilerplate by " + ByApplying, // who's sought, then how to apply: applying, as judged
+		"Acme is proud to be working with a school in Leeds who are looking to appoint a Welder.": "uncategorised by ",             // who's sought: the job's
+		"Committed to safeguarding and inclusive education":                                       "requirements by " + ByHeading,  // an item: a requirement
+		"If you are a qualified Welder looking for your next role, apply today.":                  "requirements by " + ByWhoSuits, // who'd suit, then a call: D13
+		"If you're interested, apply today and we will be in touch.":                              "boilerplate by " + ByApplying,
 	} {
 		if got[text] != want {
 			t.Errorf("%q: %s, want %s", text, got[text], want)
