@@ -30,6 +30,8 @@ settled: bare pay is the details.
 
 **Origin:** roadmap 2026-0040
 
+**Depends on:** 2026-0079, since 2026-12-08
+
 ## Decisions
 
 - [x] **D1.** What does the model classify? Each block, read with the
@@ -645,5 +647,7 @@ record says by how much it falls short.
   beside the chunker, where the classifier would place what order
   leaves unsure, in six kinds; step 7 waits on its decisions, so as not
   to build the classifier into a chunker about to change.
+- **Back to Next, on 2026-12-08,** after 2026-0079, which it now
+  depends on: what's left waits on that item's decisions.
 - **Left:** the classifier for the unmapped lines alone, chosen on val; flagged
   examples of the four kinds it misses; the ONNX export; then step 7.

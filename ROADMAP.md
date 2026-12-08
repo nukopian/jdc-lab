@@ -69,20 +69,6 @@ same reading can later score, or train, a model as well as the rules.
 The plan is in its
 [record](docs/changes/2026-0071-a-review-loop-for-the-chunks.md).
 
-### 2026-0040. A small local classifier as a second step
-
-**Serves:** structure
-
-**Size:** L (5)
-
-After the rules, a small classifier, trained and run on the lab's own
-machines, places the lines the rules flag as unsure, at most a sixth of
-an ad's, into the kinds the rules use: a section of no known kind, a
-header block's lines, the employer's prose, a line placed by its wording
-alone. It's taken up only where it beats the rules and a word-count
-classifier on a test set judged by hand. The plan is in its
-[record](docs/changes/2026-0040-sections-the-rules-cant-place-classified.md).
-
 ## Next
 
 ### 2026-0079. A sieve beside the chunker
@@ -116,6 +102,25 @@ lines. The figures, and the questions to settle first, are in its
 **Done when** the sieve and the chunker are compared on the same ads,
 on judged lines and on how long they take, and the better is the
 chunker's default, or the record says why not.
+
+### 2026-0040. A small local classifier as a second step
+
+**Serves:** structure
+
+**Size:** L (5)
+
+**Depends on:** 2026-0079
+
+After the rules, a small classifier, trained and run on the lab's own
+machines, places the lines the rules flag as unsure, at most a sixth of
+an ad's, into the kinds the rules use: a section of no known kind, a
+header block's lines, the employer's prose, a line placed by its wording
+alone. It's taken up only where it beats the rules and a word-count
+classifier on a test set judged by hand. Trained in Python, bge-small
+does, 65% to 54%; what's left, retraining in six kinds, the export and
+running it from Go, waits on 2026-0079's sieve, where it would place
+what order leaves unsure. The plan is in its
+[record](docs/changes/2026-0040-sections-the-rules-cant-place-classified.md).
 
 ### 2026-0080. Role and requirements split by their shape
 
