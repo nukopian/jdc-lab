@@ -18,8 +18,9 @@ settled: who a line is about, a second label before its kind. D13
 settled: who'd suit, then a call to apply, is a desirable requirement.
 D14 settled, amended: a job paragraph's boilerplate sentences taken
 out, a boilerplate paragraph kept whole. D15 settled: a safeguarding statement is a requirement. D16
-settled: enhanced pay is a benefit. D17 open: the right to work a
-requirement, and a fact read by its whole sentence.
+settled: enhanced pay is a benefit. D17 settled: the right to work a
+requirement, a fact read by its whole sentence, visa sponsorship always
+looked at.
 
 **Origin:** roadmap 2026-0079, from a discussion on 2026-12-08, after
 judging 2026-0040's test lines
@@ -271,7 +272,7 @@ test lines of 2026-0040, with a scratch program, not shipped.
   wherever it is; the job's base rate stays the details. KINDS.md gains
   it as a hard case.
   Settled on 2026-12-08 by the maintainer, as recommended.
-- [ ] **D17.** Is a statement of the right to work a requirement, and
+- [x] **D17.** Is a statement of the right to work a requirement, and
   does it keep a fact from the job? The maintainer found "NOTE: Only
   candidates with permanent, unrestricted UK working rights will be
   considered, as visa sponsorship is not offered for this position."
@@ -297,6 +298,12 @@ test lines of 2026-0040, with a scratch program, not shipped.
   gives no fact; the same test of the sentence, not the word, for
   "contract" ("eligible young people on the contract"). 40 of the
   lines it moves judged before it's kept. Done with 2026-0040's step 7.
+  Settled on 2026-12-08 by the maintainer, as recommended, adding that
+  any mention of visa sponsorship is a signal to look closer: a
+  sentence naming it is always asked the cue, a need ("not offered",
+  "unable to sponsor", "without sponsorship") making it a requirement
+  and an offer ("visa sponsorship available") the benefits, wherever
+  it is, and it gives no fact of the job.
 
 ## The plan
 
