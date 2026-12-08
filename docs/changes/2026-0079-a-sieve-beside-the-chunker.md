@@ -16,6 +16,8 @@ D10 settled: the classifier in six kinds, on what order leaves unsure.
 D11 settled: the pages' chunks in tabs, the sieve's first. D12
 settled: who a line is about, a second label before its kind. D13
 settled: who'd suit, then a call to apply, is a desirable requirement.
+D14 open: lines placed sentence by sentence. D15 open: a safeguarding
+statement is a requirement. D16 open: enhanced pay is a benefit.
 
 **Origin:** roadmap 2026-0079, from a discussion on 2026-12-08, after
 judging 2026-0040's test lines
@@ -212,6 +214,42 @@ test lines of 2026-0040, with a scratch program, not shipped.
   suit ("If you're interested, apply today") is applying still. KINDS.md
   gives it as a hard case, and the judged lines so worded are judged
   again by it.
+- [ ] **D14.** Should a line be placed sentence by sentence? Raised by
+  the maintainer on 2026-12-08, judging where the sieve and the chunker
+  differ: a paragraph is often several kinds, "This is a permanent role.
+  You must have current UK right to work to be considered. HRGO are a
+  recruitment agency…", a term, a requirement and boilerplate; "Then get
+  in touch! Kingston Barnes is currently recruiting for a QHSE Manager…",
+  applying and then the role. The walls stage splits only long walls of
+  text into sentences; a paragraph of two or three stays one line, and
+  takes one kind. Four of his nine can't-tells were such paragraphs.
+  Recommended: yes, a line of more than one sentence is split into its
+  sentences before placement, each placed on its own, and a run of
+  sentences of one kind kept together in its chunk, so a section reads
+  as written; in the sieve first, behind its switch, and measured on
+  every ad and the judged lines, the chunker's lines to follow if it
+  pays. It touches every step's counts, so it's a step of its own, not
+  a cue. KINDS.md's "A line is never split" would change with it.
+- [ ] **D15.** Is a safeguarding statement a requirement? "The school is
+  committed to safeguarding and promoting the welfare of children and
+  young people… All appointments are subject to an enhanced DBS check":
+  the maintainer judged all three such lines requirements, whatever the
+  heading ("The school offers:", "Benefits of working at…"); the sieve's
+  policy and notice cues call them boilerplate. Recommended: yes, a
+  statement of safeguarding is a requirement, as the checks it brings
+  are (KINDS.md's "checks" in the requirements); "committed to
+  safeguarding" leaves the cues, and KINDS.md gains it as a hard case.
+  Equal opportunities and diversity stay boilerplate.
+- [ ] **D16.** Is enhanced pay a benefit? "Premium overtime rates at an
+  additional £1 per hour", "Enhanced evening and weekend pay at an
+  additional 50p per hour", "Opt-in Guaranteed Overtime… at £30 per
+  hour": the maintainer judged them benefits; the sieve called them
+  requirements or the summary, by their heading. KINDS.md's D13 of
+  2026-0040 makes bare pay the details, and pay with perks the benefits.
+  Recommended: yes, pay above the job's rate, for overtime, unsocial
+  hours, or as a bonus, is a perk of pay, the benefits, by its wording,
+  wherever it is; the job's base rate stays the details. KINDS.md gains
+  it as a hard case.
 
 ## The plan
 
@@ -629,3 +667,28 @@ chunker's default, or this record says why not.
   placed line by line, each by its step's rule, which `cmd/lines -sieve`
   gives, not all by their heading. The sieve's lines are unchanged,
   byte for byte.
+- **The maintainer's judgements, on 2026-12-08:** 100 lines, 20 of each
+  of the five commonest differences, judged blind; kept in the data
+  store, `judgements/2026-0079-check.jsonl`, with the lines and the page.
+
+  | sieve | chunker | lines | sieve right | chunker right | neither | can't tell |
+  |---|---|---|---|---|---|---|
+  | requirements | boilerplate | 11,062 | 5 | 9 | 2 | 4 |
+  | summary | boilerplate | 6,831 | 4 | 7 | 9 | 0 |
+  | boilerplate | summary | 4,156 | 10 | 4 | 5 | 1 |
+  | boilerplate | requirements | 3,072 | 17 | 0 | 0 | 3 |
+  | boilerplate | benefits | 3,055 | 13 | 0 | 6 | 1 |
+
+  The sieve right on 49 of the 91 judged a kind, the chunker on 20;
+  weighted by the differences' sizes, about 43% to 34%. The sieve wins
+  where it calls a line boilerplate, 40 to 4, and loses where it gives
+  a heading's kind to what's boilerplate. On 22 lines neither was right.
+  The Claude judge agreed with him on 35 of the 45 lines both judged a
+  kind (78%), its misses mostly the employer's pitch placed rather than
+  called boilerplate, so its figures above overstate the sieve somewhat,
+  in the same direction. His notes raised D14 to D16; and besides them,
+  for step 11: "The Opportunity" heads the role, not the summary; a
+  section can open with boilerplate, applying or a legal hedge under a
+  heading of the requirements; and the company heading's rule takes the
+  job's lines too ("Professional, client facing demeanour", "6 months to
+  1 year service: 2 weeks full pay").
