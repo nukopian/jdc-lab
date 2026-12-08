@@ -88,8 +88,10 @@ Why, What's known, Steps, Done when.
 
 Newest first.
 
+- [The model's tokenizer in Go](2026-0036-the-models-tokenizer-in-go.md)
+  (roadmap 2026-0036), open
 - [A sieve beside the chunker](2026-0079-a-sieve-beside-the-chunker.md)
-  (roadmap 2026-0079), in progress
+  (roadmap 2026-0079), in progress, its last step waiting on 2026-0040
 - [A normalised job description behind the ad as written](2026-0073-a-normalised-job-description.md)
   (roadmap 2026-0073), shipped, unreleased
 - [Benefits embedded](2026-0072-benefits-embedded.md)

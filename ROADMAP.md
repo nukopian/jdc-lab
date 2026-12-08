@@ -69,40 +69,51 @@ same reading can later score, or train, a model as well as the rules.
 The plan is in its
 [record](docs/changes/2026-0071-a-review-loop-for-the-chunks.md).
 
-### 2026-0079. A sieve beside the chunker
-
-**Serves:** structure
-
-**Size:** L (5)
-
-A second way to place an ad's lines, beside the chunker's and chosen by
-a switch: it takes out first what's surely the job's, facts, the header
-block and lines under known headings, reads the rest in order, and
-leaves boilerplate as what's left, sure or uncategorised. Six kinds, the
-role and the requirements taking in their pairs, and who each line is
-about. The two are compared on the same ads. The plan is in its
-[record](docs/changes/2026-0079-a-sieve-beside-the-chunker.md).
-
-## Next
-
 ### 2026-0040. A small local classifier as a second step
 
 **Serves:** structure
 
 **Size:** L (5)
 
-**Depends on:** 2026-0079
+**Depends on:** 2026-0036
 
 After the rules, a small classifier, trained and run on the lab's own
-machines, places the lines the rules flag as unsure, at most a sixth of
-an ad's, into the kinds the rules use: a section of no known kind, a
-header block's lines, the employer's prose, a line placed by its wording
-alone. It's taken up only where it beats the rules and a word-count
-classifier on a test set judged by hand. Trained in Python, bge-small
-does, 65% to 54%; what's left, retraining in six kinds, the export and
-running it from Go, waits on 2026-0079's sieve, where it would place
-what order leaves unsure. The plan is in its
+machines, places the lines the rules leave unsure. bge-small, retrained
+in the sieve's six kinds, places with the sieve 82% of the judged test
+lines, against the rules' 59%. What's left is step 7: exported to ONNX
+and run from Go, in the sieve, so that it can be the default (2026-0079).
+The plan is in its
 [record](docs/changes/2026-0040-sections-the-rules-cant-place-classified.md).
+
+### 2026-0036. The model's tokenizer in Go
+
+**Serves:** deployment
+
+**Size:** L (5)
+
+Tokenize as bge-small does, in Go, matching Python's tokenizer token for
+token, so that the classifier (2026-0040) runs in the pipeline with no
+Python service. Taken up on 2026-12-08 for the classifier; the
+embeddings of 2026-0037 can follow. Its questions are in its
+[record](docs/changes/2026-0036-the-models-tokenizer-in-go.md).
+
+## Next
+
+### 2026-0079. A sieve beside the chunker
+
+**Serves:** structure
+
+**Size:** L (5)
+
+**Depends on:** 2026-0040
+
+A second way to place an ad's lines, beside the chunker's and chosen by
+a switch, built and compared: wherever lines were judged it places them
+rightly more often, and with the six-kind classifier on the lines it
+leaves, 82% of the hardest against the rules' 59%. What's left is to
+make it the default, with the chunker's placement retired, once the
+classifier runs from Go (2026-0040). The plan and the comparison are in
+its [record](docs/changes/2026-0079-a-sieve-beside-the-chunker.md).
 
 ### 2026-0080. Role and requirements split by their shape
 
@@ -355,14 +366,6 @@ measured by more than titles. Needs people's judgements.
 
 Run the retrieval test against a managed service's embeddings too, to
 see whether local models are competitive. Needs access to one.
-
-### 2026-0036. The model's tokenizer in Go
-
-**Added:** 2026-10-30. **Size:** L (5). **Split from:** 2026-0011
-(embeddings from Go, added 2026-10-25)
-
-Tokenize as the chosen model does, in Go, matching Python's tokenizer
-token for token, so nothing in the pipeline needs a Python service.
 
 ### 2026-0037. The model run from Go
 

@@ -852,3 +852,8 @@ chunker's default, or this record says why not.
   2 points less, and lacks the chunker's rule for the employer's pitch
   under a "Why join us" heading (the review round's finding 6). The 85%
   of lines where the two agree weren't judged.
+- **The default, decided on 2026-12-08 by the maintainer:** the sieve
+  becomes the default once the classifier runs from Go (2026-0040, step
+  7), not now with the chunker's kind as its fallback, which would run
+  both placements to be level on the hardest lines. Back to Next, its
+  last step waiting on 2026-0040.

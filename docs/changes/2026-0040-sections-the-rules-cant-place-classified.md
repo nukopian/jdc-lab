@@ -30,7 +30,7 @@ settled: bare pay is the details.
 
 **Origin:** roadmap 2026-0040
 
-**Depends on:** 2026-0079, since 2026-12-08
+**Depends on:** 2026-0036, since 2026-12-08; 2026-0079 before it, now done for this item
 
 ## Decisions
 
@@ -651,3 +651,8 @@ record says by how much it falls short.
   depends on: what's left waits on that item's decisions.
 - **Left:** the classifier for the unmapped lines alone, chosen on val; flagged
   examples of the four kinds it misses; the ONNX export; then step 7.
+- **Back to Now, on 2026-12-08,** for step 7, as the maintainer chose:
+  the sieve (2026-0079) is to be the default once this classifier runs
+  from Go. With the sieve, bge-small in six kinds places 82% of the test
+  lines in six kinds. Step 7 needs the model exported to ONNX, which
+  step 6 left, and its tokenizer in Go (2026-0036, taken up with it).
