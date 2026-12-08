@@ -51,7 +51,7 @@ func lineOf(t *testing.T, text string, top bool) Line {
 	if !top {
 		h = "<p><b>About us</b></p>" + strings.Repeat("<p>We make things that people use every day.</p>", 9) + h
 	}
-	ls := Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Welder", HTML: h}))
+	ls := Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Welder", HTML: h}), "Welder")
 	return ls[len(ls)-1]
 }
 
@@ -96,7 +96,7 @@ func TestFactsPlaceTheJobsLines(t *testing.T) {
 func TestLinesAreChunkLinesInOrder(t *testing.T) {
 	ss := chunk.SectionsOf(ads.Ad{ID: "1", Title: "Welder", HTML: html})
 	want := chunk.Lines(ss, chunk.AdOf("1", "Welder", ss, none).Chunks, "Welder")
-	got := Lines(ss)
+	got := Lines(ss, "Welder")
 	if len(got) != len(want) {
 		t.Fatalf("%d lines, chunk.Lines %d", len(got), len(want))
 	}
@@ -108,7 +108,55 @@ func TestLinesAreChunkLinesInOrder(t *testing.T) {
 }
 
 func TestNoLinesNoChunk(t *testing.T) {
-	if cs := Of(nil); cs != nil {
+	if cs := Of(nil, ""); cs != nil {
 		t.Errorf("Of(nil) = %+v, want none", cs)
+	}
+}
+
+func TestHeaderBlockDistilled(t *testing.T) {
+	chunk.UsePlaces([]string{"Leeds", "Bradford"})
+	defer chunk.UsePlaces(nil)
+	h := `<p>Plumber Legionella Remedial</p><p>Leeds / Bradford</p><p>Telematics Engineer</p>` +
+		`<p>We're looking for an experienced plumber to join our busy team in Leeds.</p><p>Leeds</p>`
+	ls := Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Legionella Plumber", HTML: h}), "Legionella Plumber")
+	want := []struct{ kind, by string }{
+		{"title again", ByTitle},
+		{"details", ByPlace},
+		{"uncategorised", ""}, // not the title, not a place: for later steps
+		{"uncategorised", ""},
+		{"uncategorised", ""}, // after the first sentence: not the header
+	}
+	if len(ls) != len(want) {
+		t.Fatalf("%d lines, want %d: %+v", len(ls), len(want), ls)
+	}
+	for i, w := range want {
+		if string(ls[i].Kind) != w.kind || ls[i].By != w.by {
+			t.Errorf("%q: %s by %q, want %s by %q", ls[i].Text, ls[i].Kind, ls[i].By, w.kind, w.by)
+		}
+	}
+	cs := Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Legionella Plumber", HTML: h}), "Legionella Plumber")
+	if cs[0].Kind != "details" || len(cs[0].Fields) != 1 || cs[0].Fields[0] != (chunk.Field{Label: "location", Value: "Leeds / Bradford"}) {
+		t.Errorf("details %+v, want the places as the location", cs[0])
+	}
+}
+
+func TestTitleAgain(t *testing.T) {
+	for _, c := range []struct {
+		line, title string
+		want        bool
+	}{
+		{"Legionella Remedial Plumber", "Plumber Legionella", true},
+		{"Registered Manager - South Shields", "Registered Manager - Adult social care", true},
+		{"Telecoms Cable Puller / Pre Enablement engineer", "Telecoms cable puller", true},
+		{"Welder", "Welder", true},
+		{"Telematics Engineer", "Auto Electrician", false},
+		{"Senior Manager", "Registered Manager - Adult social care", false},                                         // one word shared of five
+		{"Registered Manager for a large home with nursing and residential care beds", "Registered Manager", false}, // too much more
+		{"We're hiring a welder in Leeds.", "Welder", false},                                                        // a sentence
+		{"Are you a Welder", "Welder", false},                                                                       // speaking to the reader
+	} {
+		if got := titleAgain(c.line, c.title); got != c.want {
+			t.Errorf("titleAgain(%q, %q) = %v, want %v", c.line, c.title, got, c.want)
+		}
 	}
 }

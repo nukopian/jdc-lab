@@ -1234,6 +1234,14 @@ Its steps so far:
    job's; 4,480 left as the recruiter's. On 40 lines of each rule,
    judged, pay, schedules, hours and postcodes were all right, work
    patterns 34 and a range near the top 37.
+2. **The header block** (D7): of the lines atop the ad, before its first
+   sentence, a line only of places' names is the job's location, as the
+   chunker finds places; and the title again, in other words or with up
+   to three more, not a sentence nor anyone speaking, is `title again`,
+   left out, as the title's own chunk embeds it. 1,538 lines the title
+   again and 427 places; of the header's 9,461 lines, 4,405 are left.
+   Judged, places 38 of 40 and the title again 33, its misses lines
+   adding a second job, a shift or a setting.
 
 Every other line is in one chunk of kind `uncategorised`, left out,
 its tokens counted as unclassified. `cmd/lines -sieve` writes every

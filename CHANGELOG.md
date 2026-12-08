@@ -161,8 +161,11 @@ has the steps).
   out the lines stating a fact of the job, its pay, hours, schedule,
   postcode or work pattern, as details where they're only facts: 51,223
   lines, 7% of all; on 40 lines of each rule, judged, pay, schedules,
-  hours and postcodes were all right, work patterns 34. `cmd/lines
-  -sieve` writes every line as the sieve places it, with its rule.
+  hours and postcodes were all right, work patterns 34. Its second
+  distils the lines atop the ad: places become the location, and the
+  title again is left out, 1,965 lines; judged, places 38 of 40 and the
+  title again 33. `cmd/lines -sieve` writes every line as the sieve
+  places it, with its rule.
 - Chunking every ad of the samples takes 28 s, where it took 16 s on
   2026-11-30: the rules added since, for facts and boilerplate, each
   cost 0.5 s to 2.6 s, timed at each commit on the same ads. Roadmap

@@ -103,7 +103,7 @@ func main() {
 		nAds++
 		ss := chunk.SectionsOf(a)
 		if *bySieve {
-			for n, l := range sieve.Lines(ss) {
+			for n, l := range sieve.Lines(ss, a.Title) {
 				r := sieved{ID: fmt.Sprintf("%s:%d", a.ID, n+1), Ad: a.ID, Title: a.Title, Held: held(a.ID), Line: l}
 				if err := enc.Encode(r); err != nil {
 					log.Fatal(err)

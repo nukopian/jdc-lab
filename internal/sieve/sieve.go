@@ -11,6 +11,8 @@
 //
 //  1. Facts (D4): a line stating a fact of the job is the job's, details
 //     if it's only facts (see facts.go).
+//  2. The header block (D7): a line atop the ad only of places is the
+//     job's location, and the title again is left out (see header.go).
 //
 // Every other line is uncategorised, in one chunk, left out and counted
 // as what's left to place.
@@ -60,12 +62,13 @@ func OfAd(a ads.Ad, boilerplate func(string) bool) chunk.Ad {
 // AdOf returns an ad's chunks from its sections, as the sieve places
 // them, with its title first and its totals: chunk.AdOf's counterpart.
 func AdOf(id, title string, ss []sections.Section, boilerplate func(string) bool) chunk.Ad {
-	return chunk.Titled(id, title, ss, Of(ss))
+	return chunk.Titled(id, title, ss, Of(ss, title))
 }
 
-// Lines returns an ad's lines of text, from its sections, each with the
-// kind the sieve gave it: the lines chunk.Lines gives, in its order.
-func Lines(ss []sections.Section) []Line {
+// Lines returns an ad's lines of text, from its sections and its title,
+// each with the kind the sieve gave it: the lines chunk.Lines gives, in
+// its order.
+func Lines(ss []sections.Section, title string) []Line {
 	var ls []Line
 	for _, s := range ss {
 		for _, p := range s.Parts {
@@ -74,9 +77,12 @@ func Lines(ss []sections.Section) []Line {
 			}
 		}
 	}
-	top := atTop(ss, len(ls))
+	top, header := atTop(ss, len(ls)), atHeader(ss)
 	for i := range ls {
 		placeByFacts(&ls[i], top[i])
+		if header[i] {
+			placeByHeader(&ls[i], title)
+		}
 	}
 	return ls
 }
@@ -97,11 +103,12 @@ func atTop(ss []sections.Section, n int) []bool {
 }
 
 // Of places an ad's sections' lines in chunks: the details, the lines
-// only of facts, with the ad's fields and the job's facts listed; the
-// job's lines no step has given a kind; and the uncategorised, with the
-// sections' headings, in the ad's order.
-func Of(ss []sections.Section) []chunk.Chunk {
-	ls := Lines(ss)
+// only of facts, with the ad's fields, the places atop it as its
+// location, and the job's facts listed; the job's lines no step has
+// given a kind; the title again, left out; and the uncategorised, with
+// the sections' headings, in the ad's order.
+func Of(ss []sections.Section, title string) []chunk.Chunk {
+	ls := Lines(ss, title)
 	byKind := map[sections.Kind][]string{}
 	var fs []facts.Fact
 	var fields []chunk.Field
@@ -117,6 +124,10 @@ func Of(ss []sections.Section) []chunk.Chunk {
 			case p.Role == headings.Text:
 				l := ls[at]
 				at++
+				if l.By == ByPlace {
+					fields = append(fields, chunk.Field{Label: "location", Value: l.Text})
+					continue
+				}
 				byKind[l.Kind] = append(byKind[l.Kind], text(l))
 				fs = append(fs, l.Facts...)
 			default:
@@ -135,6 +146,9 @@ func Of(ss []sections.Section) []chunk.Chunk {
 	}
 	if j := byKind[Job]; len(j) > 0 {
 		cs = append(cs, made(Job, chunk.Embed, "the sieve: the job's facts among other words (D4); no step has given their kind", j, nil))
+	}
+	if t := byKind[TitleAgain]; len(t) > 0 {
+		cs = append(cs, made(TitleAgain, chunk.LeaveOut, "the sieve: the title again, atop the ad (D7)", t, nil))
 	}
 	if u := byKind[Uncategorised]; len(u) > 0 {
 		cs = append(cs, made(Uncategorised, chunk.LeaveOut, "the sieve: no step placed it", u, func(c *chunk.Chunk) { c.Unmapped = c.Tokens }))

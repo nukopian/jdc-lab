@@ -1,28 +1,28 @@
 # To do
 
-## Roadmap 2026-0079, step 4: the header block
+## Roadmap 2026-0079, step 5: lines under a known heading
 
-**From:** jdc-lab's session, 2026-12-08 (jdc-lab a7fa37279a82a13e6cd8c3b9e506708ecb79b5d3, step 3 committed with this task)
+**From:** jdc-lab's session, 2026-12-08 (jdc-lab ce195d35888db79f61002594297550f1830ea0c4, step 4 committed with this task)
 **Waiting on:** nothing
 
-**What:** the sieve's second step (D7 of the
-[record](docs/changes/2026-0079-a-sieve-beside-the-chunker.md)): the
-lines atop the ad, before its first sentence, the chunker's header
-flag, distilled. Facts are out already (step 3); what's left that's the
-title again, by a looser match than every word (a share of its words,
-or its words in any order), is the title's; places with no postcode are
-the details, by the gazetteer (`internal/gazetteer`); what's left goes
-on to the next steps.
+**What:** the sieve's third step (D3 of the
+[record](docs/changes/2026-0079-a-sieve-beside-the-chunker.md)): a line
+under a heading of a known kind takes that kind, in six (D1): the
+responsibilities the role's, the desirable the requirements'. That
+includes the job's lines the facts step left without a kind (`job`),
+and lines the chunker would call boilerplate for being repeated
+across ads (D5: repetition never decides a kind). Headings of the
+employer's, applying and legal kinds (company, apply, legal) are left
+for the subject step (D12) and the leftover (D8).
 
-**What's known:** of 9,461 header lines, 3,142 hold a fact, 267 have
-only the title's words, and 6,052 are left: the title in other words or
-longer, places, shifts, headings and perks (the record's Measured
-first). `chunk.Lines` gives the header flag; `internal/chunk/places.go`
-and the gazetteer find places.
+**What's known:** `sections.Section.Kind` is the kind its heading gave,
+before any guess; the record's Measured first found 27,889 boilerplate
+lines under a heading of a job kind.
 
-**Steps:** a step in `internal/sieve` after facts; the title match and
-the places, each counted on every ad with `cmd/lines -sieve`; 40 lines
-of each judged, as step 3's were.
+**Steps:** a step in `internal/sieve` after the header; counted on
+every ad with `cmd/lines -sieve`, by kind; 40 lines of each kind
+judged, as before; and the 214 test lines scored in six kinds with
+`cmd/testscore`, now that the sieve gives kinds to compare.
 
-**Done when** each rule's lines are counted on every ad, a sample of
-each judged, and the record says what each took.
+**Done when** each kind's lines are counted, a sample judged, and the
+record says what the step took.

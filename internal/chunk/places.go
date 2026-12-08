@@ -90,7 +90,12 @@ var placesSep = regexp.MustCompile(`\s+(?:or|and|&|-|/|\|)\s+|\s*[,/|]\s*`)
 
 // placesLine reports whether a line is no more than a place's name, as
 // placeLine has it, or the names of places, each a placeLine.
-func placesLine(s string) bool {
+func placesLine(s string) bool { return PlacesLine(s) }
+
+// PlacesLine reports whether a line is no more than the names of places
+// the chunker knows (see UsePlaces), as placesLine says: exported for
+// roadmap 2026-0079's sieve.
+func PlacesLine(s string) bool {
 	if placeLine(s) {
 		return true
 	}

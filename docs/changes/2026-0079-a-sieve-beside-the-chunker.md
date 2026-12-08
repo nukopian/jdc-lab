@@ -326,3 +326,30 @@ chunker's default, or this record says why not.
   postcode, which `FactLine` counts as facts, and 16 of the job's it
   judged only facts. `chunk -sieve` over every ad takes 32 s with the step,
   8 s without: reading facts is the cost, as in the chunker's 28 s.
+- **Step 4, the header block, on 2026-12-08.** Of the lines atop the ad,
+  before its first sentence (the chunker's header flag, the same test),
+  those the facts step left are distilled (D7): a line only of places'
+  names is the job's location, by the chunker's own test of a line of
+  places (`chunk.PlacesLine`, the ads' own locations), not the
+  gazetteer, which the chunker doesn't use and which can wait until the
+  ads' locations fall short; and the title again, in other words or with
+  a few more, is kind `title again`, left out, as the title's chunk
+  embeds it. A line is the title again if it shares two of the title's
+  content words, or all of a title of one, adds at most three of its
+  own, and isn't a sentence or anyone speaking: "We're hiring a welder
+  in Leeds." is the summary, for the order step, not the title again.
+
+  On every ad: 1,538 lines the title again and 427 places, 1,965 in
+  all. Of the header flag's 9,461 lines, the facts step and this place
+  5,056; 4,405 are left (47%), mostly a setting or sector ("Care Home",
+  "Social Housing Refurbishment"), slogans, references and perks. Judged
+  blind, 40 of each: places 38 of 40, the 2 others "Based in Preston"
+  and "Based in Droitwich", places all the same, which the rubric was
+  too strict on; the title again 33 of 40, the 7 others adding a word
+  a reader would want, a second job ("Quality Inspector / Engineer"), a
+  shift ("NIGHTS"), a setting ("School Maintenance Caretaker"). No
+  count of the words a line adds sets those apart: the judge took 25
+  that add one to three words ("Nursery Practitioner - Erdington",
+  "Health Care Assistant - days") and turned down 6 that add as few, so
+  the rule stays, and what such a line adds is left out of the
+  embeddings, there to see in its chunk: one for the review rounds.

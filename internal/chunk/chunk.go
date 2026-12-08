@@ -233,7 +233,11 @@ var notContent = map[string]bool{"the": true, "and": true, "for": true, "with": 
 
 // contentWords returns the words of s that can say what a job is: three
 // letters or more, a plural's s dropped.
-func contentWords(s string) map[string]bool {
+func contentWords(s string) map[string]bool { return ContentWords(s) }
+
+// ContentWords returns the words of s that can say what a job is, as
+// contentWords says: exported for roadmap 2026-0079's sieve.
+func ContentWords(s string) map[string]bool {
 	ws := map[string]bool{}
 	for _, w := range strings.FieldsFunc(strings.ToLower(s), func(r rune) bool { return r < 'a' || r > 'z' }) {
 		if len(w) > 2 && !notContent[w] {
