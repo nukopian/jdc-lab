@@ -85,7 +85,10 @@ embeddings, and a large language model only where those fall short.
   run locally, Qwen3.5 4B, places 73% of them rightly, and its labels
   for four kinds, the summary, the role, the responsibilities and the
   requirements, are right often enough, checked by hand, for a
-  classifier to learn from.
+  classifier to learn from. Trained on 19,305 of those labels and the
+  rules' confident lines, a small classifier, bge-small, places 65%,
+  all of its gain on text under no known heading, at about 6 ms a line
+  on a CPU; it runs only in Python so far.
 - **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,
   and why: now, a routine for reading the chunks by hand before each
   release, and a small classifier, trained and run locally, as a

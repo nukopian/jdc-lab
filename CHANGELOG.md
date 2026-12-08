@@ -26,7 +26,10 @@ has the steps).
   `cmd/labelcheck`, which draws 40 of each kind a model gave and lays
   them out to check by hand; `cmd/trainset`, which gathers the lines a
   classifier learns from, and `python/bin/train_classifier.py`, which
-  fine-tunes one and places the test lines.
+  fine-tunes one and places the test lines. bge-small, fine-tuned on
+  19,305 of Qwen3.5 4B's labels and 40,000 of the rules' lines, places
+  65% of the judged test lines rightly, against the rules' 54% and
+  DistilBERT's 62%.
 - Short lines atop the ad that name places or state the job's terms,
   "Derby or Glasgow", "Harrow - Full-Time - October Start", are the
   details, no longer the summary's first lines: 909 lines in 823 ads.

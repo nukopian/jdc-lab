@@ -560,3 +560,69 @@ record says by how much it falls short.
   done, as both want the GPU. Three programs wrote JSON lines with a
   copy of the same function each, and a fourth would have made it four,
   so `internal/jsonl` now reads and writes them.
+- **Step 4 done, on 2026-12-08.** Overnight, Qwen3.5 4B labelled 41,829
+  flagged lines, of 9,274 ads, at 1.1 s a line on the GPU: the 9,000,
+  the 20,000, and 12,829 of the rest before 08:45. With D2's 1,000, the
+  training set is 40,000 of the rules' lines, 5,000 of each kind;
+  19,305 of the model's, 9,736 responsibilities, 3,467 summary, 3,063
+  requirements and 3,039 role; and 286 judged. 6,274 of them, of a
+  tenth of the ads, are val.
+- **Step 6, both trained and scored, on 2026-12-08.** Three passes each,
+  batches of 32, a learning rate of 5e-5, on the laptop's GPU:
+  bge-small in 27 minutes, DistilBERT in 50. Each places 93.5% and
+  93.4% of val rightly after the third pass, but val is mostly the
+  rules' own lines, so that mostly says how well each learned the
+  rules. On the test lines, with the rules' and the models' figures
+  from before:
+
+  | | all flags | with D11 |
+  |---|---|---|
+  | rules | 47% | 54% |
+  | word-count | 48% | 53% |
+  | DistilBERT (66M parameters) | 56% | 62% |
+  | **bge-small (33M)** | **58%** | **65%** |
+  | Qwen3.5 4B | 68% | 73% |
+
+  bge-small beats both baselines, by 11 and 12 points with D11, so the
+  Done when is met in Python; DistilBERT places fewer, so bge-small is
+  kept (D6). Neither is exported to ONNX yet, the rest of step 6.
+- **Its gain is all on one flag.** By flag, with D11, weighted as the
+  rest are:
+
+  | flag | lines | rules | bge-small | Qwen3.5 4B |
+  |---|---|---|---|---|
+  | unmapped | 30,097 | 37% | 68% | 69% |
+  | employer | 8,312 | 78% | 56% | 81% |
+  | wording | 7,572 | 81% | 77% | 83% |
+  | header | 4,700 | 72% | 45% | 63% |
+
+  On text under no known heading it matches the language model it
+  learned from; elsewhere the rules do as well or better. The classifier
+  for the unmapped lines alone, the rules for the rest, would place
+  about 72% with D11; but that's chosen from the test set's scores,
+  against D3, on 51 to 57 lines a flag, so it's a guess to be tried on
+  val, not a result.
+- **The risk the mix named came true.** Of the 198 test lines judged a
+  kind, bge-small calls 76 the summary, where 36 are, and 22 boilerplate,
+  where 54 are; it places 22 of 54 boilerplate lines, 8 of 23 details
+  and none of 7 benefits rightly. Those kinds' examples are all the
+  rules' confident placements, which look unlike a flagged line, so an
+  unsure-looking line is taken for one of the four kinds the model's
+  labels cover. Flagged examples of the other four, judged or labelled
+  by a model that passes D2 for them, are what would fix it.
+- **Speed, on 2026-12-08,** on the laptop's CPU, quiet: bge-small places
+  172 lines a second on four threads, 5.8 ms each, and 109 on one;
+  DistilBERT 108 on four. 5,000 flagged lines were timed in PyTorch and
+  scaled up. Over the 29,239 ads, the chunker takes 28 s, 1 ms an ad;
+  bge-small on all 101,223 flagged lines would take about 10 minutes,
+  20 ms an ad, and on the 59,926 unmapped ones about 6, 12 ms an ad;
+  Qwen3.5 4B, about 31 hours. So the classifier adds to the rules, on
+  the lines they flag; it can't stand in for them, and on the lines
+  they're sure of it only learned to copy them. Through ONNX Runtime,
+  quantised, it should be quicker, not yet measured. The chunker's own
+  time had grown from 16 s to 28 s since 2026-11-30, found while timing
+  this: roadmap 2026-0077.
+- **Left:** a learning curve, training on the first 9,000 of the
+  model's labels against all of them, to see whether more labels pay;
+  the classifier for the unmapped lines alone, chosen on val; flagged
+  examples of the four kinds it misses; the ONNX export; then step 7.

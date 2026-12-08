@@ -1398,6 +1398,19 @@ be scored the same way:
 python python/bin/train_classifier.py BAAI/bge-small-en-v1.5 data/runs/claude/2026-0040/train.jsonl models/classifier-bge-small --test data/judgements/2026-0040-test-lines.jsonl
 ```
 
+Trained on 40,000 of the rules' lines, 19,305 of Qwen's labels and 286
+judged, bge-small places 58% of the flagged test lines rightly, 65%
+with D11, against the rules' 47% and 54%: it clears the bar.
+DistilBERT, twice its size, places 56% and 62%, so bge-small is kept.
+The gain is all on text under no known heading, 68% against the rules'
+37%, as Qwen does; on the employer's, wording's and header's lines the
+rules do as well or better. It calls too many lines the summary and too
+few boilerplate, details or benefits, the kinds it saw only as the
+rules' confident lines. On the CPU it places a line in 5.8 ms, so all
+the flagged lines of the samples would take about 10 minutes, where the
+chunker takes 28 s: it runs on the lines the rules flag, beside them,
+not in their place. It runs only in Python so far.
+
 ## Improving it
 
 Each program leaves tables in `data/` that say where its stage falls
