@@ -690,7 +690,7 @@ record says by how much it falls short.
   six kinds, Go's kinds are Python's on 299 of 300 lines, that AWR line
   the difference, 81% either way, unmapped 85% against 83%. (The record
   of 2026-0079 gives 82% after its step 11; scored now, the same way,
-  it's 81%, before D17 as after: still to be traced.) Over every ad,
+  it's 81%, before D17 as after: traced below.) Over every ad,
   `lines -sieve -classify` took 9 m 43 s, the classifier asked an ad at
   a time, a few lines a batch; all the leftover lines at once, sorted,
   took 5 m 50 s, so a run should gather them across ads.
@@ -708,4 +708,8 @@ record says by how much it falls short.
   lines no step placed no simple rule matches: the section's own kind
   agrees with the classifier on 12% of them, the summary on 37%; the
   headings over some of them are 2026-0081's, promoted to Next.
+- **The 82% traced, on 2026-12-08:** step 11 of 2026-0079 scored the
+  sieve with the classifier's label for its title-again lines too,
+  which the sieve leaves out and the classifier never reads; 81%, at
+  that commit as now, is what it does (2026-0079's record has it).
 

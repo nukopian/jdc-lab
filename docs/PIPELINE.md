@@ -1288,9 +1288,11 @@ Its steps so far:
 
 On 2026-0040's 214 test lines in six kinds, the sieve with bge-small,
 retrained in six kinds (`train_classifier.py --kinds 6`), on the lines
-it leaves places 82% of the flagged lines rightly, above Qwen3.5 4B's
-79%, against the rules' 59%; the header's lines 73%, with the
-chunker's test of a line of terms atop the ad borrowed. On the
+it leaves places 81% of the flagged lines rightly, above Qwen3.5 4B's
+79%, against the rules' 59%; the header's lines 66%, the line of the
+title again left out, as its own chunk embeds it. (82% and 73% were
+given here first, scored with the classifier's label for the title
+again too, which it never reads.) On the
 maintainer's 91 judged lines where the sieve and the chunker differ,
 the sieve is right on 63 and the chunker on 20. Over every ad, `chunk -sieve` takes
 32 s, the chunker 28 s.

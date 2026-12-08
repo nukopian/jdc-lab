@@ -918,4 +918,13 @@ chunker's default, or this record says why not.
   them, but they say less of the job than the rest of the section, so
   they come after it, and weigh least in the chunk's vector. Lines
   placed by D15 or D17 go at the end of their kind's chunk, in order.
+- **82% corrected to 81%, on 2026-12-08.** Scored again for 2026-0040's
+  step 7, the sieve with the classifier places 81% of the 214 test
+  lines in six kinds, at step 11's commit (f7db7ab) as now, the
+  header's lines 66%, not the 82% and 73% given above. Step 11's
+  scoring gave the classifier's label to any line not of the six kinds,
+  the title again among them; but the sieve leaves the title again out
+  (D7), the title's own chunk embedding it, and the classifier never
+  reads it. Four judged header lines are the title again ("Day Centre
+  Support Worker", judged the summary). 81% is what the sieve does.
 

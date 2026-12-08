@@ -77,7 +77,7 @@ The plan is in its
 
 After the rules, a small classifier, trained and run on the lab's own
 machines, places the lines the rules leave unsure. bge-small, retrained
-in the sieve's six kinds, places with the sieve 82% of the judged test
+in the sieve's six kinds, places with the sieve 81% of the judged test
 lines, against the rules' 59%. What's left is step 7: exported to ONNX
 and run from Go, in the sieve, so that it can be the default (2026-0079);
 it runs from Go, matching Python (2026-0036), and is to be put in the sieve.
@@ -97,7 +97,7 @@ The plan is in its
 A second way to place an ad's lines, beside the chunker's and chosen by
 a switch, built and compared: wherever lines were judged it places them
 rightly more often, and with the six-kind classifier on the lines it
-leaves, 82% of the hardest against the rules' 59%. What's left is to
+leaves, 81% of the hardest against the rules' 59%. What's left is to
 make it the default, with the chunker's placement retired, once the
 classifier runs from Go (2026-0040). The plan and the comparison are in
 its [record](docs/changes/2026-0079-a-sieve-beside-the-chunker.md).
