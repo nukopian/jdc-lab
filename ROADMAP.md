@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0077.
+commits is 2026-0007. Last id: 2026-0078.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -435,3 +435,15 @@ and places (+2.1 s), remote and hybrid (+1.8 s), and the checks a job
 requires (+1.6 s). Each adds work, so some cost is due; time each part
 by the clock, then profile those four, and keep what pays, as the
 2026-11-03 work did. Found while timing roadmap 2026-0040's classifier.
+
+### 2026-0078. The lab's Python package installed into the venv
+
+**Added:** 2026-12-08. **Size:** XS (1)
+
+`jdclab` is found through `PYTHONPATH` and pytest's settings, which a
+notebook's kernel in an editor may not have. Give `python/pyproject.toml`
+a `[project]` table and a build system whose package directory is `lib`,
+`pip install -e python/` into the venv, and keep `python/lib` on
+`PYTHONPATH` as well, since Inline::Python doesn't read an editable
+install's `.pth` file. Freeze with `--exclude-editable`, as
+MAINTAINING.md says. Wanted when a notebook first imports `jdclab`.
