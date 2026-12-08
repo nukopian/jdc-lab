@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0080.
+commits is 2026-0007. Last id: 2026-0081.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -490,3 +490,17 @@ a `[project]` table and a build system whose package directory is `lib`,
 `PYTHONPATH` as well, since Inline::Python doesn't read an editable
 install's `.pth` file. Freeze with `--exclude-editable`, as
 MAINTAINING.md says. Wanted when a notebook first imports `jdclab`.
+
+### 2026-0081. Rules learned from a model's labels
+
+**Added:** 2026-12-08. **Size:** M (3)
+
+A model's cost paid once, offline, and only rules at run time: phrases
+and headings that go with one kind almost always in a local model's
+labels, proposed as rules to review (2026-0075's headings no rule
+knows); a decision list learned from cheap features, a heading's words,
+position, prose or list, facts, read and kept where it holds; or a
+language model asked for a phrase or grammar that catches lines the
+rules misplace. Each learned rule is checked on judged lines, as it
+inherits the labels' mistakes. Most useful on what 2026-0079's sieve
+leaves uncategorised.
