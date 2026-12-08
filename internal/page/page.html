@@ -7,11 +7,15 @@
 {{template "style"}}
 </head>
 <body>
+{{range $i, $p := .Placements}}<input type="radio" name="by" id="by-{{$p.ID}}" class="switch"{{if eq $i 0}} checked{{end}}>
+{{end}}<input type="radio" name="view" id="written" class="switch" checked>
+<input type="radio" name="view" id="normalised" class="switch">
 <header>
   <p class="crumb"><a href="{{.Home}}">{{.Title}}</a></p>
   <h1>{{.Ad.Ad.Title}}</h1>
   <p class="meta">{{.Ad.Ad.ID}}{{range .Ad.Ad.Locations}} · {{.}}{{end}}</p>
   {{with .Why}}<p class="why">{{.}}</p>{{end}}
+  {{range .Placements}}<div class="per by-{{.ID}}">
   {{template "bar" .}}
   <p class="legend">
     the whole ad, about {{.Chunks.Tokens}} tokens; its chunks, about {{.All}}:
@@ -20,24 +24,29 @@
     <span class="key leave-out"></span>left out {{.Shares.LeaveOut}} ({{index .Pct 2}}%)
     <span class="key boilerplate"></span>boilerplate {{.Shares.Boilerplate}} ({{index .Pct 3}}%)
   </p>
+  </div>{{end}}
 </header>
 <main>
   <section class="posted">
     <div class="tabs">
-      <input type="radio" name="view" id="written" checked><label for="written">As written</label>
-      <input type="radio" name="view" id="normalised"><label for="normalised">Normalised</label>
-      <div class="ad written">{{.Posted}}</div>
-      <div class="ad normalised">
-        {{range .Chunks.Normalised}}{{if eq .Kind "title"}}
-        <h3 class="title">{{.Text}}</h3>{{else}}
-        {{if not (or (eq .Kind "summary") (eq .Kind "role"))}}<h4><span class="kind">{{.Kind}}</span></h4>{{end}}
-        <div class="text">{{range partLines .}}{{if .Item}}<p class="item">{{.Text}}</p>{{else}}<p>{{.Text}}</p>{{end}}{{end}}</div>{{end}}
-        {{else}}<p class="empty">(nothing to show)</p>{{end}}
-      </div>
+      <label for="written">As written</label>
+      <label for="normalised">Normalised</label>
     </div>
+    <div class="ad written">{{.Posted}}</div>
+    {{range .Placements}}<div class="ad normalised by-{{.ID}}">
+      {{range .Chunks.Normalised}}{{if eq .Kind "title"}}
+      <h3 class="title">{{.Text}}</h3>{{else}}
+      {{if not (or (eq .Kind "summary") (eq .Kind "role"))}}<h4><span class="kind">{{.Kind}}</span></h4>{{end}}
+      <div class="text">{{range partLines .}}{{if .Item}}<p class="item">{{.Text}}</p>{{else}}<p>{{.Text}}</p>{{end}}{{end}}</div>{{end}}
+      {{else}}<p class="empty">(nothing to show)</p>{{end}}
+    </div>
+    {{end}}
   </section>
   <section class="chunks">
-    <h2>As chunks</h2>
+    {{if gt (len .Placements) 1}}<div class="tabs">{{range .Placements}}
+      <label for="by-{{.ID}}">{{.Label}}</label>{{end}}
+    </div>{{else}}<h2>As chunks</h2>{{end}}
+    {{range .Placements}}<div class="placed-by by-{{.ID}}">
     {{range .Chunks.Chunks}}
     <article class="chunk {{class .}}">
       <h3><span class="kind">{{.Kind}}</span></h3>
@@ -60,6 +69,7 @@
     {{else}}
     <p class="empty">(no chunks)</p>
     {{end}}
+    </div>{{end}}
   </section>
 </main>
 </body>
@@ -107,13 +117,22 @@ main { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24p
 @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
 .ad { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; overflow-wrap: anywhere; }
 .ad table { border-collapse: collapse; }
-.tabs > input { position: absolute; opacity: 0; pointer-events: none; }
+/* The tabs are radio buttons at the top of the page, so that one choice
+   can show its part of the header and of both panels: which placement,
+   the sieve's or the chunker's (by-*), and the ad as written or
+   normalised. Each label names its button. */
+input.switch { position: absolute; opacity: 0; pointer-events: none; }
 .tabs > label { display: inline-block; font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
   margin: 0 16px 12px 0; padding-bottom: 2px; border-bottom: 2px solid transparent; cursor: pointer; }
-.tabs > input:checked + label { color: var(--fg); border-bottom-color: var(--fg); }
-.tabs > input:focus-visible + label { outline: 2px solid var(--metadata); outline-offset: 2px; }
-.ad.normalised, #normalised:checked ~ .ad.written { display: none; }
-#normalised:checked ~ .ad.normalised { display: block; }
+#written:checked ~ main label[for=written], #normalised:checked ~ main label[for=normalised],
+#by-sieve:checked ~ main label[for=by-sieve], #by-chunker:checked ~ main label[for=by-chunker] { color: var(--fg); border-bottom-color: var(--fg); }
+#written:focus-visible ~ main label[for=written], #normalised:focus-visible ~ main label[for=normalised],
+#by-sieve:focus-visible ~ main label[for=by-sieve], #by-chunker:focus-visible ~ main label[for=by-chunker] { outline: 2px solid var(--metadata); outline-offset: 2px; }
+.per, .placed-by, .ad.normalised, #normalised:checked ~ main .ad.written { display: none; }
+#by-sieve:checked ~ header .per.by-sieve, #by-chunker:checked ~ header .per.by-chunker,
+#by-sieve:checked ~ main .placed-by.by-sieve, #by-chunker:checked ~ main .placed-by.by-chunker,
+#by-sieve:checked ~ #normalised:checked ~ main .ad.normalised.by-sieve,
+#by-chunker:checked ~ #normalised:checked ~ main .ad.normalised.by-chunker { display: block; }
 .ad.normalised h3.title { margin: 0 0 4px; font-size: 18px; }
 .ad.normalised h4 { margin: 16px 0 4px; font-size: 15px; }
 .ad.normalised .kind { text-transform: capitalize; }

@@ -5,7 +5,7 @@
 // unmapped text are gathered in a chunk of their own.
 //
 //	chunk [-json | -yaml] [-sieve] [-run DIR] [-title TITLE] AD...
-//	chunk -pages FILE [-sieve] [-run DIR]
+//	chunk -pages FILE [-run DIR]
 //
 // An AD is an ad's ID in the run's ads, or a file of an ad's HTML, or "-"
 // for HTML on standard input; -title gives a file's title, which the
@@ -27,7 +27,8 @@
 // posted beside its chunks (see internal/page), into FILE's folder: a
 // page for each, ID.html, and index.html, listing them. Each line of
 // FILE is an ad's ID, a tab, and why it's there; a line starting "#" is
-// a comment.
+// a comment. Each page shows the ad's chunks as the sieve places them and
+// as the chunker does, in tabs, the sieve's first (roadmap 2026-0079).
 //
 // From the lab's folder:
 //
@@ -69,10 +70,10 @@ func main() {
 	bySieve := flag.Bool("sieve", false, "place the lines by roadmap 2026-0079's sieve, not the chunker")
 	flag.Parse()
 	if *pages == "" && flag.NArg() == 0 {
-		log.Fatal("usage: chunk [-json | -yaml] [-sieve] [-run DIR] [-title TITLE] AD...\n       chunk -pages FILE [-sieve] [-run DIR]")
+		log.Fatal("usage: chunk [-json | -yaml] [-sieve] [-run DIR] [-title TITLE] AD...\n       chunk -pages FILE [-run DIR]")
 	}
-	if *pages != "" && (flag.NArg() > 0 || *asJSON || *asYAML || *title != "") {
-		log.Fatal("chunk: -pages takes the ads from its file, with -run and -sieve only")
+	if *pages != "" && (flag.NArg() > 0 || *asJSON || *asYAML || *title != "" || *bySieve) {
+		log.Fatal("chunk: -pages takes the ads from its file, with -run only: its pages show the sieve's chunks and the chunker's")
 	}
 	if *asJSON && *asYAML {
 		log.Fatal("chunk: -json or -yaml, not both")
@@ -93,7 +94,9 @@ func main() {
 	}
 	chunked := func(a ads.Ad) chunk.Ad { return place(a, isBoilerplate) }
 	if *pages != "" {
-		if err := writePages(*pages, *run, chunked); err != nil {
+		bySieve := func(a ads.Ad) chunk.Ad { return sieve.OfAd(a, isBoilerplate) }
+		byChunker := func(a ads.Ad) chunk.Ad { return chunk.OfAd(a, isBoilerplate) }
+		if err := writePages(*pages, *run, byChunker, bySieve); err != nil {
 			log.Fatal(err)
 		}
 		return
@@ -169,7 +172,7 @@ func find(args []string, run, title string) ([]ads.Ad, error) {
 
 // writePages writes the ads the file at list names as pages, beside it,
 // with an index.
-func writePages(list, run string, chunked func(ads.Ad) chunk.Ad) error {
+func writePages(list, run string, chunked, sieved func(ads.Ad) chunk.Ad) error {
 	b, err := os.ReadFile(list)
 	if err != nil {
 		return err
@@ -210,7 +213,8 @@ func writePages(list, run string, chunked func(ads.Ad) chunk.Ad) error {
 		if !ok {
 			return fmt.Errorf("chunk: %s: no ad of that ID in %s", id, run)
 		}
-		e := page.Entry{Ad: page.Ad{Ad: a, Chunks: chunked(a), Why: why[id]}, File: id + ".html"}
+		sv := sieved(a)
+		e := page.Entry{Ad: page.Ad{Ad: a, Chunks: chunked(a), Sieved: &sv, Why: why[id]}, File: id + ".html"}
 		if err := writeFile(filepath.Join(dir, e.File), func(w io.Writer) error { return page.Write(w, e.Ad, title) }); err != nil {
 			return err
 		}

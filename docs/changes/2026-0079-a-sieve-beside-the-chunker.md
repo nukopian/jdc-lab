@@ -606,3 +606,17 @@ chunker's default, or this record says why not.
   gain is all on the unmapped lines, the classifier's. It runs in Python
   for now, on the test lines; run on every line the sieve leaves, and
   from Go, is 2026-0040's step 7. The header's lines stay the weak spot.
+- **Step 10, the pages in tabs, on 2026-12-08** (D11). `page.Ad` takes
+  the sieve's chunks too (`Sieved`); with them, the page shows both
+  placements in tabs over the chunks, "By the sieve" first and chosen,
+  and the bar of where the tokens go and the normalised description
+  follow the tab chosen, the ad as written as before. The tabs are
+  radio buttons at the top of the page, styled, with no script, so a
+  page is still one file to open offline. `chunk -pages` and `chunkd`'s
+  pages always show both; `-sieve` chooses for the text, JSON and YAML
+  and `chunkd`'s API.
+- **The maintainer, judging, on 2026-12-08:** many sections' headings
+  suggest a kind, but the section opens with boilerplate, an employer's
+  or an agency's preamble before its lines. The mirror of a section
+  closing with what isn't of its kind, which step 7 places again: a
+  section's opening run is to be looked at the same way, for step 11.

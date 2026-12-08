@@ -97,7 +97,7 @@ func TestWriteNormalised(t *testing.T) {
 	}
 	page := b.String()
 	for _, want := range []string{
-		`<input type="radio" name="view" id="written" checked>`,
+		`<input type="radio" name="view" id="written" class="switch" checked>`,
 		`<label for="written">As written</label>`,
 		`<label for="normalised">Normalised</label>`,
 		`<div class="ad written"><p>We deliver</p></div>`,
@@ -137,5 +137,62 @@ func TestChunkTitle(t *testing.T) {
 	}
 	if !strings.Contains(page, `placed by the heading &#34;The Role&#34;`) {
 		t.Errorf("what placed the chunk isn't said")
+	}
+}
+
+// With the sieve's chunks too, the page shows both placements in tabs,
+// the sieve's first and chosen, each with its chunks, its normalised
+// description and its shares (roadmap 2026-0079, D11).
+func TestWriteBothPlacements(t *testing.T) {
+	chunker := chunk.Ad{ID: "1", Title: "Driver", Tokens: 4, Chunks: []chunk.Chunk{
+		{Kind: sections.Summary, Use: chunk.Embed, Text: "By the chunker", Tokens: 3, PlacedBy: "the chunker's rule"},
+	}, Normalised: []chunk.Part{{Kind: sections.Summary, Text: "The chunker summary."}}}
+	sieved := chunk.Ad{ID: "1", Title: "Driver", Tokens: 4, Chunks: []chunk.Chunk{
+		{Kind: sections.Summary, Use: chunk.Embed, Text: "By the sieve", Tokens: 3, PlacedBy: "the sieve: its rule"},
+	}, Normalised: []chunk.Part{{Kind: sections.Summary, Text: "The sieve summary."}}}
+	var b strings.Builder
+	if err := Write(&b, Ad{Ad: ads.Ad{ID: "1", Title: "Driver", HTML: "<p>We deliver</p>"}, Chunks: chunker, Sieved: &sieved}, "Ads"); err != nil {
+		t.Fatal(err)
+	}
+	page := b.String()
+	for _, want := range []string{
+		`<input type="radio" name="by" id="by-sieve" class="switch" checked>`,
+		`<input type="radio" name="by" id="by-chunker" class="switch">`,
+		`<label for="by-sieve">By the sieve</label>`,
+		`<label for="by-chunker">By the chunker</label>`,
+		`<div class="placed-by by-sieve">`,
+		`<div class="placed-by by-chunker">`,
+		`<p>By the sieve</p>`,
+		`<p>By the chunker</p>`,
+		`<div class="ad normalised by-sieve">`,
+		`<p>The sieve summary.</p>`,
+		`<p>The chunker summary.</p>`,
+		`<div class="per by-sieve">`,
+	} {
+		if !strings.Contains(page, want) {
+			t.Errorf("page lacks %q", want)
+		}
+	}
+	if strings.Index(page, `label for="by-sieve"`) > strings.Index(page, `label for="by-chunker"`) {
+		t.Error("the chunker's tab comes first, want the sieve's")
+	}
+	if strings.Contains(page, "<h2>As chunks</h2>") {
+		t.Error("a page of two placements has the one placement's heading, want tabs")
+	}
+}
+
+// Without the sieve's chunks, the page shows the chunker's alone, under
+// its heading, with no tabs to choose between them.
+func TestWriteOnePlacement(t *testing.T) {
+	var b strings.Builder
+	if err := Write(&b, Ad{Ad: ads.Ad{ID: "1", Title: "Driver"}, Chunks: chunk.Ad{ID: "1"}}, "Ads"); err != nil {
+		t.Fatal(err)
+	}
+	page := b.String()
+	if !strings.Contains(page, "<h2>As chunks</h2>") || strings.Contains(page, `label for="by-`) {
+		t.Error("a page of the chunker's placement alone has tabs, want its heading")
+	}
+	if !strings.Contains(page, `<input type="radio" name="by" id="by-chunker" class="switch" checked>`) {
+		t.Error("the chunker's placement isn't chosen, so its chunks wouldn't show")
 	}
 }

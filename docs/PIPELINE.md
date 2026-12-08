@@ -1138,8 +1138,11 @@ For showing what chunking does to an ad, to people who don't read YAML,
 behind it, as its normalised job description, beside its chunks, each chunk coloured by what's done with it (embedded, metadata,
 left out, or gathered as boilerplate), with its kind, size, what placed
 it, and its fields and facts, under a bar of where the ad's tokens go;
-and an index of them all. FILE lists the ads, an ID, a tab and why it's
-there a line, and the pages go beside it. As `chunk` writes them, a
+and an index of them all. Each page shows the ad's chunks as roadmap
+2026-0079's sieve places them and as the chunker does, in tabs over the
+chunks, the sieve's first, the bar and the normalised description
+following the tab chosen; `chunkd`'s pages do the same. FILE lists the
+ads, an ID, a tab and why it's there a line, and the pages go beside it. As `chunk` writes them, a
 rerun shows the chunker as it stands. The ad as posted is cut down to
 the tags that lay text out, with no attributes, scripts or styles, and
 the pages are written with `html/template`, which escapes everything

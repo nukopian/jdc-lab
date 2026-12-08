@@ -181,7 +181,9 @@ has the steps).
   28 s. The cues it reads a line by are grammars in `internal/grammars`,
   their phrases and patterns in a data file, `cues.txt`. `cmd/sievecheck`
   draws lines where it and the chunker differ, to judge by hand on a
-  page, blind to both. `cmd/lines -sieve` writes every line as the
+  page, blind to both. The pages of `chunk -pages` and `chunkd` show an
+  ad's chunks as the sieve places them and as the chunker does, in
+  tabs, the sieve's first. `cmd/lines -sieve` writes every line as the
   sieve places it, with its rule.
 - Chunking every ad of the samples takes 28 s, where it took 16 s on
   2026-11-30: the rules added since, for facts and boilerplate, each

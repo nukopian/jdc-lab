@@ -191,8 +191,18 @@ func (s *Service) Chunk(a ads.Ad) chunk.Ad {
 	return s.place(a, func(t string) bool { return s.boiler[headings.Key(t)] })
 }
 
-// Sieve makes the service place an ad's lines by roadmap 2026-0079's
-// sieve (see internal/sieve), not the chunker. Call it before serving.
+// both returns an ad's page with its chunks as the sieve places them and
+// as the chunker does, to show in tabs, the sieve's first (roadmap
+// 2026-0079, D11), whichever the service's API gives.
+func (s *Service) both(a ads.Ad, why, home string) page.Ad {
+	bp := func(t string) bool { return s.boiler[headings.Key(t)] }
+	sv := sieve.OfAd(a, bp)
+	return page.Ad{Ad: a, Chunks: chunk.OfAd(a, bp), Sieved: &sv, Why: why, Home: home}
+}
+
+// Sieve makes the service's API place an ad's lines by roadmap
+// 2026-0079's sieve (see internal/sieve), not the chunker; its pages show
+// both. Call it before serving.
 func (s *Service) Sieve() { s.place = sieve.OfAd }
 
 // layout matches a tag that lays text out, which makes a pasted
@@ -317,7 +327,7 @@ func (s *Service) adPage(w http.ResponseWriter, r *http.Request) {
 		home = "/?q=" + url.QueryEscape(q)
 	}
 	writePage(w, func(b io.Writer) error {
-		return page.Write(b, page.Ad{Ad: a, Chunks: s.Chunk(a), Home: home}, pagesTitle)
+		return page.Write(b, s.both(a, "", home), pagesTitle)
 	})
 }
 
@@ -333,7 +343,7 @@ func (s *Service) pastePage(w http.ResponseWriter, r *http.Request) {
 	}
 	a := Pasted(r.PostForm.Get("title"), r.PostForm.Get("description"), r.PostForm.Get("location"))
 	writePage(w, func(b io.Writer) error {
-		return page.Write(b, page.Ad{Ad: a, Chunks: s.Chunk(a), Why: pastedWhy, Home: "/"}, pagesTitle)
+		return page.Write(b, s.both(a, pastedWhy, "/"), pagesTitle)
 	})
 }
 
