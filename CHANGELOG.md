@@ -157,8 +157,12 @@ has the steps).
   [record](docs/changes/2026-0079-a-sieve-beside-the-chunker.md)).
   And `-sieve`, on `chunk`, `chunkd`, `view` and `pipeline run`, which
   places an ad's lines by the sieve (`internal/sieve`), not the
-  chunker, sharing every stage before placement: so far with no step,
-  every line uncategorised.
+  chunker, sharing every stage before placement. Its first step takes
+  out the lines stating a fact of the job, its pay, hours, schedule,
+  postcode or work pattern, as details where they're only facts: 51,223
+  lines, 7% of all; on 40 lines of each rule, judged, pay, schedules,
+  hours and postcodes were all right, work patterns 34. `cmd/lines
+  -sieve` writes every line as the sieve places it, with its rule.
 - Chunking every ad of the samples takes 28 s, where it took 16 s on
   2026-11-30: the rules added since, for facts and boilerplate, each
   cost 0.5 s to 2.6 s, timed at each commit on the same ads. Roadmap

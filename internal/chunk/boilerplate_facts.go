@@ -49,25 +49,47 @@ var contracts = map[string]bool{"permanent": true, "temporary": true, "contract"
 // offered); hours and places never, which there are mostly
 // "24 hours a day", "within 48 hours" or a registered address.
 func ofThisJob(sentence string, fs []facts.Fact) []facts.Fact {
+	fs = WithoutOffered(sentence, fs)
+	agencys := AgencyNotice(sentence) || ContractKinds(fs) >= 2
+	var out []facts.Fact
+	for _, f := range fs {
+		switch {
+		case f.Kind == "schedule",
+			f.Kind == "pay" && !NotPay(sentence),
+			f.Kind == "pattern" && !agencys:
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+// AgencyNotice reports whether a sentence is an agency's notice of what
+// it is ("acts as an employment agency for permanent recruitment"), whose
+// work patterns are the agency's, not the job's.
+func AgencyNotice(sentence string) bool { return notice.MatchString(sentence) }
+
+// NotPay reports whether the money a sentence names isn't a job's pay: a
+// reward for referring someone, or an advertiser's turnover.
+func NotPay(sentence string) bool { return notPay.MatchString(sentence) }
+
+// WithoutOffered returns a sentence's facts fs without a permanent work
+// pattern that's only offered, later or perhaps (see offered).
+func WithoutOffered(sentence string, fs []facts.Fact) []facts.Fact {
 	isOffer := offered.MatchString(sentence)
-	fs = slices.DeleteFunc(slices.Clone(fs), func(f facts.Fact) bool {
+	return slices.DeleteFunc(slices.Clone(fs), func(f facts.Fact) bool {
 		return isOffer && f.Kind == "pattern" && strings.EqualFold(f.Values["value"], "permanent")
 	})
+}
+
+// ContractKinds returns how many kinds of contract the work patterns of
+// fs name: two or more is a range ("temporary, contract and permanent
+// roles"), an agency's account of itself unless it's one job's choice.
+func ContractKinds(fs []facts.Fact) int {
 	kinds := map[string]bool{}
 	for _, f := range fs {
 		if f.Kind == "pattern" && contracts[strings.ToLower(f.Values["value"])] {
 			kinds[strings.ToLower(f.Values["value"])] = true
 		}
 	}
-	agencys := notice.MatchString(sentence) || len(kinds) >= 2
-	var out []facts.Fact
-	for _, f := range fs {
-		switch {
-		case f.Kind == "schedule",
-			f.Kind == "pay" && !notPay.MatchString(sentence),
-			f.Kind == "pattern" && !agencys:
-			out = append(out, f)
-		}
-	}
-	return out
+	return len(kinds)
 }

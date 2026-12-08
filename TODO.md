@@ -1,26 +1,28 @@
 # To do
 
-## Roadmap 2026-0079, step 3: facts mark the job's lines
+## Roadmap 2026-0079, step 4: the header block
 
-**From:** jdc-lab's session, 2026-12-08 (jdc-lab 8f6993e6f7fcb133c6e3846f292b47f48762be46, step 2 committed with this task)
+**From:** jdc-lab's session, 2026-12-08 (jdc-lab a7fa37279a82a13e6cd8c3b9e506708ecb79b5d3, step 3 committed with this task)
 **Waiting on:** nothing
 
-**What:** the sieve's first step: a line holding a fact of the job is
-the job's, by D4's rule in the
-[record](docs/changes/2026-0079-a-sieve-beside-the-chunker.md): pay,
-hours, schedules and postcodes mark it, but for referral rewards
-(2026-0063's cues); a work pattern does when its sentence names one
-pattern and isn't the recruiter's about itself, a range of patterns
-being the recruiter's; and near an ad's top, in its first three tenths
-or before its first heading, a work pattern is the job's unless the
-sentence is plainly the recruiter's.
+**What:** the sieve's second step (D7 of the
+[record](docs/changes/2026-0079-a-sieve-beside-the-chunker.md)): the
+lines atop the ad, before its first sentence, the chunker's header
+flag, distilled. Facts are out already (step 3); what's left that's the
+title again, by a looser match than every word (a share of its words,
+or its words in any order), is the title's; places with no postcode are
+the details, by the gazetteer (`internal/gazetteer`); what's left goes
+on to the next steps.
 
-**Steps:** read `internal/facts` and `internal/chunk`'s
-`boilerplate_facts.go`, which already reads boilerplate's facts with
-2026-0063's cues; give the sieve a step that takes such lines out of
-the uncategorised, kind details for a line that's only facts, and
-marked as the job's for the later steps otherwise; count them on every
-ad; judge a sample of each rule's lines.
+**What's known:** of 9,461 header lines, 3,142 hold a fact, 267 have
+only the title's words, and 6,052 are left: the title in other words or
+longer, places, shifts, headings and perks (the record's Measured
+first). `chunk.Lines` gives the header flag; `internal/chunk/places.go`
+and the gazetteer find places.
 
-**Done when** the step's lines are counted by rule on every ad, a
-sample of each judged, and the record says what each rule took.
+**Steps:** a step in `internal/sieve` after facts; the title match and
+the places, each counted on every ad with `cmd/lines -sieve`; 40 lines
+of each judged, as step 3's were.
+
+**Done when** each rule's lines are counted on every ad, a sample of
+each judged, and the record says what each took.

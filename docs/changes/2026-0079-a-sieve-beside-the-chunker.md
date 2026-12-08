@@ -275,3 +275,54 @@ chunker's default, or this record says why not.
   `pipeline compare` reads only the stages' summaries, which don't
   depend on the chunks, so step 11 needs the two ways' kinds compared
   line by line.
+- **Step 3, facts, on 2026-12-08.** A line stating a fact of the job is
+  the job's, by D4's rule: kind details if it's only facts
+  (`chunk.FactLine`, the chunker's own test), and kind `job` otherwise,
+  for a later step to give its kind. The chunker's cues from 2026-0063
+  are exported for it (`AgencyNotice`, `NotPay`, `WithoutOffered`,
+  `ContractKinds`), the chunker's output unchanged byte for byte.
+  `cmd/lines -sieve` writes every line as the sieve places it, with the
+  rule that did, and counts them.
+
+  The first draft was judged on 40 lines of each rule, 280, drawn at
+  random, shuffled and blind to the rule, by a Claude subagent against
+  a written rubric (in the data store's runs, not committed). Its
+  misses were fixed by cues in the sieve alone, each checked against
+  the sample: a recruiter's notice or account of itself anywhere in a
+  line ("whether you're looking for…", "we specialise in…", "we have
+  over 40 years…") makes none of the line's facts the job's; hours or a
+  schedule to reply or call in ("within 48 hours", "telephone… between
+  0800 and 1700") aren't the job's, nor a postcode in a company's legal
+  address; permanence only perhaps later ("an opportunity to move to a
+  permanent contract… not guaranteed") isn't a pattern; and "contract"
+  is a work pattern only where it's said of the job ("a contract role",
+  "6 month contract"), the grammar reading "contract documentation" and
+  "a Contracts Manager" as one, and "permanent contract" as two, a
+  range ([roadmap 2026-0082](../../ROADMAP.md#2026-0082-contract-read-as-a-work-pattern-only-where-its-one)).
+  A cue for ranges said in the plural near the top was tried and
+  dropped: it left out as many lines of ads for several jobs as
+  recruiters' lines it caught. Scored again on the same sample:
+
+  | rule | lines | right, first draft | right, now |
+  |---|---|---|---|
+  | pay | 21,962 | 40/40 | 40/40 |
+  | schedule | 10,365 | 39/40 | 40/40 |
+  | hours | 3,942 | 38/40 | 40/40 |
+  | postcode | 441 | 34/40 | 40/40 |
+  | work pattern | 20,977 | 26/40 | 34/40 |
+  | contracts near the top | 348 | 31/40 | 37/40 |
+  | a recruiter's notice or range, left | 4,480 | 40/40 | 40/40 |
+
+  Of the 9 lines still wrong by the judge, 5 are its own slips:
+  "Hybrid working", three times, which the rubric's list of patterns
+  left out, "Permanent position with an established Main Contractor",
+  and a line giving the job's pay. Every line judged the job's is still
+  placed. On every ad: 20,907 lines details, 30,316 the job's, 707,076
+  uncategorised (93%); the facts step takes 7% of the lines. Of the
+  details, 11,813 hold pay and 6,118 a schedule; of the job's, 17,515 a
+  work pattern and 10,149 pay. Whether a line is only facts matched the
+  judge's answer for 173 of the 217 sampled lines placed (80%): 28
+  details it judged more than facts, many of them an address with its
+  postcode, which `FactLine` counts as facts, and 16 of the job's it
+  judged only facts. `chunk -sieve` over every ad takes 32 s with the step,
+  8 s without: reading facts is the cost, as in the chunker's 28 s.

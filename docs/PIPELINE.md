@@ -1219,9 +1219,29 @@ go run ./cmd/chunk -sieve 225682916
 go run ./cmd/pipeline run -sieve claude/sieve
 ```
 
-So far it has no step: every line of an ad is in one chunk of kind
-`uncategorised`, left out, its tokens counted as unclassified, so the
-switch works end to end before any step is written. With it off, every
+Its steps so far:
+
+1. **Facts** (D4): a line stating a fact of the job, its pay, hours,
+   schedule, postcode or work pattern, is the job's: details if it's
+   only facts, as the chunker judges a line of facts, and kind `job`
+   otherwise, for a later step to give its kind. Not the job's: money
+   that's a referral reward or turnover, a time to reply or call, a
+   company's legal address, permanence only perhaps later, "contract"
+   not said of the job ("contract documentation"), a range of contracts
+   away from the ad's top, and any fact in a line with a recruiter's
+   notice or account of itself, which is left uncategorised, marked as
+   the recruiter's. 51,223 lines, 7%: 20,907 details and 30,316 the
+   job's; 4,480 left as the recruiter's. On 40 lines of each rule,
+   judged, pay, schedules, hours and postcodes were all right, work
+   patterns 34 and a range near the top 37.
+
+Every other line is in one chunk of kind `uncategorised`, left out,
+its tokens counted as unclassified. `cmd/lines -sieve` writes every
+line as the sieve places it, with the rule that did, and counts them:
+
+```
+go run ./cmd/lines -sieve data/runs/claude/sieve-lines.jsonl
+``` With it off, every
 program's output is as before, byte for byte. `pipeline compare` reads
 the stages' summaries, which don't depend on the chunks, so comparing
 the two ways needs a comparison of their kinds, line by line, which

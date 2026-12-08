@@ -656,7 +656,12 @@ func of(ss []sections.Section, boilerplate func(string) bool, title string) []Ch
 // excellent bonus" and "Bromsgrove | Full-time | Permanent" are lines of
 // facts; "This is a permanent role working with…" and "Contract
 // administration" aren't.
-func factLine(text string, fs []facts.Fact) bool {
+func factLine(text string, fs []facts.Fact) bool { return FactLine(text, fs) }
+
+// FactLine reports whether a line, with the facts fs read in it, is a
+// line of facts, to be details, as factLine says: exported for roadmap
+// 2026-0079's sieve.
+func FactLine(text string, fs []facts.Fact) bool {
 	text = strings.TrimSpace(text)
 	words := strings.Fields(text)
 	if len(fs) == 0 || strings.HasSuffix(text, "?") {

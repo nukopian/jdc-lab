@@ -4,9 +4,13 @@
 // where they're unsure: the lines a classifier is to place, and what it
 // learns from (roadmap 2026-0040).
 //
+// With -sieve, it writes the lines as roadmap 2026-0079's sieve places
+// them (see internal/sieve), with the rule that placed each, and counts
+// them by kind and rule.
+//
 // Usage:
 //
-//	lines [-run DIR] OUT
+//	lines [-run DIR] [-sieve] OUT
 //
 // For example:
 //
@@ -23,16 +27,17 @@ import (
 	"flag"
 	"fmt"
 	"log"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
+	"strings"
 
 	"github.com/nukopian/jdc-lab/internal/ads"
-	"github.com/nukopian/jdc-lab/internal/blocks"
 	"github.com/nukopian/jdc-lab/internal/boilerplate"
 	"github.com/nukopian/jdc-lab/internal/chunk"
 	"github.com/nukopian/jdc-lab/internal/headings"
-	"github.com/nukopian/jdc-lab/internal/sections"
-	"github.com/nukopian/jdc-lab/internal/walls"
+	"github.com/nukopian/jdc-lab/internal/sieve"
 )
 
 // A record is one line, with its ad and its place in the ad.
@@ -44,6 +49,15 @@ type record struct {
 	chunk.Line
 }
 
+// A sieved is one line as the sieve places it.
+type sieved struct {
+	ID    string `json:"id"`
+	Ad    string `json:"ad"`
+	Title string `json:"title"`
+	Held  bool   `json:"held"`
+	sieve.Line
+}
+
 // held reports whether an ad is held back for the test set: the first byte
 // of the SHA-1 of its ID even.
 func held(id string) bool { return sha1.Sum([]byte(id))[0]%2 == 0 }
@@ -51,9 +65,10 @@ func held(id string) bool { return sha1.Sum([]byte(id))[0]%2 == 0 }
 func main() {
 	log.SetFlags(0)
 	run := flag.String("run", "data/runs/latest", "the run whose ads and boilerplate to use")
+	bySieve := flag.Bool("sieve", false, "the lines as roadmap 2026-0079's sieve places them")
 	flag.Parse()
 	if flag.NArg() != 1 {
-		log.Fatal("usage: lines [-run DIR] OUT")
+		log.Fatal("usage: lines [-run DIR] [-sieve] OUT")
 	}
 	verdicts, err := boilerplate.Verdicts(filepath.Join(*run, "boilerplate", "repeated.tsv"))
 	if err != nil {
@@ -76,6 +91,7 @@ func main() {
 	enc.SetEscapeHTML(false)
 	seen := map[string]bool{}
 	nAds, lines, flagged := 0, 0, 0
+	byRule := map[string]int{}
 	for a, err := range ads.File(path) {
 		if err != nil {
 			log.Fatal(err)
@@ -85,7 +101,18 @@ func main() {
 		}
 		seen[a.ID] = true
 		nAds++
-		ss := sections.Divide(headings.Read(walls.Split(blocks.Split(a.HTML)), a.Title, a.Locations()...))
+		ss := chunk.SectionsOf(a)
+		if *bySieve {
+			for n, l := range sieve.Lines(ss) {
+				r := sieved{ID: fmt.Sprintf("%s:%d", a.ID, n+1), Ad: a.ID, Title: a.Title, Held: held(a.ID), Line: l}
+				if err := enc.Encode(r); err != nil {
+					log.Fatal(err)
+				}
+				lines++
+				byRule[string(l.Kind)+"\t"+l.By]++
+			}
+			continue
+		}
 		cs := chunk.AdOf(a.ID, a.Title, ss, isBoilerplate).Chunks
 		for n, l := range chunk.Lines(ss, cs, a.Title) {
 			r := record{ID: fmt.Sprintf("%s:%d", a.ID, n+1), Ad: a.ID, Title: a.Title, Held: held(a.ID), Line: l}
@@ -103,6 +130,15 @@ func main() {
 	}
 	if err := f.Close(); err != nil {
 		log.Fatal(err)
+	}
+	if *bySieve {
+		fmt.Printf("%d lines of %d ads, by the sieve, to %s\n", lines, nAds, flag.Arg(0))
+		keys := slices.Sorted(maps.Keys(byRule))
+		for _, k := range keys {
+			kind, by, _ := strings.Cut(k, "\t")
+			fmt.Printf("%8d  %-14s %s\n", byRule[k], kind, by)
+		}
+		return
 	}
 	fmt.Printf("%d lines of %d ads, %d flagged, to %s\n", lines, nAds, flagged, flag.Arg(0))
 }

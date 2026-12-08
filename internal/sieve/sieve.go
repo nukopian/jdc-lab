@@ -7,8 +7,13 @@
 // does, so that every program can show either, and the two can be
 // compared on the same ads.
 //
-// So far it has no step: every line of an ad is uncategorised, in one
-// chunk, left out and counted as what's left to place.
+// Its steps so far:
+//
+//  1. Facts (D4): a line stating a fact of the job is the job's, details
+//     if it's only facts (see facts.go).
+//
+// Every other line is uncategorised, in one chunk, left out and counted
+// as what's left to place.
 package sieve
 
 import (
@@ -16,12 +21,34 @@ import (
 
 	"github.com/nukopian/jdc-lab/internal/ads"
 	"github.com/nukopian/jdc-lab/internal/chunk"
+	"github.com/nukopian/jdc-lab/internal/facts"
+	"github.com/nukopian/jdc-lab/internal/headings"
 	"github.com/nukopian/jdc-lab/internal/sections"
 )
 
-// Uncategorised is the kind of the chunk of lines no step of the sieve
-// could place.
-const Uncategorised sections.Kind = "uncategorised"
+// The kinds the sieve gives that the chunker doesn't.
+const (
+	// Uncategorised is the kind of a line no step of the sieve could place.
+	Uncategorised sections.Kind = "uncategorised"
+	// Job is the kind of a line surely the job's, whose kind no step has
+	// given yet: a sentence stating a term of the job among other words.
+	Job sections.Kind = "job"
+)
+
+// A Line is one line of text of an ad, as chunk.Lines gives them, in the
+// same order, with the kind the sieve gave it and the rule that did.
+type Line struct {
+	Text    string        `json:"text"`
+	Heading string        `json:"heading,omitempty"`
+	Section sections.Kind `json:"section"` // the section's kind, as the shared stages divided it
+	Kind    sections.Kind `json:"kind"`
+	// By names the rule that placed the line, or for an uncategorised
+	// line, the one that said whose it isn't.
+	By string `json:"by,omitempty"`
+	// Facts are the job's facts read in the line.
+	Facts []facts.Fact `json:"-"`
+	item  bool
+}
 
 // OfAd returns an ad's chunks, from its HTML, as the sieve places them:
 // chunk.OfAd's counterpart. boilerplate says whether a text was found to
@@ -36,34 +63,99 @@ func AdOf(id, title string, ss []sections.Section, boilerplate func(string) bool
 	return chunk.Titled(id, title, ss, Of(ss))
 }
 
-// Of places an ad's sections' lines in chunks. Every line, headings
-// included, is uncategorised for now, in the ad's order, a list's items
-// as "- " entries, as the chunker writes them.
-func Of(ss []sections.Section) []chunk.Chunk {
-	var lines []string
+// Lines returns an ad's lines of text, from its sections, each with the
+// kind the sieve gave it: the lines chunk.Lines gives, in its order.
+func Lines(ss []sections.Section) []Line {
+	var ls []Line
 	for _, s := range ss {
-		if s.Heading != "" {
-			lines = append(lines, s.Heading)
-		}
 		for _, p := range s.Parts {
-			if p.Item {
-				lines = append(lines, "- "+p.Text)
-			} else {
-				lines = append(lines, p.Text)
+			if p.Role == headings.Text {
+				ls = append(ls, Line{Text: p.Text, Heading: s.Heading, Section: s.Kind, Kind: Uncategorised, item: p.Item})
 			}
 		}
 	}
-	if len(lines) == 0 {
-		return nil
+	top := atTop(ss, len(ls))
+	for i := range ls {
+		placeByFacts(&ls[i], top[i])
 	}
-	text := strings.Join(lines, "\n")
-	n := chunk.Tokens(text)
-	return []chunk.Chunk{{
-		Kind:     Uncategorised,
-		PlacedBy: "the sieve: no step placed it",
-		Use:      chunk.LeaveOut,
-		Text:     text,
-		Unmapped: n,
-		Tokens:   n,
-	}}
+	return ls
+}
+
+// atTop says, for each of an ad's n lines, whether it's near the ad's
+// top: in its first three tenths, or before its first heading.
+func atTop(ss []sections.Section, n int) []bool {
+	top := make([]bool, 0, n)
+	for i, s := range ss {
+		for _, p := range s.Parts {
+			if p.Role == headings.Text {
+				at := len(top)
+				top = append(top, 10*at < 3*n || i == 0 && s.Heading == "")
+			}
+		}
+	}
+	return top
+}
+
+// Of places an ad's sections' lines in chunks: the details, the lines
+// only of facts, with the ad's fields and the job's facts listed; the
+// job's lines no step has given a kind; and the uncategorised, with the
+// sections' headings, in the ad's order.
+func Of(ss []sections.Section) []chunk.Chunk {
+	ls := Lines(ss)
+	byKind := map[sections.Kind][]string{}
+	var fs []facts.Fact
+	var fields []chunk.Field
+	at := 0
+	for _, s := range ss {
+		if s.Heading != "" {
+			byKind[Uncategorised] = append(byKind[Uncategorised], s.Heading)
+		}
+		for _, p := range s.Parts {
+			switch {
+			case p.Role == headings.Field:
+				fields = append(fields, chunk.Field{Label: p.Key, Value: p.Value})
+			case p.Role == headings.Text:
+				l := ls[at]
+				at++
+				byKind[l.Kind] = append(byKind[l.Kind], text(l))
+				fs = append(fs, l.Facts...)
+			default:
+				byKind[Uncategorised] = append(byKind[Uncategorised], p.Text)
+			}
+		}
+	}
+	for i := range fs {
+		fs[i].From = 0
+	}
+	var cs []chunk.Chunk
+	if d := byKind[sections.Details]; len(d) > 0 || len(fields) > 0 || len(fs) > 0 {
+		cs = append(cs, made(sections.Details, chunk.Metadata, "the sieve: lines only of the job's facts (D4)", d, func(c *chunk.Chunk) {
+			c.Fields, c.Facts = fields, fs
+		}))
+	}
+	if j := byKind[Job]; len(j) > 0 {
+		cs = append(cs, made(Job, chunk.Embed, "the sieve: the job's facts among other words (D4); no step has given their kind", j, nil))
+	}
+	if u := byKind[Uncategorised]; len(u) > 0 {
+		cs = append(cs, made(Uncategorised, chunk.LeaveOut, "the sieve: no step placed it", u, func(c *chunk.Chunk) { c.Unmapped = c.Tokens }))
+	}
+	return cs
+}
+
+// made returns a chunk of kind, its lines joined, and set as more says.
+func made(kind sections.Kind, use, by string, lines []string, more func(*chunk.Chunk)) chunk.Chunk {
+	t := strings.Join(lines, "\n")
+	c := chunk.Chunk{Kind: kind, PlacedBy: by, Use: use, Text: t, Tokens: chunk.Tokens(t)}
+	if more != nil {
+		more(&c)
+	}
+	return c
+}
+
+// text returns a line as a chunk's line: a list's item as an entry.
+func text(l Line) string {
+	if l.item {
+		return "- " + l.Text
+	}
+	return l.Text
 }

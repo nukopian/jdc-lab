@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0081.
+commits is 2026-0007. Last id: 2026-0082.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -504,3 +504,17 @@ language model asked for a phrase or grammar that catches lines the
 rules misplace. Each learned rule is checked on judged lines, as it
 inherits the labels' mistakes. Most useful on what 2026-0079's sieve
 leaves uncategorised.
+
+### 2026-0082. "Contract" read as a work pattern only where it's one
+
+**Added:** 2026-12-08. **Size:** S (2)
+
+The facts grammar reads "contract" as a work pattern wherever it is:
+"contract documentation", "a Contracts Manager", "construction contract
+law", in 3,268 lines the sieve now leaves alone, which the chunker
+lists in the details as a contract job. And it reads "permanent
+contract" as two patterns, permanent and contract, which the cues count
+as a range of contracts, an agency's (`chunk.ContractKinds`). 2026-0079's
+sieve guards against both (`ofTheJob`, `ofOnePhrase`); the grammar
+should read them right instead, for the chunker and the sieve alike,
+judged on a sample, the details' facts compared before and after.
