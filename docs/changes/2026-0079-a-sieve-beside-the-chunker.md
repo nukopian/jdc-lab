@@ -1,11 +1,12 @@
 # 2026-0079. A sieve beside the chunker
 
-**Status:** open
+**Status:** in progress
 
 **Decisions:** D1 settled: six kinds, the pairs filled out in order.
 D2 settled: every stage before placement shared, a switch. D3 settled:
 facts, the header block, known headings, order, the classifier, the
-leftover. D4 open: which facts mark a line as the job's. D5 settled:
+leftover. D4 settled: pay, hours, schedules and postcodes mark the
+job's; a work pattern when it's one, not the recruiter's range. D5 settled:
 repetition decides embedding, never kind. D6 settled: a new section
 needs a mark, measured with care afterwards. D7 settled: the header
 block distilled to facts, title and places. D8 settled: sure
@@ -17,6 +18,8 @@ settled: who a line is about, a second label before its kind.
 
 **Origin:** roadmap 2026-0079, from a discussion on 2026-12-08, after
 judging 2026-0040's test lines
+
+**Started:** 2026-12-08, after 9bcf4fc6dc3eae2892214daade2adf15849726f8
 
 ## Why
 
@@ -104,7 +107,7 @@ test lines of 2026-0040, with a scratch program, not shipped.
   within it: where the employer's account of itself is taken, which
   the rules place well (78% of the employer's flagged lines).
   Settled on 2026-12-08, as recommended.
-- [ ] **D4.** Which facts mark a line as the job's? Measured: pay,
+- [x] **D4.** Which facts mark a line as the job's? Measured: pay,
   hours and schedules mostly do, work patterns mostly don't, and
   referral rewards look like pay. Recommended: pay, hours, schedule and
   postcode do, with 2026-0063's cues for an agency's range and a
@@ -125,6 +128,7 @@ test lines of 2026-0040, with a scratch program, not shipped.
   is the recruiter's, wherever it is; and in the first three tenths of
   an ad, or before its first heading, a work pattern is the job's unless
   the sentence is plainly the recruiter's.
+  Settled on 2026-12-08, as proposed.
 - [x] **D5.** Repetition across ads: kind, or embedding? Recommended:
   it no longer decides a line's kind; a line repeated across many ads
   keeps the kind its heading or place gives it, and repetition decides
@@ -196,3 +200,57 @@ test lines of 2026-0040, with a scratch program, not shipped.
   judging about 100 lines by subject, to see whether it's easier to
   judge than the kind, and scoring the cues and Qwen against them.
   Settled on 2026-12-08, as recommended.
+
+## The plan
+
+**Serves:** structure
+
+**What:** a second way to place an ad's lines, beside the chunker's,
+chosen by a switch, sharing every stage before placement. It takes out
+first what's surely the job's, and reads the rest in order; what's left
+is boilerplate where that's sure, and uncategorised otherwise, counted.
+Six kinds, the role and the requirements filled out with their pairs
+(D1), and a second label, who a line is about (D12).
+
+**Why:** see Why, above, and Measured first.
+
+**What's known:** the decisions, D1 to D12; the measurements above;
+`chunk.Lines` and `cmd/lines`, which give every line with its heading,
+kind and flag; the facts package, with 2026-0063's cues for an agency's
+range and a referral reward; the gazetteer; 2026-0040's judged sets,
+its scoring, and bge-small; `cmd/labelcheck`'s page for judging lines;
+`internal/page`, whose left panel already has tabs; `pipeline compare`.
+
+**Steps:**
+
+1. Six kinds in KINDS.md, and the judged sets and scoring mapped to
+   them (D1).
+2. The switch, on `chunk`, `chunkd` and the pipeline, with the sieve's
+   placement in a package of its own that takes the shared stages'
+   output (D2).
+3. Facts, marking the job's lines by D4's rule.
+4. The header block: facts, the title by a looser match judged on a
+   sample, places by the gazetteer (D7).
+5. Lines under a known heading.
+6. Who a line is about (D12): about 100 lines judged by subject first,
+   then the cues, scored against them, and Qwen.
+7. The rest in order (D6), counting every call a later step
+   overturns.
+8. The classifier, retrained in six kinds, on what order leaves unsure,
+   run in Python on the sieve's output for now (D10).
+9. The leftover: sure boilerplate, and the rest uncategorised, counted
+   in every run and laid out to judge (D8).
+10. The pages: the chunker's and the sieve's chunks in tabs, the
+    sieve's first (D11).
+11. The comparison (D9): every line the two place differently, counted
+    by kind and sampled to judge; the judged sets in six kinds; the
+    review panel of 2026-0071; the time over every ad; and the judged
+    lines that follow a misplaced one (D6).
+
+**Done when** the sieve and the chunker are compared on the same ads,
+on judged lines and on how long they take, and the better is the
+chunker's default, or this record says why not.
+
+## What happened
+
+- Nothing yet.

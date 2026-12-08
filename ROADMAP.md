@@ -69,39 +69,21 @@ same reading can later score, or train, a model as well as the rules.
 The plan is in its
 [record](docs/changes/2026-0071-a-review-loop-for-the-chunks.md).
 
-## Next
-
 ### 2026-0079. A sieve beside the chunker
 
 **Serves:** structure
 
 **Size:** L (5)
 
-**What:** a second way to place an ad's lines, beside the chunker's,
-chosen by a switch, sharing every stage before placement: blocks,
-headings, facts and places. It takes out first what's surely the job's,
-the facts, the header block distilled to the title, the lines under a
-known heading, and reads the rest in order, a line going on with the
-section before it unless something marks a new one. What's left is
-split into boilerplate, where that's sure, and lines uncategorised,
-counted, and kept for judging and for better rules. Six kinds, not
-eight: the role takes in the responsibilities, and the requirements
-the desirable, for 2026-0080 to split again. The pages that show an ad
-beside its chunks show both, in tabs, the sieve first.
-
-**Why:** the chunker finds boilerplate before anything else, and
-over-claims: about a third (35%, ±8) of what it took out of search
-wasn't boilerplate alone (2026-0033), two of the commits that slowed
-it (2026-0077) take the job's lines back, and 27,889 boilerplate lines,
-a third, sit under a heading of a job kind. Boilerplate is what's left once the job's lines are found, and
-the job's lines are what the lab's cheapest tools find surely. With the
-two pairs merged, every method places 5 to 9 points more of the judged
-lines. The figures, and the questions to settle first, are in its
+A second way to place an ad's lines, beside the chunker's and chosen by
+a switch: it takes out first what's surely the job's, facts, the header
+block and lines under known headings, reads the rest in order, and
+leaves boilerplate as what's left, sure or uncategorised. Six kinds, the
+role and the requirements taking in their pairs, and who each line is
+about. The two are compared on the same ads. The plan is in its
 [record](docs/changes/2026-0079-a-sieve-beside-the-chunker.md).
 
-**Done when** the sieve and the chunker are compared on the same ads,
-on judged lines and on how long they take, and the better is the
-chunker's default, or the record says why not.
+## Next
 
 ### 2026-0040. A small local classifier as a second step
 

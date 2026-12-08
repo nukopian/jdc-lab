@@ -91,10 +91,10 @@ embeddings, and a large language model only where those fall short.
   on a CPU; it runs only in Python so far.
 - **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,
   and why: now, a routine for reading the chunks by hand before each
-  release; next, a sieve beside the chunker, which finds the job's own
-  lines first and leaves the boilerplate as what's left, with the
-  small classifier placing what it leaves unsure; then reading pay and
-  hours more closely,
+  release, and a sieve beside the chunker, which finds the job's own
+  lines first and leaves the boilerplate as what's left; next, the
+  small classifier placing what the sieve leaves unsure, and reading
+  pay and hours more closely,
   and testing
   them as filters in retrieval, then growing the chunking service
   towards a proof of concept another system could call.
