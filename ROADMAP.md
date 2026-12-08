@@ -75,27 +75,14 @@ The plan is in its
 
 **Size:** L (5)
 
-**Depends on:** 2026-0036
-
 After the rules, a small classifier, trained and run on the lab's own
 machines, places the lines the rules leave unsure. bge-small, retrained
 in the sieve's six kinds, places with the sieve 82% of the judged test
 lines, against the rules' 59%. What's left is step 7: exported to ONNX
-and run from Go, in the sieve, so that it can be the default (2026-0079).
+and run from Go, in the sieve, so that it can be the default (2026-0079);
+it runs from Go, matching Python (2026-0036), and is to be put in the sieve.
 The plan is in its
 [record](docs/changes/2026-0040-sections-the-rules-cant-place-classified.md).
-
-### 2026-0036. The model's tokenizer in Go
-
-**Serves:** deployment
-
-**Size:** L (5)
-
-Tokenize as bge-small does, in Go, matching Python's tokenizer token for
-token, so that the classifier (2026-0040) runs in the pipeline with no
-Python service. Taken up on 2026-12-08 for the classifier; the
-embeddings of 2026-0037 can follow. Its questions are in its
-[record](docs/changes/2026-0036-the-models-tokenizer-in-go.md).
 
 ## Next
 
@@ -370,7 +357,6 @@ see whether local models are competitive. Needs access to one.
 ### 2026-0037. The model run from Go
 
 **Added:** 2026-10-30. **Size:** M (3). **Split from:** 2026-0011.
-**Depends on:** 2026-0036
 
 Run the chosen model with ONNX Runtime from Go, pooling (CLS or mean, as
 the model expects) and normalising its output.
@@ -378,7 +364,7 @@ the model expects) and normalising its output.
 ### 2026-0038. Go's vectors held to Python's
 
 **Added:** 2026-10-30. **Size:** S (2). **Split from:** 2026-0011.
-**Depends on:** 2026-0036 and 2026-0037
+**Depends on:** 2026-0037
 
 Tests that Go's vectors match Python's for the same text, within a
 tolerance, as the ONNX demo's scores are held in all three languages.

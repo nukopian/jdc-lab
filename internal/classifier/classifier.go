@@ -1,0 +1,190 @@
+// Package classifier places a line in one of the sieve's six kinds with the
+// lab's fine-tuned bge-small, run from Go with ONNX Runtime (roadmap
+// 2026-0036, for 2026-0040's step 7).
+//
+// The model is the folder python/bin/train_classifier.py trained and
+// python/bin/export_classifier.py exported: model.onnx, vocab.txt and
+// labels.txt. A line is read with its heading, as a pair, tokenized by
+// internal/wordpiece exactly as Python tokenizes it, and run in batches
+// padded to the longest, as Python runs them, so that the logits are
+// Python's, to within float rounding; shortest first, for speed.
+package classifier
+
+import (
+	"bufio"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+
+	ort "github.com/yalue/onnxruntime_go"
+
+	"github.com/nukopian/jdc-lab/internal/onnxdemo"
+	"github.com/nukopian/jdc-lab/internal/wordpiece"
+)
+
+// Dir is where the six-kind classifier is, from the lab's folder.
+var Dir = filepath.Join("models", "classifier-bge-small-six")
+
+// BatchSize is how many pairs are run at once unless a Classifier says
+// otherwise: with the pairs sorted by length, 8 was the quickest of 8 to
+// 128 on an M2, 33 s for 5,000 of the lines the sieve leaves, against 49 s
+// for 128 (roadmap 2026-0036's record).
+const BatchSize = 8
+
+// A Pair is what the classifier reads: a line and its section's heading,
+// empty if it has none.
+type Pair struct {
+	Heading, Text string
+}
+
+// A Classifier holds the model, its tokenizer and its kinds.
+type Classifier struct {
+	// Labels are the kinds, in the order of the logits.
+	Labels []string
+	// BatchSize is how many pairs are run at once.
+	BatchSize int
+
+	tok     *wordpiece.Tokenizer
+	session *ort.DynamicAdvancedSession
+}
+
+// Start loads ONNX Runtime from $ONNXRUNTIME_LIB or Homebrew's place, if
+// it isn't loaded already. Stop releases it.
+func Start() error {
+	if ort.IsInitialized() {
+		return nil
+	}
+	return onnxdemo.Start(onnxdemo.Library())
+}
+
+// Stop releases ONNX Runtime, once every Classifier is closed.
+func Stop() error { return onnxdemo.Stop() }
+
+// Load loads the classifier from dir, once Start has loaded ONNX Runtime.
+// Close it when done.
+func Load(dir string) (*Classifier, error) {
+	tok, err := wordpiece.Load(filepath.Join(dir, "vocab.txt"))
+	if err != nil {
+		return nil, err
+	}
+	labels, err := readLines(filepath.Join(dir, "labels.txt"))
+	if err != nil {
+		return nil, err
+	}
+	session, err := ort.NewDynamicAdvancedSession(filepath.Join(dir, "model.onnx"),
+		[]string{"input_ids", "attention_mask", "token_type_ids"},
+		[]string{"logits"}, nil)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", dir, err)
+	}
+	return &Classifier{Labels: labels, BatchSize: BatchSize, tok: tok, session: session}, nil
+}
+
+// Close releases the model.
+func (c *Classifier) Close() error { return c.session.Destroy() }
+
+// Kinds returns each pair's kind: the label of its largest logit.
+func (c *Classifier) Kinds(ps []Pair) ([]string, error) {
+	ls, err := c.Logits(ps)
+	if err != nil {
+		return nil, err
+	}
+	kinds := make([]string, len(ls))
+	for i, l := range ls {
+		kinds[i] = c.Labels[argmax(l)]
+	}
+	return kinds, nil
+}
+
+// Logits returns each pair's logits, one for each of Labels. The pairs are
+// run shortest first, so that each batch is padded little: a pair's
+// logits don't depend on the others in its batch (D4), and this halves
+// the time.
+func (c *Classifier) Logits(ps []Pair) ([][]float32, error) {
+	es := make([]wordpiece.Encoding, len(ps))
+	order := make([]int, len(ps))
+	for i, p := range ps {
+		es[i] = c.tok.Pair(p.Heading, p.Text)
+		order[i] = i
+	}
+	slices.SortStableFunc(order, func(a, b int) int { return len(es[a].IDs) - len(es[b].IDs) })
+
+	out := make([][]float32, len(ps))
+	batch := make([]wordpiece.Encoding, 0, c.BatchSize)
+	for start := 0; start < len(order); start += c.BatchSize {
+		these := order[start:min(start+c.BatchSize, len(order))]
+		batch = batch[:0]
+		for _, i := range these {
+			batch = append(batch, es[i])
+		}
+		ls, err := c.batch(batch)
+		if err != nil {
+			return nil, err
+		}
+		for k, i := range these {
+			out[i] = ls[k]
+		}
+	}
+	return out, nil
+}
+
+// batch runs one batch of encoded pairs.
+func (c *Classifier) batch(es []wordpiece.Encoding) ([][]float32, error) {
+	ids, types, mask, length := c.tok.Batch(es)
+	shape := ort.NewShape(int64(len(es)), int64(length))
+
+	var inputs []ort.Value
+	defer func() {
+		for _, v := range inputs {
+			v.Destroy()
+		}
+	}()
+	for _, data := range [][]int64{ids, mask, types} {
+		t, err := ort.NewTensor(shape, data)
+		if err != nil {
+			return nil, err
+		}
+		inputs = append(inputs, t)
+	}
+	k := int64(len(c.Labels))
+	logits, err := ort.NewEmptyTensor[float32](ort.NewShape(int64(len(es)), k))
+	if err != nil {
+		return nil, err
+	}
+	defer logits.Destroy()
+	if err := c.session.Run(inputs, []ort.Value{logits}); err != nil {
+		return nil, err
+	}
+
+	data := logits.GetData()
+	out := make([][]float32, len(es))
+	for i := range out {
+		out[i] = append([]float32(nil), data[int64(i)*k:int64(i+1)*k]...)
+	}
+	return out, nil
+}
+
+func argmax(xs []float32) int {
+	best := 0
+	for i, x := range xs {
+		if x > xs[best] {
+			best = i
+		}
+	}
+	return best
+}
+
+func readLines(path string) ([]string, error) {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	var lines []string
+	sc := bufio.NewScanner(strings.NewReader(string(b)))
+	for sc.Scan() {
+		lines = append(lines, sc.Text())
+	}
+	return lines, sc.Err()
+}

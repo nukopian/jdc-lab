@@ -1567,6 +1567,19 @@ not in their place. It runs only in Python so far. Trained on the
 first 9,000 of the labels, it places 63% with D11, and on 29,000, 65%,
 as on all of them: more of these labels don't pay.
 
+The classifier runs from Go too
+([roadmap 2026-0036](changes/2026-0036-the-models-tokenizer-in-go.md)),
+with no Python: `python/bin/export_classifier.py` exports it to ONNX
+(docs/SETUP.md has how), `internal/wordpiece` tokenizes a line and its
+heading as bge-small's tokenizer does, the same as Python's token for
+token on every one of the 55,978 pairs it would read, and
+`internal/classifier` runs it with ONNX Runtime, giving Python's kinds
+on every test line, the logits within 1.0e-5. The pairs run shortest
+first, in batches of 8, so a batch is padded little: the 55,678 lines
+the sieve leaves take 5 m 50 s on the CPU, against 15 m 30 s in
+Python's order and batches. It's not yet in the sieve: that's
+2026-0040's step 7.
+
 ## Improving it
 
 Each program leaves tables in `data/` that say where its stage falls

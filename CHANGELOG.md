@@ -12,6 +12,14 @@ has the steps).
 
 ## Unreleased
 
+- The six-kind classifier runs from Go, with no Python:
+  `python/bin/export_classifier.py` exports it to ONNX,
+  `internal/wordpiece` tokenizes as bge-small does, matching Python's
+  tokenizer token for token on all 55,978 pairs of a run, and
+  `internal/classifier` runs it with ONNX Runtime, Python's kinds on
+  every test line. The lines the sieve leaves take 5 m 50 s, sorted by
+  length into small batches, from 15 m 30 s (roadmap 2026-0036;
+  [record](docs/changes/2026-0036-the-models-tokenizer-in-go.md)).
 - What each kind of line is, for every way the lab labels lines, in
   [docs/KINDS.md](docs/KINDS.md); every line of a run's ads with the
   kind the rules gave it, and a flag where they're unsure, from

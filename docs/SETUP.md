@@ -188,6 +188,27 @@ together ([MAINTAINING.md](MAINTAINING.md#onnx-runtime) has how).
 brew list --versions onnxruntime
 ```
 
+### The classifier, for Go
+
+Go runs the six-kind classifier (`internal/classifier`) from an ONNX
+export of the model `train_classifier.py` trained, with its vocabulary
+and labels beside it. Once the model is in
+`models/classifier-bge-small-six`, export it:
+
+```
+python python/bin/export_classifier.py models/classifier-bge-small-six
+```
+
+It writes `model.onnx`, `vocab.txt` and `labels.txt` there, and stops if
+ONNX Runtime's logits differ from PyTorch's by more than 1e-4. The Go
+tests that need them skip, saying so, until they're there. To check Go
+against Python on the judged test lines, as `internal/classifier`'s
+tests do, write Python's logits for them too:
+
+```
+python python/bin/export_classifier.py models/classifier-bge-small-six --pairs data/judgements/2026-0040-test-lines.jsonl models/classifier-bge-small-six/test-check.jsonl --logits
+```
+
 ## Go
 
 [gvm](https://github.com/moovweb/gvm) keeps several Go versions side by
