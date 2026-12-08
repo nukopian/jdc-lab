@@ -96,7 +96,7 @@ func TestFactsPlaceTheJobsLines(t *testing.T) {
 		{"Acme Recruitment acts as an employment agency for permanent recruitment and an employment business for temporary workers.", true, "boilerplate", ByRecruiter},
 		{"We offer temporary, contract and permanent roles across the region.", false, "boilerplate", ByRecruiter},
 		{"Temporary / Permanent", true, "details", ByRangeAtTop},
-		{"Temporary or permanent", true, "job", ByRangeAtTop}, // "or" is a word: not only facts (chunk.FactLine); the job's facts, for the classifier
+		{"Temporary or permanent", true, "details", ByRangeAtTop + ", " + ByTerms}, // the job's terms atop the ad, as the chunker has them
 		{"There is the option to make the role permanent for the right person in time.", false, "uncategorised", ""},
 		{"Coded welding experience is essential.", false, "uncategorised", ""},
 		{"This is a permanent contract with a friendly team in our busy workshop.", false, "job", ByPattern}, // one pattern, not a range
@@ -259,5 +259,20 @@ func TestWhatALineSaysSettlesItsKind(t *testing.T) {
 		if got[text] != want {
 			t.Errorf("%q: %s, want %s", text, got[text], want)
 		}
+	}
+}
+
+func TestHeaderTermsAreDetails(t *testing.T) {
+	h := `<p>Harrow - Full-Time - October Start</p><p>Part-Time Flatbed Driver</p>` +
+		`<p>We're looking for a driver to join our busy team in Harrow this autumn.</p>`
+	got := map[string]string{}
+	for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Flatbed Driver", HTML: h}), "Flatbed Driver") {
+		got[l.Text] = string(l.Kind)
+	}
+	if got["Harrow - Full-Time - October Start"] != "details" {
+		t.Errorf("the job's terms atop the ad: %s, want details", got["Harrow - Full-Time - October Start"])
+	}
+	if got["Part-Time Flatbed Driver"] == "details" {
+		t.Error("a line of the title's words, with a work pattern, taken for terms: it says what the job is")
 	}
 }

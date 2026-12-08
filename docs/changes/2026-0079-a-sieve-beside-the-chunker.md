@@ -721,3 +721,13 @@ chunker's default, or this record says why not.
   Few misses left open a section, as he'd seen; more close one, a
   salary note, a values statement, which the closing run's re-placing
   doesn't catch, as it moves a line only to another job's kind.
+- **Step 11, the header's lines, on 2026-12-08.** Of the header's test
+  lines the rules placed rightly and the sieve didn't, all five were the
+  job's terms atop the ad ("Harrow - Full-Time - October Start",
+  "Administrator | Crawley | £30,000 - £32,000"), which the facts step
+  found the job's, not only facts, and the classifier then called the
+  summary. The chunker's own test of a line of terms atop the ad
+  (`chunk.TermsLine`), borrowed, places them in the details: the
+  header's lines from 66% to 73%, the rules' 72%; on all 214 test lines
+  in six kinds, the sieve with the six-kind classifier from 81% to 82%.
+  The maintainer's judged lines are unchanged, 63 of 91.

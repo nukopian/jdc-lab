@@ -704,7 +704,11 @@ func FactLine(text string, fs []facts.Fact) bool {
 // £30,000"), or a work pattern in a line of none of the title's words
 // ("Harrow - Full-Time - October Start", not "Part-Time Flatbed Driver"
 // for a Flatbed Driver), the pattern's own words aside. Not a question.
-func termsLine(text string, fs []facts.Fact, title string) bool {
+func termsLine(text string, fs []facts.Fact, title string) bool { return TermsLine(text, fs, title) }
+
+// TermsLine reports whether a short line atop the ad states the job's
+// terms, as termsLine says: exported for roadmap 2026-0079's sieve.
+func TermsLine(text string, fs []facts.Fact, title string) bool {
 	if len(fs) == 0 || strings.HasSuffix(strings.TrimSpace(text), "?") {
 		return false
 	}

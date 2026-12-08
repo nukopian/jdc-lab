@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/nukopian/jdc-lab/internal/chunk"
+	"github.com/nukopian/jdc-lab/internal/facts"
 	"github.com/nukopian/jdc-lab/internal/grammars"
 	"github.com/nukopian/jdc-lab/internal/headings"
 	"github.com/nukopian/jdc-lab/internal/sections"
@@ -13,6 +14,10 @@ import (
 const (
 	ByPlace = "a place atop the ad"
 	ByTitle = "the title again"
+	// ByTerms places a line of the job's terms atop the ad in the
+	// details, as the chunker's termsLine does: "Harrow - Full-Time -
+	// October Start", not "Part-Time Flatbed Driver" for a Flatbed Driver.
+	ByTerms = "the job's terms atop the ad"
 )
 
 // TitleAgain is the kind of a line that's the ad's title again, left out,
@@ -41,12 +46,16 @@ func atHeader(ss []sections.Section) []bool {
 	return at
 }
 
-// placeByHeader places a line of the header block the facts step left
-// (D7): a line only of places' names is the details, the job's location;
+// placeByHeader places a line of the header block (D7): a line the facts
+// step found the job's that states its terms, as the chunker's
+// chunk.TermsLine has it, is the details; and of the lines the facts
+// step left, a line only of places' names is the details, the job's location;
 // and the title again, in other words or with a few more, is the title's,
 // left out, as the title chunk embeds it.
 func placeByHeader(l *Line, title string) {
 	switch {
+	case l.Kind == Job && chunk.TermsLine(l.Text, facts.Find(l.Text), title):
+		set(l, sections.Details, ByTerms)
 	case l.Kind != Uncategorised || l.By != "":
 	case chunk.PlacesLine(l.Text):
 		l.Kind, l.By = sections.Details, ByPlace
