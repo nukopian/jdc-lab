@@ -251,11 +251,13 @@ source ~/perl5/perlbrew/etc/bashrc
 ```
 
 Then install the lab's Perl, cpanm, and the lab's library. Building
-Perl takes a while: adding `--notest` to `perlbrew install` skips Perl's
-own test suite to save time.
+Perl takes a couple of minutes. `--notest` skips Perl's own test suite,
+and on macOS it's needed: with Xcode 27's tools the suite passes apart
+from `porting/libperl.t`, a check of the build's symbol table that
+trips over this toolchain's `nm`, and perlbrew stops at any failure.
 
 ```
-perlbrew install perl-5.36.3
+perlbrew install perl-5.36.3 --notest
 perlbrew install-cpanm
 perlbrew lib create perl-5.36.3@jdc-lab
 ```
@@ -266,12 +268,14 @@ in the lab then go into the lab's library.
 
 #### If Perl won't build on macOS
 
-Since Xcode 27.1 (Apple clang 21, building against the macOS 27.0 SDK),
-`perlbrew install` fails on macOS 26.7 for every Perl version. The build
-stops at "Failed to build miniperl", because miniperl crashes with a
-segmentation fault, whether or not `--notest` is given. Building
-against an older SDK works. The Command Line Tools keep several, and
-`xcode-select --install` installs them:
+With Xcode 27.1 (Apple clang 21, building against the macOS 27.0 SDK),
+`perlbrew install` fails for every Perl version: the build stops at
+"Failed to build miniperl", because miniperl crashes with a
+segmentation fault. Xcode 27.2 fixed it: Perl, the lab's modules and
+their tests build with the defaults (checked 2026-12-08, on macOS
+27.2.1). On Xcode 27.1, update Xcode, or build against an older SDK.
+The Command Line Tools keep several, and `xcode-select --install`
+installs them:
 
 ```
 ls /Library/Developer/CommandLineTools/SDKs/
@@ -281,27 +285,7 @@ SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk MACOSX_DEPLOYMEN
 Use the newest SDK older than the one that fails: `xcrun --show-sdk-version`
 shows which one the compiler is using. The variable is `SDKROOT`, with
 no underscore: clang ignores `SDK_ROOT` and keeps its default SDK.
-Modules installed with `cpanm` afterwards, Inline::Python included,
-build without either variable. Check whether this is still needed after
-the next Xcode update.
-
-The other way round it is an older Xcode, kept beside the current one
-and used only for the build. Xcode 26.3 is the last with clang 17
-(26.4 onwards have clang 21). Download it from
-[Apple's developer site](https://developer.apple.com/download/all/),
-signed in with your Apple ID, expand it, and rename it
-`Xcode-26.3.app` in `/Applications`, so your current `Xcode.app` stays.
-`DEVELOPER_DIR` points one command at it, and nothing else changes:
-
-```
-DEVELOPER_DIR=/Applications/Xcode-26.3.app/Contents/Developer perlbrew install perl-5.36.3 --notest
-```
-
-Built this way, Perl passes its own test suite apart from
-`porting/libperl.t`, a check of the build's symbol table that likely
-trips over this toolchain's `nm`, so `--notest` is still needed for
-perlbrew to finish. It needs about 12 GB of disk; the `SDKROOT` way
-needs nothing extra.
+Modules installed with `cpanm` afterwards build without it.
 
 ### The modules
 
@@ -326,6 +310,9 @@ Inline::Python again:
 ```
 INLINE_PYTHON_EXECUTABLE="$PWD/.venv/bin/python3" cpanm --reinstall Inline::Python
 ```
+
+If cpanm stops on UUID's `t/3unique/v7_fork.t`, run the `--installdeps`
+command again: that test is flaky, and passes on a second try.
 
 ## Check it works
 

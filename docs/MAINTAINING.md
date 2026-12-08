@@ -293,12 +293,16 @@ Inline::Python is in the cpanfile by hand.
 
 Things learnt the hard way, kept here so they needn't be learnt again.
 
-- **Compiled modules may crash on macOS** since Xcode 27.1: a module
-  with C or C++ code can build cleanly, then segfault. Rebuilding it
-  with the `SDKROOT` and `MACOSX_DEPLOYMENT_TARGET` prefix from
-  [SETUP.md](SETUP.md#if-perl-wont-build-on-macos) is the first thing
-  to try, then the older Xcode through `DEVELOPER_DIR` described there.
-  Neither is sure to help: some modules are simply buggy, as below.
+- **Compiled modules could crash on macOS with Xcode 27.1:** a module
+  with C or C++ code could build cleanly, then segfault. Xcode 27.2
+  fixed it for Perl and every module the lab installs (checked
+  2026-12-08). If one crashes again, rebuild it with the `SDKROOT` and
+  `MACOSX_DEPLOYMENT_TARGET` prefix from
+  [SETUP.md](SETUP.md#if-perl-wont-build-on-macos). That isn't sure to
+  help: some modules are simply buggy, as below.
+- **UUID 0.40's `t/3unique/v7_fork.t` can fail** with repeated v7
+  UUIDs across forks, and pass when run again: a flaky test, not the
+  build. If cpanm stops on it, install UUID once more.
 - **Compiler::Lexer 0.23 crashes** whenever it's created in verbose
   mode, even on `use strict;`. It isn't the compiler: it crashes the
   same built with Xcode 26.3's clang 17 as with Xcode 27.1's clang 21.
