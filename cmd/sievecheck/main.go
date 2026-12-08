@@ -9,9 +9,17 @@
 // the Claude judge has judged already (-claude), so that the two
 // judgements can be compared, and the rest lines no one has.
 //
+// With -sentences, it compares the sieve by paragraph with the sieve by
+// sentence (D14) instead: from the commonest changes, a paragraph's kind
+// to one of its sentences', it draws per sentences, each shown with its
+// paragraph, to judge whether the sentence's kind or the paragraph's is
+// right, and writes OUTDIR/2026-0079-sentences-lines.jsonl and
+// OUTDIR/2026-0079-sentences.html.
+//
 // Usage:
 //
 //	sievecheck [-pairs N] [-per N] [-seed N] [-claude FILES] CHUNKER SIEVE OUTDIR
+//	sievecheck -sentences [-pairs N] [-per N] [-seed N] PARAGRAPHS SENTENCES OUTDIR
 //
 // For example:
 //
@@ -77,9 +85,16 @@ func main() {
 	per := flag.Int("per", 20, "lines to draw from each")
 	seed := flag.Uint64("seed", 4085, "the draw's seed")
 	claude := flag.String("claude", "", "the Claude judge's verdicts, files separated by commas, a later file's verdict winning")
+	bySentence := flag.Bool("sentences", false, "compare the sieve by paragraph with the sieve by sentence (D14)")
 	flag.Parse()
 	if flag.NArg() != 3 {
 		log.Fatal("usage: sievecheck [-pairs N] [-per N] [-seed N] [-claude FILES] CHUNKER SIEVE OUTDIR")
+	}
+	if *bySentence {
+		if err := sentences(flag.Arg(0), flag.Arg(1), flag.Arg(2), *pairs, *per, *seed); err != nil {
+			log.Fatal(err)
+		}
+		return
 	}
 	chunker, err := jsonl.Read[line](flag.Arg(0))
 	if err != nil {
@@ -172,6 +187,97 @@ func draw(chunker, sieve []line, judged map[string]string, pairs, per int, r *ra
 		take := min(per/2, len(seen))
 		set = append(set, seen[:take]...)
 		set = append(set, fresh[:min(per-take, len(fresh))]...)
+	}
+	r.Shuffle(len(set), func(i, j int) { set[i], set[j] = set[j], set[i] })
+	return set, diffs
+}
+
+// A sentence is a sentence to judge: what the sieve gave it, and what it
+// gave its paragraph whole.
+type sentence struct {
+	ID        string `json:"id"`
+	Ad        string `json:"ad"`
+	Title     string `json:"title"`
+	Heading   string `json:"heading,omitempty"`
+	Text      string `json:"text"`
+	Paragraph string `json:"paragraph"` // the paragraph's text
+	Sentence  string `json:"sentence"`  // the sentence's kind
+	By        string `json:"by,omitempty"`
+	Whole     string `json:"whole"` // the paragraph's kind
+}
+
+// paragraphOf returns the ID of the paragraph a sentence's ID names:
+// "225657272:3.2" is of "225657272:3". An ad's own ID can hold a dot.
+func paragraphOf(id string) string {
+	at := strings.LastIndexByte(id, ':') + 1
+	n, _, _ := strings.Cut(id[at:], ".")
+	return id[:at] + n
+}
+
+// sentences draws the sentences to judge, and writes them and their page.
+func sentences(paragraphs, sentencesPath, out string, pairs, per int, seed uint64) error {
+	ps, err := jsonl.Read[line](paragraphs)
+	if err != nil {
+		return err
+	}
+	ss, err := jsonl.Read[line](sentencesPath)
+	if err != nil {
+		return err
+	}
+	set, diffs := drawSentences(ps, ss, pairs, per, rand.New(rand.NewPCG(seed, seed)))
+	if err := jsonl.Write(filepath.Join(out, "2026-0079-sentences-lines.jsonl"), set); err != nil {
+		return err
+	}
+	ls := make([]judgepage.Line, len(set))
+	for i, d := range set {
+		ls[i] = judgepage.Line{ID: d.ID, Title: d.Title, Heading: d.Heading, Text: d.Text, Context: d.Paragraph}
+	}
+	if err := judgepage.Write(filepath.Join(out, "2026-0079-sentences.html"), "Judging sentences of mixed paragraphs",
+		"jdc-2026-0079-sentences", "2026-0079-sentences.jsonl", ls); err != nil {
+		return err
+	}
+	for _, d := range diffs {
+		fmt.Printf("paragraph %-13s sentence %-13s %6d\n", d.chunker, d.sieve, d.n)
+	}
+	fmt.Printf("%d sentences to judge, in %s\n", len(set), out)
+	return nil
+}
+
+// drawSentences takes, from the pairs commonest changes, a paragraph's
+// kind to one of its sentences' (both of the six kinds placed, not left
+// for the classifier), per sentences each, shuffled. A difference here
+// is the sentence's kind (sieve) against the paragraph's (chunker).
+func drawSentences(ps, ss []line, pairs, per int, r *rand.Rand) ([]sentence, []difference) {
+	byID := make(map[string]line, len(ps))
+	for _, p := range ps {
+		byID[p.ID] = p
+	}
+	pools := map[[2]string][]sentence{}
+	for _, s := range ss {
+		if !strings.Contains(s.ID[strings.LastIndexByte(s.ID, ':')+1:], ".") {
+			continue // a paragraph not split
+		}
+		p, ok := byID[paragraphOf(s.ID)]
+		if !ok || !placed[s.Kind] || !placed[p.Kind] || s.Kind == p.Kind {
+			continue
+		}
+		k := [2]string{s.Kind, p.Kind}
+		pools[k] = append(pools[k], sentence{ID: s.ID, Ad: s.Ad, Title: s.Title, Heading: s.Heading, Text: s.Text,
+			Paragraph: p.Text, Sentence: s.Kind, By: s.By, Whole: p.Kind})
+	}
+	var diffs []difference
+	for k, ls := range pools {
+		diffs = append(diffs, difference{k[0], k[1], len(ls)})
+	}
+	slices.SortFunc(diffs, func(a, b difference) int {
+		return cmp.Or(cmp.Compare(b.n, a.n), cmp.Compare(a.sieve, b.sieve), cmp.Compare(a.chunker, b.chunker))
+	})
+	diffs = diffs[:min(pairs, len(diffs))]
+	var set []sentence
+	for _, d := range diffs {
+		pool := pools[[2]string{d.sieve, d.chunker}]
+		r.Shuffle(len(pool), func(i, j int) { pool[i], pool[j] = pool[j], pool[i] })
+		set = append(set, pool[:min(per, len(pool))]...)
 	}
 	r.Shuffle(len(set), func(i, j int) { set[i], set[j] = set[j], set[i] })
 	return set, diffs

@@ -1,5 +1,6 @@
 // Package judgepage writes a page to judge lines of ads on, by hand and
 // offline: each line with only its ad's title and its section's heading,
+// and for a sentence, its paragraph,
 // a kind of docs/KINDS.md's to pick for it, or can't tell, and a note.
 // The judgements are kept in the browser as they're made, and downloaded
 // as JSON lines, one {"id", "kind", "note"?, "date"} a line, when done.
@@ -23,6 +24,9 @@ type Line struct {
 	Title   string `json:"title"`
 	Heading string `json:"heading"`
 	Text    string `json:"text"`
+	// Context is shown under the text, faintly, if there's any: the
+	// paragraph a sentence to judge was taken from.
+	Context string `json:"context,omitempty"`
 }
 
 // Write writes the page to path: title heads it, key names where the

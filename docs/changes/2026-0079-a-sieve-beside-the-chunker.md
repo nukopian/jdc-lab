@@ -763,3 +763,12 @@ chunker's default, or this record says why not.
   is currently recruiting…" under a benefits heading). His verdicts are
   of paragraphs, so they can't say whether a sentence is placed rightly;
   a sample of sentences, judged, would.
+- **Sentences for the maintainer to judge, on 2026-12-08:** 60, 12 of
+  each of the five commonest changes from a paragraph's kind to one of
+  its sentences' (a paragraph placed boilerplate whose sentence is the
+  requirements, 3,328; the benefits, 2,851; the summary, 1,451; the
+  role, 584; a paragraph placed requirements whose sentence is
+  boilerplate, 1,551), each shown with its paragraph, faintly, blind to
+  both kinds (`cmd/sievecheck -sentences`; `internal/judgepage` shows a
+  line's context). His verdicts say whether the sentence's kind or the
+  paragraph's is right, D14's measure.

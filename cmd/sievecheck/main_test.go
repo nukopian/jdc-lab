@@ -47,3 +47,27 @@ func TestDrawTakesTheCommonestDifferencesHalfJudged(t *testing.T) {
 		t.Error("the same seed drew a different set")
 	}
 }
+
+func TestParagraphOf(t *testing.T) {
+	for id, want := range map[string]string{
+		"225657272:3.2": "225657272:3",
+		"225657272:3":   "225657272:3",
+		"job.3E8i:4.1":  "job.3E8i:4", // a dot in the ad's own ID
+	} {
+		if got := paragraphOf(id); got != want {
+			t.Errorf("paragraphOf(%q) = %q, want %q", id, got, want)
+		}
+	}
+}
+
+func TestDrawSentencesTakesWhereASentenceLeavesItsParagraph(t *testing.T) {
+	ps := []line{{ID: "1:1", Kind: "requirements", Text: "A. B."}, {ID: "1:2", Kind: "summary", Text: "C. D."}}
+	ss := []line{
+		{ID: "1:1.1", Kind: "requirements"}, {ID: "1:1.2", Kind: "boilerplate"}, // one leaves its paragraph's kind
+		{ID: "1:2.1", Kind: "summary"}, {ID: "1:2.2", Kind: "uncategorised"}, // left for the classifier: not drawn
+	}
+	set, _ := drawSentences(ps, ss, 5, 10, rand.New(rand.NewPCG(1, 1)))
+	if len(set) != 1 || set[0].ID != "1:1.2" || set[0].Whole != "requirements" || set[0].Paragraph != "A. B." {
+		t.Errorf("drew %+v, want the one sentence placed otherwise than its paragraph, with it", set)
+	}
+}

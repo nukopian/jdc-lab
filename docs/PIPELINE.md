@@ -1312,6 +1312,15 @@ out on a page to judge by hand, blind to both, as the test set's is
 go run ./cmd/sievecheck -claude data/runs/claude/2026-0079/headings-verdicts.jsonl data/runs/latest/lines.jsonl data/runs/claude/sieve-lines.jsonl data/judgements
 ```
 
+With `-sentences` it compares the sieve by paragraph with the sieve by
+sentence instead, drawing sentences placed otherwise than their
+paragraph, each shown with its paragraph, faintly, to judge which is
+right:
+
+```
+go run ./cmd/sievecheck -sentences -per 12 data/runs/claude/sieve-lines.jsonl data/runs/claude/sieve-sentences.jsonl data/judgements
+```
+
 Every other line is in one chunk of kind `uncategorised`, left out,
 its tokens counted as unclassified. `cmd/lines -sieve` writes every
 line as the sieve places it, with the rule that did, and counts them:

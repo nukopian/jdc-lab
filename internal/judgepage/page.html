@@ -8,7 +8,7 @@
 main{max-width:860px;margin:0 auto}h1{font-size:20px;margin:0 0 4px}.muted{color:var(--muted)}
 .bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:12px 0}.bar span{display:block;height:100%;background:var(--on)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:12px 0}
-.title{color:var(--muted);font-size:13px}.heading{font-weight:600;margin:6px 0 10px}.text{font-size:17px;white-space:pre-wrap;overflow-wrap:anywhere}
+.title{color:var(--muted);font-size:13px}.heading{font-weight:600;margin:6px 0 10px}.text{font-size:17px;white-space:pre-wrap;overflow-wrap:anywhere}.context{color:var(--muted);font-size:14px;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}.context:empty{display:none}
 .kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin:12px 0}
 .kinds button{text-align:left;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer}
 .kinds button b{display:block}.kinds button small{color:var(--muted)}
@@ -20,7 +20,7 @@ main{max-width:860px;margin:0 auto}h1{font-size:20px;margin:0 0 4px}.muted{color
 <p class="muted">One kind for each line, as <code>docs/KINDS.md</code> defines them. Keys: 1–8 a kind, 9 can't tell, ← → to move. Your judgements are kept in this browser as you go; download them when you're done.</p>
 <div class="row"><span id="count"></span><span class="muted" id="where"></span></div>
 <div class="bar"><span id="done"></span></div>
-<div class="card"><div class="title" id="adtitle"></div><div class="heading" id="heading"></div><div class="text" id="text"></div></div>
+<div class="card"><div class="title" id="adtitle"></div><div class="heading" id="heading"></div><div class="text" id="text"></div><div class="context" id="context"></div></div>
 <div class="kinds" id="kinds"></div>
 <div class="row"><input type="text" id="note" placeholder="A note, if any (Enter to keep it)"><button id="prev">← Previous</button><button id="next">Next →</button><button id="first">First not judged</button><button id="save">Download judgements</button></div>
 </main>
@@ -33,7 +33,7 @@ const keep=()=>{try{localStorage.setItem(key,JSON.stringify(got))}catch(e){}};
 let at=0;
 const buttons=kinds.map(([k,q],i)=>{const b=document.createElement('button');const t=document.createElement('b');t.textContent=(i+1)+'. '+(k==='cant_tell'?'can\'t tell':k);const s=document.createElement('small');s.textContent=q;b.append(t,s);b.onclick=()=>pick(k);$('kinds').append(b);return b});
 function show(){const l=lines[at],g=got[l.id]||{};
- $('adtitle').textContent=l.title;$('heading').textContent=l.heading||'(the ad\'s opening, before any heading)';$('text').textContent=l.text;
+ $('adtitle').textContent=l.title;$('heading').textContent=l.heading||'(the ad\'s opening, before any heading)';$('text').textContent=l.text;$('context').textContent=l.context?'In its paragraph: '+l.context:'';
  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(g.kind===kinds[i][0])));$('note').value=g.note||'';
  const n=Object.keys(got).filter(id=>got[id].kind).length;$('count').textContent=n+' of '+lines.length+' judged';$('where').textContent=' · line '+(at+1);
  $('done').style.width=(100*n/lines.length)+'%'}
