@@ -259,6 +259,7 @@ test lines of 2026-0040, with a scratch program, not shipped.
   wherever it is; the job's base rate stays the details. KINDS.md gains
   it as a hard case.
   Settled on 2026-12-08 by the maintainer, as recommended.
+
 ## The plan
 
 **Serves:** structure
