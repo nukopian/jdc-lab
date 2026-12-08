@@ -8,12 +8,14 @@
 // them (see internal/sieve), with the rule that placed each, and counts
 // them by kind and rule; with -sentences too, a paragraph of sentences
 // sentence by sentence (D14), each ID the paragraph's and the sentence's,
-// "225657272:3.2"; with -classify too, what the sieve leaves placed by
-// roadmap 2026-0040's classifier, run from Go (see internal/classifier).
+// "225657272:3.2". With -sieve, what the sieve leaves is placed by
+// roadmap 2026-0040's classifier, run from Go (see internal/classifier),
+// which needs ONNX Runtime and the exported model (docs/SETUP.md), unless
+// -classify=false.
 //
 // Usage:
 //
-//	lines [-run DIR] [-sieve [-sentences] [-classify]] OUT
+//	lines [-run DIR] [-sieve [-sentences] [-classify=false]] OUT
 //
 // For example:
 //
@@ -71,16 +73,16 @@ func main() {
 	run := flag.String("run", "data/runs/latest", "the run whose ads and boilerplate to use")
 	bySieve := flag.Bool("sieve", false, "the lines as roadmap 2026-0079's sieve places them")
 	bySentence := flag.Bool("sentences", false, "with -sieve, a paragraph of sentences placed sentence by sentence (D14)")
-	classify := flag.Bool("classify", false, "with -sieve, what it leaves placed by the classifier (roadmap 2026-0040)")
+	classify := flag.Bool("classify", true, "with -sieve, what it leaves placed by the classifier (roadmap 2026-0040)")
 	flag.Parse()
-	if flag.NArg() != 1 || (*bySentence || *classify) && !*bySieve {
-		log.Fatal("usage: lines [-run DIR] [-sieve [-sentences] [-classify]] OUT")
+	if flag.NArg() != 1 || *bySentence && !*bySieve {
+		log.Fatal("usage: lines [-run DIR] [-sieve [-sentences] [-classify=false]] OUT")
 	}
 	o := sieve.Options{Sentences: *bySentence}
-	if *classify {
+	if *bySieve && *classify {
 		c, err := classifier.Open()
 		if err != nil {
-			log.Fatal(err)
+			log.Fatalf("lines: %v; or -classify=false, without it", err)
 		}
 		defer c.Close()
 		o.Classify = c.Ranked
@@ -107,6 +109,32 @@ func main() {
 	seen := map[string]bool{}
 	nAds, lines, flagged := 0, 0, 0
 	byRule := map[string]int{}
+	// The sieve places ads a block at a time, so that the classifier is
+	// asked of many ads' lines at once, which it batches well.
+	const blockSize = 2000
+	var block []ads.Ad
+	var sectioned []sieve.Sectioned
+	flush := func() {
+		lss, err := o.ManyLines(sectioned)
+		if err != nil {
+			log.Fatal(err)
+		}
+		for i, a := range block {
+			for _, l := range lss[i] {
+				id := fmt.Sprintf("%s:%d", a.ID, l.Part()+1)
+				if l.Sentence > 0 {
+					id += fmt.Sprintf(".%d", l.Sentence)
+				}
+				r := sieved{ID: id, Ad: a.ID, Title: a.Title, Held: held(a.ID), Line: l}
+				if err := enc.Encode(r); err != nil {
+					log.Fatal(err)
+				}
+				lines++
+				byRule[string(l.Kind)+"\t"+l.By]++
+			}
+		}
+		block, sectioned = block[:0], sectioned[:0]
+	}
 	for a, err := range ads.File(path) {
 		if err != nil {
 			log.Fatal(err)
@@ -118,21 +146,10 @@ func main() {
 		nAds++
 		ss := chunk.SectionsOf(a)
 		if *bySieve {
-			ls, err := o.Lines(ss, a.Title)
-			if err != nil {
-				log.Fatal(err)
-			}
-			for _, l := range ls {
-				id := fmt.Sprintf("%s:%d", a.ID, l.Part()+1)
-				if l.Sentence > 0 {
-					id += fmt.Sprintf(".%d", l.Sentence)
-				}
-				r := sieved{ID: id, Ad: a.ID, Title: a.Title, Held: held(a.ID), Line: l}
-				if err := enc.Encode(r); err != nil {
-					log.Fatal(err)
-				}
-				lines++
-				byRule[string(l.Kind)+"\t"+l.By]++
+			block = append(block, a)
+			sectioned = append(sectioned, sieve.Sectioned{Title: a.Title, Sections: ss})
+			if len(block) == blockSize {
+				flush()
 			}
 			continue
 		}
@@ -147,6 +164,9 @@ func main() {
 				flagged++
 			}
 		}
+	}
+	if len(block) > 0 {
+		flush()
 	}
 	if err := w.Flush(); err != nil {
 		log.Fatal(err)

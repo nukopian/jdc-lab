@@ -4,8 +4,8 @@
 // many tokens it is, and what placed it in its section; boilerplate and
 // unmapped text are gathered in a chunk of their own.
 //
-//	chunk [-json | -yaml] [-sieve [-sentences] [-classify]] [-run DIR] [-title TITLE] AD...
-//	chunk -pages FILE [-run DIR]
+//	chunk [-json | -yaml] [-chunker | -sentences | -classify=false] [-run DIR] [-title TITLE] AD...
+//	chunk -pages FILE [-run DIR] [-classify=false]
 //
 // An AD is an ad's ID in the run's ads, or a file of an ad's HTML, or "-"
 // for HTML on standard input; -title gives a file's title, which the
@@ -19,18 +19,21 @@
 // a line, for programs; or with -yaml as a YAML document each, for
 // people, each chunk's text a block of its lines.
 //
-// With -sieve, roadmap 2026-0079's sieve places the lines (see
-// internal/sieve), not the chunker: the stages before placement are the
-// same; with -sentences too, it places a paragraph of sentences sentence
-// by sentence (D14); with -classify too, roadmap 2026-0040's classifier,
-// run from Go, places what the sieve leaves (see internal/classifier).
+// Roadmap 2026-0079's sieve places the lines (see internal/sieve), and
+// roadmap 2026-0040's classifier, run from Go, what the sieve leaves (see
+// internal/classifier), which needs ONNX Runtime and the exported model
+// (docs/SETUP.md). -classify=false runs the sieve without it; -sentences
+// places a paragraph of sentences sentence by sentence (D14); -chunker
+// places the lines by the chunker, as before the sieve: the stages before
+// placement are the same.
 //
 // With -pages, it writes the ads FILE lists as web pages, each ad as
 // posted beside its chunks (see internal/page), into FILE's folder: a
 // page for each, ID.html, and index.html, listing them. Each line of
 // FILE is an ad's ID, a tab, and why it's there; a line starting "#" is
-// a comment. Each page shows the ad's chunks as the sieve places them and
-// as the chunker does, in tabs, the sieve's first (roadmap 2026-0079).
+// a comment. Each page shows the ad's chunks as the sieve places them,
+// with the classifier unless -classify=false, and as the chunker does, in
+// tabs, the sieve's first (roadmap 2026-0079).
 //
 // From the lab's folder:
 //
@@ -70,17 +73,17 @@ func main() {
 	run := flag.String("run", "data/runs/latest", "the run whose ads and boilerplate to use")
 	title := flag.String("title", "", "the title of an ad given as HTML")
 	pages := flag.String("pages", "", "write the ads this file lists as pages, beside it")
-	bySieve := flag.Bool("sieve", false, "place the lines by roadmap 2026-0079's sieve, not the chunker")
-	bySentence := flag.Bool("sentences", false, "with -sieve, a paragraph of sentences placed sentence by sentence (D14)")
-	classify := flag.Bool("classify", false, "with -sieve, what it leaves placed by the classifier (roadmap 2026-0040)")
+	byChunker := flag.Bool("chunker", false, "place the lines by the chunker, not roadmap 2026-0079's sieve")
+	bySentence := flag.Bool("sentences", false, "a paragraph of sentences placed sentence by sentence (D14)")
+	classify := flag.Bool("classify", true, "have the classifier place what the sieve leaves (roadmap 2026-0040)")
 	flag.Parse()
-	if (*bySentence || *classify) && !*bySieve {
-		log.Fatal("chunk: -sentences and -classify go with -sieve")
+	if *byChunker && *bySentence {
+		log.Fatal("chunk: -sentences is the sieve's, not the chunker's")
 	}
 	if *pages == "" && flag.NArg() == 0 {
 		log.Fatal("usage: chunk [-json | -yaml] [-sieve] [-run DIR] [-title TITLE] AD...\n       chunk -pages FILE [-run DIR]")
 	}
-	if *pages != "" && (flag.NArg() > 0 || *asJSON || *asYAML || *title != "" || *bySieve) {
+	if *pages != "" && (flag.NArg() > 0 || *asJSON || *asYAML || *title != "" || *byChunker || *bySentence) {
 		log.Fatal("chunk: -pages takes the ads from its file, with -run only: its pages show the sieve's chunks and the chunker's")
 	}
 	if *asJSON && *asYAML {
@@ -96,28 +99,28 @@ func main() {
 		log.Fatal(err)
 	}
 	chunk.UsePlaces(places)
-	place := chunk.OfAd
-	if *bySieve {
-		o := sieve.Options{Sentences: *bySentence}
-		if *classify {
-			c, err := classifier.Open()
-			if err != nil {
-				log.Fatal(err)
-			}
-			defer c.Close()
-			o.Classify = c.Ranked
+	o := sieve.Options{Sentences: *bySentence}
+	if *classify && !*byChunker {
+		c, err := classifier.Open()
+		if err != nil {
+			log.Fatalf("chunk: %v; or -classify=false, without it", err)
 		}
-		place = func(a ads.Ad, bp func(string) bool) chunk.Ad {
-			c, err := o.OfAd(a, bp)
-			if err != nil {
-				log.Fatal(err)
-			}
-			return c
-		}
+		defer c.Close()
+		o.Classify = c.Ranked
 	}
-	chunked := func(a ads.Ad) chunk.Ad { return place(a, isBoilerplate) }
+	sieved := func(a ads.Ad) chunk.Ad {
+		c, err := o.OfAd(a, isBoilerplate)
+		if err != nil {
+			log.Fatal(err)
+		}
+		return c
+	}
+	chunked := sieved
+	if *byChunker {
+		chunked = func(a ads.Ad) chunk.Ad { return chunk.OfAd(a, isBoilerplate) }
+	}
 	if *pages != "" {
-		bySieve := func(a ads.Ad) chunk.Ad { return sieve.OfAd(a, isBoilerplate) }
+		bySieve := sieved
 		byChunker := func(a ads.Ad) chunk.Ad { return chunk.OfAd(a, isBoilerplate) }
 		if err := writePages(*pages, *run, byChunker, bySieve); err != nil {
 			log.Fatal(err)
@@ -131,8 +134,30 @@ func main() {
 	}
 	w := bufio.NewWriter(os.Stdout)
 	defer w.Flush()
-	for _, a := range as {
-		c := chunked(a)
+	// The sieve places the ads a block at a time, so that the classifier
+	// is asked of many ads' lines at once, which it batches well.
+	const blockSize = 2000
+	var block []chunk.Ad
+	for i, a := range as {
+		var c chunk.Ad
+		switch {
+		case *byChunker:
+			c = chunked(a)
+		default:
+			if i%blockSize == 0 {
+				end := min(i+blockSize, len(as))
+				ids := make([]string, 0, end-i)
+				var ss []sieve.Sectioned
+				for _, b := range as[i:end] {
+					ids = append(ids, b.ID)
+					ss = append(ss, sieve.Sectioned{Title: b.Title, Sections: chunk.SectionsOf(b)})
+				}
+				if block, err = o.ManyAds(ids, ss); err != nil {
+					log.Fatal(err)
+				}
+			}
+			c = block[i%blockSize]
+		}
 		if *asYAML {
 			fmt.Fprintln(w, "---")
 			if err := c.WriteYAML(w); err != nil {

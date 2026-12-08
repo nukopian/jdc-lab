@@ -6,9 +6,11 @@ places what the rules flag as unsure, not only sections of no known
 kind, and it's trained and run on the lab's own machines. The record
 keeps its name.
 
-**Status:** in progress
+**Status:** shipped, unreleased
 
 **Started:** 2026-12-04, after 3bd357839f4c675341d76d8bb547cc4044d1e7b4
+
+**Finished:** 2026-12-08
 
 **Decisions:** D1 settled: the lines the rules flag, with their
 heading. D2 settled: the rules' confident placements, the rounds'
@@ -712,4 +714,36 @@ record says by how much it falls short.
   sieve with the classifier's label for its title-again lines too,
   which the sieve leaves out and the classifier never reads; 81%, at
   that commit as now, is what it does (2026-0079's record has it).
+- **Step 7 done, on 2026-12-08: the classifier in the sieve, by
+  default.** `chunk`, `chunkd`, `view`, `lines -sieve` and `pipeline
+  run` place the lines by the sieve with the classifier, and stop,
+  naming `-classify=false`, without ONNX Runtime or the model (the
+  maintainer's choice, so that no run quietly differs); `-chunker`
+  places them as before. `lines` and `chunk` place ads 2,000 at a time,
+  the classifier asked of all their lines left at once, and it runs a
+  pair it's given twice once, as 27% of them are repeats (66,445 lines,
+  48,173 distinct). Over every ad, on the M2, alone:
+
+  | | time |
+  |---|---|
+  | `chunk`, the chunker | 27.9 s |
+  | `chunk`, the sieve with the classifier, in blocks | 7 m 25 s |
+  | `chunk`, the same, repeats run once | 6 m 26 s |
+  | `lines -sieve`, an ad at a time | 9 m 43 s |
+  | `lines -sieve`, in blocks | 7 m 8 s |
+  | `lines -sieve`, in blocks, repeats run once | 6 m 1 s |
+
+  The maintainer is wary of the time; quantizing the model is idea
+  2026-0083, and 2026-0081's rules would ask it of fewer lines.
+  The embedded share goes from the chunker's 77.3% to 82.3%: the sieve
+  alone embedded 75.2%, and the classifier places in the job's kinds
+  most of the 55,348 lines it left out, a tenth of them boilerplate.
+  Chunks: 196,293 against 178,846.
+- **Outcome:** against Done when, the classifier places the flagged
+  lines better than the rules and the word-count classifier: with the
+  sieve, 81% of the 214 judged test lines in six kinds, against the
+  rules' 59% and the word-count classifier's 62%; in eight kinds alone,
+  bge-small 58%, 65% with D11, against 47% and 54%. It runs from Go,
+  its kinds Python's but for the "Job" lines' rule. What it doesn't
+  place, the employer's setting told by what it does, is idea 2026-0084.
 

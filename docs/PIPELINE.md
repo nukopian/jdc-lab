@@ -1203,23 +1203,26 @@ watch, the code and the run's repeated texts, which a run of the
 pipeline rewrites; and `go run` builds the code as it stands. A
 restart takes a few seconds.
 
-### A sieve beside the chunker
+### The sieve, which places the lines
 
 **Package** `internal/sieve`.
 
 [Roadmap 2026-0079](changes/2026-0079-a-sieve-beside-the-chunker.md)
-places an ad's lines another way: it takes out first what's surely the
-job's, the facts, the header block and the lines under known headings,
-reads the rest in order, and leaves what's left as boilerplate where
-that's sure, and uncategorised otherwise. It shares every stage before
-placement with the chunker (`chunk.SectionsOf`), and gives chunks as
-the chunker does (`chunk.Titled`), so every program can show either.
-`-sieve` chooses it, on `chunk`, `chunkd`, `view` and `pipeline run`,
-which hands it to the view:
+places an ad's lines another way than the chunker: it takes out first
+what's surely the job's, the facts, the header block and the lines
+under known headings, reads the rest in order, and has the classifier
+place what's left (2026-0040). It shares every stage before placement
+with the chunker (`chunk.SectionsOf`), and gives chunks as the chunker
+does (`chunk.Titled`), so every program can show either. It's the
+default of `chunk`, `chunkd`, `view` and `pipeline run`, since
+2026-12-08; `-classify=false` runs it without the classifier, its
+leftover lines uncategorised, and `-chunker` places the lines by the
+chunker, as before, to compare:
 
 ```
-go run ./cmd/chunk -sieve 225682916
-go run ./cmd/pipeline run -sieve claude/sieve
+go run ./cmd/chunk 225682916
+go run ./cmd/chunk -chunker 225682916
+go run ./cmd/pipeline run -chunker claude/chunker
 ```
 
 Its steps so far:
@@ -1294,8 +1297,9 @@ title again left out, as its own chunk embeds it. (82% and 73% were
 given here first, scored with the classifier's label for the title
 again too, which it never reads.) On the
 maintainer's 91 judged lines where the sieve and the chunker differ,
-the sieve is right on 63 and the chunker on 20. Over every ad, `chunk -sieve` takes
-32 s, the chunker 28 s.
+the sieve is right on 63 and the chunker on 20. Over every ad, the
+sieve alone takes about 40 s, the chunker 28 s; with the classifier,
+6 m 26 s.
 
 Judged where the sieve and the chunker differ, 600 lines in three
 samples of 200, 40 of each of the five commonest differences at the
@@ -1309,8 +1313,7 @@ cue's phrases and patterns in a data file, `cues.txt`, to extend as
 ads show more ("please apply, get in touch => applying"), and
 `grammars.Holds` to ask a line for one.
 
-`-classify`, with `-sieve`, on `cmd/lines` and `chunk`, has
-2026-0040's classifier, run from Go, place what the sieve leaves: the
+The classifier, 2026-0040's, run from Go, places what the sieve leaves: the
 lines no step placed, and the job's lines without a kind, which it
 can't make boilerplate, as their facts are the job's (D4), so they take
 its next likeliest kind; of 11,097 such lines it called 1,491
@@ -1319,14 +1322,16 @@ across its ads. Without the classifier, the job's lines without a kind
 are the summary, the ad's account of the job, where it puts 87% of
 them; it does better on the test lines, 81% to 79% of all six kinds,
 as it finds a line of pay terms the details. On the test lines it gives Python's kinds but for that
-rule, on one line; 81% in six kinds. Over every ad, `lines -sieve
--classify` takes 9 m 43 s, each ad's few lines a batch of their own.
+rule, on one line; 81% in six kinds. `lines -sieve` and `chunk` place
+ads 2,000 at a time, so that the classifier is asked of all their
+lines left at once, sorted by length into small batches: asked an ad
+at a time, a run's lines took 9 m 43 s.
 
 ```
-go run ./cmd/lines -sieve -classify data/runs/claude/sieve-classified.jsonl
+go run ./cmd/lines -sieve data/runs/claude/sieve-classified.jsonl
 ```
 
-`-sentences`, with `-sieve`, takes out of a job's paragraph of more
+`-sentences` takes out of a job's paragraph of more
 than one sentence any sentence that's the recruiter's or the client's
 by itself, as boilerplate (D14, as amended), but not the employer's
 pitch in the summary, where it gives context: 1,279 sentences over every
@@ -1359,10 +1364,11 @@ their own, so a new sample doesn't overwrite one judged.
 
 Every other line is in one chunk of kind `uncategorised`, left out,
 its tokens counted as unclassified. `cmd/lines -sieve` writes every
-line as the sieve places it, with the rule that did, and counts them:
+line as the sieve places it, with the rule that did, and counts them;
+`-classify=false` leaves out the classifier:
 
 ```
-go run ./cmd/lines -sieve data/runs/claude/sieve-lines.jsonl
+go run ./cmd/lines -sieve -classify=false data/runs/claude/sieve-lines.jsonl
 ``` With it off, every
 program's output is as before, byte for byte. `pipeline compare` reads
 the stages' summaries, which don't depend on the chunks, so comparing
@@ -1672,7 +1678,7 @@ the kind, its share of the votes and the three nearest to a file, in
 `unmapped.tsv`'s order. Read it for phrases to add: about four in five
 confident suggestions are right, but names of advertisers, slogans and
 codes get a kind too
-([roadmap 2026-0040](../ROADMAP.md#2026-0040-a-small-local-classifier-as-a-second-step)):
+([roadmap 2026-0040](changes/2026-0040-sections-the-rules-cant-place-classified.md)):
 
 ```
 python python/bin/heading_suggest.py $r suggested.tsv
@@ -1875,6 +1881,10 @@ On 2026-12-04, over the four samples, the first review round's fixes
 heading that only names its chunk's kind, and a title written again,
 no longer embedded. The benefits, embedded the same day (roadmap
 2026-0072), took it to 80.8%.
+On 2026-12-08, the sieve with the classifier placing the lines
+(roadmap 2026-0079, 2026-0040): 82.3% embedded, against the chunker's
+77.3%, as the classifier places in the job's kinds most of the lines
+the sieve alone left out; 196,293 chunks, against 178,846.
 Facts are read in 35% of ads.
 
 Boilerplate's thresholds are counts of title groups, which a larger
@@ -1920,8 +1930,7 @@ and the figures in [What it measured](#what-it-measured) are updated.
 | [Inline lists](../ROADMAP.md#2026-0025-split-inline-lists-into-items) | A list run along one line between bullet symbols is one line of text | Split it at the symbols, into items |
 | [Label emoji lost](../ROADMAP.md#2026-0027-keep-what-label-emoji-mean-wherever-they-are) | A label emoji is written as its label only where it opens a line, and some clock faces aren't mapped, so facts set between emoji lose their labels; a decorative one can get a label it shouldn't | Label an emoji wherever it opens a value, map every clock face, and check the value fits the label |
 | [Codes and straplines taken for headings](../ROADMAP.md#2026-0042-codes-and-straplines-arent-headings) | Job-board codes ("INDPSAL", "#LI-KC1") and straplines of terms between bars, set in bold, are headings, mostly of no known kind; a strapline with a kind's word in it ("Application Support \| SQL") starts that kind's section | Read a line of codes, or of three or more terms between bars, as text, or as facts |
-| [A setting told by what it does](../ROADMAP.md#2026-0040-a-small-local-classifier-as-a-second-step) | An employer's account of what it provides ("we provide specialist education for learners who need …"), rather than what it is, is left out of search from the company's section | A classifier trained on the settings and pitches judged so far |
-| [Boilerplate found first](../ROADMAP.md#2026-0079-a-sieve-beside-the-chunker) | About a third of what's taken out of search as boilerplate isn't boilerplate alone, and 27,889 boilerplate lines sit under a heading of a job kind | A sieve that takes the job's own lines first, boilerplate being what's left |
+| [A setting told by what it does](../ROADMAP.md#2026-0084-an-employers-setting-told-by-what-it-does) | An employer's account of what it provides ("we provide specialist education for learners who need …"), rather than what it is, is left out of search from the company's section | A cue for a setting told by its service, or the classifier asked of the company heading's lines |
 
 ## Words used here
 

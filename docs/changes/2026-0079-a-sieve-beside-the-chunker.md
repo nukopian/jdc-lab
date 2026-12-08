@@ -1,6 +1,6 @@
 # 2026-0079. A sieve beside the chunker
 
-**Status:** in progress
+**Status:** shipped, unreleased
 
 **Decisions:** D1 settled: six kinds, the pairs filled out in order.
 D2 settled: every stage before placement shared, a switch. D3 settled:
@@ -26,6 +26,8 @@ looked at.
 judging 2026-0040's test lines
 
 **Started:** 2026-12-08, after 9bcf4fc6dc3eae2892214daade2adf15849726f8
+
+**Finished:** 2026-12-08
 
 ## Why
 
@@ -927,4 +929,19 @@ chunker's default, or this record says why not.
   (D7), the title's own chunk embedding it, and the classifier never
   reads it. Four judged header lines are the title again ("Day Centre
   Support Worker", judged the summary). 81% is what the sieve does.
+- **The default, on 2026-12-08.** With the classifier from Go
+  (2026-0040, step 7), the sieve places the lines in `chunk`, `chunkd`,
+  `view` and `pipeline run`; `-chunker` places them as before, to
+  compare, and the pages show both. Its "Job" chunk is gone: the
+  classifier places those lines, or without it they're the summary.
+- **Outcome:** against Done when, the sieve and the chunker were
+  compared on the same ads, on judged lines and on time, and the
+  sieve, better wherever lines were judged, is the default: 81% of the
+  test lines in six kinds with the classifier, against 59%; 63 of the
+  maintainer's 91 disagreements right, against 20. It's slower, 6 m 26 s
+  over every ad with the classifier against the chunker's 27.9 s (see
+  2026-0040's record), and embeds 82.3% of the text, against 77.3%.
+  The chunker's "Why join us" pitch rule, which the sieve lacks, and the
+  lines where the two agree, unjudged, are left open; the role and the
+  requirements split again is 2026-0080.
 

@@ -192,7 +192,11 @@ brew list --versions onnxruntime
 
 Go runs the six-kind classifier (`internal/classifier`) from an ONNX
 export of the model `train_classifier.py` trained, with its vocabulary
-and labels beside it. Once the model is in
+and labels beside it. The sieve, which places an ad's lines by default,
+asks it of the lines its rules leave, so `chunk`, `chunkd`, `view`,
+`lines -sieve` and `pipeline run` need it, and stop, saying so, without
+it; `-classify=false` runs them without it, the leftover lines' kinds
+then less often right. Once the model is in
 `models/classifier-bge-small-six`, export it:
 
 ```

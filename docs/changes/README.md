@@ -89,9 +89,9 @@ Why, What's known, Steps, Done when.
 Newest first.
 
 - [The model's tokenizer in Go](2026-0036-the-models-tokenizer-in-go.md)
-  (roadmap 2026-0036), open
+  (roadmap 2026-0036), shipped, unreleased
 - [A sieve beside the chunker](2026-0079-a-sieve-beside-the-chunker.md)
-  (roadmap 2026-0079), in progress, its last step waiting on 2026-0040
+  (roadmap 2026-0079), shipped, unreleased
 - [A normalised job description behind the ad as written](2026-0073-a-normalised-job-description.md)
   (roadmap 2026-0073), shipped, unreleased
 - [Benefits embedded](2026-0072-benefits-embedded.md)
@@ -121,7 +121,7 @@ Newest first.
 - [The checks a job requires, read as metadata](2026-0062-the-checks-a-job-requires.md)
   (roadmap 2026-0062), shipped in v0.9.1
 - [A small local classifier as a second step](2026-0040-sections-the-rules-cant-place-classified.md)
-  (roadmap 2026-0040), in progress
+  (roadmap 2026-0040), shipped, unreleased
 - [Boilerplate's verdict checked](2026-0033-boilerplates-verdict-checked.md)
   (roadmap 2026-0033), shipped in v0.8.0
 - [Metadata as filters in the retrieval test](2026-0034-metadata-as-filters-in-the-retrieval-test.md)

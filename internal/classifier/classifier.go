@@ -18,6 +18,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 
 	ort "github.com/yalue/onnxruntime_go"
 
@@ -49,6 +50,7 @@ type Classifier struct {
 
 	tok     *wordpiece.Tokenizer
 	session *ort.DynamicAdvancedSession
+	mu      sync.Mutex // one batch at a time, as a service may ask from many requests at once
 }
 
 // Start loads ONNX Runtime from $ONNXRUNTIME_LIB or Homebrew's place, if
@@ -138,20 +140,31 @@ func (c *Classifier) Ranked(headings, texts []string) ([][]string, error) {
 	return out, nil
 }
 
-// Logits returns each pair's logits, one for each of Labels. The pairs are
-// run shortest first, so that each batch is padded little: a pair's
-// logits don't depend on the others in its batch (D4), and this halves
-// the time.
+// Logits returns each pair's logits, one for each of Labels. A pair
+// given more than once is run once, as ads repeat lines (27% of the
+// lines the sieve leaves in a run are repeats). The pairs are run
+// shortest first, so that each batch is padded little: a pair's logits
+// don't depend on the others in its batch (D4), and this halves the time.
 func (c *Classifier) Logits(ps []Pair) ([][]float32, error) {
-	es := make([]wordpiece.Encoding, len(ps))
-	order := make([]int, len(ps))
+	first := make(map[Pair]int, len(ps)) // each distinct pair's place in es
+	of := make([]int, len(ps))           // each pair's place in es
+	var es []wordpiece.Encoding
 	for i, p := range ps {
-		es[i] = c.tok.Pair(p.Heading, p.Text)
+		j, ok := first[p]
+		if !ok {
+			j = len(es)
+			first[p] = j
+			es = append(es, c.tok.Pair(p.Heading, p.Text))
+		}
+		of[i] = j
+	}
+	order := make([]int, len(es))
+	for i := range order {
 		order[i] = i
 	}
 	slices.SortStableFunc(order, func(a, b int) int { return len(es[a].IDs) - len(es[b].IDs) })
 
-	out := make([][]float32, len(ps))
+	distinct := make([][]float32, len(es))
 	batch := make([]wordpiece.Encoding, 0, c.BatchSize)
 	for start := 0; start < len(order); start += c.BatchSize {
 		these := order[start:min(start+c.BatchSize, len(order))]
@@ -164,8 +177,12 @@ func (c *Classifier) Logits(ps []Pair) ([][]float32, error) {
 			return nil, err
 		}
 		for k, i := range these {
-			out[i] = ls[k]
+			distinct[i] = ls[k]
 		}
+	}
+	out := make([][]float32, len(ps))
+	for i, j := range of {
+		out[i] = distinct[j]
 	}
 	return out, nil
 }
@@ -194,7 +211,10 @@ func (c *Classifier) batch(es []wordpiece.Encoding) ([][]float32, error) {
 		return nil, err
 	}
 	defer logits.Destroy()
-	if err := c.session.Run(inputs, []ort.Value{logits}); err != nil {
+	c.mu.Lock()
+	err = c.session.Run(inputs, []ort.Value{logits})
+	c.mu.Unlock()
+	if err != nil {
 		return nil, err
 	}
 

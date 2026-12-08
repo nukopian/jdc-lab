@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0083.
+commits is 2026-0007. Last id: 2026-0084.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -69,46 +69,13 @@ same reading can later score, or train, a model as well as the rules.
 The plan is in its
 [record](docs/changes/2026-0071-a-review-loop-for-the-chunks.md).
 
-### 2026-0040. A small local classifier as a second step
-
-**Serves:** structure
-
-**Size:** L (5)
-
-After the rules, a small classifier, trained and run on the lab's own
-machines, places the lines the rules leave unsure. bge-small, retrained
-in the sieve's six kinds, places with the sieve 81% of the judged test
-lines, against the rules' 59%. What's left is step 7: exported to ONNX
-and run from Go, in the sieve, so that it can be the default (2026-0079);
-it runs from Go, matching Python (2026-0036), and is to be put in the sieve.
-The plan is in its
-[record](docs/changes/2026-0040-sections-the-rules-cant-place-classified.md).
-
 ## Next
-
-### 2026-0079. A sieve beside the chunker
-
-**Serves:** structure
-
-**Size:** L (5)
-
-**Depends on:** 2026-0040
-
-A second way to place an ad's lines, beside the chunker's and chosen by
-a switch, built and compared: wherever lines were judged it places them
-rightly more often, and with the six-kind classifier on the lines it
-leaves, 81% of the hardest against the rules' 59%. What's left is to
-make it the default, with the chunker's placement retired, once the
-classifier runs from Go (2026-0040). The plan and the comparison are in
-its [record](docs/changes/2026-0079-a-sieve-beside-the-chunker.md).
 
 ### 2026-0080. Role and requirements split by their shape
 
 **Serves:** structure
 
 **Size:** M (3)
-
-**Depends on:** 2026-0079
 
 **What:** with the role and the requirements each one section in the
 sieve, split them again: the role's prose from the list of
@@ -534,4 +501,16 @@ BERT model two to three times faster on a CPU, but its logits no longer
 match Python's to 1e-4 (2026-0036's D2): to be measured on the test
 lines and over a run, the kinds that change counted, and kept only if
 the score holds.
+
+### 2026-0084. An employer's setting told by what it does
+
+**Added:** 2026-12-08. **Size:** S (2)
+
+Under an "About Us" or "About the School" heading, a line telling the
+setting by what it provides ("we provide specialist education for
+learners who need …"), rather than by what it is, is the employer's
+own text to the sieve, boilerplate, and left out of search: 38 lines of
+one wording alone. A cue for a setting told by its service, or the
+classifier asked of the company heading's lines, measured on the
+settings and pitches judged so far.
 

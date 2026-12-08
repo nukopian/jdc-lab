@@ -64,6 +64,7 @@ func TestCues(t *testing.T) {
 		{CueSponsorship, "Visa sponsorship is available for the right candidate.", true},
 		{CueSponsorship, "Excellent staff development including professional qualification sponsorship", false},
 		{CueRightToWork, "Visa Sponsorship Available: No", true},
+		{CueSponsorship, "We can consider visa sponsorship for the right candidate.", true},
 		{CueSponsorship, "The employer will sponsor the clearance process.", false},
 		{CueRightToWork, "Ability to meet the requirements for UK visa sponsorship.", true},
 		{CueSponsorship, "Any website or individual requesting money for a Certificate of Sponsorship (CoS) is a fraud.", false},

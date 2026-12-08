@@ -12,16 +12,23 @@ has the steps).
 
 ## Unreleased
 
+- The sieve, with the small classifier run from Go, places an ad's
+  lines in `chunk`, `chunkd`, `view` and `pipeline run`, in place of
+  the chunker's rules: 81% of the hardest judged lines in six kinds
+  rightly, against 59%, and 63 of the maintainer's 91 lines where the
+  two differ, against 20. It needs ONNX Runtime and the exported model
+  (docs/SETUP.md), and stops without them; `-classify=false` runs the
+  sieve alone, and `-chunker` places the lines as before. It's slower,
+  6 m 26 s over every ad against 28 s, and embeds 82% of an ad's
+  text, against 77% (roadmap 2026-0079 and 2026-0040;
+  [record](docs/changes/2026-0079-a-sieve-beside-the-chunker.md),
+  [record](docs/changes/2026-0040-sections-the-rules-cant-place-classified.md)).
 - The sieve places the right to work needed, or visa sponsorship not
   offered, as a requirement, whatever the heading over it, and its
   "permanent" or "full" is no longer the job's work pattern: 1,314
   lines move, 404 out of the boilerplate, 293 out of the benefits;
   visa sponsorship offered is a benefit. Statements of safeguarding and
-  the right to work come last in their chunk. And `-classify`, with
-  `-sieve`, has the classifier, run from Go, place what the sieve
-  leaves; without it, the job's lines no step gave a kind are the
-  summary, where it puts 87% of them, so the sieve no longer has a
-  "job" chunk (roadmap 2026-0079, D17, and 2026-0040, step 7;
+  the right to work come last in their chunk (roadmap 2026-0079, D17;
   [record](docs/changes/2026-0079-a-sieve-beside-the-chunker.md)).
 - The six-kind classifier runs from Go, with no Python:
   `python/bin/export_classifier.py` exports it to ONNX,

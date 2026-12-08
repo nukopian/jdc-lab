@@ -54,14 +54,18 @@ embeddings, and a large language model only where those fall short.
   ad's title on its own, one chunk for each kind of section, the
   requirements with their essential and desirable as sub-lists, and the
   details listing every field and fact the ad states, wherever it
-  states them. `shape` shows any ad at each stage, from its HTML to its
+  states them. A sieve places each line: it takes out first what's
+  surely the job's, its facts, the header atop the ad and the lines
+  under known headings, reads the rest in order, and finds the right to
+  work, safeguarding and the recruiter's notices by what they say, and
+  a small classifier, run from Go, places what's left. `shape` shows any ad at each stage, from its HTML to its
   chunks, to see where its shape changes; `chunk` shows any ad's
   chunks, saying what to embed, what becomes metadata, and what placed
   each, as text, data, or web pages of ads before and after, each ad as
   written or as the normalised job description its chunks make, for any
   number of ads, every ad of the samples in under a minute; and each
   run shows 20 ads in their chunks, the same in every run, to read by
-  eye. `chunkd` serves the chunker on this machine: a page to find
+  eye. `chunkd` serves the chunks on this machine: a page to find
   any ad, or paste one, and see it beside its chunks, and a JSON API
   for the same, the start of a service another system could call. [docs/PIPELINE.md](docs/PIPELINE.md) says how each stage works,
   what it measured, and how to improve it.
@@ -74,9 +78,11 @@ embeddings, and a large language model only where those fall short.
   probably needn't be embedded: a first answer to whether search can
   improve while embedding less. A third of ads state a working
   pattern, such as "Monday to Friday, 9am–5pm": a fact for metadata,
-  not embedding. Chunked, an ad's embedded text is 77% of its tokens,
+  not embedding. Chunked, an ad's embedded text is 82% of its tokens,
   its title and benefits included: the rest is facts, and boilerplate,
-  applying, legal text and the employer's account of itself among it. Text under a heading of no known
+  applying, legal text and the employer's account of itself among it;
+  the lines the classifier places, which the rules alone left out, add
+  about 7 points. Text under a heading of no known
   kind is placed by an educated guess, mostly as the summary, and
   right for about four sections in five. The lines the rules are
   unsure of, about one in eight, they place rightly about half the
@@ -87,15 +93,18 @@ embeddings, and a large language model only where those fall short.
   requirements, are right often enough, checked by hand, for a
   classifier to learn from. Trained on 19,305 of those labels and the
   rules' confident lines, a small classifier, bge-small, places 65%,
-  all of its gain on text under no known heading, at about 6 ms a line
-  on a CPU; it runs only in Python so far.
+  all of its gain on text under no known heading. In six kinds, with
+  the responsibilities in the role and the desirable in the
+  requirements, the sieve with it places 81%, against the rules' 59%.
+  It runs from Go, its tokenizer matching Python's token for token,
+  with no language model and no Python at run time: a few milliseconds
+  an ad, but about 6 minutes of a run of every ad, against 28 s for
+  the rules alone.
 - **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,
   and why: now, a routine for reading the chunks by hand before each
-  release, and a sieve beside the chunker, which finds the job's own
-  lines first and leaves the boilerplate as what's left; next, the
-  small classifier placing what the sieve leaves unsure, and reading
-  pay and hours more closely,
-  and testing
+  release; next, the role and the requirements split again by their
+  shape, rules learned from the classifier's labels so that it's needed
+  less, and reading pay and hours more closely, and testing
   them as filters in retrieval, then growing the chunking service
   towards a proof of concept another system could call.
 - **Retrieval** has had a first test: with job titles as queries, an

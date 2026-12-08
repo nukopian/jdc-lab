@@ -2,7 +2,7 @@
 
 The kinds a line of a job ad can be, as the chunker places it: one
 definition, for every way the lab labels lines, by its rules, by a
-classifier ([roadmap 2026-0040](../ROADMAP.md#2026-0040-a-small-local-classifier-as-a-second-step)),
+classifier ([roadmap 2026-0040](changes/2026-0040-sections-the-rules-cant-place-classified.md)),
 by a language model asked to label, and by a person judging. A label
 that follows a slightly different convention does more harm than a
 missing one, so where a line is hard to place, this says how.

@@ -3,16 +3,18 @@
 // docs/PIPELINE.md). A sample is a .jsonl file in data/ingestion, one for
 // each export.
 //
-//	pipeline run [-serial] [-sieve] RUN
+//	pipeline run [-serial] [-chunker | -classify=false] RUN
 //
 // puts every sample into one file, data/runs/RUN/ads.jsonl, and runs
 // cmd/blocks, cmd/heading-counts, cmd/sections, cmd/boilerplate and
 // cmd/view on it, built afresh, so the code as it stands is what runs.
 // The stages run at once, as none reads another's output, so a run takes
 // as long as its slowest stage; -serial runs them one at a time, for
-// timings that other stages sharing the machine don't sway; -sieve has
-// the view place each ad's lines by roadmap 2026-0079's sieve, not the
-// chunker. Each stage's tables go in data/runs/RUN/STAGE/ and its summary in
+// timings that other stages sharing the machine don't sway. The view
+// places each ad's lines by roadmap 2026-0079's sieve, with roadmap
+// 2026-0040's classifier, which needs ONNX Runtime and the exported model
+// (docs/SETUP.md); -classify=false runs the sieve without it, and
+// -chunker has the view place the lines by the chunker, as before. Each stage's tables go in data/runs/RUN/STAGE/ and its summary in
 // data/runs/RUN/STAGE.txt, and data/runs/RUN/samples.txt lists the
 // samples read. A run of the same name is replaced. A name can have a
 // folder, as claude/before does, to keep runs in groups. It ends with how
@@ -72,7 +74,7 @@ func main() {
 	if _, err := os.Stat("go.mod"); err != nil {
 		log.Fatal("pipeline: run it from the lab's folder")
 	}
-	const usage = "usage: pipeline run [-serial] [-sieve] RUN | pipeline compare BEFORE AFTER"
+	const usage = "usage: pipeline run [-serial] [-chunker | -classify=false] RUN | pipeline compare BEFORE AFTER"
 	var err error
 	switch {
 	case len(os.Args) >= 3 && os.Args[1] == "run":
@@ -80,14 +82,15 @@ func main() {
 		// of its own, parsing what follows.
 		fs := flag.NewFlagSet("run", flag.ExitOnError)
 		serial := fs.Bool("serial", false, "run the stages one at a time, for timings the others don't sway")
-		bySieve := fs.Bool("sieve", false, "have the view place lines by roadmap 2026-0079's sieve, not the chunker")
+		byChunker := fs.Bool("chunker", false, "have the view place lines by the chunker, not roadmap 2026-0079's sieve")
+		classify := fs.Bool("classify", true, "have the classifier place what the sieve leaves, in the view (roadmap 2026-0040)")
 		fs.Usage = func() { log.Print(usage); fs.PrintDefaults() }
 		fs.Parse(os.Args[2:])
 		if fs.NArg() != 1 {
 			fs.Usage()
 			os.Exit(2)
 		}
-		err = run(fs.Arg(0), *serial, *bySieve)
+		err = run(fs.Arg(0), *serial, placing{chunker: *byChunker, noClassifier: !*classify})
 	case len(os.Args) == 4 && os.Args[1] == "compare":
 		err = compare(os.Stdout, runsDir, os.Args[2], os.Args[3])
 	default:
@@ -110,10 +113,16 @@ func checkName(name string) error {
 	return nil
 }
 
+// placing says how the view places an ad's lines: by the sieve with the
+// classifier, its zero value; the sieve without it; or the chunker.
+type placing struct {
+	chunker, noClassifier bool
+}
+
 // run runs every stage on every sample together, into data/runs/name:
-// the stages one at a time if serial, or else all at once; the view by
-// the sieve if bySieve.
-func run(name string, serial, bySieve bool) error {
+// the stages one at a time if serial, or else all at once; the view
+// placing the lines as p says.
+func run(name string, serial bool, p placing) error {
 	if err := checkName(name); err != nil {
 		return err
 	}
@@ -145,7 +154,7 @@ func run(name string, serial, bySieve bool) error {
 	defer os.RemoveAll(bin)
 
 	start := time.Now()
-	timings, err := stage(bin, all, dir, serial, bySieve)
+	timings, err := stage(bin, all, dir, serial, p)
 	if err != nil {
 		return err
 	}
@@ -207,7 +216,7 @@ func build() (string, error) {
 // stage runs each stage, built in bin, on s, the samples together, into
 // dir, one at a time if serial, or else all at once, and returns how each
 // ran, in the order of stages.
-func stage(bin string, s runs.Sample, dir string, serial, bySieve bool) ([]runs.Timing, error) {
+func stage(bin string, s runs.Sample, dir string, serial bool, p placing) ([]runs.Timing, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return nil, err
 	}
@@ -218,7 +227,7 @@ func stage(bin string, s runs.Sample, dir string, serial, bySieve bool) ([]runs.
 	if serial {
 		var timings []runs.Timing
 		for _, st := range stages {
-			t, err := runStage(bin, st.program, st.dir, s, ads, dir, flagsOf(st.program, bySieve)...)
+			t, err := runStage(bin, st.program, st.dir, s, ads, dir, flagsOf(st.program, p)...)
 			if err != nil {
 				return nil, err
 			}
@@ -234,7 +243,7 @@ func stage(bin string, s runs.Sample, dir string, serial, bySieve bool) ([]runs.
 	var wg sync.WaitGroup
 	for i, st := range stages {
 		wg.Go(func() {
-			timings[i], errs[i] = runStage(bin, st.program, st.dir, s, ads, dir, flagsOf(st.program, bySieve)...)
+			timings[i], errs[i] = runStage(bin, st.program, st.dir, s, ads, dir, flagsOf(st.program, p)...)
 		})
 	}
 	wg.Wait()
@@ -389,11 +398,16 @@ func moved(w io.Writer, was, now string) error {
 	return nil
 }
 
-// flagsOf returns the flags a stage's program takes in this run: -sieve
-// for the view, if the sieve places the lines.
-func flagsOf(program string, bySieve bool) []string {
-	if bySieve && program == "view" {
-		return []string{"-sieve"}
+// flagsOf returns the flags a stage's program takes in this run: the
+// view's, if it doesn't place the lines by the sieve with the classifier.
+func flagsOf(program string, p placing) []string {
+	switch {
+	case program != "view":
+		return nil
+	case p.chunker:
+		return []string{"-chunker"}
+	case p.noClassifier:
+		return []string{"-classify=false"}
 	}
 	return nil
 }

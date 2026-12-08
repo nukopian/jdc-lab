@@ -145,3 +145,27 @@ func TestBatchDoesNotMatter(t *testing.T) {
 		}
 	}
 }
+
+// TestRepeatsRunOnce checks that a pair given twice gets the same logits
+// each time, as it's run once, and that the others are unchanged.
+func TestRepeatsRunOnce(t *testing.T) {
+	c := load(t)
+	ps, want, _ := testPairs(t)
+	ps, want = ps[:20], want[:20]
+	twice := append(append([]Pair(nil), ps...), ps...)
+	got, err := c.Logits(twice)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := range ps {
+		for j := range got[i] {
+			if got[i][j] != got[i+len(ps)][j] {
+				t.Errorf("pair %d: logits %v, then %v", i, got[i], got[i+len(ps)])
+				break
+			}
+			if d := math.Abs(float64(got[i][j] - want[i][j])); d > 1e-4 {
+				t.Errorf("pair %d: logit %d %.1e from Python's", i, j, d)
+			}
+		}
+	}
+}

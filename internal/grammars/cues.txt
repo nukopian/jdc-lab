@@ -201,4 +201,4 @@ sponsorship available, sponsorship is available,
 	sponsorship can be provided, sponsorship can be offered,
 	offer sponsorship, offer visa sponsorship, offers sponsorship,
 	offers visa sponsorship, provide sponsorship, provide visa sponsorship,
-	sponsor your visa => sponsorship
+	sponsor your visa, consider sponsorship, consider visa sponsorship => sponsorship

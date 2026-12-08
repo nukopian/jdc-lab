@@ -12,6 +12,7 @@ import (
 	"github.com/nukopian/jdc-lab/internal/ads"
 	"github.com/nukopian/jdc-lab/internal/chunk"
 	"github.com/nukopian/jdc-lab/internal/headings"
+	"github.com/nukopian/jdc-lab/internal/sieve"
 )
 
 const footer = "Acme Recruitment is acting as an employment agency in relation to this vacancy."
@@ -93,7 +94,7 @@ func TestChunkPasted(t *testing.T) {
 	s := testService()
 	a := Pasted("Driver", "<p>Drive a van around Leeds.</p><p>"+footer+"</p>", "")
 	want := chunk.OfAd(a, func(t string) bool { return t == footer })
-	if got := s.Chunk(a); !reflect.DeepEqual(got, want) {
+	if got, err := s.Chunk(a); err != nil || !reflect.DeepEqual(got, want) {
 		t.Errorf("Chunk = %+v\nwant %+v", got, want)
 	}
 }
@@ -210,11 +211,11 @@ func TestSievePlacesTheLines(t *testing.T) {
 	bySieve := func(c chunk.Ad) bool {
 		return strings.HasPrefix(c.Chunks[len(c.Chunks)-1].PlacedBy, "the sieve")
 	}
-	if bySieve(s.Chunk(a)) {
+	if c, _ := s.Chunk(a); bySieve(c) {
 		t.Fatal("the sieve placed the lines before Sieve was called")
 	}
-	s.Sieve()
-	if c := s.Chunk(a); !bySieve(c) {
+	s.Sieve(sieve.Options{})
+	if c, _ := s.Chunk(a); !bySieve(c) {
 		t.Errorf("after Sieve, the last chunk is %+v, want one the sieve placed", c.Chunks[len(c.Chunks)-1])
 	}
 }

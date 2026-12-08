@@ -4,8 +4,11 @@
 // and the chunk command show the same thing. Ads whose HTML is the same as
 // an earlier one's are left out.
 //
-// With -sieve, roadmap 2026-0079's sieve places each ad's lines (see
-// internal/sieve), not the chunker.
+// Roadmap 2026-0079's sieve places each ad's lines (see internal/sieve),
+// and roadmap 2026-0040's classifier what it leaves, which needs ONNX
+// Runtime and the exported model (docs/SETUP.md); -classify=false runs
+// the sieve without it, and -chunker places the lines by the chunker, as
+// before the sieve.
 //
 // It writes OUTDIR/ads.md, and prints a summary: how the ads were chosen,
 // and how many of the sample's ads have text in no section, or out of the
@@ -13,7 +16,7 @@
 //
 // From the lab's folder:
 //
-//	go run ./cmd/view [-sieve] data/ingestion/ads-20261024.jsonl data/view
+//	go run ./cmd/view [-chunker | -classify=false] data/ingestion/ads-20261024.jsonl data/view
 //
 // or, once installed with `go install ./cmd/...`, just view.
 package main
@@ -29,6 +32,7 @@ import (
 	"github.com/nukopian/jdc-lab/internal/ads"
 	"github.com/nukopian/jdc-lab/internal/boilerplate"
 	"github.com/nukopian/jdc-lab/internal/chunk"
+	"github.com/nukopian/jdc-lab/internal/classifier"
 	"github.com/nukopian/jdc-lab/internal/headings"
 	"github.com/nukopian/jdc-lab/internal/sections"
 	"github.com/nukopian/jdc-lab/internal/sieve"
@@ -40,15 +44,31 @@ const shown = 20
 
 func main() {
 	log.SetFlags(0)
-	bySieve := flag.Bool("sieve", false, "place the lines by roadmap 2026-0079's sieve, not the chunker")
+	byChunker := flag.Bool("chunker", false, "place the lines by the chunker, not roadmap 2026-0079's sieve")
+	classify := flag.Bool("classify", true, "have the classifier place what the sieve leaves (roadmap 2026-0040)")
 	flag.Parse()
 	if flag.NArg() != 2 {
-		log.Fatal("usage: view [-sieve] ADS.jsonl OUTDIR")
+		log.Fatal("usage: view [-chunker | -classify=false] ADS.jsonl OUTDIR")
 	}
 	source, dir := flag.Arg(0), flag.Arg(1)
 	place := chunk.AdOf
-	if *bySieve {
-		place = sieve.AdOf
+	if !*byChunker {
+		o := sieve.Options{}
+		if *classify {
+			c, err := classifier.Open()
+			if err != nil {
+				log.Fatalf("view: %v; or -classify=false, without it", err)
+			}
+			defer c.Close()
+			o.Classify = c.Ranked
+		}
+		place = func(id, title string, ss []sections.Section, bp func(string) bool) chunk.Ad {
+			a, err := o.AdOf(id, title, ss, bp)
+			if err != nil {
+				log.Fatal(err)
+			}
+			return a
+		}
 	}
 	all, ix, dups, err := boilerplate.Read(source)
 	if err != nil {

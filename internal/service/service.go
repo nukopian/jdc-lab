@@ -61,14 +61,14 @@ type Service struct {
 	search []string       // each ad's title and place, in lower case, to search
 	text   []string       // each ad's title, place and text, in lower case, to search next
 	boiler map[string]bool
-	place  func(ads.Ad, func(string) bool) chunk.Ad // chunk.OfAd, or the sieve's (see Sieve)
+	sieve  *sieve.Options // how the sieve places an ad's lines, or nil for the chunker (see Sieve)
 }
 
 // New returns a Service for the ads as, keeping the first of each ID, and
 // boiler, the keys of the texts found to be boilerplate (see
 // boilerplate.Verdicts).
 func New(as []ads.Ad, boiler map[string]bool) *Service {
-	s := &Service{byID: map[string]int{}, boiler: boiler, place: chunk.OfAd}
+	s := &Service{byID: map[string]int{}, boiler: boiler}
 	for _, a := range as {
 		if _, seen := s.byID[a.ID]; seen {
 			continue
@@ -186,24 +186,38 @@ func (s *Service) Ad(id string) (ads.Ad, bool) {
 	return s.ads[i], true
 }
 
-// Chunk returns an ad's chunks, its boilerplate judged by the run's.
-func (s *Service) Chunk(a ads.Ad) chunk.Ad {
-	return s.place(a, func(t string) bool { return s.boiler[headings.Key(t)] })
+// Chunk returns an ad's chunks, its boilerplate judged by the run's: as
+// the sieve places them, if Sieve was called, or else the chunker. Only
+// the sieve's classifier can fail.
+func (s *Service) Chunk(a ads.Ad) (chunk.Ad, error) {
+	bp := func(t string) bool { return s.boiler[headings.Key(t)] }
+	if s.sieve == nil {
+		return chunk.OfAd(a, bp), nil
+	}
+	return s.sieve.OfAd(a, bp)
 }
 
 // both returns an ad's page with its chunks as the sieve places them and
 // as the chunker does, to show in tabs, the sieve's first (roadmap
 // 2026-0079, D11), whichever the service's API gives.
-func (s *Service) both(a ads.Ad, why, home string) page.Ad {
+func (s *Service) both(a ads.Ad, why, home string) (page.Ad, error) {
 	bp := func(t string) bool { return s.boiler[headings.Key(t)] }
-	sv := sieve.OfAd(a, bp)
-	return page.Ad{Ad: a, Chunks: chunk.OfAd(a, bp), Sieved: &sv, Why: why, Home: home}
+	o := sieve.Options{}
+	if s.sieve != nil {
+		o = *s.sieve
+	}
+	sv, err := o.OfAd(a, bp)
+	if err != nil {
+		return page.Ad{}, err
+	}
+	return page.Ad{Ad: a, Chunks: chunk.OfAd(a, bp), Sieved: &sv, Why: why, Home: home}, nil
 }
 
 // Sieve makes the service's API place an ad's lines by roadmap
-// 2026-0079's sieve (see internal/sieve), not the chunker; its pages show
-// both. Call it before serving.
-func (s *Service) Sieve() { s.place = sieve.OfAd }
+// 2026-0079's sieve (see internal/sieve), as o says, with its classifier
+// or not, not the chunker; its pages show both, the sieve's as o says.
+// Call it before serving.
+func (s *Service) Sieve(o sieve.Options) { s.sieve = &o }
 
 // layout matches a tag that lays text out, which makes a pasted
 // description HTML rather than plain text.
@@ -287,7 +301,17 @@ func (s *Service) apiAd(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "no ad of that ID")
 		return
 	}
-	writeJSON(w, http.StatusOK, Response{a, s.Chunk(a)})
+	s.writeChunks(w, a)
+}
+
+// writeChunks writes an ad and its chunks, or the error placing them.
+func (s *Service) writeChunks(w http.ResponseWriter, a ads.Ad) {
+	c, err := s.Chunk(a)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, Response{a, c})
 }
 
 func (s *Service) apiChunk(w http.ResponseWriter, r *http.Request) {
@@ -301,7 +325,7 @@ func (s *Service) apiChunk(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	a := Pasted(req.Title, req.Description, req.Location)
-	writeJSON(w, http.StatusOK, Response{a, s.Chunk(a)})
+	s.writeChunks(w, a)
 }
 
 func (s *Service) findPage(w http.ResponseWriter, r *http.Request) {
@@ -327,7 +351,11 @@ func (s *Service) adPage(w http.ResponseWriter, r *http.Request) {
 		home = "/?q=" + url.QueryEscape(q)
 	}
 	writePage(w, func(b io.Writer) error {
-		return page.Write(b, s.both(a, "", home), pagesTitle)
+		p, err := s.both(a, "", home)
+		if err != nil {
+			return err
+		}
+		return page.Write(b, p, pagesTitle)
 	})
 }
 
@@ -343,7 +371,11 @@ func (s *Service) pastePage(w http.ResponseWriter, r *http.Request) {
 	}
 	a := Pasted(r.PostForm.Get("title"), r.PostForm.Get("description"), r.PostForm.Get("location"))
 	writePage(w, func(b io.Writer) error {
-		return page.Write(b, s.both(a, pastedWhy, "/"), pagesTitle)
+		p, err := s.both(a, pastedWhy, "/")
+		if err != nil {
+			return err
+		}
+		return page.Write(b, p, pagesTitle)
 	})
 }
 

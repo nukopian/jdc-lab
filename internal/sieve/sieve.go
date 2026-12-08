@@ -148,6 +148,48 @@ func Lines(ss []sections.Section, title string) []Line {
 // Sentences, a job paragraph's boilerplate sentences as lines of their
 // own (see takeOut); with Classify, what no step placed placed by it.
 func (o Options) Lines(ss []sections.Section, title string) ([]Line, error) {
+	lss, err := o.ManyLines([]Sectioned{{Title: title, Sections: ss}})
+	if err != nil {
+		return nil, err
+	}
+	return lss[0], nil
+}
+
+// A Sectioned is an ad's title and its sections, as chunk.SectionsOf
+// gives them: what the sieve places.
+type Sectioned struct {
+	Title    string
+	Sections []sections.Section
+}
+
+// ManyLines returns the lines of many ads, as Lines places each, but asks
+// Classify of all their lines left at once, so that it can batch them
+// well: an ad has a few, and the classifier is quickest given many,
+// sorted by length (classifier.Classifier.Logits).
+func (o Options) ManyLines(as []Sectioned) ([][]Line, error) {
+	lss := make([][]Line, len(as))
+	for i, a := range as {
+		lss[i] = placed(a.Sections, a.Title)
+	}
+	if o.Classify != nil {
+		if err := classify(lss, o.Classify); err != nil {
+			return nil, err
+		}
+	}
+	for i := range lss {
+		if o.Classify == nil {
+			placeJobLines(lss[i])
+		}
+		if o.Sentences {
+			lss[i] = takeOut(lss[i], as[i].Title)
+		}
+	}
+	return lss, nil
+}
+
+// placed returns an ad's lines as the sieve's steps place them, before
+// the classifier.
+func placed(ss []sections.Section, title string) []Line {
 	var ls []Line
 	part := 0
 	for si, s := range ss {
@@ -170,32 +212,25 @@ func (o Options) Lines(ss []sections.Section, title string) ([]Line, error) {
 		placeByHeading(&ls[i], ls[i].headed)
 	}
 	placeByOrder(ls, ss)
-	if o.Classify != nil {
-		if err := classify(ls, o.Classify); err != nil {
-			return nil, err
-		}
-	} else {
-		placeJobLines(ls)
-	}
-	if o.Sentences {
-		ls = takeOut(ls, title)
-	}
-	return ls, nil
+	return ls
 }
 
 // classify places with f the lines no step placed, and the job's lines
 // no step gave a kind, whose facts keep them from the boilerplate (D4):
 // such a line takes the likeliest kind that isn't. On the test lines it
 // places them better than placeJobLines does, 81% to 79% of all six
-// kinds, as it finds a line of pay terms the details.
-func classify(ls []Line, f func(headings, texts []string) ([][]string, error)) error {
+// kinds, as it finds a line of pay terms the details. It asks f of every
+// ad's lines in one call.
+func classify(lss [][]Line, f func(headings, texts []string) ([][]string, error)) error {
 	var hs, ts []string
-	var which []int
-	for i, l := range ls {
-		if l.Kind == Uncategorised || l.Kind == Job {
-			which = append(which, i)
-			hs = append(hs, l.Heading)
-			ts = append(ts, l.Text)
+	var which []*Line
+	for i := range lss {
+		for j := range lss[i] {
+			if l := &lss[i][j]; l.Kind == Uncategorised || l.Kind == Job {
+				which = append(which, l)
+				hs = append(hs, l.Heading)
+				ts = append(ts, l.Text)
+			}
 		}
 	}
 	if len(which) == 0 {
@@ -205,12 +240,12 @@ func classify(ls []Line, f func(headings, texts []string) ([][]string, error)) e
 	if err != nil {
 		return err
 	}
-	for n, i := range which {
+	for n, l := range which {
 		k := sections.Kind(ranked[n][0])
-		if ls[i].Kind == Job && k == chunk.Boilerplate {
+		if l.Kind == Job && k == chunk.Boilerplate {
 			k = sections.Kind(ranked[n][1])
 		}
-		set(&ls[i], k, ByClassifier)
+		set(l, k, ByClassifier)
 	}
 	return nil
 }
@@ -250,6 +285,27 @@ func (o Options) Of(ss []sections.Section, title string) ([]chunk.Chunk, error) 
 	if err != nil {
 		return nil, err
 	}
+	return chunksOf(ss, ls), nil
+}
+
+// ManyAds returns many ads' chunks, each with its title first and its
+// totals, as AdOf gives one, the classifier asked of all their lines
+// left at once (see ManyLines). ids are the ads' IDs, in as's order.
+func (o Options) ManyAds(ids []string, as []Sectioned) ([]chunk.Ad, error) {
+	lss, err := o.ManyLines(as)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]chunk.Ad, len(as))
+	for i, a := range as {
+		out[i] = chunk.Titled(ids[i], a.Title, a.Sections, chunksOf(a.Sections, lss[i]))
+	}
+	return out, nil
+}
+
+// chunksOf places an ad's sections' lines, ls as Lines gives them, in
+// chunks (see Of).
+func chunksOf(ss []sections.Section, ls []Line) []chunk.Chunk {
 	byKind := map[sections.Kind][]string{}
 	last := map[sections.Kind][]string{} // what goes after the rest of its kind (see goesLast)
 	var fs []facts.Fact
@@ -324,7 +380,7 @@ func (o Options) Of(ss []sections.Section, title string) ([]chunk.Chunk, error) 
 	if u := byKind[Uncategorised]; len(u) > 0 {
 		cs = append(cs, made(Uncategorised, chunk.LeaveOut, "the sieve: no step placed it", u, func(c *chunk.Chunk) { c.Unmapped = c.Tokens }))
 	}
-	return cs, nil
+	return cs
 }
 
 // goesLast reports whether a line goes at the end of its kind's chunk:

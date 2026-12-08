@@ -376,3 +376,38 @@ func TestClassifyPlacesWhatsLeft(t *testing.T) {
 		t.Errorf("asked of %q: want only the lines left", asked)
 	}
 }
+
+// TestManyLinesAsksOnce checks that ManyLines places each ad as Lines
+// does, asking the classifier once for every ad's lines left.
+func TestManyLinesAsksOnce(t *testing.T) {
+	calls := 0
+	first := func(headings, texts []string) ([][]string, error) {
+		calls++
+		out := make([][]string, len(texts))
+		for i := range out {
+			out[i] = []string{"role", "summary", "requirements", "benefits", "details", "boilerplate"}
+		}
+		return out, nil
+	}
+	o := Options{Classify: first}
+	var as []Sectioned
+	for _, h := range []string{html, `<p><b>Odds and Ends</b></p><p>The workshop sits by the canal.</p>`, `<p>Coded welding</p>`} {
+		as = append(as, Sectioned{Title: "Welder", Sections: chunk.SectionsOf(ads.Ad{ID: "1", Title: "Welder", HTML: h})})
+	}
+	many, err := o.ManyLines(as)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if calls != 1 {
+		t.Errorf("asked %d times, want once", calls)
+	}
+	for i, a := range as {
+		one, err := o.Lines(a.Sections, a.Title)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if fmt.Sprint(one) != fmt.Sprint(many[i]) {
+			t.Errorf("ad %d: alone\n%v\namong others\n%v", i, one, many[i])
+		}
+	}
+}

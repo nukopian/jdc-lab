@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -121,7 +122,7 @@ func TestStage(t *testing.T) {
 		dir := t.TempDir()
 		ads := filepath.Join(dir, "ads.jsonl")
 		os.WriteFile(ads, []byte("{}\n{}\n"), 0o644)
-		timings, err := stage(fakeStages(t, ""), runs.Sample{Name: "all", Path: ads}, dir, serial, false)
+		timings, err := stage(fakeStages(t, ""), runs.Sample{Name: "all", Path: ads}, dir, serial, placing{})
 		if err != nil {
 			t.Fatalf("serial %v: %v", serial, err)
 		}
@@ -145,23 +146,29 @@ func TestStageFails(t *testing.T) {
 		dir := t.TempDir()
 		ads := filepath.Join(dir, "ads.jsonl")
 		os.WriteFile(ads, []byte("{}\n"), 0o644)
-		_, err := stage(fakeStages(t, "sections"), runs.Sample{Name: "all", Path: ads}, dir, serial, false)
+		_, err := stage(fakeStages(t, "sections"), runs.Sample{Name: "all", Path: ads}, dir, serial, placing{})
 		if err == nil || !strings.Contains(err.Error(), "sections on all") || !strings.Contains(err.Error(), "broken") {
 			t.Errorf("serial %v: got %v, want sections' failure and what it said", serial, err)
 		}
 	}
 }
 
-func TestFlagsOfGivesTheViewTheSieve(t *testing.T) {
-	if got := flagsOf("view", true); len(got) != 1 || got[0] != "-sieve" {
-		t.Errorf("flagsOf(view, sieve) = %q, want -sieve", got)
-	}
-	for _, st := range stages {
-		if got := flagsOf(st.program, false); got != nil {
-			t.Errorf("flagsOf(%s, no sieve) = %q, want none", st.program, got)
+func TestFlagsOfGivesTheViewItsPlacing(t *testing.T) {
+	for _, c := range []struct {
+		p    placing
+		want string
+	}{
+		{placing{}, "[]"}, // the sieve with the classifier, the view's default
+		{placing{noClassifier: true}, "[-classify=false]"},
+		{placing{chunker: true}, "[-chunker]"},
+	} {
+		if got := fmt.Sprint(flagsOf("view", c.p)); got != c.want {
+			t.Errorf("flagsOf(view, %+v) = %s, want %s", c.p, got, c.want)
 		}
-		if st.program != "view" && flagsOf(st.program, true) != nil {
-			t.Errorf("flagsOf(%s, sieve) gives flags; only the view takes -sieve", st.program)
+		for _, st := range stages {
+			if st.program != "view" && flagsOf(st.program, c.p) != nil {
+				t.Errorf("flagsOf(%s, %+v) gives flags; only the view takes them", st.program, c.p)
+			}
 		}
 	}
 }
