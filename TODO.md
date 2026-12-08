@@ -14,4 +14,9 @@
 
 **What:** export bge-small in six kinds (`models/classifier-bge-small-six`) to ONNX (step 6's part left), run it from Go with ONNX Runtime on the lines the sieve leaves, its kinds the same as Python's on the test lines; then the sieve with it as the default, the chunker's placement retired (2026-0079).
 
+**Also, as the maintainer added on 2026-12-08** (the record's last note):
+
+- The classifier reads the sieve's "Job" lines (a fact, no kind) as well as the uncategorised ones, so no line ships as "job"; their facts still keep them from boilerplate.
+- "Permanent" is a work pattern only when said of the job (the grammars' ofTheJob cue, as "contract" has it); ad 225669248's "permanent, unrestricted UK working rights" is a requirement. Check "contract" in the Job lines that speak of eligibility too ("eligible young people on the contract").
+
 **Done when** `chunk` places every ad by the sieve and the classifier, in Go, the test lines scoring as in Python (82% in six kinds), and the record says what it costs in time.

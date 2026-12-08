@@ -656,3 +656,21 @@ record says by how much it falls short.
   from Go. With the sieve, bge-small in six kinds places 82% of the test
   lines in six kinds. Step 7 needs the model exported to ONNX, which
   step 6 left, and its tokenizer in Go (2026-0036, taken up with it).
+- **Two additions to step 7, on 2026-12-08,** from the maintainer's
+  look at ad 225669248, whose "Job" chunk held only "Only candidates
+  with permanent, unrestricted UK working rights will be considered",
+  a requirement. "Job" is the sieve's holding kind (2026-0079's D4):
+  a line with one of the job's facts that no later step gave a kind,
+  kept from boilerplate by the fact, but outside the six kinds; 11,143
+  lines of the run. In the comparison the classifier read only the
+  uncategorised lines, so these never reached it.
+  - The classifier reads the "Job" lines too, as well as the
+    uncategorised ones: their facts still keep them from boilerplate,
+    and the classifier gives them one of the six kinds, so no line
+    ships as "job". The step's figures count them.
+  - "Permanent" counts as a work pattern only when it's said of the
+    job, with the grammars' ofTheJob cue as "contract" has it: here it
+    was said of the right to work. Of the "Job" lines, 84 speak of
+    eligibility, visas, sponsorship or the right to work; some, such
+    as "eligible young people on the contract", are the same mistake
+    with "contract", which the cue is to be checked against too.
