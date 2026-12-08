@@ -13,13 +13,13 @@
 // sentence (D14) instead: from the commonest changes, a paragraph's kind
 // to one of its sentences', it draws per sentences, each shown with its
 // paragraph, to judge whether the sentence's kind or the paragraph's is
-// right, and writes OUTDIR/2026-0079-sentences-lines.jsonl and
-// OUTDIR/2026-0079-sentences.html.
+// right, and writes OUTDIR/NAME-lines.jsonl and OUTDIR/NAME.html, NAME
+// 2026-0079-sentences unless -name says otherwise.
 //
 // Usage:
 //
 //	sievecheck [-pairs N] [-per N] [-seed N] [-claude FILES] CHUNKER SIEVE OUTDIR
-//	sievecheck -sentences [-pairs N] [-per N] [-seed N] PARAGRAPHS SENTENCES OUTDIR
+//	sievecheck -sentences [-name NAME] [-pairs N] [-per N] [-seed N] PARAGRAPHS SENTENCES OUTDIR
 //
 // For example:
 //
@@ -86,12 +86,13 @@ func main() {
 	seed := flag.Uint64("seed", 4085, "the draw's seed")
 	claude := flag.String("claude", "", "the Claude judge's verdicts, files separated by commas, a later file's verdict winning")
 	bySentence := flag.Bool("sentences", false, "compare the sieve by paragraph with the sieve by sentence (D14)")
+	name := flag.String("name", "2026-0079-sentences", "with -sentences, the name of the files written, and of the page's judgements")
 	flag.Parse()
 	if flag.NArg() != 3 {
 		log.Fatal("usage: sievecheck [-pairs N] [-per N] [-seed N] [-claude FILES] CHUNKER SIEVE OUTDIR")
 	}
 	if *bySentence {
-		if err := sentences(flag.Arg(0), flag.Arg(1), flag.Arg(2), *pairs, *per, *seed); err != nil {
+		if err := sentences(flag.Arg(0), flag.Arg(1), flag.Arg(2), *name, *pairs, *per, *seed); err != nil {
 			log.Fatal(err)
 		}
 		return
@@ -215,7 +216,7 @@ func paragraphOf(id string) string {
 }
 
 // sentences draws the sentences to judge, and writes them and their page.
-func sentences(paragraphs, sentencesPath, out string, pairs, per int, seed uint64) error {
+func sentences(paragraphs, sentencesPath, out, name string, pairs, per int, seed uint64) error {
 	ps, err := jsonl.Read[line](paragraphs)
 	if err != nil {
 		return err
@@ -225,15 +226,15 @@ func sentences(paragraphs, sentencesPath, out string, pairs, per int, seed uint6
 		return err
 	}
 	set, diffs := drawSentences(ps, ss, pairs, per, rand.New(rand.NewPCG(seed, seed)))
-	if err := jsonl.Write(filepath.Join(out, "2026-0079-sentences-lines.jsonl"), set); err != nil {
+	if err := jsonl.Write(filepath.Join(out, name+"-lines.jsonl"), set); err != nil {
 		return err
 	}
 	ls := make([]judgepage.Line, len(set))
 	for i, d := range set {
 		ls[i] = judgepage.Line{ID: d.ID, Title: d.Title, Heading: d.Heading, Text: d.Text, Context: d.Paragraph}
 	}
-	if err := judgepage.Write(filepath.Join(out, "2026-0079-sentences.html"), "Judging sentences of mixed paragraphs",
-		"jdc-2026-0079-sentences", "2026-0079-sentences.jsonl", ls); err != nil {
+	if err := judgepage.Write(filepath.Join(out, name+".html"), "Judging sentences of mixed paragraphs",
+		"jdc-"+name, name+".jsonl", ls); err != nil {
 		return err
 	}
 	for _, d := range diffs {

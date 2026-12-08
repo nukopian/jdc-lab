@@ -1323,6 +1323,9 @@ right:
 go run ./cmd/sievecheck -sentences -per 12 data/runs/claude/sieve-lines.jsonl data/runs/claude/sieve-sentences.jsonl data/judgements
 ```
 
+`-name` gives a sample's files and its page's judgements a name of
+their own, so a new sample doesn't overwrite one judged.
+
 Every other line is in one chunk of kind `uncategorised`, left out,
 its tokens counted as unclassified. `cmd/lines -sieve` writes every
 line as the sieve places it, with the rule that did, and counts them:
