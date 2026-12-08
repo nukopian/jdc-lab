@@ -29,8 +29,8 @@ func TestChunksInOrderFieldsInTheDetails(t *testing.T) {
 	if su := a.Chunks[1]; su.Text != "We're hiring a welder in Leeds." || su.Use != chunk.Embed {
 		t.Errorf("summary %q (%s), want the opening, embedded", su.Text, su.Use)
 	}
-	if r := a.Chunks[2]; r.Text != "Requirements\n- Coded welding\n- A forklift licence" || r.Use != chunk.Embed {
-		t.Errorf("requirements %q (%s), want its heading over its items, embedded", r.Text, r.Use)
+	if r := a.Chunks[2]; r.Text != "- Coded welding\n- A forklift licence" || r.Use != chunk.Embed {
+		t.Errorf("requirements %q (%s), want its items, embedded, its heading, which only names its kind, left out", r.Text, r.Use)
 	}
 	if d := a.Chunks[3]; len(d.Fields) != 1 || d.Fields[0].Value != "£30,000" || d.Use != chunk.Metadata {
 		t.Errorf("details %+v, want the salary field, as metadata", d)
@@ -333,7 +333,7 @@ func TestSafeguardingAndTheRightToWorkGoLast(t *testing.T) {
 		if c.Kind != "requirements" {
 			continue
 		}
-		want := "Requirements\n- Coded welding\n- A forklift licence\n- All appointments are subject to an enhanced DBS check.\n- You must have the right to work in the UK."
+		want := "- Coded welding\n- A forklift licence\n- All appointments are subject to an enhanced DBS check.\n- You must have the right to work in the UK."
 		if c.Text != want {
 			t.Errorf("requirements:\n%s\nwant\n%s", c.Text, want)
 		}
@@ -410,4 +410,24 @@ func TestManyLinesAsksOnce(t *testing.T) {
 			t.Errorf("ad %d: alone\n%v\namong others\n%v", i, one, many[i])
 		}
 	}
+}
+
+// TestAHeadingNamingItsKindGoes checks that a heading that only names its
+// chunk's kind isn't in the chunk's text, and one that says more is.
+func TestAHeadingNamingItsKindGoes(t *testing.T) {
+	h := `<p><b>Job Responsibilities:</b></p><ul><li>Carry out welding repairs</li></ul>` +
+		`<p><b>Your Day on the Tools</b></p><ul><li>Maintain the welding bays</li></ul>`
+	for _, c := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Welder", HTML: h}), "Welder") {
+		if c.Kind != "role" {
+			continue
+		}
+		if strings.Contains(c.Text, "Job Responsibilities") {
+			t.Errorf("the role's text holds its heading:\n%s", c.Text)
+		}
+		if !strings.Contains(c.Text, "Carry out welding repairs") {
+			t.Errorf("the role lost its line:\n%s", c.Text)
+		}
+		return
+	}
+	t.Error("no role chunk")
 }

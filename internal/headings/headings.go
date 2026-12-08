@@ -194,12 +194,28 @@ func block(text string, cues blocks.Cues, repeats map[string]bool) []Part {
 	}
 	// A bold lead that's a heading of its own, run into its text.
 	if lead := cues.BoldLead; lead != "" {
-		rest := strings.TrimLeftFunc(strings.TrimPrefix(text, lead), unicode.IsSpace)
+		rest, colon := afterLead(strings.TrimPrefix(text, lead))
 		if k := Key(lead); rest != "" && headingShaped(lead, k, MaxWords) {
+			if colon {
+				lead += ":"
+			}
 			return []Part{{Role: Heading, Text: lead, Key: k, Lead: true}, {Role: Text, Text: rest}}
 		}
 	}
 	return []Part{{Role: Text, Text: text}}
+}
+
+// afterLead returns the text after a bold lead, without the colon that
+// ends the lead outside the bold ("NOTE: Only candidates…"), and whether
+// there was one: it goes with the heading, not the text, where the
+// sections stage reads it as the mark after a label. A dash stays: that
+// stage reads "Care - We look after people" as a labelled item by it.
+func afterLead(rest string) (string, bool) {
+	rest = strings.TrimLeftFunc(rest, unicode.IsSpace)
+	if t := strings.TrimPrefix(rest, ":"); t != rest && (t == "" || unicode.IsSpace(rune(t[0]))) {
+		return strings.TrimLeftFunc(t, unicode.IsSpace), true
+	}
+	return rest, false
 }
 
 // setApart reports whether the markup set a block apart from text, as a

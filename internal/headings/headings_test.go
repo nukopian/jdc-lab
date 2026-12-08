@@ -154,6 +154,11 @@ func TestRead(t *testing.T) {
 			[]string{`heading "Key Responsibilities:" key="key responsibilities"`, `text "You will lead the team."`},
 		},
 		{
+			"a bold lead's colon after the bold goes with it, not the text",
+			`<p><strong>NOTE</strong>: Only candidates with full UK working rights will be considered, as sponsorship is not offered.</p>`,
+			[]string{`heading "NOTE:" key="note"`, `text "Only candidates with full UK working rights will be considered, as sponsorship is not offered."`},
+		},
+		{
 			"an emoji in bold is no heading",
 			`<p><strong>✏️ </strong>Enjoy flexibility.</p>`,
 			[]string{`text "Enjoy flexibility."`},

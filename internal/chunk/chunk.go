@@ -292,14 +292,14 @@ func employerPitch(s sections.Section, p headings.Part, read factReader) bool {
 	return !bp.SettingLine(p.Text) && !factLine(p.Text, read.find(p.Text))
 }
 
-// standard reports whether a section's heading only names its kind, in
+// Standard reports whether a section's heading only names its kind, in
 // a phrase of headings.txt and no more ("Requirements", "The Role",
 // "Key Responsibilities"), so that its chunk, of that kind, needn't say
 // it again in its text; the chunk keeps it as its heading. "Essential"
 // and "Desirable" mark a requirements chunk's sub-lists, so they stay,
 // and so does a details section's heading, which may be a field's label
 // (roadmap 2026-0071).
-func standard(s sections.Section) bool {
+func Standard(s sections.Section) bool {
 	key := headings.Key(s.Heading)
 	kind, named := sections.Named(key)
 	return named && s.Kind != sections.Details && kind != sections.Desirable && !strings.HasPrefix(key, "essential")
@@ -435,7 +435,7 @@ func of(ss []sections.Section, boilerplate func(string) bool, title string) []Ch
 		// 5): "Warrington", in bold over the ad's opening.
 		if s.Heading != "" && placeLine(s.Heading) {
 			found.Fields = append(found.Fields, Field{Label: "location", Value: s.Heading})
-		} else if s.Heading != "" && !standard(s) && s.Kind != sections.Benefits && s.Kind != sections.Company {
+		} else if s.Heading != "" && !Standard(s) && s.Kind != sections.Benefits && s.Kind != sections.Company {
 			lines = append(lines, s.Heading)
 		}
 		header := map[int]bool{}

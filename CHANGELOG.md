@@ -12,6 +12,13 @@ has the steps).
 
 ## Unreleased
 
+- A bold lead's colon after the bold goes with its heading, so a line no
+  longer opens with ": " ("**NOTE**: Only candidates…"): 283 lines. A
+  heading that only names its chunk's kind, "Job Responsibilities:"
+  over the role, isn't repeated in the sieve's chunk, as the chunker
+  has it: about a point of the text. "Your day will include" is a
+  heading of the responsibilities (the maintainer's findings in
+  ads 225669248 and 225682840).
 - The sieve, with the small classifier run from Go, places an ad's
   lines in `chunk`, `chunkd`, `view` and `pipeline run`, in place of
   the chunker's rules: 81% of the hardest judged lines in six kinds
@@ -19,7 +26,7 @@ has the steps).
   two differ, against 20. It needs ONNX Runtime and the exported model
   (docs/SETUP.md), and stops without them; `-classify=false` runs the
   sieve alone, and `-chunker` places the lines as before. It's slower,
-  6 m 26 s over every ad against 28 s, and embeds 82% of an ad's
+  6 m 26 s over every ad against 28 s, and embeds 81% of an ad's
   text, against 77% (roadmap 2026-0079 and 2026-0040;
   [record](docs/changes/2026-0079-a-sieve-beside-the-chunker.md),
   [record](docs/changes/2026-0040-sections-the-rules-cant-place-classified.md)).

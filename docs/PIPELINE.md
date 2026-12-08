@@ -311,7 +311,10 @@ returns them as **parts**:
 A few rules refine this:
 
 - **A bold lead that isn't a field** is a heading run into its text:
-  "**Key Responsibilities:** You will…" is a heading, then text.
+  "**Key Responsibilities:** You will…" is a heading, then text. A
+  colon after the bold goes with the heading, not the text:
+  "**NOTE**: Only candidates…" is the heading "NOTE:" over "Only
+  candidates…" (283 lines no longer open with ": ").
 - **The ad's title run into the rest of its line** is split off as a
   repeat, and the rest read as it would be alone, when the rest is a
   field, or a heading, the line having been one with the title too
@@ -1268,7 +1271,10 @@ Its steps so far:
    404 of them from the boilerplate; judged, 38 of 40 moved rightly,
    the cue for an offer then narrowed. Statements of safeguarding and
    the right to work go at the end of their chunk, as they say less of
-   the job than the rest of their section.
+   the job than the rest of their section. A heading that only names its
+   chunk's kind ("Job Responsibilities:" over the role) isn't said again
+   in its text, as the chunker has it (`chunk.Standard`): about a point
+   of the text, 147,450 tokens.
 4. **Known headings:** a line under a heading of a job's kind takes it,
    in six kinds, but for prose under a details heading, which says what
    the job is (2026-0070); and under a summary heading, a line, or under
@@ -1884,7 +1890,9 @@ no longer embedded. The benefits, embedded the same day (roadmap
 On 2026-12-08, the sieve with the classifier placing the lines
 (roadmap 2026-0079, 2026-0040): 82.3% embedded, against the chunker's
 77.3%, as the classifier places in the job's kinds most of the lines
-the sieve alone left out; 196,293 chunks, against 178,846.
+the sieve alone left out; 196,293 chunks, against 178,846. A heading
+only naming its chunk's kind left out of the sieve's chunks, the same
+day: 81.4%.
 Facts are read in 35% of ads.
 
 Boilerplate's thresholds are counts of title groups, which a larger

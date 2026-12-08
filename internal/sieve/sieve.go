@@ -321,7 +321,12 @@ func chunksOf(ss []sections.Section, ls []Line) []chunk.Chunk {
 			}) {
 				k = six
 			}
-			byKind[k] = append(byKind[k], s.Heading)
+			// A heading that only names its chunk's kind ("Job
+			// Responsibilities:" over the role) needn't be said again in
+			// its text, as the chunker has it (chunk.Standard).
+			if k == Uncategorised || !chunk.Standard(s) {
+				byKind[k] = append(byKind[k], s.Heading)
+			}
 		}
 		for _, p := range s.Parts {
 			switch {
