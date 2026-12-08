@@ -126,6 +126,35 @@ cheaper and steadier than one a line.
 kinds, and the chunks keep the requirements' essential and desirable
 apart again.
 
+### 2026-0081. Rules learned from a model's labels
+
+**Serves:** taxonomies
+
+**Added:** 2026-12-08; to Next 2026-12-08. **Size:** M (3)
+
+**What:** a model's cost paid once, offline, and rules at run time:
+headings, then phrases, that go with one kind almost always in the
+classifier's labels of the lines the sieve leaves, proposed as rules for
+the maintainer to review, and those kept added to the headings the
+sieve knows, so that it places their lines itself. Of the 55,348 lines
+it leaves, 46,538 are under a heading, and 14,023 under 1,040 headings
+of five lines or more whose lines the classifier gives one kind at least
+90% of the time ("About the School", "Our Values"). A decision list
+learned from cheap features (a heading's words, position, prose or
+list, facts), or a language model asked for a phrase that catches
+misplaced lines, can follow.
+
+**Why:** each rule kept shrinks what the classifier is needed for, and
+a rule can be read and corrected where a model can't. Promoted when the
+maintainer asked whether the sieve could place what the classifier does:
+the job's lines it can (2026-0040, step 7), the rest only by rules like
+these.
+
+**Done when** the headings proposed are reviewed, those kept are in the
+sieve, the lines it leaves are counted again, and the test lines score
+no worse; each learned rule checked on judged lines, as it inherits the
+labels' mistakes.
+
 ### 2026-0069. Pay's basis and ranges read more closely
 
 **Serves:** metadata
@@ -479,20 +508,6 @@ a `[project]` table and a build system whose package directory is `lib`,
 `PYTHONPATH` as well, since Inline::Python doesn't read an editable
 install's `.pth` file. Freeze with `--exclude-editable`, as
 MAINTAINING.md says. Wanted when a notebook first imports `jdclab`.
-
-### 2026-0081. Rules learned from a model's labels
-
-**Added:** 2026-12-08. **Size:** M (3)
-
-A model's cost paid once, offline, and only rules at run time: phrases
-and headings that go with one kind almost always in a local model's
-labels, proposed as rules to review (2026-0075's headings no rule
-knows); a decision list learned from cheap features, a heading's words,
-position, prose or list, facts, read and kept where it holds; or a
-language model asked for a phrase or grammar that catches lines the
-rules misplace. Each learned rule is checked on judged lines, as it
-inherits the labels' mistakes. Most useful on what 2026-0079's sieve
-leaves uncategorised.
 
 ### 2026-0082. "Contract" read as a work pattern only where it's one
 
