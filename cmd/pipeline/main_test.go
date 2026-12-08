@@ -121,7 +121,7 @@ func TestStage(t *testing.T) {
 		dir := t.TempDir()
 		ads := filepath.Join(dir, "ads.jsonl")
 		os.WriteFile(ads, []byte("{}\n{}\n"), 0o644)
-		timings, err := stage(fakeStages(t, ""), runs.Sample{Name: "all", Path: ads}, dir, serial)
+		timings, err := stage(fakeStages(t, ""), runs.Sample{Name: "all", Path: ads}, dir, serial, false)
 		if err != nil {
 			t.Fatalf("serial %v: %v", serial, err)
 		}
@@ -145,9 +145,23 @@ func TestStageFails(t *testing.T) {
 		dir := t.TempDir()
 		ads := filepath.Join(dir, "ads.jsonl")
 		os.WriteFile(ads, []byte("{}\n"), 0o644)
-		_, err := stage(fakeStages(t, "sections"), runs.Sample{Name: "all", Path: ads}, dir, serial)
+		_, err := stage(fakeStages(t, "sections"), runs.Sample{Name: "all", Path: ads}, dir, serial, false)
 		if err == nil || !strings.Contains(err.Error(), "sections on all") || !strings.Contains(err.Error(), "broken") {
 			t.Errorf("serial %v: got %v, want sections' failure and what it said", serial, err)
+		}
+	}
+}
+
+func TestFlagsOfGivesTheViewTheSieve(t *testing.T) {
+	if got := flagsOf("view", true); len(got) != 1 || got[0] != "-sieve" {
+		t.Errorf("flagsOf(view, sieve) = %q, want -sieve", got)
+	}
+	for _, st := range stages {
+		if got := flagsOf(st.program, false); got != nil {
+			t.Errorf("flagsOf(%s, no sieve) = %q, want none", st.program, got)
+		}
+		if st.program != "view" && flagsOf(st.program, true) != nil {
+			t.Errorf("flagsOf(%s, sieve) gives flags; only the view takes -sieve", st.program)
 		}
 	}
 }

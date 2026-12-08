@@ -1200,6 +1200,33 @@ watch, the code and the run's repeated texts, which a run of the
 pipeline rewrites; and `go run` builds the code as it stands. A
 restart takes a few seconds.
 
+### A sieve beside the chunker
+
+**Package** `internal/sieve`.
+
+[Roadmap 2026-0079](changes/2026-0079-a-sieve-beside-the-chunker.md)
+places an ad's lines another way: it takes out first what's surely the
+job's, the facts, the header block and the lines under known headings,
+reads the rest in order, and leaves what's left as boilerplate where
+that's sure, and uncategorised otherwise. It shares every stage before
+placement with the chunker (`chunk.SectionsOf`), and gives chunks as
+the chunker does (`chunk.Titled`), so every program can show either.
+`-sieve` chooses it, on `chunk`, `chunkd`, `view` and `pipeline run`,
+which hands it to the view:
+
+```
+go run ./cmd/chunk -sieve 225682916
+go run ./cmd/pipeline run -sieve claude/sieve
+```
+
+So far it has no step: every line of an ad is in one chunk of kind
+`uncategorised`, left out, its tokens counted as unclassified, so the
+switch works end to end before any step is written. With it off, every
+program's output is as before, byte for byte. `pipeline compare` reads
+the stages' summaries, which don't depend on the chunks, so comparing
+the two ways needs a comparison of their kinds, line by line, which
+is the item's last step.
+
 ## Testing retrieval
 
 **Package** `internal/retrieval`, **programs** `cmd/retrieval-set`,

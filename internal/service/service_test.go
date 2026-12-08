@@ -203,3 +203,16 @@ func TestLinkToAnyID(t *testing.T) {
 		t.Errorf("GET %s: %d, want the ad", link, w.Code)
 	}
 }
+
+func TestSievePlacesTheLines(t *testing.T) {
+	a := ads.Ad{ID: "1", Title: "Welder", HTML: "<p>We're hiring a welder in Leeds.</p>"}
+	s := New([]ads.Ad{a}, nil)
+	if c := s.Chunk(a); c.Chunks[len(c.Chunks)-1].Kind == "uncategorised" {
+		t.Fatal("the chunker left a line uncategorised: the sieve was on before Sieve")
+	}
+	s.Sieve()
+	c := s.Chunk(a)
+	if last := c.Chunks[len(c.Chunks)-1]; last.Kind != "uncategorised" || last.Use != chunk.LeaveOut {
+		t.Errorf("by the sieve, the last chunk is %+v, want the uncategorised lines, left out", last)
+	}
+}

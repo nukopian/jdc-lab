@@ -41,6 +41,7 @@ import (
 	"github.com/nukopian/jdc-lab/internal/chunk"
 	"github.com/nukopian/jdc-lab/internal/headings"
 	"github.com/nukopian/jdc-lab/internal/page"
+	"github.com/nukopian/jdc-lab/internal/sieve"
 )
 
 // PastedID is the ID a pasted ad is given.
@@ -60,13 +61,14 @@ type Service struct {
 	search []string       // each ad's title and place, in lower case, to search
 	text   []string       // each ad's title, place and text, in lower case, to search next
 	boiler map[string]bool
+	place  func(ads.Ad, func(string) bool) chunk.Ad // chunk.OfAd, or the sieve's (see Sieve)
 }
 
 // New returns a Service for the ads as, keeping the first of each ID, and
 // boiler, the keys of the texts found to be boilerplate (see
 // boilerplate.Verdicts).
 func New(as []ads.Ad, boiler map[string]bool) *Service {
-	s := &Service{byID: map[string]int{}, boiler: boiler}
+	s := &Service{byID: map[string]int{}, boiler: boiler, place: chunk.OfAd}
 	for _, a := range as {
 		if _, seen := s.byID[a.ID]; seen {
 			continue
@@ -186,8 +188,12 @@ func (s *Service) Ad(id string) (ads.Ad, bool) {
 
 // Chunk returns an ad's chunks, its boilerplate judged by the run's.
 func (s *Service) Chunk(a ads.Ad) chunk.Ad {
-	return chunk.OfAd(a, func(t string) bool { return s.boiler[headings.Key(t)] })
+	return s.place(a, func(t string) bool { return s.boiler[headings.Key(t)] })
 }
+
+// Sieve makes the service place an ad's lines by roadmap 2026-0079's
+// sieve (see internal/sieve), not the chunker. Call it before serving.
+func (s *Service) Sieve() { s.place = sieve.OfAd }
 
 // layout matches a tag that lays text out, which makes a pasted
 // description HTML rather than plain text.

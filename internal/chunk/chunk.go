@@ -103,11 +103,17 @@ type Chunk struct {
 // the details, as fields are; and so does a title the ad writes again as
 // the first line it embeds (see withoutTitle).
 func AdOf(id, title string, ss []sections.Section, boilerplate func(string) bool) Ad {
-	var cs []Chunk
+	return Titled(id, title, ss, withoutRepeats(withoutTitle(of(ss, boilerplate, title), title), title))
+}
+
+// Titled returns an ad whose sections ss were placed in chunks cs, with
+// its title, the ad's title field, as a chunk of its own, first and
+// embedded, and its totals, the title counted in the ad's tokens. The
+// chunker's AdOf and roadmap 2026-0079's sieve both end so.
+func Titled(id, title string, ss []sections.Section, cs []Chunk) Ad {
 	if title != "" {
-		cs = append(cs, Chunk{Kind: Title, Use: Embed, Text: title, Tokens: Tokens(title), PlacedBy: "the ad's title field"})
+		cs = append([]Chunk{{Kind: Title, Use: Embed, Text: title, Tokens: Tokens(title), PlacedBy: "the ad's title field"}}, cs...)
 	}
-	cs = append(cs, withoutRepeats(withoutTitle(of(ss, boilerplate, title), title), title)...)
 	return Totalled(Ad{ID: id, Title: title, Chunks: cs}, Whole(ss)+Tokens(title))
 }
 

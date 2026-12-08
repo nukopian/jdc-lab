@@ -262,3 +262,16 @@ chunker's default, or this record says why not.
   and 68% in eight kinds for the rules, the word-count classifier,
   bge-small and Qwen3.5 4B; 54%, 53%, 65% and 73% with D11; 59%, 62%,
   74% and 79% in six.
+- **Step 2, on 2026-12-08:** `internal/sieve` places an ad's lines,
+  sharing the stages before placement with the chunker through
+  `chunk.SectionsOf`, and ending as it does, through `chunk.Titled`,
+  the title first and the totals counted. With no step yet, every line
+  is in one `uncategorised` chunk, left out, its tokens counted as
+  unclassified. `-sieve` chooses it on `chunk`, `chunkd` (the service's
+  `Sieve`), `view` and `pipeline run`, which hands it to the view. With
+  it off, `chunk -json` over all 29,239 ads is the same byte for byte,
+  and so is every file of a pipeline run; with it on, `chunk` runs on
+  every ad, in 8 s, its tokens totalling the chunker's, 15,126,172.
+  `pipeline compare` reads only the stages' summaries, which don't
+  depend on the chunks, so step 11 needs the two ways' kinds compared
+  line by line.

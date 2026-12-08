@@ -155,6 +155,10 @@ has the steps).
   place 59% of the flagged lines rightly, bge-small 74% and Qwen3.5 4B
   79% (roadmap 2026-0079, in progress;
   [record](docs/changes/2026-0079-a-sieve-beside-the-chunker.md)).
+  And `-sieve`, on `chunk`, `chunkd`, `view` and `pipeline run`, which
+  places an ad's lines by the sieve (`internal/sieve`), not the
+  chunker, sharing every stage before placement: so far with no step,
+  every line uncategorised.
 - Chunking every ad of the samples takes 28 s, where it took 16 s on
   2026-11-30: the rules added since, for facts and boilerplate, each
   cost 0.5 s to 2.6 s, timed at each commit on the same ads. Roadmap

@@ -4,19 +4,23 @@
 // and the chunk command show the same thing. Ads whose HTML is the same as
 // an earlier one's are left out.
 //
+// With -sieve, roadmap 2026-0079's sieve places each ad's lines (see
+// internal/sieve), not the chunker.
+//
 // It writes OUTDIR/ads.md, and prints a summary: how the ads were chosen,
 // and how many of the sample's ads have text in no section, or out of the
 // ad's order, which should be none.
 //
 // From the lab's folder:
 //
-//	go run ./cmd/view data/ingestion/ads-20261024.jsonl data/view
+//	go run ./cmd/view [-sieve] data/ingestion/ads-20261024.jsonl data/view
 //
 // or, once installed with `go install ./cmd/...`, just view.
 package main
 
 import (
 	"bufio"
+	"flag"
 	"fmt"
 	"log"
 	"os"
@@ -27,6 +31,7 @@ import (
 	"github.com/nukopian/jdc-lab/internal/chunk"
 	"github.com/nukopian/jdc-lab/internal/headings"
 	"github.com/nukopian/jdc-lab/internal/sections"
+	"github.com/nukopian/jdc-lab/internal/sieve"
 	"github.com/nukopian/jdc-lab/internal/view"
 )
 
@@ -35,10 +40,16 @@ const shown = 20
 
 func main() {
 	log.SetFlags(0)
-	if len(os.Args) != 3 {
-		log.Fatal("usage: view ADS.jsonl OUTDIR")
+	bySieve := flag.Bool("sieve", false, "place the lines by roadmap 2026-0079's sieve, not the chunker")
+	flag.Parse()
+	if flag.NArg() != 2 {
+		log.Fatal("usage: view [-sieve] ADS.jsonl OUTDIR")
 	}
-	source, dir := os.Args[1], os.Args[2]
+	source, dir := flag.Arg(0), flag.Arg(1)
+	place := chunk.AdOf
+	if *bySieve {
+		place = sieve.AdOf
+	}
 	all, ix, dups, err := boilerplate.Read(source)
 	if err != nil {
 		log.Fatal(err)
@@ -70,7 +81,7 @@ func main() {
 	picked := view.Pick(cs, shown)
 
 	path := filepath.Join(dir, "ads.md")
-	if err := write(path, all, picked, isBoilerplate, lost); err != nil {
+	if err := write(path, all, picked, place, isBoilerplate, lost); err != nil {
 		log.Fatal(err)
 	}
 	fmt.Printf("%d ads (%d duplicates left out); %d shown in %s\n\n", len(all), dups, len(picked), path)
@@ -121,7 +132,7 @@ func candidate(c boilerplate.Divided, isBoilerplate func(string) bool) view.Cand
 }
 
 // write writes the picked ads to path, in the order picked.
-func write(path string, all []boilerplate.Divided, picked []int, isBoilerplate func(ads.Ad) func(string) bool, lost []view.Lost) (err error) {
+func write(path string, all []boilerplate.Divided, picked []int, place func(id, title string, ss []sections.Section, boilerplate func(string) bool) chunk.Ad, isBoilerplate func(ads.Ad) func(string) bool, lost []view.Lost) (err error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
@@ -138,7 +149,7 @@ func write(path string, all []boilerplate.Divided, picked []int, isBoilerplate f
 	fmt.Fprintf(w, "# %d ads in their sections\n\n", len(picked))
 	for _, i := range picked {
 		a, ss := all[i].Ad, all[i].Sections
-		c := chunk.AdOf(a.ID, a.Title, ss, isBoilerplate(a))
+		c := place(a.ID, a.Title, ss, isBoilerplate(a))
 		if err := view.Render(w, a, c, lost[i]); err != nil {
 			return err
 		}

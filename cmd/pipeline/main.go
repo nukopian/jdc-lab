@@ -3,15 +3,16 @@
 // docs/PIPELINE.md). A sample is a .jsonl file in data/ingestion, one for
 // each export.
 //
-//	pipeline run [-serial] RUN
+//	pipeline run [-serial] [-sieve] RUN
 //
 // puts every sample into one file, data/runs/RUN/ads.jsonl, and runs
 // cmd/blocks, cmd/heading-counts, cmd/sections, cmd/boilerplate and
 // cmd/view on it, built afresh, so the code as it stands is what runs.
 // The stages run at once, as none reads another's output, so a run takes
 // as long as its slowest stage; -serial runs them one at a time, for
-// timings that other stages sharing the machine don't sway.
-// Each stage's tables go in data/runs/RUN/STAGE/ and its summary in
+// timings that other stages sharing the machine don't sway; -sieve has
+// the view place each ad's lines by roadmap 2026-0079's sieve, not the
+// chunker. Each stage's tables go in data/runs/RUN/STAGE/ and its summary in
 // data/runs/RUN/STAGE.txt, and data/runs/RUN/samples.txt lists the
 // samples read. A run of the same name is replaced. A name can have a
 // folder, as claude/before does, to keep runs in groups. It ends with how
@@ -71,7 +72,7 @@ func main() {
 	if _, err := os.Stat("go.mod"); err != nil {
 		log.Fatal("pipeline: run it from the lab's folder")
 	}
-	const usage = "usage: pipeline run [-serial] RUN | pipeline compare BEFORE AFTER"
+	const usage = "usage: pipeline run [-serial] [-sieve] RUN | pipeline compare BEFORE AFTER"
 	var err error
 	switch {
 	case len(os.Args) >= 3 && os.Args[1] == "run":
@@ -79,13 +80,14 @@ func main() {
 		// of its own, parsing what follows.
 		fs := flag.NewFlagSet("run", flag.ExitOnError)
 		serial := fs.Bool("serial", false, "run the stages one at a time, for timings the others don't sway")
+		bySieve := fs.Bool("sieve", false, "have the view place lines by roadmap 2026-0079's sieve, not the chunker")
 		fs.Usage = func() { log.Print(usage); fs.PrintDefaults() }
 		fs.Parse(os.Args[2:])
 		if fs.NArg() != 1 {
 			fs.Usage()
 			os.Exit(2)
 		}
-		err = run(fs.Arg(0), *serial)
+		err = run(fs.Arg(0), *serial, *bySieve)
 	case len(os.Args) == 4 && os.Args[1] == "compare":
 		err = compare(os.Stdout, runsDir, os.Args[2], os.Args[3])
 	default:
@@ -109,8 +111,9 @@ func checkName(name string) error {
 }
 
 // run runs every stage on every sample together, into data/runs/name:
-// the stages one at a time if serial, or else all at once.
-func run(name string, serial bool) error {
+// the stages one at a time if serial, or else all at once; the view by
+// the sieve if bySieve.
+func run(name string, serial, bySieve bool) error {
 	if err := checkName(name); err != nil {
 		return err
 	}
@@ -142,7 +145,7 @@ func run(name string, serial bool) error {
 	defer os.RemoveAll(bin)
 
 	start := time.Now()
-	timings, err := stage(bin, all, dir, serial)
+	timings, err := stage(bin, all, dir, serial, bySieve)
 	if err != nil {
 		return err
 	}
@@ -204,7 +207,7 @@ func build() (string, error) {
 // stage runs each stage, built in bin, on s, the samples together, into
 // dir, one at a time if serial, or else all at once, and returns how each
 // ran, in the order of stages.
-func stage(bin string, s runs.Sample, dir string, serial bool) ([]runs.Timing, error) {
+func stage(bin string, s runs.Sample, dir string, serial, bySieve bool) ([]runs.Timing, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return nil, err
 	}
@@ -215,7 +218,7 @@ func stage(bin string, s runs.Sample, dir string, serial bool) ([]runs.Timing, e
 	if serial {
 		var timings []runs.Timing
 		for _, st := range stages {
-			t, err := runStage(bin, st.program, st.dir, s, ads, dir)
+			t, err := runStage(bin, st.program, st.dir, s, ads, dir, flagsOf(st.program, bySieve)...)
 			if err != nil {
 				return nil, err
 			}
@@ -231,7 +234,7 @@ func stage(bin string, s runs.Sample, dir string, serial bool) ([]runs.Timing, e
 	var wg sync.WaitGroup
 	for i, st := range stages {
 		wg.Go(func() {
-			timings[i], errs[i] = runStage(bin, st.program, st.dir, s, ads, dir)
+			timings[i], errs[i] = runStage(bin, st.program, st.dir, s, ads, dir, flagsOf(st.program, bySieve)...)
 		})
 	}
 	wg.Wait()
@@ -243,12 +246,12 @@ func stage(bin string, s runs.Sample, dir string, serial bool) ([]runs.Timing, e
 
 // runStage runs program, built in bin, on s, of ads ads, into dir/out,
 // with its summary in dir/out.txt, and returns how it ran.
-func runStage(bin, program, out string, s runs.Sample, ads int, dir string) (runs.Timing, error) {
+func runStage(bin, program, out string, s runs.Sample, ads int, dir string, flags ...string) (runs.Timing, error) {
 	summary, err := os.Create(filepath.Join(dir, out+".txt"))
 	if err != nil {
 		return runs.Timing{}, err
 	}
-	cmd := exec.Command(filepath.Join(bin, program), s.Path, filepath.Join(dir, out))
+	cmd := exec.Command(filepath.Join(bin, program), append(flags, s.Path, filepath.Join(dir, out))...)
 	cmd.Stdout = summary
 	var stderr strings.Builder
 	cmd.Stderr = &stderr
@@ -382,6 +385,15 @@ func moved(w io.Writer, was, now string) error {
 			}
 			fmt.Fprintf(w, "  %6d chars %4d ads  %s\n", h.Chars, h.Ads, h.Text)
 		}
+	}
+	return nil
+}
+
+// flagsOf returns the flags a stage's program takes in this run: -sieve
+// for the view, if the sieve places the lines.
+func flagsOf(program string, bySieve bool) []string {
+	if bySieve && program == "view" {
+		return []string{"-sieve"}
 	}
 	return nil
 }

@@ -4,8 +4,8 @@
 // many tokens it is, and what placed it in its section; boilerplate and
 // unmapped text are gathered in a chunk of their own.
 //
-//	chunk [-json | -yaml] [-run DIR] [-title TITLE] AD...
-//	chunk -pages FILE [-run DIR]
+//	chunk [-json | -yaml] [-sieve] [-run DIR] [-title TITLE] AD...
+//	chunk -pages FILE [-sieve] [-run DIR]
 //
 // An AD is an ad's ID in the run's ads, or a file of an ad's HTML, or "-"
 // for HTML on standard input; -title gives a file's title, which the
@@ -18,6 +18,10 @@
 // prints each ad's chunks as text to read; with -json as one JSON object
 // a line, for programs; or with -yaml as a YAML document each, for
 // people, each chunk's text a block of its lines.
+//
+// With -sieve, roadmap 2026-0079's sieve places the lines (see
+// internal/sieve), not the chunker: the stages before placement are the
+// same.
 //
 // With -pages, it writes the ads FILE lists as web pages, each ad as
 // posted beside its chunks (see internal/page), into FILE's folder: a
@@ -52,6 +56,7 @@ import (
 	"github.com/nukopian/jdc-lab/internal/chunk"
 	"github.com/nukopian/jdc-lab/internal/headings"
 	"github.com/nukopian/jdc-lab/internal/page"
+	"github.com/nukopian/jdc-lab/internal/sieve"
 )
 
 func main() {
@@ -61,12 +66,13 @@ func main() {
 	run := flag.String("run", "data/runs/latest", "the run whose ads and boilerplate to use")
 	title := flag.String("title", "", "the title of an ad given as HTML")
 	pages := flag.String("pages", "", "write the ads this file lists as pages, beside it")
+	bySieve := flag.Bool("sieve", false, "place the lines by roadmap 2026-0079's sieve, not the chunker")
 	flag.Parse()
 	if *pages == "" && flag.NArg() == 0 {
-		log.Fatal("usage: chunk [-json | -yaml] [-run DIR] [-title TITLE] AD...\n       chunk -pages FILE [-run DIR]")
+		log.Fatal("usage: chunk [-json | -yaml] [-sieve] [-run DIR] [-title TITLE] AD...\n       chunk -pages FILE [-sieve] [-run DIR]")
 	}
 	if *pages != "" && (flag.NArg() > 0 || *asJSON || *asYAML || *title != "") {
-		log.Fatal("chunk: -pages takes the ads from its file, with -run only")
+		log.Fatal("chunk: -pages takes the ads from its file, with -run and -sieve only")
 	}
 	if *asJSON && *asYAML {
 		log.Fatal("chunk: -json or -yaml, not both")
@@ -81,7 +87,11 @@ func main() {
 		log.Fatal(err)
 	}
 	chunk.UsePlaces(places)
-	chunked := func(a ads.Ad) chunk.Ad { return chunk.OfAd(a, isBoilerplate) }
+	place := chunk.OfAd
+	if *bySieve {
+		place = sieve.OfAd
+	}
+	chunked := func(a ads.Ad) chunk.Ad { return place(a, isBoilerplate) }
 	if *pages != "" {
 		if err := writePages(*pages, *run, chunked); err != nil {
 			log.Fatal(err)

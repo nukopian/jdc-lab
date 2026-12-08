@@ -12,6 +12,12 @@ import (
 // every stage: blocks, walls, headings and sections. boilerplate says
 // whether a text was found to be boilerplate.
 func OfAd(a ads.Ad, boilerplate func(string) bool) Ad {
-	ss := sections.Divide(headings.Read(walls.Split(blocks.Split(a.HTML)), a.Title, a.Locations()...))
-	return AdOf(a.ID, a.Title, ss, boilerplate)
+	return AdOf(a.ID, a.Title, SectionsOf(a), boilerplate)
+}
+
+// SectionsOf returns an ad's sections, from its HTML, through the stages
+// before its lines are placed: blocks, walls, headings and sections. The
+// chunker and roadmap 2026-0079's sieve share them.
+func SectionsOf(a ads.Ad) []sections.Section {
+	return sections.Divide(headings.Read(walls.Split(blocks.Split(a.HTML)), a.Title, a.Locations()...))
 }
