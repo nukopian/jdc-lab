@@ -69,6 +69,19 @@ same reading can later score, or train, a model as well as the rules.
 The plan is in its
 [record](docs/changes/2026-0071-a-review-loop-for-the-chunks.md).
 
+### 2026-0081. Rules learned from a model's labels
+
+**Serves:** taxonomies
+
+**Size:** M (3)
+
+Headings whose lines the classifier places in one kind nearly always,
+in 3 or more ads, proposed from a run, reviewed by the maintainer, and
+those kept read by the sieve as rules, behind an option the lab can turn
+off again, so that the classifier is asked of fewer lines: about 280
+headings over 6,900 lines, a tenth of what it's asked. The plan is in
+its [record](docs/changes/2026-0081-rules-learned-from-a-models-labels.md).
+
 ## Next
 
 ### 2026-0080. Role and requirements split by their shape
@@ -92,38 +105,6 @@ cheaper and steadier than one a line.
 **Done when** the split is scored against the judged lines of those
 kinds, and the chunks keep the requirements' essential and desirable
 apart again.
-
-### 2026-0081. Rules learned from a model's labels
-
-**Serves:** taxonomies
-
-**Added:** 2026-12-08; to Next 2026-12-08. **Size:** M (3)
-
-**What:** a model's cost paid once, offline, and rules at run time:
-headings, then phrases, that go with one kind almost always in the
-classifier's labels of the lines the sieve leaves, proposed as rules for
-the maintainer to review, and those kept added to the headings the
-sieve knows, so that it places their lines itself. Of the 55,348 lines
-it leaves, 46,538 are under a heading, and 14,023 under 1,040 headings
-of five lines or more whose lines the classifier gives one kind at least
-90% of the time ("About the School", "Our Values"). A decision list
-learned from cheap features (a heading's words, position, prose or
-list, facts), or a language model asked for a phrase that catches
-misplaced lines, can follow.
-
-**Why:** each rule kept shrinks what the classifier is needed for, and
-a rule can be read and corrected where a model can't. Promoted when the
-maintainer asked whether the sieve could place what the classifier does:
-the job's lines it can (2026-0040, step 7), the rest only by rules like
-these.
-
-**Done when** the headings proposed are reviewed, those kept are in the
-sieve, the lines it leaves are counted again, and the test lines score
-no worse; each learned rule checked on judged lines, as it inherits the
-labels' mistakes.
-
-Taken up on 2026-12-08, to cut the classifier's runtime; its questions
-are in its [record](docs/changes/2026-0081-rules-learned-from-a-models-labels.md).
 
 ### 2026-0069. Pay's basis and ranges read more closely
 

@@ -1,15 +1,18 @@
 # 2026-0081. Rules learned from a model's labels
 
-**Status:** open
+**Status:** in progress
 
-**Decisions:** D1 open: headings first, phrases later. D2 open: the bar
-a heading must clear. D3 open: where the learned headings live. D4 open:
-how they're reviewed. D5 open: how the result is measured.
+**Decisions:** D1 settled: headings first. D2 settled: 3 or more ads, 5
+or more lines, one kind 90%. D3 settled: the sieve's own list, behind an
+option. D4 settled: a page to review them. D5 settled: the test lines no
+worse, the lines left and the time counted.
 
 **Origin:** roadmap 2026-0081, an idea added on 2026-12-08, promoted to
 Next the same day when the maintainer asked whether the sieve could
 place what the classifier does; taken up on 2026-12-08 to cut the
 classifier's runtime
+
+**Started:** 2026-12-08, in the commit that settles D1 to D5
 
 ## Why
 
@@ -62,18 +65,20 @@ no rule settles. A smaller model is 2026-0086, if this isn't enough.
 
 ## Decisions
 
-- [ ] **D1.** What's learned first? (a) Headings: a heading's lines all
+- [x] **D1.** What's learned first? (a) Headings: a heading's lines all
   take the kind the classifier gives them; (b) phrases too, a line's
   opening words, as `internal/wording` has them; (c) a decision list over
   cheap features (a heading's words, position, prose or list, facts).
   Recommended: (a) now, as it's the simplest and the review is of a
   short list; (b) and (c) only if (a) leaves too much, each as an item
   of its own.
-- [ ] **D2.** The bar a heading must clear to be proposed. Recommended:
+  **Settled:** As recommended, on 2026-12-08: headings first.
+- [x] **D2.** The bar a heading must clear to be proposed. Recommended:
   in 3 or more ads, over 5 or more lines, one kind at least 90% of them;
   283 headings, 6,895 lines. Fewer ads learn one advertiser's quirks;
   more leave too little to be worth it.
-- [ ] **D3.** Where do the kept headings live? (a) In `headings.txt`, as
+  **Settled:** As recommended, on 2026-12-08.
+- [x] **D3.** Where do the kept headings live? (a) In `headings.txt`, as
   phrases of their kind, for the sieve and the chunker alike, moving the
   sections stage's figures; (b) in a list of the sieve's own,
   `internal/sieve/learned.txt`, a heading's key and its kind, matched
@@ -81,15 +86,56 @@ no rule settles. A smaller model is 2026-0086, if this isn't enough.
   the chunker alone. Recommended: (b), as many are one advertiser's
   and the taxonomy should stay general; a heading that's a general
   phrase can be moved to `headings.txt` by hand.
-- [ ] **D4.** How are they reviewed? Recommended: a page, as the judging
+  **Settled:** (b), as recommended, on 2026-12-08, with the
+  maintainer's proviso that the lab can come back from it if it
+  doesn't work out: the list is read only when `sieve.Options` asks
+  for it, so that turning it off, or deleting the file, undoes the
+  item, and nothing else (the taxonomy, the chunker) changes.
+- [x] **D4.** How are they reviewed? Recommended: a page, as the judging
   pages are, a heading a row, with its proposed kind, its lines and ads,
   its share, and three of its lines; the maintainer keeps it, gives it
   another kind, or drops it, and the page downloads the answers. In the
   order of lines, so the first rows count most; any not reviewed aren't
   kept.
-- [ ] **D5.** How is the result measured? Recommended: the judged test
+  **Settled:** As recommended, on 2026-12-08.
+- [x] **D5.** How is the result measured? Recommended: the judged test
   lines in six kinds no worse than 81%; the lines left for the classifier
   counted, and the time of `chunk` over every ad, before and after; and
   the lines whose kind changes from the classifier's, which should be
   few, as the rules copy its labels, but for the headings given another
   kind in review.
+  **Settled:** As recommended, on 2026-12-08; and if the measures
+  don't hold, the option stays off and the record says why (D3's
+  proviso).
+
+## The plan
+
+**Serves:** taxonomies
+
+**What:** headings the classifier places one way, proposed from a run,
+reviewed by the maintainer, and those kept read by the sieve as rules,
+behind an option, so that the classifier is asked of fewer lines.
+
+**Steps:**
+
+1. `cmd/headingrules`: from `lines -sieve`'s output, the headings over
+   the lines the classifier placed that clear D2's bar, each with its
+   proposed kind, its counts and three of its lines, laid out to review
+   on a page (`internal/judgepage`, as the judging pages are), in the
+   order of lines; and, given the review's answers, the kept headings
+   written to `internal/sieve/learned.txt`, a heading's key and its
+   kind a line.
+2. The maintainer reviews them.
+3. `sieve.Options.Learned`: a line no step placed, or a job's line, under
+   a heading of the list takes the heading's kind, before the
+   classifier (a job's line never boilerplate, D4 of 2026-0079), with a
+   rule of its own; `-learned` on the programs that place lines.
+4. D5's measures, with the list and without; if they hold, the option
+   on by default, its switch kept to come back from it.
+
+**Done when** the headings are reviewed, the kept ones in the sieve
+behind its option, D5's measures in this record, and the option on by
+default or the record saying why not.
+
+## What happened
+
