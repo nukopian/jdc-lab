@@ -290,7 +290,9 @@ const ByTakenOut = "a sentence taken out of a job's paragraph (D14)"
 // sentences that are the recruiter's or the client's by themselves, by
 // the steps that say so of a paragraph (placeByWhatItSays, then
 // placeBySubject), as lines of their own, boilerplate, after what's left
-// of the paragraph, which keeps its kind. A paragraph placed boilerplate,
+// of the paragraph, which keeps its kind; but not a sentence of the
+// summary that's the employer's pitch, as the employer introducing itself
+// there is the summary (judged so, 12 of 14). A paragraph placed boilerplate,
 // left for the classifier, or the title again stays whole, and so does
 // one all of whose sentences are the recruiter's.
 func takeOut(ls []Line, title string) []Line {
@@ -311,8 +313,8 @@ func takeOut(ls []Line, title string) []Line {
 			t := Line{Text: w, Heading: l.Heading, Section: l.Section, Kind: Uncategorised, item: l.item, headed: l.headed, part: l.part, sec: l.sec}
 			placeByWhatItSays(&t)
 			placeBySubject(&t, title)
-			if t.Kind != chunk.Boilerplate {
-				keep = append(keep, w)
+			if t.Kind != chunk.Boilerplate || l.Kind == sections.Summary && t.By == ByPitch {
+				keep = append(keep, w) // in the summary, the employer introducing itself is the summary
 				continue
 			}
 			t.Sentence, t.By = k+1, t.By+", "+ByTakenOut

@@ -299,3 +299,19 @@ func TestSentencesTakesTheRecruitersOutOfAJobParagraph(t *testing.T) {
 		t.Errorf("lines\n%s\nwant\n%s", strings.Join(lines, "\n"), strings.Join(want, "\n"))
 	}
 }
+
+func TestSentencesLeavesTheSummarysPitch(t *testing.T) {
+	h := `<p>We're hiring a welder in Leeds to join our busy team. We're proud to have been recognised as Employer of the Year. Thank you.</p>`
+	got := Options{Sentences: true}.Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Welder", HTML: h}), "Welder")
+	var texts []string
+	for _, l := range got {
+		texts = append(texts, string(l.Kind)+": "+l.Text)
+	}
+	want := []string{
+		"summary: We're hiring a welder in Leeds to join our busy team. We're proud to have been recognised as Employer of the Year.",
+		"boilerplate: Thank you.",
+	}
+	if fmt.Sprint(texts) != fmt.Sprint(want) {
+		t.Errorf("lines %q, want %q: the pitch stays in the summary, the notice comes out", texts, want)
+	}
+}

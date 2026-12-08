@@ -1298,8 +1298,9 @@ ads show more ("please apply, get in touch => applying"), and
 
 `-sentences`, with `-sieve`, takes out of a job's paragraph of more
 than one sentence any sentence that's the recruiter's or the client's
-by itself, as boilerplate (D14, as amended): 1,495 sentences over every
-ad. Placing every sentence on its own was tried first, and was right
+by itself, as boilerplate (D14, as amended), but not the employer's
+pitch in the summary, where it gives context: 1,279 sentences over every
+ad, rightly taken out on 39 of 42 judged. Placing every sentence on its own was tried first, and was right
 less often than placing the paragraph, 14 to 40 on 60 judged, as a
 paragraph is the recruiter's as a whole when one sentence says so. It's
 being measured before it's kept, so it's off unless asked for.

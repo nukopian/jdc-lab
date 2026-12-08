@@ -813,3 +813,18 @@ chunker's default, or this record says why not.
   sentence by sentence, the sample it was drawn from; a fresh one, of
   sentences taken out, is to check it. Off, every output is the same
   byte for byte.
+- **The sentences D14 takes out, judged, on 2026-12-08:** 42 fresh, 14
+  from each of the paragraphs placed the requirements, the summary and
+  the benefits; kept in the data store, `judgements/2026-0079-takenout.jsonl`.
+  Rightly taken out: 13 of 14 from the requirements, 13 from the
+  benefits, but 2 from the summary, where the 12 others were the
+  employer's or the agency's pitch ("Barchester is one of the UK's
+  leading healthcare providers…", "TeacherActive is proud to be working
+  with a specialist academy…"), which the maintainer judged the summary:
+  "the pitch sentences in the summary provide context", as KINDS.md has
+  the employer's setting and what it does. So a summary's pitch
+  sentences now stay: on the 42, right on 39; on the 60, 49 still; 1,279
+  sentences taken out over every ad, nearly all from the requirements
+  and the benefits. Whole paragraphs of the opening that the pitch rule
+  calls boilerplate are another matter, left for the comparison: he
+  judged two of them boilerplate and two the summary.
