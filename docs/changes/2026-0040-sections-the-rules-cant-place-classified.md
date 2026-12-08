@@ -637,5 +637,13 @@ record says by how much it falls short.
   limits it is the labels' kinds and quality, not their number. Val
   differs with the set, so the runs are compared on the test lines
   alone.
+- **Six kinds, and a sieve, on 2026-12-08.** With the role taking in
+  the responsibilities and the requirements the desirable, the test
+  lines score 74% for bge-small, 79% for Qwen and 59% for the rules,
+  without retraining. That, and the order of an ad's sections, led to
+  [roadmap 2026-0079](2026-0079-a-sieve-beside-the-chunker.md), a sieve
+  beside the chunker, where the classifier would place what order
+  leaves unsure, in six kinds; step 7 waits on its decisions, so as not
+  to build the classifier into a chunker about to change.
 - **Left:** the classifier for the unmapped lines alone, chosen on val; flagged
   examples of the four kinds it misses; the ONNX export; then step 7.

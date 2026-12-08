@@ -1,0 +1,139 @@
+# 2026-0079. A sieve beside the chunker
+
+**Status:** open
+
+**Decisions:** D1 open: six kinds, the pairs merged. D2 open: what the
+sieve shares with the chunker, and the switch. D3 open: the order of
+its steps. D4 open: which facts mark a line as the job's. D5 open:
+repetition decides embedding, not kind. D6 open: what marks a new
+section. D7 open: the header block distilled. D8 open: the leftover,
+boilerplate and uncategorised. D9 open: how the two are compared. D10
+open: the classifier's place. D11 open: the pages' tabs.
+
+**Origin:** roadmap 2026-0079, from a discussion on 2026-12-08, after
+judging 2026-0040's test lines
+
+## Why
+
+Judging 2026-0040's test lines showed which kinds are hard to tell
+apart: the role from the responsibilities, and the requirements from
+the desirable. The chunker also finds boilerplate first, by repetition
+and rules, and the rest of the ad is placed around it. Boilerplate is
+defined by what it isn't, whatever the job, which is hard to find
+directly: 2026-0033 judged about a third (35%, ±8) of what it took out
+of search not boilerplate alone, and two of the four commits that
+slowed chunking most (2026-0077) take the job's lines back from it.
+
+The lab's cheapest tools find the job's own lines most surely: grammars
+read facts, known headings place sections, and an ad's sections come in
+an order. A sieve takes those out first, and what's left is the
+boilerplate, or lines no step could place, which are worth counting.
+
+## Measured first, on 2026-12-08
+
+On the latest run's 758,299 lines of 29,239 ads, and the 214 judged
+test lines of 2026-0040, with a scratch program, not shipped.
+
+- **The pairs merged.** Scored with the role taking in the
+  responsibilities and the requirements the desirable, without
+  retraining, every method places more of the judged lines:
+
+  | | 8 kinds | with D11 of 2026-0040 | 6 kinds |
+  |---|---|---|---|
+  | rules | 47% | 54% | 59% |
+  | word-count | 48% | 53% | 62% |
+  | bge-small | 58% | 65% | 74% |
+  | Qwen3.5 4B | 68% | 73% | 79% |
+
+  bge-small, trained on eight kinds, places 81% of the unmapped lines
+  and 84% of the wording's with six.
+- **Boilerplate holding a fact:** 9,673 of 88,136 boilerplate lines
+  (11.0%). Work patterns, 5,934, are mostly an agency's notice of the
+  contracts it offers; pay, 2,709, hours, 994, and schedules, 848, are
+  mostly the job's own terms, written alike across an employer's ads,
+  but for referral rewards. 2026-0033 found the same: of 120 judged
+  texts in boilerplate holding a fact, 45 stated one of the job.
+- **Boilerplate under a heading of a job kind:** 27,889 of the 88,136
+  (31.6%): 12,412 under the requirements, 9,891 the benefits, 1,920 the
+  responsibilities, 1,793 the details, 829 the desirable, 602 the role
+  and 442 the summary. Most are likely an employer's standard lines,
+  repeated across its ads: of the job's kind, though perhaps not worth
+  embedding.
+- **Order:** of 729,060 lines after an ad's first, by the rules' kinds,
+  77.5% are the kind of the line before, 14.9% a kind new to the ad,
+  and 7.6% go back to an earlier kind; 79.8% and 7.0% with the pairs
+  merged. An ad's first line is the summary in 18,828 ads (64%), the
+  details in 4,876, boilerplate in 2,956 and the role in 1,648. On the
+  164 judged lines with a line before them, the judged kind is the
+  rules' kind of the line before in 33.5% (47.6% merged), new to the
+  ad in 42.7%, and an earlier kind in 23.8%: order is a strong prior
+  over the ad, and a weak one on the lines the rules are unsure of,
+  though the line before is the rules' and may be wrong too.
+- **The header block:** of 9,461 lines flagged as the header, 3,142
+  (33.2%) hold a fact, 267 (2.8%) have only words of the title, and
+  6,052 (64.0%) are left. Those left, sampled, are the title in other
+  words or longer, places with no postcode, shifts, headings and
+  perks: a looser match with the title and the gazetteer
+  (`internal/gazetteer`) would take many.
+
+## Decisions
+
+- [ ] **D1.** Six kinds? The role takes in the responsibilities, and
+  the requirements the desirable, in the sieve, KINDS.md, the judged
+  sets (mapped, not judged again) and the classifier's labels;
+  2026-0080 splits them again by their shape. Recommended: yes, as
+  measured above; the chunks keep the eight until 2026-0080 can give
+  them back, so the sieve's chunks show the merged pairs meanwhile.
+- [ ] **D2.** What the sieve shares, and how it's chosen? Recommended:
+  every stage before placement, blocks, headings, facts and places,
+  shared; only placing the lines differs, chosen by a switch on
+  `chunk`, `chunkd` and the pipeline, so both run on the same ads and
+  can be compared line by line.
+- [ ] **D3.** The order of its steps? Recommended: facts; the header
+  block (D7); lines under a known heading; the rest in order (D6); the
+  classifier on what order leaves unsure (D10); the leftover (D8). Open
+  within it: where the employer's account of itself is taken, which
+  the rules place well (78% of the employer's flagged lines).
+- [ ] **D4.** Which facts mark a line as the job's? Measured: pay,
+  hours and schedules mostly do, work patterns mostly don't, and
+  referral rewards look like pay. Recommended: pay, hours, schedule and
+  postcode do, with 2026-0063's cues for an agency's range and a
+  referral reward; a work pattern alone doesn't.
+- [ ] **D5.** Repetition across ads: kind, or embedding? Recommended:
+  it no longer decides a line's kind; a line repeated across many ads
+  keeps the kind its heading or place gives it, and repetition decides
+  only whether it's embedded, so an employer's standard requirement is
+  still a requirement, listed, not embedded again in every ad.
+- [ ] **D6.** What marks a new section? A line goes on with the section
+  before it unless something marks a new one. Recommended: a known
+  heading always does; so do a change between prose and a list, a run
+  of facts, and the employer's prose; the summary is taken as first
+  until something else starts. Measured: 92% of lines are the kind of
+  the line before or one new to the ad, and 64% of ads open with the
+  summary.
+- [ ] **D7.** The header block: facts out, then what's the title again,
+  by a looser match than every word (a share of the words, or the
+  title's words in any order), places by the gazetteer; what's left
+  goes on to the next steps. Recommended, with the match judged on a
+  sample.
+- [ ] **D8.** The leftover: what's surely boilerplate, and the rest
+  uncategorised? Recommended: boilerplate where the evidence is
+  strong, repeated across employers, or under an applying, legal or
+  company heading; the rest uncategorised, counted in every run as a
+  figure to bring down, and laid out to judge, as `cmd/labelcheck`
+  does, to feed the rules and the classifier.
+- [ ] **D9.** How are the two compared? The judged lines are all
+  flagged, the hardest, so they say nothing of the lines the chunker
+  places well. Recommended: on every ad, the lines whose kind the two
+  differ on, counted, with a sample of them judged by hand; the 214
+  test lines and D2's 290 of 2026-0040, scored in six kinds; the
+  review panel of 2026-0071; and the time over every ad.
+- [ ] **D10.** The classifier's place? 2026-0040's bge-small places what
+  the rules flag; in the sieve, it would place what order leaves
+  unsure, in six kinds, retrained on six. Recommended: so; 2026-0040's
+  step 7, running it from Go, waits on this, so as not to build it into
+  a chunker about to change.
+- [ ] **D11.** The pages' tabs? Every page that shows an ad beside its
+  chunks, `chunk -pages` and `chunkd`'s, shows the chunker's and the
+  sieve's chunks in tabs, the sieve's first. Recommended: so, the
+  normalised job description following the tab chosen.

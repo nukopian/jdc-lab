@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0078.
+commits is 2026-0007. Last id: 2026-0080.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -84,6 +84,62 @@ classifier on a test set judged by hand. The plan is in its
 [record](docs/changes/2026-0040-sections-the-rules-cant-place-classified.md).
 
 ## Next
+
+### 2026-0079. A sieve beside the chunker
+
+**Serves:** structure
+
+**Size:** L (5)
+
+**What:** a second way to place an ad's lines, beside the chunker's,
+chosen by a switch, sharing every stage before placement: blocks,
+headings, facts and places. It takes out first what's surely the job's,
+the facts, the header block distilled to the title, the lines under a
+known heading, and reads the rest in order, a line going on with the
+section before it unless something marks a new one. What's left is
+split into boilerplate, where that's sure, and lines uncategorised,
+counted, and kept for judging and for better rules. Six kinds, not
+eight: the role takes in the responsibilities, and the requirements
+the desirable, for 2026-0080 to split again. The pages that show an ad
+beside its chunks show both, in tabs, the sieve first.
+
+**Why:** the chunker finds boilerplate before anything else, and
+over-claims: about a third (35%, ±8) of what it took out of search
+wasn't boilerplate alone (2026-0033), two of the commits that slowed
+it (2026-0077) take the job's lines back, and 27,889 boilerplate lines,
+a third, sit under a heading of a job kind. Boilerplate is what's left once the job's lines are found, and
+the job's lines are what the lab's cheapest tools find surely. With the
+two pairs merged, every method places 5 to 9 points more of the judged
+lines. The figures, and the questions to settle first, are in its
+[record](docs/changes/2026-0079-a-sieve-beside-the-chunker.md).
+
+**Done when** the sieve and the chunker are compared on the same ads,
+on judged lines and on how long they take, and the better is the
+chunker's default, or the record says why not.
+
+### 2026-0080. Role and requirements split by their shape
+
+**Serves:** structure
+
+**Size:** M (3)
+
+**Depends on:** 2026-0079
+
+**What:** with the role and the requirements each one section in the
+sieve, split them again: the role's prose from the list of
+responsibilities, which may not be bulleted, and the requirements from
+the desirable, which come after them, usually marked, by finding the
+point where each changes, working back from the section's end, rather
+than placing each line apart.
+
+**Why:** judging showed these pairs the hardest to tell apart line by
+line, and the essential and the desirable matter to matching a
+candidate. One decision a section, made by the shape of the text, is
+cheaper and steadier than one a line.
+
+**Done when** the split is scored against the judged lines of those
+kinds, and the chunks keep the requirements' essential and desirable
+apart again.
 
 ### 2026-0069. Pay's basis and ranges read more closely
 

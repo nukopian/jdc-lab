@@ -92,8 +92,10 @@ embeddings, and a large language model only where those fall short.
 - **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,
   and why: now, a routine for reading the chunks by hand before each
   release, and a small classifier, trained and run locally, as a
-  second step for what the rules are unsure of; next, reading pay and
-  hours more closely, and testing
+  second step for what the rules are unsure of; next, a sieve beside
+  the chunker, which finds the job's own lines first and leaves the
+  boilerplate as what's left; then reading pay and hours more closely,
+  and testing
   them as filters in retrieval, then growing the chunking service
   towards a proof of concept another system could call.
 - **Retrieval** has had a first test: with job titles as queries, an

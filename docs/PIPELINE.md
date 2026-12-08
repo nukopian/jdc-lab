@@ -1475,7 +1475,7 @@ the kind, its share of the votes and the three nearest to a file, in
 `unmapped.tsv`'s order. Read it for phrases to add: about four in five
 confident suggestions are right, but names of advertisers, slogans and
 codes get a kind too
-([roadmap 2026-0040](../ROADMAP.md#2026-0040-sections-the-rules-cant-place-classified-by-their-text)):
+([roadmap 2026-0040](../ROADMAP.md#2026-0040-a-small-local-classifier-as-a-second-step)):
 
 ```
 python python/bin/heading_suggest.py $r suggested.tsv
@@ -1723,7 +1723,8 @@ and the figures in [What it measured](#what-it-measured) are updated.
 | [Inline lists](../ROADMAP.md#2026-0025-split-inline-lists-into-items) | A list run along one line between bullet symbols is one line of text | Split it at the symbols, into items |
 | [Label emoji lost](../ROADMAP.md#2026-0027-keep-what-label-emoji-mean-wherever-they-are) | A label emoji is written as its label only where it opens a line, and some clock faces aren't mapped, so facts set between emoji lose their labels; a decorative one can get a label it shouldn't | Label an emoji wherever it opens a value, map every clock face, and check the value fits the label |
 | [Codes and straplines taken for headings](../ROADMAP.md#2026-0042-codes-and-straplines-arent-headings) | Job-board codes ("INDPSAL", "#LI-KC1") and straplines of terms between bars, set in bold, are headings, mostly of no known kind; a strapline with a kind's word in it ("Application Support \| SQL") starts that kind's section | Read a line of codes, or of three or more terms between bars, as text, or as facts |
-| [A setting told by what it does](../ROADMAP.md#2026-0040-sections-the-rules-cant-place-classified-by-their-text) | An employer's account of what it provides ("we provide specialist education for learners who need …"), rather than what it is, is left out of search from the company's section | A classifier trained on the settings and pitches judged so far |
+| [A setting told by what it does](../ROADMAP.md#2026-0040-a-small-local-classifier-as-a-second-step) | An employer's account of what it provides ("we provide specialist education for learners who need …"), rather than what it is, is left out of search from the company's section | A classifier trained on the settings and pitches judged so far |
+| [Boilerplate found first](../ROADMAP.md#2026-0079-a-sieve-beside-the-chunker) | About a third of what's taken out of search as boilerplate isn't boilerplate alone, and 27,889 boilerplate lines sit under a heading of a job kind | A sieve that takes the job's own lines first, boilerplate being what's left |
 
 ## Words used here
 
