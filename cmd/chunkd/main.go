@@ -2,7 +2,7 @@
 // internal/service): a JSON API, and pages to find any ad of a run, or
 // paste a title and description, and see the ad beside its chunks.
 //
-//	chunkd [-run DIR] [-addr HOST:PORT] [-chunker | -classify=false]
+//	chunkd [-run DIR] [-addr HOST:PORT] [-chunker | -classify=false | -learned=false]
 //
 // It listens on 127.0.0.1:8060 unless -addr says otherwise, and only
 // ever on this machine, as the ads it serves aren't the lab's to publish.
@@ -12,8 +12,10 @@
 // run the pipeline first. Roadmap 2026-0079's sieve places the lines (see
 // internal/sieve), with roadmap 2026-0040's classifier placing what it
 // leaves, which needs ONNX Runtime and the exported model (docs/SETUP.md);
-// -classify=false runs the sieve without it, and -chunker places the
-// lines by the chunker, as before the sieve. Its pages show both.
+// -classify=false runs the sieve without it, -learned=false without the
+// headings it learned from the classifier's labels (roadmap 2026-0081),
+// and -chunker places the lines by the chunker, as before the sieve. Its
+// pages show both.
 //
 // From the lab's folder:
 //
@@ -46,6 +48,7 @@ func main() {
 	addr := flag.String("addr", "127.0.0.1:8060", "where to listen: this machine only")
 	byChunker := flag.Bool("chunker", false, "place the lines by the chunker, not roadmap 2026-0079's sieve")
 	classify := flag.Bool("classify", true, "have the classifier place what the sieve leaves (roadmap 2026-0040)")
+	learned := flag.Bool("learned", true, "the sieve places lines under the headings it learned from the classifier first (roadmap 2026-0081)")
 	flag.Parse()
 	if err := local(*addr); err != nil {
 		log.Fatalf("chunkd: %v", err)
@@ -57,7 +60,7 @@ func main() {
 		log.Fatalf("chunkd: %v", err)
 	}
 	if !*byChunker {
-		o := sieve.Options{}
+		o := sieve.Options{Learned: *learned}
 		if *classify {
 			c, err := classifier.Open()
 			if err != nil {

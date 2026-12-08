@@ -1309,7 +1309,7 @@ again too, which it never reads.) On the
 maintainer's 91 judged lines where the sieve and the chunker differ,
 the sieve is right on 63 and the chunker on 20. Over every ad, the
 sieve alone takes about 40 s, the chunker 28 s; with the classifier,
-6 m 26 s.
+5 m 7 s (with the learned headings below).
 
 Judged where the sieve and the chunker differ, 600 lines in three
 samples of 200, 40 of each of the five commonest differences at the
@@ -1343,10 +1343,19 @@ go run ./cmd/lines -sieve data/runs/claude/sieve-classified.jsonl
 
 `cmd/headingrules` proposes headings whose lines the classifier places
 in one kind nearly always, in 3 or more ads, for the maintainer to
-review, and writes those kept to `internal/sieve/learned.txt`, which the
-sieve reads with `-learned` to place their lines itself, before the
-classifier is asked ([roadmap
-2026-0081](changes/2026-0081-rules-learned-from-a-models-labels.md)):
+review, and writes those kept to `internal/sieve/learned.txt`, whose
+lines the sieve then places itself, before the classifier is asked,
+unless `-learned=false` ([roadmap
+2026-0081](changes/2026-0081-rules-learned-from-a-models-labels.md)).
+The maintainer reviewed the 180 of 283 proposed that cover 90% of their
+lines, and kept 177, 54 of them in another kind than the classifier's
+("Our Values", 470 lines, boilerplate, not the summary): 6,141 lines
+are placed by them, 1,664 of them in another kind than the
+classifier gave. It isn't for speed: the classifier is asked of 60,300
+lines, not 66,441, but runs each repeat once already, so a run is 4%
+quicker. On the test lines, 80% in six kinds, a line lower than without
+them, where the maintainer's judgement of the line and of its heading
+differ.
 
 ```
 go run ./cmd/headingrules data/runs/claude/sieve-classified.jsonl data/judgements
@@ -1908,7 +1917,8 @@ On 2026-12-08, the sieve with the classifier placing the lines
 77.3%, as the classifier places in the job's kinds most of the lines
 the sieve alone left out; 196,293 chunks, against 178,846. A heading
 only naming its chunk's kind left out of the sieve's chunks, the same
-day: 81.4%.
+day: 81.4%; and with the headings learned from the classifier's labels
+(roadmap 2026-0081), 81.3%, 196,315 chunks.
 Facts are read in 35% of ads.
 
 Boilerplate's thresholds are counts of title groups, which a larger

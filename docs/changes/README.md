@@ -89,7 +89,7 @@ Why, What's known, Steps, Done when.
 Newest first.
 
 - [Rules learned from a model's labels](2026-0081-rules-learned-from-a-models-labels.md)
-  (roadmap 2026-0081), in progress
+  (roadmap 2026-0081), shipped, unreleased
 - [The model's tokenizer in Go](2026-0036-the-models-tokenizer-in-go.md)
   (roadmap 2026-0036), shipped, unreleased
 - [A sieve beside the chunker](2026-0079-a-sieve-beside-the-chunker.md)

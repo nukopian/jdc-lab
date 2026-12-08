@@ -12,6 +12,14 @@ has the steps).
 
 ## Unreleased
 
+- The sieve places the lines under 177 headings it learned from the
+  classifier's labels, reviewed by the maintainer, itself, before the
+  classifier is asked: 6,141 lines, 1,664 of them in another kind than
+  the classifier gave ("Our Values" is boilerplate, not the summary).
+  `cmd/headingrules` proposes them and writes those kept;
+  `-learned=false` turns them off. It doesn't make a run much quicker,
+  4%, as the classifier already runs a repeated line once (roadmap
+  2026-0081; [record](docs/changes/2026-0081-rules-learned-from-a-models-labels.md)).
 - The normalised job description on the pages names the role over its
   text when a summary comes before it, so the two read apart; with no
   summary, the role takes its place, unnamed (the maintainer's choice).
@@ -29,7 +37,7 @@ has the steps).
   two differ, against 20. It needs ONNX Runtime and the exported model
   (docs/SETUP.md), and stops without them; `-classify=false` runs the
   sieve alone, and `-chunker` places the lines as before. It's slower,
-  6 m 26 s over every ad against 28 s, and embeds 81% of an ad's
+  5 m over every ad against 28 s, and embeds 81% of an ad's
   text, against 77% (roadmap 2026-0079 and 2026-0040;
   [record](docs/changes/2026-0079-a-sieve-beside-the-chunker.md),
   [record](docs/changes/2026-0040-sections-the-rules-cant-place-classified.md)).

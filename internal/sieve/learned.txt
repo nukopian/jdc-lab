@@ -2,4 +2,161 @@
 # 2026-0081): a heading's key (headings.Key), a tab, and the kind its
 # lines take, one of the six. Proposed by cmd/headingrules from a run,
 # reviewed by the maintainer, and read only when sieve.Options.Learned
-# asks. Empty until the first review.
+# asks. Written by cmd/headingrules -keep: change the review, not this.
+about the school	summary
+our values	boilerplate
+opportunities in the east of england	summary
+service user interests	summary
+the school	summary
+caring and investing in you	benefits
+you	requirements
+you may currently be working as a	requirements
+you must	requirements
+you should also have	requirements
+'extraordinary days every day'	boilerplate
+by registering your interest you acknowledge that	boilerplate
+you must be	requirements
+you could currently be working as a	requirements
+to be considered for this role you must	requirements
+school information	summary
+you can expect	role
+how will you make a difference	summary
+who this will suit	requirements
+making possible	summary
+what success looks like	role
+personal specification	requirements
+follow us facebook linkedin	boilerplate
+what do i need	requirements
+the home supports residents with different mobility needs	summary
+to thrive in this role candidates should possess	requirements
+our promise to you	benefits
+what we look for	requirements
+what you receive for joining us	benefits
+education	requirements
+the equipment	role
+primary & secondary sen school full time long term	summary
+ir35 status	boilerplate
+key responsibilties	role
+suitable backgrounds may include	requirements
+what do you need	requirements
+what will i be doing	role
+you should bring	requirements
+you should demonstrate	requirements
+key performance indicators kpis	role
+candidates should also have	requirements
+about the client	boilerplate
+person	requirements
+we provide	benefits
+it's great if you also have the following	requirements
+not limited to	role
+we particularly welcome tutors with	requirements
+phone	boilerplate
+sound like your kind of role here's what we're after	role
+the individuals living at the service may present with	summary
+what will make you successful	requirements
+role of travel sales executive	role
+about the firm	summary
+about the schools	summary
+continuous improvement	role
+internal	summary
+project delivery	role
+ready to take the next step in your career	role
+company values	boilerplate
+help shape the uk's energy future	summary
+make a lasting difference	summary
+to be considered you must	requirements
+you could be supporting pupils with	summary
+boost your earnings with monthly incentives	benefits
+human resource management	role
+what is needed	requirements
+business development	role
+category areas include	role
+do you have	requirements
+do you like working in an active outdoor role	role
+early years teaching assistant unqualified	role
+ready to launch your career	summary
+sen teaching assistant epping	summary
+who are you	requirements
+performance objectives	role
+schools	summary
+bus & coach / psv permanent	summary
+safety	role
+the practice	summary
+about the schools & students	summary
+driver type	requirements
+for your information	boilerplate
+key relationships	role
+team leadership culture & development	role
+ideal background	requirements
+it would be great if you also have	requirements
+key deliverables	role
+start date of telecoms cable puller / pre enablement engineer	boilerplate
+the reality	role
+the successful project manager must	requirements
+for experienced candidates	requirements
+key performance indicators	role
+are you	requirements
+be different be a homemaker lead	summary
+ensure compliance with	role
+even better if you bring	requirements
+opportunities in wales	boilerplate
+project leadership	role
+all you need to be considered is	requirements
+communication	role
+customer service	role
+purchase ledger	role
+reference no	boilerplate
+the successful individual	requirements
+company summary	boilerplate
+scope of works	role
+what is offered	benefits
+what's offered	benefits
+3 guaranteed day rate option 2	benefits
+coordination and partnership working	role
+educational background	requirements
+external affairs	role
+housekeeping	role
+the process	boilerplate
+the successful quantity surveyor must	requirements
+we actively support individuals to engage in meaningful activities including	summary
+what makes this opportunity different	summary
+who we want	requirements
+a place to make a difference	summary
+armed forces covenant	boilerplate
+better together	boilerplate
+people first	boilerplate
+role highlights for a learning support assistant	summary
+trusted partners	boilerplate
+finish date	boilerplate
+team leadership & development	role
+temporary to permanent opportunities available	summary
+what we do	summary
+where this role can take you	boilerplate
+access to a personal vehicle	requirements
+as part of the team you could be	summary
+goods inwards	role
+it would be particularly useful if you also have	requirements
+join us and be a part of something great	boilerplate
+latest ofsted inspection	boilerplate
+lead the big deals	role
+operational support	role
+our values are simple but powerful	boilerplate
+qualified mechanic or technician	summary
+the successful senior project manager must	requirements
+to undertake this role you must	requirements
+what does an exam invigilator do	role
+what' in it for you	benefits
+year group	role
+about the apprenticeship	benefits
+confidentiality	boilerplate
+finally let's tell you a bit more about us	boilerplate
+leadership & team management	role
+permanent hybrid working newcastle leeds or manchester aws azure bpss	summary
+the cdm principal designer	requirements
+the senior mechanical design engineer role	role
+we are specifically seeking	role
+build your future with us	summary
+competitive rates	benefits
+customer & commercial performance	boilerplate
+flexibility	role
+for more info	boilerplate

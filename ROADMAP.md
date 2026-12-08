@@ -69,19 +69,6 @@ same reading can later score, or train, a model as well as the rules.
 The plan is in its
 [record](docs/changes/2026-0071-a-review-loop-for-the-chunks.md).
 
-### 2026-0081. Rules learned from a model's labels
-
-**Serves:** taxonomies
-
-**Size:** M (3)
-
-Headings whose lines the classifier places in one kind nearly always,
-in 3 or more ads, proposed from a run, reviewed by the maintainer, and
-those kept read by the sieve as rules, behind an option the lab can turn
-off again, so that the classifier is asked of fewer lines: about 280
-headings over 6,900 lines, a tenth of what it's asked. The plan is in
-its [record](docs/changes/2026-0081-rules-learned-from-a-models-labels.md).
-
 ## Next
 
 ### 2026-0080. Role and requirements split by their shape

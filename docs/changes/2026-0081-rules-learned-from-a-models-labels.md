@@ -1,6 +1,6 @@
 # 2026-0081. Rules learned from a model's labels
 
-**Status:** in progress
+**Status:** shipped, unreleased
 
 **Decisions:** D1 settled: headings first. D2 settled: 3 or more ads, 5
 or more lines, one kind 90%. D3 settled: the sieve's own list, behind an
@@ -13,6 +13,8 @@ place what the classifier does; taken up on 2026-12-08 to cut the
 classifier's runtime
 
 **Started:** 2026-12-08, in the commit that settles D1 to D5
+
+**Finished:** 2026-12-08
 
 ## Why
 
@@ -154,4 +156,48 @@ default or the record saying why not.
   leaves the rest, such as "Students benefit from small class sizes…",
   to the classifier, which calls 514 of them the summary; a learned
   heading takes only those left.
+- **Step 2, the review, on 2026-12-08.** The maintainer reviewed the
+  first 180 of the 283, most lines first, which cover 6,193 of the
+  6,896 lines, and stopped there, as it took long and the rest average
+  about 10 lines each. He kept 177 and dropped 3, and gave 54 another
+  kind than the classifier's: "Our Values" (470 lines) and "About the
+  client" boilerplate, not the summary; "Service User Interests" (179)
+  and "How Will You Make a Difference?" the summary, not the role;
+  "IR35 status:" and "Phone:" boilerplate. The corrections grew with the
+  smaller headings: 24 of the first 100, 17 of the next 50, 13 of the
+  last 30. Unreviewed headings aren't kept (D4).
+- **Steps 3 and 4, measured, on 2026-12-08** (D5), over every ad, the
+  machine otherwise idle:
+
+  | | without | with the 177 headings |
+  |---|---|---|
+  | lines the classifier is asked | 66,441 | 60,300 |
+  | lines placed by a learned heading | | 6,141 |
+  | of them, in another kind than the classifier's | | 1,664 |
+  | `lines -sieve` | 5 m 17 s | 5 m 3 s |
+  | `chunk` over every ad | | 5 m 7 s |
+  | the test lines, six kinds | 81% | 80% |
+  | embedded share | 81.4% | 81.3% |
+
+  With the first 100 headings: 61,354 lines asked, 80%; with 150,
+  60,626, 80%, and `lines -sieve` 5 m 8 s against 5 m 17 s.
+  The 1,664 lines moved: 755 from the summary to boilerplate, 516 from
+  the role to the summary, 118 from the role to boilerplate, and fewer
+  others. On the test lines it's a line each way: "Strictly no
+  agencies" under "Our Values", judged boilerplate, now right; "It's an
+  opportunity to shape the lives of children…" under "Make a Lasting
+  Difference", judged the role on the test set, now the summary, as the
+  maintainer reviewed its heading. The unmapped lines weigh more, so
+  81% becomes 80%.
+- **Outcome:** against Done when, the headings are reviewed (180 of 283,
+  90% of their lines), the kept ones are in the sieve, D5's measures are
+  above, and the option is on by default, the maintainer's choice, for
+  the corrections, not the speed: the runtime aim isn't met, as the
+  classifier asked of 9% fewer lines runs only 4% quicker, since it runs
+  each repeated line once already (2026-0040's record), and many of the
+  learned headings' lines are repeats ("About the School" in 156 ads).
+  The test lines hold within a line. `-learned=false` on `chunk`,
+  `lines`, `chunkd`, `view` and `pipeline run` turns the list off, and
+  deleting `internal/sieve/learned.txt`'s lines undoes the item (D3's
+  proviso). The runtime is left to 2026-0086, a smaller model.
 

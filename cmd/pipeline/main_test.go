@@ -161,6 +161,8 @@ func TestFlagsOfGivesTheViewItsPlacing(t *testing.T) {
 		{placing{}, "[]"}, // the sieve with the classifier, the view's default
 		{placing{noClassifier: true}, "[-classify=false]"},
 		{placing{chunker: true}, "[-chunker]"},
+		{placing{noLearned: true}, "[-learned=false]"},
+		{placing{noClassifier: true, noLearned: true}, "[-classify=false -learned=false]"},
 	} {
 		if got := fmt.Sprint(flagsOf("view", c.p)); got != c.want {
 			t.Errorf("flagsOf(view, %+v) = %s, want %s", c.p, got, c.want)

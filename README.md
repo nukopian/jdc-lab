@@ -95,16 +95,17 @@ embeddings, and a large language model only where those fall short.
   rules' confident lines, a small classifier, bge-small, places 65%,
   all of its gain on text under no known heading. In six kinds, with
   the responsibilities in the role and the desirable in the
-  requirements, the sieve with it places 81%, against the rules' 59%.
+  requirements, the sieve with it places 80%, against the rules' 59%;
+  headings its labels place one way, reviewed by hand, are rules of
+  the sieve's own, correcting 1,664 of its lines.
   It runs from Go, its tokenizer matching Python's token for token,
   with no language model and no Python at run time: a few milliseconds
-  an ad, but about 6 minutes of a run of every ad, against 28 s for
+  an ad, but about 5 minutes of a run of every ad, against 28 s for
   the rules alone.
 - **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,
   and why: now, a routine for reading the chunks by hand before each
   release; next, the role and the requirements split again by their
-  shape, rules learned from the classifier's labels so that it's needed
-  less, and reading pay and hours more closely, and testing
+  shape, and reading pay and hours more closely, and testing
   them as filters in retrieval, then growing the chunking service
   towards a proof of concept another system could call.
 - **Retrieval** has had a first test: with job titles as queries, an
