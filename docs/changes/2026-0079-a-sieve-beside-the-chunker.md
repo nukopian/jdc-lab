@@ -16,8 +16,8 @@ D10 settled: the classifier in six kinds, on what order leaves unsure.
 D11 settled: the pages' chunks in tabs, the sieve's first. D12
 settled: who a line is about, a second label before its kind. D13
 settled: who'd suit, then a call to apply, is a desirable requirement.
-D14 settled: lines placed sentence by sentence, measured before it's
-kept. D15 settled: a safeguarding statement is a requirement. D16
+D14 settled, amended: a job paragraph's boilerplate sentences taken
+out, a boilerplate paragraph kept whole. D15 settled: a safeguarding statement is a requirement. D16
 settled: enhanced pay is a benefit.
 
 **Origin:** roadmap 2026-0079, from a discussion on 2026-12-08, after
@@ -236,6 +236,17 @@ test lines of 2026-0040, with a scratch program, not shipped.
   the sieve's switch, its placements compared with the sieve's line by
   line, on every ad and on his judged lines, before it's kept, and
   before KINDS.md's "A line is never split" changes.
+  Amended on 2026-12-08 by the maintainer, after judging 60 sentences:
+  a sentence's own kind was right on 14 and its paragraph's on 40, as a
+  paragraph is the recruiter's as a whole when one of its sentences says
+  so, and split, its other sentences lose the cue and take a heading's
+  or the opening's kind. Only a boilerplate sentence in a job paragraph
+  was better taken out, 9 right to 3. So: a paragraph is placed whole,
+  as before; a job paragraph of more than one sentence then has any
+  sentence the recruiter's or the client's by itself taken out, as
+  boilerplate, and the rest keeps the paragraph's kind; a paragraph
+  placed boilerplate is kept whole. Still behind the switch, and
+  measured on a fresh sample before it's kept.
 - [x] **D15.** Is a safeguarding statement a requirement? "The school is
   committed to safeguarding and promoting the welfare of children and
   young people… All appointments are subject to an enhanced DBS check":
@@ -772,3 +783,33 @@ chunker's default, or this record says why not.
   both kinds (`cmd/sievecheck -sentences`; `internal/judgepage` shows a
   line's context). His verdicts say whether the sentence's kind or the
   paragraph's is right, D14's measure.
+- **The maintainer's sentence judgements, on 2026-12-08:** 60, kept in
+  the data store, `judgements/2026-0079-sentences.jsonl`.
+
+  | sentence | paragraph | sentences | sentence right | paragraph right | neither |
+  |---|---|---|---|---|---|
+  | requirements | boilerplate | 3,328 | 0 | 10 | 2 |
+  | benefits | boilerplate | 2,851 | 0 | 11 | 1 |
+  | boilerplate | requirements | 1,551 | 9 | 3 | 0 |
+  | summary | boilerplate | 1,451 | 3 | 9 | 0 |
+  | role | boilerplate | 584 | 2 | 7 | 3 |
+
+  The sentence right on 14, the paragraph on 40; weighted, about 17% to
+  74%. Placing every sentence on its own, D14 as first settled, is worse
+  than placing the paragraph: a boilerplate paragraph's sentences, split
+  from the one that marks it, came out the job's. Splitting paid only
+  the other way, a boilerplate sentence out of a job paragraph. D14 is
+  amended to that; on these 60 it would have 46 right, a figure from the
+  sample it was drawn from, so a fresh one is to check it.
+- **D14 as amended, behind `-sentences`, on 2026-12-08.** Paragraphs are
+  placed whole, as by default; then a job's paragraph of more than one
+  sentence has each sentence asked alone, by the steps that ask it of a
+  paragraph, whether it's the recruiter's or the client's, and those
+  that are taken out as boilerplate lines of their own, the rest keeping
+  the paragraph's kind; a paragraph placed boilerplate stays whole. Over
+  every ad, 1,495 sentences taken out of 1,473 paragraphs, 1,070 of them
+  placed the requirements, 223 the summary, 170 the benefits. On the
+  maintainer's 60 sentences, right on 49, against 40 by paragraph and 14
+  sentence by sentence, the sample it was drawn from; a fresh one, of
+  sentences taken out, is to check it. Off, every output is the same
+  byte for byte.

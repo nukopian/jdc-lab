@@ -1296,11 +1296,13 @@ cue's phrases and patterns in a data file, `cues.txt`, to extend as
 ads show more ("please apply, get in touch => applying"), and
 `grammars.Holds` to ask a line for one.
 
-`-sentences`, with `-sieve`, places a paragraph of more than one
-sentence sentence by sentence (D14), every step for each, and joins a
-paragraph's sentences of one kind again in their chunk: 8.6% of
-paragraphs are split, 2.4% into more than one kind. It's being
-measured before it's kept, so it's off unless asked for.
+`-sentences`, with `-sieve`, takes out of a job's paragraph of more
+than one sentence any sentence that's the recruiter's or the client's
+by itself, as boilerplate (D14, as amended): 1,495 sentences over every
+ad. Placing every sentence on its own was tried first, and was right
+less often than placing the paragraph, 14 to 40 on 60 judged, as a
+paragraph is the recruiter's as a whole when one sentence says so. It's
+being measured before it's kept, so it's off unless asked for.
 
 `cmd/sievecheck` draws lines the sieve and the chunker place
 differently, in six kinds, from the commonest differences, half of them

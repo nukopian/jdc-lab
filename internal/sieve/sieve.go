@@ -63,8 +63,9 @@ type Line struct {
 	// line, the one that said whose it isn't.
 	By string `json:"by,omitempty"`
 	// Sentence is the line's place among its paragraph's sentences, from
-	// 1, where the paragraph was split into them (Options.Sentences, D14),
-	// or 0 where it's the whole paragraph.
+	// 1, where it's a sentence taken out of its paragraph
+	// (Options.Sentences, D14), or 0 where it's the paragraph, or what's
+	// left of it.
 	Sentence int `json:"sentence,omitempty"`
 	// Facts are the job's facts read in the line.
 	Facts  []facts.Fact `json:"-"`
@@ -82,10 +83,12 @@ func (l Line) Part() int { return l.part }
 // Options say how the sieve places an ad's lines; its functions are
 // Options{}'s.
 type Options struct {
-	// Sentences places a paragraph of more than one sentence sentence by
-	// sentence (D14), each sentence a line placed on its own, and joins a
-	// paragraph's sentences of one kind again in its chunk, so a section
-	// reads as written.
+	// Sentences takes out of a job's paragraph of more than one sentence
+	// any sentence that's the recruiter's or the client's by itself, as
+	// boilerplate, the rest keeping the paragraph's kind; a paragraph
+	// placed boilerplate stays whole (D14, as amended: placed sentence by
+	// sentence, a boilerplate paragraph's sentences lost the cue that
+	// marked it, and came out the job's).
 	Sentences bool
 }
 
@@ -120,7 +123,8 @@ func (o Options) AdOf(id, title string, ss []sections.Section, boilerplate func(
 func Lines(ss []sections.Section, title string) []Line { return Options{}.Lines(ss, title) }
 
 // Lines returns an ad's lines as the sieve places them with o: with
-// Sentences, a paragraph of more than one sentence as a line for each.
+// Sentences, a job paragraph's boilerplate sentences as lines of their
+// own (see takeOut).
 func (o Options) Lines(ss []sections.Section, title string) []Line {
 	var ls []Line
 	part := 0
@@ -129,19 +133,7 @@ func (o Options) Lines(ss []sections.Section, title string) []Line {
 			if p.Role != headings.Text {
 				continue
 			}
-			texts := []string{p.Text}
-			if o.Sentences {
-				if ws := sentences.Split(p.Text); len(ws) > 1 {
-					texts = ws
-				}
-			}
-			for k, t := range texts {
-				l := Line{Text: t, Heading: s.Heading, Section: s.Kind, Kind: Uncategorised, item: p.Item, headed: s.Heading != "", part: part, sec: si}
-				if len(texts) > 1 {
-					l.Sentence = k + 1
-				}
-				ls = append(ls, l)
-			}
+			ls = append(ls, Line{Text: p.Text, Heading: s.Heading, Section: s.Kind, Kind: Uncategorised, item: p.Item, headed: s.Heading != "", part: part, sec: si})
 			part++
 		}
 	}
@@ -156,6 +148,9 @@ func (o Options) Lines(ss []sections.Section, title string) []Line {
 		placeByHeading(&ls[i], ls[i].headed)
 	}
 	placeByOrder(ls, ss)
+	if o.Sentences {
+		ls = takeOut(ls, title)
+	}
 	return ls
 }
 
@@ -285,4 +280,52 @@ func linesOf(ls []Line, sec int) int {
 		n++
 	}
 	return n
+}
+
+// ByTakenOut is added to the rule of a sentence taken out of its
+// paragraph.
+const ByTakenOut = "a sentence taken out of a job's paragraph (D14)"
+
+// takeOut takes out of each job's paragraph of more than one sentence the
+// sentences that are the recruiter's or the client's by themselves, by
+// the steps that say so of a paragraph (placeByWhatItSays, then
+// placeBySubject), as lines of their own, boilerplate, after what's left
+// of the paragraph, which keeps its kind. A paragraph placed boilerplate,
+// left for the classifier, or the title again stays whole, and so does
+// one all of whose sentences are the recruiter's.
+func takeOut(ls []Line, title string) []Line {
+	out := make([]Line, 0, len(ls))
+	for _, l := range ls {
+		if l.Kind == chunk.Boilerplate || l.Kind == Uncategorised || l.Kind == TitleAgain || l.By == ByPlace {
+			out = append(out, l)
+			continue
+		}
+		ws := sentences.Split(l.Text)
+		if len(ws) < 2 {
+			out = append(out, l)
+			continue
+		}
+		var keep []string
+		var taken []Line
+		for k, w := range ws {
+			t := Line{Text: w, Heading: l.Heading, Section: l.Section, Kind: Uncategorised, item: l.item, headed: l.headed, part: l.part, sec: l.sec}
+			placeByWhatItSays(&t)
+			placeBySubject(&t, title)
+			if t.Kind != chunk.Boilerplate {
+				keep = append(keep, w)
+				continue
+			}
+			t.Sentence, t.By = k+1, t.By+", "+ByTakenOut
+			taken = append(taken, t)
+		}
+		if len(taken) == 0 || len(keep) == 0 {
+			out = append(out, l)
+			continue
+		}
+		rest := l
+		rest.Text = strings.Join(keep, " ")
+		out = append(out, rest)
+		out = append(out, taken...)
+	}
+	return out
 }

@@ -1,6 +1,7 @@
 package sieve
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -277,43 +278,24 @@ func TestHeaderTermsAreDetails(t *testing.T) {
 	}
 }
 
-func TestSentencesPlacedOneByOne(t *testing.T) {
-	h := `<p><b>Desirable</b></p><p>This is a permanent role. You must have the right to work in the UK. Acme are acting as an employment agency in relation to this vacancy.</p>`
+func TestSentencesTakesTheRecruitersOutOfAJobParagraph(t *testing.T) {
+	h := `<p><b>Requirements</b></p><p>You must hold a CSCS card. You must have two years of experience. Thank you.</p>` +
+		`<p><b>About Us</b></p><p>Acme are acting as an employment agency. We place welders across the north. Life is busy.</p>`
 	ss := chunk.SectionsOf(ads.Ad{ID: "1", Title: "Welder", HTML: h})
-	whole := Lines(ss, "Welder")
-	if len(whole) != 1 || whole[0].Sentence != 0 {
-		t.Fatalf("by default, %d lines, want the paragraph whole: %+v", len(whole), whole)
+	if whole := Lines(ss, "Welder"); len(whole) != 2 {
+		t.Fatalf("by default, %d lines, want the two paragraphs whole", len(whole))
 	}
-	split := Options{Sentences: true}.Lines(ss, "Welder")
-	if len(split) != 3 {
-		t.Fatalf("by sentence, %d lines, want 3: %+v", len(split), split)
+	got := Options{Sentences: true}.Lines(ss, "Welder")
+	var lines []string
+	for _, l := range got {
+		lines = append(lines, fmt.Sprintf("%s|%s|%d|%d", l.Text, l.Kind, l.Part(), l.Sentence))
 	}
-	for i, l := range split {
-		if l.Sentence != i+1 || l.Part() != 0 {
-			t.Errorf("sentence %d: Sentence %d, Part %d; want %d and the paragraph's 0", i, l.Sentence, l.Part(), i+1)
-		}
+	want := []string{
+		"You must hold a CSCS card. You must have two years of experience.|requirements|0|0", // what's left, its kind
+		"Thank you.|boilerplate|0|3", // taken out, its place in the paragraph
+		"Acme are acting as an employment agency. We place welders across the north. Life is busy.|boilerplate|1|0", // a boilerplate paragraph kept whole
 	}
-	if split[2].Kind != "boilerplate" || split[1].Kind != "requirements" {
-		t.Errorf("kinds %s, %s, %s: want the agency's notice boilerplate, the right to work a requirement", split[0].Kind, split[1].Kind, split[2].Kind)
-	}
-}
-
-func TestSentencesOfOneKindJoinedInTheirChunk(t *testing.T) {
-	h := `<p><b>Requirements</b></p><p>You must hold a CSCS card. You must have two years of experience. Apply today with your CV.</p>`
-	cs := Options{Sentences: true}.Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Welder", HTML: h}), "Welder")
-	var req, bp string
-	for _, c := range cs {
-		switch c.Kind {
-		case "requirements":
-			req = c.Text
-		case "boilerplate":
-			bp = c.Text
-		}
-	}
-	if want := "Requirements\nYou must hold a CSCS card. You must have two years of experience."; req != want {
-		t.Errorf("requirements %q, want the two sentences joined again under the heading, %q", req, want)
-	}
-	if bp != "Apply today with your CV." {
-		t.Errorf("boilerplate %q, want the call to apply alone", bp)
+	if fmt.Sprint(lines) != fmt.Sprint(want) {
+		t.Errorf("lines\n%s\nwant\n%s", strings.Join(lines, "\n"), strings.Join(want, "\n"))
 	}
 }
