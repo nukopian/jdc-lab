@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0084.
+commits is 2026-0007. Last id: 2026-0085.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -269,6 +269,26 @@ Read an ad's "Keywords:" lists, now filed as details, and its title as
 fields of their own, the first step to linking them to the existing
 taxonomies, so that they're filtered on, not embedded.
 
+
+### 2026-0085. An employer's inclusion statement, boilerplate
+
+**Serves:** structure
+
+**Added:** 2026-12-08, to Later. **Size:** S (2)
+
+The sieve's policy cue (2026-0079, D12) knows equal opportunities and
+"diverse and inclusive", but not an employer's inclusion statement in
+other words: "We want everyone at Dornan to feel welcome, valued, and
+supported. By embracing different backgrounds…" (ad 225682840, under
+"Be Yourself:") goes to the classifier, which calls it the summary.
+Phrases to add, judged before they're kept, as "inclusion" alone is
+often a school's work with its pupils or a requirement ("Commitment to
+inclusion and celebrating all abilities"): among the lines the
+classifier puts in a job's kind, "be themselves" 10, "feel welcome" 12,
+"valued and supported" 15, "different backgrounds" 9, "inclusive
+environment" 32, "inclusion" 66. The same ad's "Dornan Strava Club:
+employees can take part in fitness challenges…", a perk the classifier
+calls the role, shows its other weak spot, the employer's culture.
 
 ## Ideas
 
