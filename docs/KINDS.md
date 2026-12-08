@@ -133,6 +133,8 @@ placed so by the rules where they can.
 | A duty among the benefits, or a requirement in the summary | responsibilities, requirements | a line's kind is its own, not its section's |
 | A task listed under a role heading ("The Role:", then "Carry out routine servicing") | responsibilities | a task is a task, whatever its heading; a reader may file it under the role, so a test scores either as ambiguous, not wrong |
 | Who'd suit, then a call to apply ("If you're an experienced SEN Teaching Assistant looking for a permanent role in Croydon, we'd love to hear from you") | desirable | it says who'd suit the job; the call to act doesn't make it applying. A line that says nothing of who'd suit ("If you're interested, apply today") is applying, boilerplate |
+| A statement of safeguarding ("The school is committed to safeguarding and promoting the welfare of children and young people… All appointments are subject to an enhanced DBS check") | requirements | it brings checks the person must pass, whatever the heading over it ("The school offers:"); equal opportunities and diversity statements stay boilerplate (roadmap 2026-0079, D15) |
+| Pay above the job's rate ("Premium overtime rates at an additional £1 per hour", "Enhanced evening and weekend pay") | benefits | a perk of pay, wherever it is; the job's own rate is the details (roadmap 2026-0079, D16) |
 | Pay alone ("Salary £50K", "£13.45 per hour") | details | a term to filter on, though a reader may count it an offer; pay with perks beside it ("+ Car Allowance + Fuel Card") is the benefits |
 
 ## When a line is two kinds

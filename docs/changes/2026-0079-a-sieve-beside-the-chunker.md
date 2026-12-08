@@ -16,8 +16,9 @@ D10 settled: the classifier in six kinds, on what order leaves unsure.
 D11 settled: the pages' chunks in tabs, the sieve's first. D12
 settled: who a line is about, a second label before its kind. D13
 settled: who'd suit, then a call to apply, is a desirable requirement.
-D14 open: lines placed sentence by sentence. D15 open: a safeguarding
-statement is a requirement. D16 open: enhanced pay is a benefit.
+D14 settled: lines placed sentence by sentence, measured before it's
+kept. D15 settled: a safeguarding statement is a requirement. D16
+settled: enhanced pay is a benefit.
 
 **Origin:** roadmap 2026-0079, from a discussion on 2026-12-08, after
 judging 2026-0040's test lines
@@ -214,7 +215,7 @@ test lines of 2026-0040, with a scratch program, not shipped.
   suit ("If you're interested, apply today") is applying still. KINDS.md
   gives it as a hard case, and the judged lines so worded are judged
   again by it.
-- [ ] **D14.** Should a line be placed sentence by sentence? Raised by
+- [x] **D14.** Should a line be placed sentence by sentence? Raised by
   the maintainer on 2026-12-08, judging where the sieve and the chunker
   differ: a paragraph is often several kinds, "This is a permanent role.
   You must have current UK right to work to be considered. HRGO are a
@@ -230,7 +231,12 @@ test lines of 2026-0040, with a scratch program, not shipped.
   every ad and the judged lines, the chunker's lines to follow if it
   pays. It touches every step's counts, so it's a step of its own, not
   a cue. KINDS.md's "A line is never split" would change with it.
-- [ ] **D15.** Is a safeguarding statement a requirement? "The school is
+  Settled on 2026-12-08 by the maintainer, as recommended, but with
+  comparative data to see before committing to it fully: built behind
+  the sieve's switch, its placements compared with the sieve's line by
+  line, on every ad and on his judged lines, before it's kept, and
+  before KINDS.md's "A line is never split" changes.
+- [x] **D15.** Is a safeguarding statement a requirement? "The school is
   committed to safeguarding and promoting the welfare of children and
   young people… All appointments are subject to an enhanced DBS check":
   the maintainer judged all three such lines requirements, whatever the
@@ -240,7 +246,9 @@ test lines of 2026-0040, with a scratch program, not shipped.
   are (KINDS.md's "checks" in the requirements); "committed to
   safeguarding" leaves the cues, and KINDS.md gains it as a hard case.
   Equal opportunities and diversity stay boilerplate.
-- [ ] **D16.** Is enhanced pay a benefit? "Premium overtime rates at an
+  Settled on 2026-12-08 by the maintainer, as recommended: "I think it
+  has to be a requirement."
+- [x] **D16.** Is enhanced pay a benefit? "Premium overtime rates at an
   additional £1 per hour", "Enhanced evening and weekend pay at an
   additional 50p per hour", "Opt-in Guaranteed Overtime… at £30 per
   hour": the maintainer judged them benefits; the sieve called them
@@ -250,7 +258,7 @@ test lines of 2026-0040, with a scratch program, not shipped.
   hours, or as a bonus, is a perk of pay, the benefits, by its wording,
   wherever it is; the job's base rate stays the details. KINDS.md gains
   it as a hard case.
-
+  Settled on 2026-12-08 by the maintainer, as recommended.
 ## The plan
 
 **Serves:** structure
