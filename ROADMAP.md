@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0082.
+commits is 2026-0007. Last id: 2026-0083.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -522,3 +522,16 @@ as a range of contracts, an agency's (`chunk.ContractKinds`). 2026-0079's
 sieve guards against both (`ofTheJob`, `ofOnePhrase`); the grammar
 should read them right instead, for the chunker and the sieve alike,
 judged on a sample, the details' facts compared before and after.
+
+### 2026-0083. The classifier quantized, for speed
+
+**Added:** 2026-12-08. **Size:** S (2)
+
+The six-kind classifier takes about 6 minutes of a run's time for the
+lines the sieve leaves, against the sieve's 40 s. ONNX Runtime's dynamic
+quantization (8-bit weights, `onnxruntime.quantization`) usually runs a
+BERT model two to three times faster on a CPU, but its logits no longer
+match Python's to 1e-4 (2026-0036's D2): to be measured on the test
+lines and over a run, the kinds that change counted, and kept only if
+the score holds.
+
