@@ -1,6 +1,7 @@
 package sieve
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -21,17 +22,17 @@ func TestChunksInOrderFieldsInTheDetails(t *testing.T) {
 	for _, c := range a.Chunks {
 		kinds = append(kinds, string(c.Kind))
 	}
-	if got := strings.Join(kinds, ","); got != "title,details,summary,requirements" {
-		t.Fatalf("chunks %s, want title,details,summary,requirements", got)
+	if got := strings.Join(kinds, ","); got != "title,summary,requirements,details" {
+		t.Fatalf("chunks %s, want title,summary,requirements,details: the embedded first, then the details, as the chunker orders them", got)
 	}
-	if d := a.Chunks[1]; len(d.Fields) != 1 || d.Fields[0].Value != "£30,000" || d.Use != chunk.Metadata {
-		t.Errorf("details %+v, want the salary field, as metadata", d)
-	}
-	if su := a.Chunks[2]; su.Text != "We're hiring a welder in Leeds." || su.Use != chunk.Embed {
+	if su := a.Chunks[1]; su.Text != "We're hiring a welder in Leeds." || su.Use != chunk.Embed {
 		t.Errorf("summary %q (%s), want the opening, embedded", su.Text, su.Use)
 	}
-	if r := a.Chunks[3]; r.Text != "Requirements\n- Coded welding\n- A forklift licence" || r.Use != chunk.Embed {
+	if r := a.Chunks[2]; r.Text != "Requirements\n- Coded welding\n- A forklift licence" || r.Use != chunk.Embed {
 		t.Errorf("requirements %q (%s), want its heading over its items, embedded", r.Text, r.Use)
+	}
+	if d := a.Chunks[3]; len(d.Fields) != 1 || d.Fields[0].Value != "£30,000" || d.Use != chunk.Metadata {
+		t.Errorf("details %+v, want the salary field, as metadata", d)
 	}
 	if a.Unclassified != 0 {
 		t.Errorf("unclassified %d, want none: every line placed", a.Unclassified)
@@ -160,8 +161,9 @@ func TestHeaderBlockDistilled(t *testing.T) {
 		}
 	}
 	cs := Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Legionella Plumber", HTML: h}), "Legionella Plumber")
-	if cs[0].Kind != "details" || len(cs[0].Fields) != 1 || cs[0].Fields[0] != (chunk.Field{Label: "location", Value: "Leeds / Bradford"}) {
-		t.Errorf("details %+v, want the places as the location", cs[0])
+	i := slices.IndexFunc(cs, func(c chunk.Chunk) bool { return c.Kind == "details" })
+	if i < 0 || len(cs[i].Fields) != 1 || cs[i].Fields[0] != (chunk.Field{Label: "location", Value: "Leeds / Bradford"}) {
+		t.Errorf("chunks %+v, want details with the places as the location", cs)
 	}
 }
 

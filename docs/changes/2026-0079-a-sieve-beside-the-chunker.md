@@ -620,3 +620,12 @@ chunker's default, or this record says why not.
   or an agency's preamble before its lines. The mirror of a section
   closing with what isn't of its kind, which step 7 places again: a
   section's opening run is to be looked at the same way, for step 11.
+- **The maintainer on the tabbed pages, on 2026-12-08:** they work
+  well; the title as the sieve's opening chunk is right, and so is
+  having no responsibilities heading of its own, the role taking them
+  in (D1); the details belong above the boilerplate. So the sieve's
+  chunks now come in the chunker's order, the embedded first, then the
+  details, then what's left out; and its embedded chunks say they were
+  placed line by line, each by its step's rule, which `cmd/lines -sieve`
+  gives, not all by their heading. The sieve's lines are unchanged,
+  byte for byte.

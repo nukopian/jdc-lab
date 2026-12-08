@@ -117,11 +117,13 @@ func atTop(ss []sections.Section, n int) []bool {
 	return top
 }
 
-// Of places an ad's sections' lines in chunks: the details, the lines
-// only of facts, with the ad's fields, the places atop it as its
-// location, and the job's facts listed; the summary, role, requirements
-// and benefits; the job's lines no step has given a kind; the title again, left out; and the uncategorised, with
-// the sections' headings, in the ad's order.
+// Of places an ad's sections' lines in chunks, in the order the
+// chunker gives its own: what's embedded, the summary, role,
+// requirements and benefits, and the job's lines no step has given a
+// kind; then the details, the lines only of facts, with the ad's fields,
+// the places atop it as its location, and the job's facts listed; then
+// what's left out, the boilerplate, the title again, and the
+// uncategorised, with the sections' headings no lines of theirs took.
 func Of(ss []sections.Section, title string) []chunk.Chunk {
 	ls := Lines(ss, title)
 	byKind := map[sections.Kind][]string{}
@@ -162,21 +164,21 @@ func Of(ss []sections.Section, title string) []chunk.Chunk {
 		fs[i].From = 0
 	}
 	var cs []chunk.Chunk
-	if d := byKind[sections.Details]; len(d) > 0 || len(fields) > 0 || len(fs) > 0 {
-		cs = append(cs, made(sections.Details, chunk.Metadata, "the sieve: lines only of the job's facts (D4)", d, func(c *chunk.Chunk) {
-			c.Fields, c.Facts = fields, fs
-		}))
-	}
 	for _, k := range []sections.Kind{sections.Summary, sections.Role, sections.Requirements, sections.Benefits} {
 		if ls := byKind[k]; len(ls) > 0 {
-			cs = append(cs, made(k, chunk.Embed, "the sieve: its heading", ls, nil))
+			cs = append(cs, made(k, chunk.Embed, "the sieve, each line by its step's rule (cmd/lines -sieve gives them)", ls, nil))
 		}
 	}
 	if j := byKind[Job]; len(j) > 0 {
 		cs = append(cs, made(Job, chunk.Embed, "the sieve: the job's facts among other words (D4); no step has given their kind", j, nil))
 	}
+	if d := byKind[sections.Details]; len(d) > 0 || len(fields) > 0 || len(fs) > 0 {
+		cs = append(cs, made(sections.Details, chunk.Metadata, "the sieve: lines only of the job's facts (D4)", d, func(c *chunk.Chunk) {
+			c.Fields, c.Facts = fields, fs
+		}))
+	}
 	if b := byKind[chunk.Boilerplate]; len(b) > 0 {
-		cs = append(cs, made(chunk.Boilerplate, chunk.LeaveOut, "the sieve: the recruiter's, applying and notices (D12)", b, nil))
+		cs = append(cs, made(chunk.Boilerplate, chunk.LeaveOut, "the sieve: the recruiter's and the client's, by what they say or under whose heading (D8, D12)", b, nil))
 	}
 	if t := byKind[TitleAgain]; len(t) > 0 {
 		cs = append(cs, made(TitleAgain, chunk.LeaveOut, "the sieve: the title again, atop the ad (D7)", t, nil))
