@@ -622,7 +622,20 @@ record says by how much it falls short.
   quantised, it should be quicker, not yet measured. The chunker's own
   time had grown from 16 s to 28 s since 2026-11-30, found while timing
   this: roadmap 2026-0077.
-- **Left:** a learning curve, training on the first 9,000 of the
-  model's labels against all of them, to see whether more labels pay;
-  the classifier for the unmapped lines alone, chosen on val; flagged
+- **The learning curve, on 2026-12-08:** bge-small trained as before,
+  the same seed, the same 40,000 of the rules' lines and 286 judged, on
+  the first 9,000 and 29,000 of the model's labels, from the one draw:
+
+  | model's labels | kept | all flags | with D11 | unmapped |
+  |---|---|---|---|---|
+  | 9,000 | 4,398 | 56% | 63% | 65% |
+  | 29,000 | 13,465 | 58% | 65% | 68% |
+  | 41,829 | 19,305 | 58% | 65% | 68% |
+
+  It's flat past 29,000, and 9,000 come within 2 points, about the
+  noise of 214 lines. More of this model's labels won't move it: what
+  limits it is the labels' kinds and quality, not their number. Val
+  differs with the set, so the runs are compared on the test lines
+  alone.
+- **Left:** the classifier for the unmapped lines alone, chosen on val; flagged
   examples of the four kinds it misses; the ONNX export; then step 7.

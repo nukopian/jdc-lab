@@ -1409,7 +1409,9 @@ few boilerplate, details or benefits, the kinds it saw only as the
 rules' confident lines. On the CPU it places a line in 5.8 ms, so all
 the flagged lines of the samples would take about 10 minutes, where the
 chunker takes 28 s: it runs on the lines the rules flag, beside them,
-not in their place. It runs only in Python so far.
+not in their place. It runs only in Python so far. Trained on the
+first 9,000 of the labels, it places 63% with D11, and on 29,000, 65%,
+as on all of them: more of these labels don't pay.
 
 ## Improving it
 
