@@ -1144,7 +1144,11 @@ it, and its fields and facts, under a bar of where the ad's tokens go;
 and an index of them all. Each page shows the ad's chunks as roadmap
 2026-0079's sieve places them and as the chunker does, in tabs over the
 chunks, the sieve's first, the bar and the normalised description
-following the tab chosen; `chunkd`'s pages do the same. FILE lists the
+following the tab chosen; `chunkd`'s pages do the same. The normalised
+description shows each part under its kind's name but the summary; the
+role's name only after a summary, to set the two apart, and with no
+summary none, the role taking the summary's place (ad 225682840 shows
+it). FILE lists the
 ads, an ID, a tab and why it's there a line, and the pages go beside it. As `chunk` writes them, a
 rerun shows the chunker as it stands. The ad as posted is cut down to
 the tags that lay text out, with no attributes, scripts or styles, and

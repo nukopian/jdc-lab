@@ -81,9 +81,11 @@ func TestWriteHome(t *testing.T) {
 }
 
 // Behind the ad as written, a tab shows it as its normalised job
-// description: the title, then the summary and role as paragraphs with no
-// heading, then each other part under its kind's name alone, not the ad's
-// own heading, which the part's text doesn't repeat (roadmap 2026-0073).
+// description: the title, then the summary as paragraphs with no heading,
+// then each other part under its kind's name alone, not the ad's own
+// heading, which the part's text doesn't repeat (roadmap 2026-0073); the
+// role under its name too, to set it apart from the summary, but with no
+// summary, none, taking the summary's place (the maintainer, 2026-12-08).
 func TestWriteNormalised(t *testing.T) {
 	c := chunk.Ad{ID: "1", Title: "Driver", Normalised: []chunk.Part{
 		{Kind: chunk.Title, Text: "Driver"},
@@ -114,10 +116,21 @@ func TestWriteNormalised(t *testing.T) {
 	if strings.Contains(page, "About You") || strings.Contains(page, "The Role") {
 		t.Errorf("page shows the ad's own heading in the normalised description")
 	}
-	for _, kind := range []string{"summary", "role"} {
-		if strings.Contains(page, `<span class="kind">`+kind+`</span>`) {
-			t.Errorf("the %s has a heading in the normalised description", kind)
-		}
+	if strings.Contains(page, `<span class="kind">summary</span>`) {
+		t.Errorf("the summary has a heading in the normalised description")
+	}
+	if !strings.Contains(page, `<h4><span class="kind">role</span></h4>`) {
+		t.Errorf("the role, after a summary, has no heading in the normalised description")
+	}
+
+	// With no summary, the role takes its place, with no heading.
+	c.Normalised = append(c.Normalised[:1:1], c.Normalised[2:]...)
+	b.Reset()
+	if err := Write(&b, Ad{Ad: ads.Ad{ID: "1", Title: "Driver", HTML: "<p>We deliver</p>"}, Chunks: c}, "Ads"); err != nil {
+		t.Fatal(err)
+	}
+	if page := b.String(); strings.Contains(page, `<span class="kind">role</span></h4>`) || !strings.Contains(page, `<p>Driving a van.</p>`) {
+		t.Errorf("with no summary, the role has a heading, or is gone")
 	}
 }
 

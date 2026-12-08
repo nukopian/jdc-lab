@@ -12,6 +12,9 @@ has the steps).
 
 ## Unreleased
 
+- The normalised job description on the pages names the role over its
+  text when a summary comes before it, so the two read apart; with no
+  summary, the role takes its place, unnamed (the maintainer's choice).
 - A bold lead's colon after the bold goes with its heading, so a line no
   longer opens with ": " ("**NOTE**: Only candidates…"): 283 lines. A
   heading that only names its chunk's kind, "Job Responsibilities:"

@@ -34,9 +34,9 @@
     </div>
     <div class="ad written">{{.Posted}}</div>
     {{range .Placements}}<div class="ad normalised by-{{.ID}}">
-      {{range .Chunks.Normalised}}{{if eq .Kind "title"}}
+      {{$parts := .Chunks.Normalised}}{{range $parts}}{{if eq .Kind "title"}}
       <h3 class="title">{{.Text}}</h3>{{else}}
-      {{if not (or (eq .Kind "summary") (eq .Kind "role"))}}<h4><span class="kind">{{.Kind}}</span></h4>{{end}}
+      {{if titled $parts .}}<h4><span class="kind">{{.Kind}}</span></h4>{{end}}
       <div class="text">{{range partLines .}}{{if .Item}}<p class="item">{{.Text}}</p>{{else}}<p>{{.Text}}</p>{{end}}{{end}}</div>{{end}}
       {{else}}<p class="empty">(nothing to show)</p>{{end}}
     </div>

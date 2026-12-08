@@ -15,6 +15,7 @@ import (
 	"embed"
 	"html/template"
 	"io"
+	"slices"
 	"strings"
 
 	"golang.org/x/net/html"
@@ -22,6 +23,7 @@ import (
 
 	"github.com/nukopian/jdc-lab/internal/ads"
 	"github.com/nukopian/jdc-lab/internal/chunk"
+	"github.com/nukopian/jdc-lab/internal/sections"
 )
 
 //go:embed page.html index.html
@@ -32,7 +34,8 @@ var templates = template.Must(template.New("").Funcs(template.FuncMap{
 	"partLines": func(p chunk.Part) []line {
 		return lines(chunk.Chunk{Kind: p.Kind, Heading: p.Heading, Text: p.Text})
 	},
-	"class": class,
+	"class":  class,
+	"titled": titled,
 }).ParseFS(files, "page.html", "index.html"))
 
 // An Ad is one ad to show: the ad, its chunks, and why it was chosen.
@@ -261,4 +264,19 @@ func class(ch chunk.Chunk) string {
 		return "metadata"
 	}
 	return "leave-out"
+}
+
+// titled reports whether a part of a normalised job description shows
+// its kind's name over it: every part but the title and the summary,
+// and the role only after a summary, to set it apart; with no summary,
+// the role takes the summary's place, with no name over it (the
+// maintainer's choice, on 2026-12-08).
+func titled(ps []chunk.Part, p chunk.Part) bool {
+	switch p.Kind {
+	case chunk.Title, sections.Summary:
+		return false
+	case sections.Role:
+		return slices.ContainsFunc(ps, func(q chunk.Part) bool { return q.Kind == sections.Summary })
+	}
+	return true
 }
