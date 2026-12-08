@@ -11,7 +11,8 @@
 // "225657272:3.2". With -sieve, what the sieve leaves is placed by
 // roadmap 2026-0040's classifier, run from Go (see internal/classifier),
 // which needs ONNX Runtime and the exported model (docs/SETUP.md), unless
-// -classify=false.
+// -classify=false; with -learned, the headings it learned from the
+// classifier's labels first (roadmap 2026-0081).
 //
 // Usage:
 //
@@ -74,11 +75,12 @@ func main() {
 	bySieve := flag.Bool("sieve", false, "the lines as roadmap 2026-0079's sieve places them")
 	bySentence := flag.Bool("sentences", false, "with -sieve, a paragraph of sentences placed sentence by sentence (D14)")
 	classify := flag.Bool("classify", true, "with -sieve, what it leaves placed by the classifier (roadmap 2026-0040)")
+	learned := flag.Bool("learned", false, "the sieve places lines under the headings it learned from the classifier (roadmap 2026-0081)")
 	flag.Parse()
 	if flag.NArg() != 1 || *bySentence && !*bySieve {
 		log.Fatal("usage: lines [-run DIR] [-sieve [-sentences] [-classify=false]] OUT")
 	}
-	o := sieve.Options{Sentences: *bySentence}
+	o := sieve.Options{Sentences: *bySentence, Learned: *learned}
 	if *bySieve && *classify {
 		c, err := classifier.Open()
 		if err != nil {

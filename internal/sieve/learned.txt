@@ -1,0 +1,5 @@
+# Headings the sieve has learned from the classifier's labels (roadmap
+# 2026-0081): a heading's key (headings.Key), a tab, and the kind its
+# lines take, one of the six. Proposed by cmd/headingrules from a run,
+# reviewed by the maintainer, and read only when sieve.Options.Learned
+# asks. Empty until the first review.

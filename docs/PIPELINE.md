@@ -1337,6 +1337,18 @@ at a time, a run's lines took 9 m 43 s.
 go run ./cmd/lines -sieve data/runs/claude/sieve-classified.jsonl
 ```
 
+`cmd/headingrules` proposes headings whose lines the classifier places
+in one kind nearly always, in 3 or more ads, for the maintainer to
+review, and writes those kept to `internal/sieve/learned.txt`, which the
+sieve reads with `-learned` to place their lines itself, before the
+classifier is asked ([roadmap
+2026-0081](changes/2026-0081-rules-learned-from-a-models-labels.md)):
+
+```
+go run ./cmd/headingrules data/runs/claude/sieve-classified.jsonl data/judgements
+go run ./cmd/headingrules -keep data/judgements/2026-0081-headings.jsonl data/judgements/2026-0081-headings-lines.jsonl internal/sieve/learned.txt
+```
+
 `-sentences` takes out of a job's paragraph of more
 than one sentence any sentence that's the recruiter's or the client's
 by itself, as boilerplate (D14, as amended), but not the employer's

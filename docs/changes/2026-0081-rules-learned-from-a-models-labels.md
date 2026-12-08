@@ -139,3 +139,19 @@ default or the record saying why not.
 
 ## What happened
 
+- **Step 1, on 2026-12-08:** `cmd/headingrules` proposes the headings
+  from `lines -sieve`'s output (`sieve.Propose`) and lays them out to
+  review; with `-keep`, it writes those kept to
+  `internal/sieve/learned.txt`, empty until the review.
+  `sieve.Options.Learned`, and `-learned` on `chunk` and `lines`, place a
+  line no step placed, or a job's line (never as boilerplate), under a
+  learned heading before the classifier is asked; off by default. From
+  the run with today's fixes: 283 headings over 6,896 lines proposed;
+  the summary 87, the role 93, the requirements 54, boilerplate 33, the
+  benefits 9, the details 7. Some are company headings in
+  `headings.txt` ("About the School", 609 lines in 156 ads): the
+  company's rule places the employer's own prose and its setting, and
+  leaves the rest, such as "Students benefit from small class sizes…",
+  to the classifier, which calls 514 of them the summary; a learned
+  heading takes only those left.
+

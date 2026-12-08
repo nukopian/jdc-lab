@@ -25,7 +25,9 @@
 // (docs/SETUP.md). -classify=false runs the sieve without it; -sentences
 // places a paragraph of sentences sentence by sentence (D14); -chunker
 // places the lines by the chunker, as before the sieve: the stages before
-// placement are the same.
+// placement are the same. -learned has the sieve place the lines under
+// the headings it learned from the classifier's labels first (roadmap
+// 2026-0081).
 //
 // With -pages, it writes the ads FILE lists as web pages, each ad as
 // posted beside its chunks (see internal/page), into FILE's folder: a
@@ -76,6 +78,7 @@ func main() {
 	byChunker := flag.Bool("chunker", false, "place the lines by the chunker, not roadmap 2026-0079's sieve")
 	bySentence := flag.Bool("sentences", false, "a paragraph of sentences placed sentence by sentence (D14)")
 	classify := flag.Bool("classify", true, "have the classifier place what the sieve leaves (roadmap 2026-0040)")
+	learned := flag.Bool("learned", false, "the sieve places lines under the headings it learned from the classifier (roadmap 2026-0081)")
 	flag.Parse()
 	if *byChunker && *bySentence {
 		log.Fatal("chunk: -sentences is the sieve's, not the chunker's")
@@ -99,7 +102,7 @@ func main() {
 		log.Fatal(err)
 	}
 	chunk.UsePlaces(places)
-	o := sieve.Options{Sentences: *bySentence}
+	o := sieve.Options{Sentences: *bySentence, Learned: *learned}
 	if *classify && !*byChunker {
 		c, err := classifier.Open()
 		if err != nil {
