@@ -24,8 +24,8 @@ func TestChunksInOrderFieldsInTheDetails(t *testing.T) {
 	for _, c := range a.Chunks {
 		kinds = append(kinds, string(c.Kind))
 	}
-	if got := strings.Join(kinds, ","); got != "title,summary,requirements,details" {
-		t.Fatalf("chunks %s, want title,summary,requirements,details: the embedded first, then the details, as the chunker orders them", got)
+	if got := strings.Join(kinds, ","); got != "title,summary,requirements,benefits,details" {
+		t.Fatalf("chunks %s, want title,summary,requirements,benefits,details: the embedded first, then the details, as the chunker orders them", got)
 	}
 	if su := a.Chunks[1]; su.Text != "We're hiring a welder in Leeds." || su.Use != chunk.Embed {
 		t.Errorf("summary %q (%s), want the opening, embedded", su.Text, su.Use)
@@ -33,7 +33,10 @@ func TestChunksInOrderFieldsInTheDetails(t *testing.T) {
 	if r := a.Chunks[2]; r.Text != "- Coded welding\n- A forklift licence" || r.Use != chunk.Embed {
 		t.Errorf("requirements %q (%s), want its items, embedded, its heading, which only names its kind, left out", r.Text, r.Use)
 	}
-	if d := a.Chunks[3]; len(d.Fields) != 1 || d.Fields[0].Value != "£30,000" || d.Use != chunk.Metadata {
+	if b := a.Chunks[3]; b.Text != "Salary: £30,000" || b.Use != chunk.Embed {
+		t.Errorf("benefits %q (%s), want the salary field's line, embedded (roadmap 2026-0088)", b.Text, b.Use)
+	}
+	if d := a.Chunks[4]; len(d.Fields) != 1 || d.Fields[0].Value != "£30,000" || d.Use != chunk.Metadata {
 		t.Errorf("details %+v, want the salary field, as metadata", d)
 	}
 	if a.Unclassified != 0 {
@@ -603,5 +606,32 @@ func TestAFieldsFactsAreListed(t *testing.T) {
 	}
 	if !slices.Equal(pay, []string{"£55,000 - £65,000"}) {
 		t.Errorf("pay facts %q, want the salary field's", pay)
+	}
+}
+
+// A field of pay is the benefits too, its line embedded, as a line of
+// pay is (roadmap 2026-0088); it stays a field of the details, its pay a
+// fact. A field of no pay stays the details' alone.
+func TestAFieldOfPayIsABenefit(t *testing.T) {
+	h := `<p><strong>Location</strong>: Cambridge (On-Site)<br>` +
+		`<strong>Salary</strong>: &pound;55,000 - &pound;65,000 + Bonus &amp; Benefits</p>` +
+		`<p>You will write software for medical devices, working closely with the hardware team every day.</p>`
+	var benefits string
+	var fields []string
+	for _, c := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Software Engineer", HTML: h}), "Software Engineer") {
+		switch c.Kind {
+		case sections.Benefits:
+			benefits = c.Text
+		case sections.Details:
+			for _, f := range c.Fields {
+				fields = append(fields, f.Label)
+			}
+		}
+	}
+	if benefits != "Salary: £55,000 - £65,000 + Bonus & Benefits" {
+		t.Errorf("benefits %q, want the salary field's line", benefits)
+	}
+	if !slices.Equal(fields, []string{"location", "salary"}) {
+		t.Errorf("the details' fields %q, want location and salary", fields)
 	}
 }

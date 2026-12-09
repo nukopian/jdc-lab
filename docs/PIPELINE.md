@@ -1289,7 +1289,9 @@ Its steps so far:
    judged all rightly moved. Every other line of pay in the details, a
    bare figure too ("£50k - £65k base salary"), is a benefit as well,
    embedded, its pay still a fact in the details, unless it names the
-   job's reference (roadmap 2026-0088): 8,738 more lines. Statements of safeguarding and
+   job's reference, and so is a field of pay ("Salary: £28,000"), its
+   line embedded, still a field of the details (roadmap 2026-0088):
+   8,738 more lines and 8,656 fields. Statements of safeguarding and
    the right to work go at the end of their chunk, as they say less of
    the job than the rest of their section. A heading goes in the chunk
    of its lines: the kind it gave them, or the kind they were all given,
@@ -1968,7 +1970,8 @@ a perk in the benefits on 2026-12-09 (roadmap 2026-0087), 81.5%; and
 with a recruiter saying what it is boilerplate, the same day, 81.4%;
 and with each heading in its lines' chunk, not left uncategorised, after
 the wash-up, 81.6%, the uncategorised 39% smaller; and with every line
-of pay in the benefits (roadmap 2026-0088), 82.0%, 197,915 chunks.
+of pay in the benefits (roadmap 2026-0088), 82.0%, 197,915 chunks; and
+with every field of pay there too, 82.5%, 200,569 chunks.
 Facts are read in 35% of ads.
 
 Boilerplate's thresholds are counts of title groups, which a larger

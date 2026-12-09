@@ -18,8 +18,9 @@ has the steps).
   facts come back, 97,841 against 71,905, and 18,940 ads have pay,
   against 13,599; no chunk's text changes.
 - Every line of pay is the benefits in the sieve, embedded, a bare
-  figure too ("£50k - £65k base salary"), where it was a fact in the
-  details alone, out of search: 8,738 more lines, and 82.0% of an ad's
+  figure too ("£50k - £65k base salary"), and so is a field of pay
+  ("Salary: £28,000"), where each was a fact in the details alone, out
+  of search: 8,738 more lines and 8,656 fields, and 82.5% of an ad's
   tokens embedded, against 81.6%. Its pay is still a fact in the
   details, and the normalised description's benefits still open with
   it, each line once (roadmap 2026-0088; [record](docs/changes/2026-0088-all-pay-in-the-benefits.md)).

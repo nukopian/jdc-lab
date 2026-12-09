@@ -79,3 +79,12 @@ lines hold at 80%.
   against 13,599; 656 salary fields still have none, all without a
   figure ("Competitive, dependent on experience"). No chunk's text
   changed.
+- **Fields of pay embedded too,** the maintainer's decision on
+  2026-12-09, once the fix showed them: a field whose facts hold pay
+  ("Salary: £28,000") goes into the benefits as its line, and stays a
+  field of the details, its pay a fact. Over every ad: 8,656 fields, the
+  benefits in 23,089 ads against 20,435, and 82.5% embedded against
+  82.0%; nothing else moved, and no fact. About 150 of them, read by
+  label, aren't pay but the pay grammar's misreads, as the chunker's
+  facts always had them: "Hours: 40 Per week", whose "40 Per week" is
+  read as pay, and a postcode's "0PA" read as per annum.
