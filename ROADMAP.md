@@ -110,33 +110,12 @@ target, not base; "£90k-120k uncapped OTE", "estimated earnings" and
 "basic annual earning potential" missed; and a range with its thousands
 on its top figure alone ("£42-48,000", read as from £42), in 88 ads.
 
-**Why:** pay as a filter (2026-0048) is only as fair as the pay it
-reads: a range read as from £42 drops its ad from "over £30,000".
+**Why:** pay as metadata is only as good as the pay it reads: a range
+read as from £42 would drop its ad from a filter of "over £30,000".
 
 **Done when** each is read as its ad means, checked on ads not yet
 judged, of which few with an on-target figure are left in the held
 half.
-
-### 2026-0048. Pay and hours as filters in the retrieval test
-
-**Serves:** search
-
-**Size:** M (3)
-
-**Depends on:** 2026-0069
-
-**What:** test pay and hours as filters, as roadmap 2026-0034 tested
-place and work pattern: queries with a range ("Warehouse Operative over
-£30,000", "under 20 hours a week"), and pay compared across periods
-("£12 an hour" against "£25,000 a year").
-
-**Why:** place and work pattern paid as filters where the fact is read
-right, and pay now says whether it's the base or on target (2026-0066),
-so a filter on it can be fair.
-
-**Done when** each query is ranked embedded and filtered, judged as
-2026-0034's work patterns were, or by the fact's own text where it's
-plain, and the record says where filtering pays.
 
 ### 2026-0061. The service grown into a proof of concept
 
