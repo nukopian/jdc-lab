@@ -32,6 +32,7 @@ const (
 	CueEnhancedPay    = "enhancedPay"    // pay above the job's rate
 	CueRightToWork    = "rightToWork"    // the right to work needed, or sponsorship not offered
 	CueSponsorship    = "sponsorship"    // visa sponsorship, offered unless rightToWork says not
+	CueDescribedPay   = "describedPay"   // pay described beyond a figure, as a perk
 )
 
 //go:embed cues.txt

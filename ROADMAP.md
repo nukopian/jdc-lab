@@ -507,19 +507,3 @@ a `[project]` table and a build system whose package directory is `lib`,
 `PYTHONPATH` as well, since Inline::Python doesn't read an editable
 install's `.pth` file. Freeze with `--exclude-editable`, as
 MAINTAINING.md says. Wanted when a notebook first imports `jdclab`.
-
-
-### 2026-0087. Pay in the benefits
-
-**Added:** 2026-12-09. **Size:** S (2)
-
-A line only of the job's terms goes to the details alone: metadata, not
-embedded, and missing from the normalised description's benefits. Of
-the sieve's 26,087 such lines, 2,019 describe pay beyond a figure ("+
-commission, company car or car allowance, 2x Death in Service", "£750
-annual tool allowance"), which search then can't find by meaning.
-Settled with the maintainer on 2026-12-09: all pay shows under the
-benefits in the normalised description; pay described (commission, a
-car, allowances, a bonus, perks) is embedded with the benefits too;
-bare figures stay facts only; the facts go to the metadata either way.
-Judged on a sample before it's kept.

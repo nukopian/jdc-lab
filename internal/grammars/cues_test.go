@@ -50,6 +50,15 @@ func TestCues(t *testing.T) {
 		{CueEnhancedPay, "Premium overtime rates at an additional £1 per hour", true},
 		{CueEnhancedPay, "Enhanced evening and weekend pay at an additional 50p per hour", true},
 		{CueEnhancedPay, "£13.45 per hour", false},
+		{CueDescribedPay, "£45,000 - £50,000 basic + commission, Company car or car allowance, 2x Death in Service", true},
+		{CueDescribedPay, "£750 annual tool allowance added to your salary.", true},
+		{CueDescribedPay, "OTE Circa £90,000", true},
+		{CueDescribedPay, "£28,000 - £30,000 + Company Benefits + Progression + Training", true},
+		{CueDescribedPay, "£17.38 per hour including holiday pay", false},
+		{CueDescribedPay, "Salary £28,000 - £35,000 dependent on experience.", false},
+		{CueDescribedPay, "£15.45 per hour | 30-35 days holiday (pro rata)", true},
+		{CueDescribedPay, "Weekday Lates OT £25.32", true},
+		{CueDescribedPay, "£100 joining fee when you register and start work", true},
 		{CueRightToWork, "NOTE: Only candidates with permanent, unrestricted UK working rights will be considered, as visa sponsorship is not offered for this position.", true},
 		{CueRightToWork, "Right to work in the UK", true},
 		{CueRightToWork, "Hold Right to Work in the UK", true},
@@ -79,12 +88,12 @@ func TestCues(t *testing.T) {
 func TestEveryCueCompiles(t *testing.T) {
 	for _, cue := range []string{CueApplying, CueNotice, CuePolicy, CuePitch, CueSpeaksOfItself, CueSpeaks, CueSought, CueOffered,
 		CueFlexibility, CueCompany, CueNotTheJobs, CueLaterPermanent, CueQualified, CueOfTheJob, CueWhoSuits, CueInterested,
-		CueSafeguarding, CueEnhancedPay, CueRightToWork, CueSponsorship} {
+		CueSafeguarding, CueEnhancedPay, CueRightToWork, CueSponsorship, CueDescribedPay} {
 		if cues[cue] == nil {
 			t.Errorf("no grammar for %s in cues.txt", cue)
 		}
 	}
-	if len(cues) != 20 {
-		t.Errorf("%d cues in cues.txt, want the 20 named", len(cues))
+	if len(cues) != 21 {
+		t.Errorf("%d cues in cues.txt, want the 21 named", len(cues))
 	}
 }

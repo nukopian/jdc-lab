@@ -707,7 +707,8 @@ requirements (the desirable among them) and benefits, those it has, in
 that order, whatever order the ad wrote them in, each part its chunk's
 kind, heading and text. It's the job description the lab means each ad
 to become, to read whole; its details and boilerplate aren't in it
-(roadmap 2026-0073). The text and YAML leave it out, as it repeats the
+(roadmap 2026-0073), but for the details' lines of pay, which open its
+benefits, as what the job offers (roadmap 2026-0087). The text and YAML leave it out, as it repeats the
 chunks.
 
 Given many ads, `chunk` and `shape` find them all in one reading of the
@@ -1274,7 +1275,12 @@ Its steps so far:
    requirement, its "permanent" or "full" no work pattern, while visa
    sponsorship offered is a benefit (D17): 2,667 lines, 1,314 moved,
    404 of them from the boilerplate; judged, 38 of 40 moved rightly,
-   the cue for an offer then narrowed. Statements of safeguarding and
+   the cue for an offer then narrowed. A line only of the job's terms
+   whose pay is described as a perk, commission, a car, an allowance, a
+   bonus, overtime ("£45,000 - £50,000 basic + commission, company car"),
+   is a benefit, embedded, its pay still a fact in the details, as
+   KINDS.md has it; a bare figure stays the details' (roadmap 2026-0087):
+   3,154 lines, the 60 of them judged all rightly moved. Statements of safeguarding and
    the right to work go at the end of their chunk, as they say less of
    the job than the rest of their section. A heading that only names its
    chunk's kind ("Job Responsibilities:" over the role) isn't said again
@@ -1919,7 +1925,8 @@ On 2026-12-08, the sieve with the classifier placing the lines
 the sieve alone left out; 196,293 chunks, against 178,846. A heading
 only naming its chunk's kind left out of the sieve's chunks, the same
 day: 81.4%; and with the headings learned from the classifier's labels
-(roadmap 2026-0081), 81.3%, 196,315 chunks.
+(roadmap 2026-0081), 81.3%, 196,315 chunks; and with pay described as
+a perk in the benefits on 2026-12-09 (roadmap 2026-0087), 81.5%.
 Facts are read in 35% of ads.
 
 Boilerplate's thresholds are counts of title groups, which a larger

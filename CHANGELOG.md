@@ -12,6 +12,13 @@ has the steps).
 
 ## Unreleased
 
+- Pay described as a perk, commission, a car, an allowance, a bonus,
+  overtime, is the benefits in the sieve, embedded, where a line only of
+  the job's terms went to the details alone, out of search: 3,154
+  lines, all 60 judged rightly moved. Their pay is still a fact in the
+  details, and a bare figure stays there alone. The normalised job
+  description opens its benefits with the pay, for the chunker and the
+  sieve alike (roadmap 2026-0087; [record](docs/changes/2026-0087-pay-in-the-benefits.md)).
 - The sieve places the lines under 177 headings it learned from the
   classifier's labels, reviewed by the maintainer, itself, before the
   classifier is asked: 6,141 lines, 1,664 of them in another kind than

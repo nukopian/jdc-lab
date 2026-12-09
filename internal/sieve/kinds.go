@@ -1,8 +1,10 @@
 package sieve
 
 import (
+	"slices"
 	"strings"
 
+	"github.com/nukopian/jdc-lab/internal/facts"
 	"github.com/nukopian/jdc-lab/internal/grammars"
 	"github.com/nukopian/jdc-lab/internal/sections"
 )
@@ -14,6 +16,7 @@ const (
 	ByEnhancedPay  = "pay above the job's rate, a benefit (D16)"
 	ByRightToWork  = "the right to work needed, or sponsorship not offered, a requirement (D17)"
 	BySponsorship  = "visa sponsorship offered, a benefit (D17)"
+	ByDescribedPay = "pay described as a perk, a benefit (roadmap 2026-0087)"
 )
 
 // aboutRightToWork reports whether s may speak of the right to work or
@@ -49,10 +52,20 @@ func placeByWhatItSays(l *Line) {
 		set(l, sections.Requirements, BySafeguarding)
 	case grammars.Holds(grammars.CueEnhancedPay, l.Text):
 		set(l, sections.Benefits, ByEnhancedPay)
+	case l.Kind == sections.Details && hasPay(l.Facts) && grammars.Holds(grammars.CueDescribedPay, l.Text):
+		// A line of terms whose pay is described as a perk, commission,
+		// a car, an allowance: the benefits, to be embedded, its facts
+		// still the details' (roadmap 2026-0087).
+		set(l, sections.Benefits, ByDescribedPay)
 	case !aboutRightToWork(l.Text):
 	case grammars.Holds(grammars.CueRightToWork, l.Text):
 		set(l, sections.Requirements, ByRightToWork)
 	case grammars.Holds(grammars.CueSponsorship, l.Text):
 		set(l, sections.Benefits, BySponsorship)
 	}
+}
+
+// hasPay reports whether fs hold pay.
+func hasPay(fs []facts.Fact) bool {
+	return slices.ContainsFunc(fs, func(f facts.Fact) bool { return f.Kind == "pay" })
 }

@@ -8,6 +8,7 @@ import (
 
 	"github.com/nukopian/jdc-lab/internal/ads"
 	"github.com/nukopian/jdc-lab/internal/chunk"
+	"github.com/nukopian/jdc-lab/internal/sections"
 )
 
 const html = `<p>We're hiring a welder in Leeds.</p>
@@ -264,6 +265,41 @@ func TestWhatALineSaysSettlesItsKind(t *testing.T) {
 		if got[text] != want {
 			t.Errorf("%q: %s, want %s", text, got[text], want)
 		}
+	}
+}
+
+// A line of terms whose pay is described as a perk is the benefits, to
+// be embedded, its facts still the details'; a bare figure stays the
+// details' alone (roadmap 2026-0087).
+func TestDescribedPayIsABenefit(t *testing.T) {
+	h := `<p><b>Package</b></p><ul><li>£45,000 - £50,000 basic + commission, company car or car allowance</li>` +
+		`<li>£28,000 - £30,000 per annum</li><li>£17.38 per hour including holiday pay</li></ul>`
+	ss := chunk.SectionsOf(ads.Ad{ID: "1", Title: "Area Sales Manager", HTML: h})
+	got := map[string]string{}
+	for _, l := range Lines(ss, "Area Sales Manager") {
+		got[l.Text] = string(l.Kind)
+	}
+	for text, want := range map[string]string{
+		"£45,000 - £50,000 basic + commission, company car or car allowance": "benefits",
+		"£28,000 - £30,000 per annum":                                        "details",
+		"£17.38 per hour including holiday pay":                              "details", // holiday pay rolled into the rate isn't a perk
+	} {
+		if got[text] != want {
+			t.Errorf("%q: %s, want %s", text, got[text], want)
+		}
+	}
+	var payFacts int
+	for _, c := range Of(ss, "Area Sales Manager") {
+		if c.Kind == sections.Details {
+			for _, f := range c.Facts {
+				if f.Kind == "pay" {
+					payFacts++
+				}
+			}
+		}
+	}
+	if payFacts != 3 {
+		t.Errorf("%d pay facts in the details, want 3: a benefit's pay is still metadata", payFacts)
 	}
 }
 

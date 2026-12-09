@@ -88,6 +88,8 @@ Why, What's known, Steps, Done when.
 
 Newest first.
 
+- [Pay in the benefits](2026-0087-pay-in-the-benefits.md)
+  (roadmap 2026-0087), shipped, unreleased
 - [Rules learned from a model's labels](2026-0081-rules-learned-from-a-models-labels.md)
   (roadmap 2026-0081), shipped, unreleased
 - [The model's tokenizer in Go](2026-0036-the-models-tokenizer-in-go.md)

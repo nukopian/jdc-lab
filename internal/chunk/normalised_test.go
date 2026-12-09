@@ -13,7 +13,8 @@ import (
 // An ad's normalised job description is its title, then its summary,
 // role, responsibilities, requirements and benefits, in that order,
 // whatever order the ad wrote them in, without its details, boilerplate
-// or the rest (roadmap 2026-0073).
+// or the rest (roadmap 2026-0073); but its pay opens the benefits, as
+// what's offered (roadmap 2026-0087).
 func TestNormalised(t *testing.T) {
 	notice := "We are an equal opportunities employer."
 	ss := []sections.Section{
@@ -36,7 +37,7 @@ func TestNormalised(t *testing.T) {
 		"summary: We deliver parcels across the city.",
 		"responsibilities: - Load the van",
 		"requirements: - A full driving licence / Desirable / - Forklift licence",
-		"benefits: - Free parking",
+		"benefits: Salary: £25,000 / - Free parking",
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("normalised:\n got %q\nwant %q", got, want)
