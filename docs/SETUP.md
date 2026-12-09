@@ -199,6 +199,13 @@ it; `-classify=false` runs them without it, the leftover lines' kinds
 then less often right. The sieve also reads the headings it has learned
 from the classifier's labels, `data/learned/headings.txt`, from the
 private data store; without it, it says so and places without them.
+The model is trained, in six kinds, from the training set in the
+private data store (about 27 minutes on an M2), then exported:
+
+```
+python python/bin/train_classifier.py --kinds 6 BAAI/bge-small-en-v1.5 data/training/2026-0040/train.jsonl models/classifier-bge-small-six --test data/judgements/2026-0040-test-lines.jsonl
+```
+
 Once the model is in `models/classifier-bge-small-six`, export it:
 
 ```

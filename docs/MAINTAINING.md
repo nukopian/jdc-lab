@@ -431,6 +431,18 @@ release from `develop` in these steps. Claude asks before tagging.
    deleted, and the commit message names its id. A wash-up is also
    worth doing whenever a run of work comes to a natural close.
 
+   **Read a round of chunks** too, before the wash-up's fixes are
+   done: the maintainer reads ads in their chunks, the fixed panel in
+   the data store's `reviews/2026-12-04/ads.tsv` and a few fresh ones,
+   or ads met in the work since the last tag, and notes what's missed
+   or in the wrong chunk. Each finding is reproduced, counted across
+   every ad, and answered: fixed, with a failing test first and a run
+   before and after, made an idea or a decision with its id, or left,
+   and why. The round's findings go in `reviews/DATE/findings.jsonl`
+   in the store, a labelled example a line, with what became of each
+   ([PIPELINE.md](PIPELINE.md#reading-a-round-of-chunks) has how; roadmap
+   2026-0071).
+
 1. **Check `develop`:** CI is green on its last commit, there's no
    `TODO.md`, the tests pass against the grammar `go.mod` asks for, and
    the history has no secrets.

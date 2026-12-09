@@ -104,11 +104,11 @@ embeddings, and a large language model only where those fall short.
   an ad, but about 5 minutes of a run of every ad, against 28 s for
   the rules alone.
 - **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,
-  and why: now, a routine for reading the chunks by hand before each
-  release; next, the role and the requirements split again by their
-  shape, and reading pay and hours more closely, and testing
-  them as filters in retrieval, then growing the chunking service
-  towards a proof of concept another system could call.
+  and why: next, a smaller model, to bring a run's five minutes down;
+  then the role and the requirements split again by their shape,
+  reading pay and hours more closely, and testing them as filters in
+  retrieval, then growing the chunking service towards a proof of
+  concept another system could call.
 - **Retrieval** has had a first test: with job titles as queries, an
   ad without its boilerplate is found as well as the whole ad, for 16%
   fewer tokens, and the summary alone nearly as well, for a quarter of

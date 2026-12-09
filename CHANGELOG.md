@@ -12,6 +12,14 @@ has the steps).
 
 ## Unreleased
 
+- A round of reading the chunks by hand comes before every release:
+  how is in MAINTAINING.md's releases and PIPELINE.md, the findings
+  kept in the data store as labelled examples. The second round, the
+  maintainer's reading of four ads, found twelve things, eleven fixed
+  in this release (roadmap 2026-0071; [record](docs/changes/2026-0071-a-review-loop-for-the-chunks.md)).
+- The classifier's training set is in the private data store, so the
+  model the sieve uses can be trained again; SETUP.md gives the
+  command.
 - The wash-up's fixes, before the release:
   - A heading goes in the chunk of its lines, whatever placed them, a
     learned heading, the company's pitch, the classifier, where the

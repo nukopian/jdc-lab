@@ -55,19 +55,7 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-### 2026-0071. A review loop for the chunks
-
-**Serves:** structure
-
-**Size:** M (3)
-
-A routine for reading the chunks by hand, before every release and
-whenever asked: a fixed panel of ads and a few fresh ones, notes on
-what's missed or in the wrong chunk, and an answer to each, a fix, an
-idea or a reason. Each finding is kept as a labelled example too, so the
-same reading can later score, or train, a model as well as the rules.
-The plan is in its
-[record](docs/changes/2026-0071-a-review-loop-for-the-chunks.md).
+Nothing, since 2026-0071 shipped: 2026-0086 is first in Next.
 
 ## Next
 

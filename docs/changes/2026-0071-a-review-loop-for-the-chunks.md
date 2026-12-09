@@ -1,6 +1,6 @@
 # 2026-0071. A review loop for the chunks
 
-**Status:** in progress
+**Status:** shipped, unreleased
 
 **Decisions:** D1 settled: a fixed panel of about 30 ads, and 10 fresh
 each round. D2 settled: notes in a file first, marking on the page
@@ -11,6 +11,8 @@ findings kept as labelled examples, whatever made the chunks.
 **Origin:** roadmap 2026-0071
 
 **Started:** 2026-12-04
+
+**Finished:** 2026-12-09
 
 ## Decisions
 
@@ -188,4 +190,17 @@ planning.
   high-quality, person-centred care …"), which (b) now takes, and which
   2026-0053's rules couldn't tell from a pitch: a classifier's job
   (2026-0040). The embedded share went from 76.8% to 77.3%.
-
+- **The second round, on 2026-12-08 and 9,** the release's (D3), as the
+  maintainer chose: his reading of ads 225669248, 225682840, 225680767
+  and 225682659, and the sieve's diagram, rather than the panel. Twelve
+  findings, in the store's `reviews/2026-12-09/findings.jsonl`: eleven
+  fixed (the right to work as a requirement, a stray colon, a heading
+  repeating its chunk's kind, the role named only after a summary, two
+  headings, a recruiter's account of itself, job references, hours as
+  "40 hour week", pay in the benefits, lists between bars), and one, a
+  closing keyword string, settled as 2026-0029's D1.
+- **Step 5, on 2026-12-09:** the routine is in MAINTAINING.md's
+  releases, beside the wash-up, and how to read a round in PIPELINE.md.
+- **Outcome:** against Done when, met: the first round read and every
+  finding answered, and the routine written down. A second round,
+  read the same way, found what the counts didn't, as the first had.

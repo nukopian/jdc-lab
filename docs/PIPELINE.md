@@ -1628,7 +1628,7 @@ other ads, all of an ad's lines together, are kept aside to check the
 classifier against as it trains:
 
 ```
-go run ./cmd/trainset -judged data/judgements/2026-0040-d2.jsonl data/runs/latest/lines.jsonl data/runs/claude/2026-0040/train.jsonl data/runs/claude/2026-0040/d2-qwen.jsonl data/runs/claude/2026-0040/train-qwen*.jsonl
+go run ./cmd/trainset -judged data/judgements/2026-0040-d2.jsonl data/runs/latest/lines.jsonl data/training/2026-0040/train.jsonl data/training/2026-0040/d2-qwen.jsonl data/training/2026-0040/train-qwen*.jsonl
 ```
 
 `train_classifier.py` fine-tunes an encoder, such as
@@ -1639,8 +1639,12 @@ then places the test lines, writing labels as `label_lines.py` does, to
 be scored the same way:
 
 ```
-python python/bin/train_classifier.py BAAI/bge-small-en-v1.5 data/runs/claude/2026-0040/train.jsonl models/classifier-bge-small --test data/judgements/2026-0040-test-lines.jsonl
+python python/bin/train_classifier.py BAAI/bge-small-en-v1.5 data/training/2026-0040/train.jsonl models/classifier-bge-small --test data/judgements/2026-0040-test-lines.jsonl
 ```
+
+The training set, with Qwen's labels it was built from, is kept in the
+private data store, `data/training/2026-0040/`, so that the model the
+sieve uses can be trained again from it.
 
 Trained on 40,000 of the rules' lines, 19,305 of Qwen's labels and 286
 judged, bge-small places 58% of the flagged test lines rightly, 65%
@@ -1822,6 +1826,20 @@ jq -r '.sections[].parts[]? | select(.role == "text") | .text' $r/sections/ads.j
 "Please note" is an example of the last: `heading-uses` shows it before
 notices about applications, about sites and travel, and about working
 hours, so no one kind fits it.
+
+### Reading a round of chunks
+
+Before each release the maintainer reads ads in their chunks (roadmap
+[2026-0071](changes/2026-0071-a-review-loop-for-the-chunks.md)): the
+pages `chunk -pages` builds, the sieve's chunks and the chunker's in
+tabs, or `chunkd`'s, for the panel of 30 ads chosen to cover the shapes
+ads come in and a few fresh ones, or the ads the work has met. A
+finding says the ad, the line, where it is and where it should be. Each
+is answered in the data store's `reviews/DATE/findings.jsonl`, one a
+line: the round, the ad, the line, `is_in`, `should_be`, the fault, the
+answer (`fix`, `idea`, or left), how, and the commit or id. The first
+round, on 2026-12-04, had 14 findings, 11 fixed; the second, on
+2026-12-08 and 9, 12, 11 fixed and one settled as 2026-0029's D1.
 
 ### Before and after
 

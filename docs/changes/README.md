@@ -105,7 +105,7 @@ Newest first.
 - [Benefits embedded](2026-0072-benefits-embedded.md)
   (roadmap 2026-0072), shipped, unreleased
 - [A review loop for the chunks](2026-0071-a-review-loop-for-the-chunks.md)
-  (roadmap 2026-0071), in progress
+  (roadmap 2026-0071), shipped, unreleased
 - [The setting kept from the company's text](2026-0053-the-setting-kept-from-the-companys-text.md)
   (roadmap 2026-0053), shipped in v0.9.0
 - [Facts of this job read in boilerplate](2026-0052-facts-of-this-job-read-in-boilerplate.md)
