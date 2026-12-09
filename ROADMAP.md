@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0088.
+commits is 2026-0007. Last id: 2026-0090.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -79,7 +79,44 @@ figures in the record.
 
 Its record: [docs/changes/2026-0086-a-smaller-classifier.md](docs/changes/2026-0086-a-smaller-classifier.md).
 
+### 2026-0029. Keywords and titles read as fields
+
+**Serves:** taxonomies
+
+**Added:** 2026-10-30; to Later 2026-12-04; to Now 2026-12-09. **Size:** S (2). **Split from:** 2026-0008
+(skills and occupations as taxonomy links, added 2026-10-25)
+
+Read an ad's "Keywords:" lists, now filed as details, and its title as
+fields of their own, the first step to linking them to the existing
+taxonomies, so that they're filtered on, not embedded. A closing
+string of keywords between bars is a `keywords` field, D1 in its
+[record](docs/changes/2026-0029-keywords-and-titles-read-as-fields.md).
+
 ## Next
+
+### 2026-0089. Straplines atop an ad split into their pieces
+
+**Serves:** structure
+
+**Added:** 2026-12-09. **Size:** M (3)
+
+**What:** a strapline atop an ad, the job's title followed by places,
+terms, pay and perks ("Sales Engineer Birmingham £45,000 - £50,000 +
+Commission + Training + Progression", "Mobile Tyre Fitter | Glasgow |
+Up to £31,000 plus generous monthly bonus"), is split into its pieces,
+each placed as it would be alone: the title left out, a place and the
+job's terms the details', pay and perks the benefits.
+
+**Why:** in the ads' first three lines, 343 open with the title and
+carry pay, and 309 of them are embedded whole in the summary. The
+title's split (`headings.afterTitle`) wants a mark after the title and
+at most ten words, and a header's line between bars stays whole
+(2026-0025's D2).
+
+**Done when** its decisions are settled (two open, in its
+[record](docs/changes/2026-0089-straplines-split-into-their-pieces.md)),
+and the straplines' pieces are placed, judged on a sample, the share
+embedded and the test lines measured before and after.
 
 ### 2026-0080. Role and requirements split by their shape
 
@@ -291,20 +328,6 @@ sieve guards against both (`ofTheJob`, `ofOnePhrase`); the grammar
 should read them right instead, for the chunker and the sieve alike,
 judged on a sample, the details' facts compared before and after.
 
-### 2026-0029. Keywords and titles read as fields
-
-**Serves:** taxonomies
-
-**Added:** 2026-10-30; to Later 2026-12-04. **Size:** S (2). **Split from:** 2026-0008
-(skills and occupations as taxonomy links, added 2026-10-25)
-
-Read an ad's "Keywords:" lists, now filed as details, and its title as
-fields of their own, the first step to linking them to the existing
-taxonomies, so that they're filtered on, not embedded. A closing
-string of keywords between bars is a `keywords` field, D1 in its
-[record](docs/changes/2026-0029-keywords-and-titles-read-as-fields.md).
-
-
 ## Ideas
 
 An idea is a heading with its id, the date it was added, its size, and
@@ -488,3 +511,12 @@ a `[project]` table and a build system whose package directory is `lib`,
 `PYTHONPATH` as well, since Inline::Python doesn't read an editable
 install's `.pth` file. Freeze with `--exclude-editable`, as
 MAINTAINING.md says. Wanted when a notebook first imports `jdclab`.
+
+### 2026-0090. What the pay grammar reads as pay that isn't
+
+**Added:** 2026-12-09. **Size:** S (2)
+
+Pay is embedded now (2026-0088), so its misreads are too: a project's
+or contract's value ("Project Value: £200,000"), hours ("Hours: 40 Per
+week"), and a postcode's "0PA" read as per annum, about 150 lines. Fixed
+in grammar's Pay, with a task there, or guarded here.
