@@ -1,14 +1,5 @@
 # To do
 
-## Commit roadmap 2026-0081's review to the private data store
-
-**From:** jdc-lab's session, 2026-12-08 (jdc-lab work uncommitted, committed with this task)
-**Waiting on:** the maintainer, to see the files first
-
-**What:** the store's `judgements/` holds three new files, uncommitted, as the store's contents are shown to the maintainer before they're committed: `2026-0081-headings-lines.jsonl` (the 283 proposals), `2026-0081-headings.html` (the review page) and `2026-0081-headings.jsonl` (his 180 answers, copied from Downloads). Once he's seen them, commit and push them there, unsigned, with the standard `Co-Authored-By` trailer, as the store's other commits are.
-
-**Check:** `git -C data status --short` is clean, and the store's log has the commit.
-
 ## Prune the roadmap's Ideas
 
 **From:** jdc-lab's session, 2026-12-08 (jdc-lab work uncommitted, committed with this task)
