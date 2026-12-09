@@ -76,8 +76,8 @@ A sieve places each line of an ad by default, its rules first and a small classi
   "…quoting job reference 54183") is the recruiter's, boilerplate, in
   the sieve, wherever it is: 315 lines, 180 of them closing a benefits
   list. A line of terms carrying one keeps its facts.
-- A recruiter saying what it is ("Elix Sourcing Solutions is a
-  specialist recruiter for Engineering, IT, and Science roles") is its
+- A recruiter saying what it is ("… is a specialist recruiter for
+  Engineering, IT, and Science roles") is its
   notice, boilerplate, in the sieve, wherever it is, unless the line
   says who's sought too, as an agency hiring for itself does: 534 lines,
   all 40 judged rightly moved. Embedded share 81.5% to 81.4%.
@@ -143,7 +143,7 @@ A sieve places each line of an ad by default, its rules first and a small classi
   classifier, the cheapest baseline, which agrees with the rules on
   83.3% of the lines they're sure of; and `cmd/testset`, which draws a
   test set of 300 flagged lines and lays it out to judge by hand
-  (roadmap 2026-0040, in progress;
+  (roadmap 2026-0040;
   [record](docs/changes/2026-0040-sections-the-rules-cant-place-classified.md)).
   And `python/bin/label_lines.py`, which asks a local language model,
   kept in `models/`, for a line's kind by KINDS.md's definitions; and
@@ -277,7 +277,7 @@ A sieve places each line of an ad by default, its rules first and a small classi
   test lines, by the rules, the word-count classifier or a model, in
   eight kinds or six, as the scratch scoring did. In six, the rules
   place 59% of the flagged lines rightly, bge-small 74% and Qwen3.5 4B
-  79% (roadmap 2026-0079, in progress;
+  79% (roadmap 2026-0079;
   [record](docs/changes/2026-0079-a-sieve-beside-the-chunker.md)).
   And `-sieve`, on `chunk`, `chunkd`, `view` and `pipeline run`, which
   places an ad's lines by the sieve (`internal/sieve`), not the
@@ -311,8 +311,8 @@ A sieve places each line of an ad by default, its rules first and a small classi
   sieve places it, with its rule.
 - Chunking every ad of the samples takes 28 s, where it took 16 s on
   2026-11-30: the rules added since, for facts and boilerplate, each
-  cost 0.5 s to 2.6 s, timed at each commit on the same ads. Roadmap
-  2026-0077 is to win some of it back.
+  cost 0.5 s to 2.6 s, timed at each commit on the same ads. Winning it
+  back, roadmap 2026-0077, was dropped, as the sieve is the default now.
 
 ## v0.9.1 (2026-12-01)
 
