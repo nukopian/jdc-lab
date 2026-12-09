@@ -138,6 +138,27 @@ API's contract and how it's versioned, which elements it returns, how
 boilerplate is judged for an ad never seen, and how it would run beside
 other services.
 
+### 2026-0091. Headings of their kind's words alone left out
+
+**Serves:** structure
+
+**Added:** 2026-12-09; to Next 2026-12-09. **Size:** S (2)
+
+**What:** a heading is left out of its chunk only when the whole of it
+is one of its kind's phrases ("Benefits"), so "Pay & Benefits" (85
+ads), "Our benefits" (40) and "The package" (172) stay in it as lines,
+embedded. As D1 in its
+[record](docs/changes/2026-0091-headings-of-their-kinds-words.md)
+settles, a heading made only of its kind's words and a few fillers is
+left out too, still marking its section; one ending with a colon, prose
+introducing a list, stays.
+
+**Why:** such headings add nothing to an embedding but the section's
+name, which the chunk's kind already gives.
+
+**Done when** they're left out over every ad, the headings with a colon
+kept, and the share embedded and the test lines measured.
+
 ## Later
 
 ### 2026-0085. An employer's inclusion statement, boilerplate
@@ -366,15 +387,4 @@ Pay is embedded now (2026-0088), so its misreads are too: a project's
 or contract's value ("Project Value: £200,000"), hours ("Hours: 40 Per
 week"), and a postcode's "0PA" read as per annum, about 150 lines. Fixed
 in grammar's Pay, with a task there, or guarded here.
-
-### 2026-0091. Headings of their kind's words alone left out
-
-**Added:** 2026-12-09. **Size:** S (2)
-
-A heading is left out of its chunk only when the whole of it is one of
-its kind's phrases ("Benefits"), so "Your Role as a Sales Engineer Will
-Include:", "The package" (172 ads), "Pay & Benefits" (85) and "Our
-benefits" (40) stay in it as lines, embedded. Leave out a heading made
-only of its kind's phrases, a few fillers ("as a", "the", "our") and
-the job's title.
 
