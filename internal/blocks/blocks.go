@@ -61,6 +61,10 @@ type Cues struct {
 	// Added is the English label cleaning added at its start, for a
 	// symbol that stood for it: "Location: " for "📍 Leeds".
 	Added string `json:"added,omitempty"`
+	// Strapline is true for a line of pieces between bars with a label
+	// symbol among them, which cleaning took away (see clean.Strapline):
+	// the sieve splits it into its pieces (roadmap 2026-0027, D1).
+	Strapline bool `json:"strapline,omitempty"`
 	// Bullet is the symbol it opened with, as a bullet (see
 	// clean.Bullet): lines in a row with the same one are a list.
 	Bullet string `json:"bullet,omitempty"`
@@ -483,7 +487,7 @@ func barred(bs []Block) []Block {
 		case b.Kind == List:
 			var items []Item
 			for _, it := range b.Items {
-				if parts := barParts(it.Text); parts != nil && !header && !labelled(it.Cues) {
+				if parts := barParts(it.Text); parts != nil && !header && !labelled(it.Cues) && !it.Cues.Strapline {
 					for _, p := range parts {
 						items = append(items, Item{Text: p})
 					}
@@ -492,7 +496,7 @@ func barred(bs []Block) []Block {
 				items = append(items, it)
 			}
 			b.Items = items
-		case header || b.Cues.Heading || b.Cues.Bold || labelled(b.Cues):
+		case header || b.Cues.Heading || b.Cues.Bold || labelled(b.Cues) || b.Cues.Strapline:
 		default:
 			if parts := barParts(b.Text); parts != nil {
 				list := Block{Kind: List}
@@ -727,7 +731,7 @@ func (p *piece) take() (Item, bool) {
 	if p.bold && !p.plain { // all bold, a heading's, so no label
 		text, added = clean.Text(raw), ""
 	}
-	it := Item{Text: text, Cues: Cues{Added: added, Bullet: clean.Bullet(p.text.String())}}
+	it := Item{Text: text, Cues: Cues{Added: added, Bullet: clean.Bullet(p.text.String()), Strapline: clean.Strapline(raw)}}
 	it.Cues.Bold = p.bold && !p.plain
 	it.Cues.Italic = p.italic && !p.upright
 	if p.bold && p.plain && p.leadDone {

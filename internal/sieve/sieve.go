@@ -86,8 +86,11 @@ type Line struct {
 	// afterTitle is true for what followed the ad's title in its block,
 	// the headings stage having split the title off.
 	afterTitle bool
-	part       int // the paragraph it is or was split from, by its place in the ad's lines of text
-	sec        int // its section, by its place in the ad's sections
+	// strapline is true for a line of pieces between bars that had label
+	// symbols among them, split wherever it is (roadmap 2026-0027, D1).
+	strapline bool
+	part      int // the paragraph it is or was split from, by its place in the ad's lines of text
+	sec       int // its section, by its place in the ad's sections
 }
 
 // Part returns the place of the paragraph a line is or was split from,
@@ -217,7 +220,7 @@ func placed(ss []sections.Section, title string) []Line {
 			if p.Role != headings.Text {
 				continue
 			}
-			ls = append(ls, Line{Text: p.Text, Heading: s.Heading, Section: s.Kind, Kind: Uncategorised, item: p.Item, headed: s.Heading != "", part: part, sec: si, afterTitle: p.AfterTitle})
+			ls = append(ls, Line{Text: p.Text, Heading: s.Heading, Section: s.Kind, Kind: Uncategorised, item: p.Item, headed: s.Heading != "", part: part, sec: si, afterTitle: p.AfterTitle, strapline: p.Strapline})
 			part++
 		}
 	}
@@ -339,8 +342,8 @@ func (o Options) ManyAds(ids []string, as []Sectioned) ([]chunk.Ad, error) {
 // chunksOf places an ad's sections' lines, ls as Lines gives them, in
 // chunks (see Of).
 func chunksOf(ss []sections.Section, ls []Line) []chunk.Chunk {
-	byKind := map[sections.Kind][]string{}
-	last := map[sections.Kind][]string{} // what goes after the rest of its kind (see goesLast)
+	byKind := map[sections.Kind][]entry{}
+	last := map[sections.Kind][]entry{} // what goes after the rest of its kind (see goesLast)
 	var fs []facts.Fact
 	var fields []chunk.Field
 	at := 0 // the first of ls not yet taken
@@ -352,10 +355,14 @@ func chunksOf(ss []sections.Section, ls []Line) []chunk.Chunk {
 			k := headingKind(s, ls[at:at+linesOf(ls[at:], si)])
 			// A heading that only names its chunk's kind ("Job
 			// Responsibilities:" over the role) needn't be said again in
-			// its text, as the chunker has it (chunk.Standard).
-			if k == Uncategorised || !chunk.Standard(s) {
-				byKind[k] = append(byKind[k], s.Heading)
+			// its text, as the chunker has it (chunk.Standard); it's kept
+			// unsaid, as it marks where the responsibilities or the
+			// desirable begin (see subheaded).
+			e := entry{text: s.Heading, heading: true, sub: subKind(k, s.Kind)}
+			if k != Uncategorised && chunk.Standard(s) {
+				e.text = ""
 			}
+			byKind[k] = append(byKind[k], e)
 		}
 		for _, p := range s.Parts {
 			switch {
@@ -372,7 +379,7 @@ func chunksOf(ss []sections.Section, ls []Line) []chunk.Chunk {
 					if p.Item {
 						t = "- " + t
 					}
-					byKind[sections.Benefits] = append(byKind[sections.Benefits], t)
+					byKind[sections.Benefits] = append(byKind[sections.Benefits], entry{text: t})
 				}
 			case p.Role == headings.Text:
 				// The paragraph's lines: one, or a line for each sentence,
@@ -389,42 +396,63 @@ func chunksOf(ss []sections.Section, ls []Line) []chunk.Chunk {
 						fields = append(fields, chunk.Field{Label: "location", Value: l.Text})
 					case l.Kind == prev && l.Sentence > 1 && !l.piece && goesLast(l) == prevLast:
 						n := len(to[l.Kind]) - 1
-						to[l.Kind][n] += " " + l.Text
+						to[l.Kind][n].text += " " + l.Text
 					default:
-						to[l.Kind] = append(to[l.Kind], text(l))
+						to[l.Kind] = append(to[l.Kind], entry{text: text(l), line: l.Text, item: l.item, sub: subKind(l.Kind, l.Section)})
 					}
 					fs = append(fs, l.Facts...)
 					prev, prevLast = l.Kind, goesLast(l)
 				}
 			default:
-				byKind[Uncategorised] = append(byKind[Uncategorised], p.Text)
+				byKind[Uncategorised] = append(byKind[Uncategorised], entry{text: p.Text})
 			}
 		}
 	}
-	for k, ls := range last {
-		byKind[k] = append(byKind[k], ls...)
+	texts := map[sections.Kind][]string{}
+	for k, es := range byKind {
+		switch k {
+		case sections.Role:
+			texts[k] = subheaded(es, "Responsibilities", false)
+		case sections.Requirements:
+			texts[k] = subheaded(essential(es), "Desirable", true)
+		default:
+			texts[k] = plain(es)
+		}
+	}
+	for k, es := range last {
+		if k == sections.Requirements {
+			// The right to work, and safeguarding, are the requirements'
+			// last paragraph, prose (roadmap 2026-0080, D3).
+			var ps []string
+			for _, e := range es {
+				ps = append(ps, strings.TrimPrefix(e.text, "- "))
+			}
+			texts[k] = append(texts[k], strings.Join(ps, " "))
+			continue
+		}
+		texts[k] = append(texts[k], plain(es)...)
 	}
 	for i := range fs {
 		fs[i].From = 0
 	}
 	var cs []chunk.Chunk
 	for _, k := range []sections.Kind{sections.Summary, sections.Role, sections.Requirements, sections.Benefits} {
-		if ls := byKind[k]; len(ls) > 0 {
+		if ls := texts[k]; len(ls) > 0 {
 			cs = append(cs, made(k, chunk.Embed, "the sieve, each line by its step's rule (cmd/lines -sieve gives them)", ls, nil))
 		}
 	}
-	if d := byKind[sections.Details]; len(d) > 0 || len(fields) > 0 || len(fs) > 0 {
+	if d := texts[sections.Details]; len(d) > 0 || len(fields) > 0 || len(fs) > 0 {
 		cs = append(cs, made(sections.Details, chunk.Metadata, "the sieve: lines only of the job's facts (D4)", d, func(c *chunk.Chunk) {
 			c.Fields, c.Facts = fields, fs
 		}))
 	}
-	if b := byKind[chunk.Boilerplate]; len(b) > 0 {
+	if b := texts[chunk.Boilerplate]; len(b) > 0 {
 		cs = append(cs, made(chunk.Boilerplate, chunk.LeaveOut, "the sieve: the recruiter's and the client's, by what they say or under whose heading (D8, D12)", b, nil))
 	}
-	if t := byKind[TitleAgain]; len(t) > 0 {
+	if t := texts[TitleAgain]; len(t) > 0 {
 		cs = append(cs, made(TitleAgain, chunk.LeaveOut, "the sieve: the title again, atop the ad (D7)", t, nil))
 	}
-	if u := byKind[Uncategorised]; len(u) > 0 {
+	if u := texts[Uncategorised]; len(u) > 0 {
 		cs = append(cs, made(Uncategorised, chunk.LeaveOut, "the sieve: no step placed it", u, func(c *chunk.Chunk) { c.Unmapped = c.Tokens }))
 	}
 	return cs
@@ -568,4 +596,123 @@ func pastLists(ls []Line) {
 			l.pastList = true
 		}
 	}
+}
+
+// An entry is a heading or a line of a chunk being made: its text, as
+// the chunk has it; the line's own, without the "- " of an item; whether
+// it's a heading, or a list's item; and whether it's of the part the role
+// or the requirements are subheaded for, the responsibilities or the
+// desirable, by its section (see subKind).
+type entry struct {
+	text, line    string
+	heading, item bool
+	sub           bool
+}
+
+// subKind reports whether what a section of kind sec gave a chunk of kind
+// k is of its subheaded part: the responsibilities in the role, the
+// desirable in the requirements (roadmap 2026-0080).
+func subKind(k, sec sections.Kind) bool {
+	return k == sections.Role && sec == sections.Responsibilities || k == sections.Requirements && sec == sections.Desirable
+}
+
+// plain returns entries' texts, but for the headings left unsaid.
+func plain(es []entry) []string {
+	var out []string
+	for _, e := range es {
+		if e.text != "" {
+			out = append(out, e.text)
+		}
+	}
+	return out
+}
+
+// subheaded returns a role's or requirements' entries as their chunk's
+// lines, the part after a clear boundary under the subheading head, in
+// place of any heading it had (roadmap 2026-0080, D1 and D2): the role's
+// prose, then its responsibilities, lines under their heading or a list
+// after the prose; the essential requirements, then the desirable, lines
+// under their heading or, with worded, those at the end that say so
+// ("would be an advantage"). Where the part isn't all after the rest,
+// either is empty, or the role has a list before its responsibilities,
+// the boundary isn't clear, and the entries are as they were.
+func subheaded(es []entry, head string, worded bool) []string {
+	isSub := make([]bool, len(es))
+	for i, e := range es {
+		isSub[i] = e.sub
+	}
+	if worded {
+		// The desirable by their words, working back from the end.
+		for i := len(es) - 1; i >= 0 && !es[i].heading && desirable(es[i].line); i-- {
+			isSub[i] = true
+		}
+	}
+	// The boundary: the first entry of the part, a heading or a line.
+	b := slices.Index(isSub, true)
+	if b < 0 && !worded {
+		// A list after the role's prose: the items that end it.
+		b = len(es)
+		for b > 0 && es[b-1].item {
+			b--
+		}
+	}
+	if b <= 0 || b >= len(es) {
+		return plain(es)
+	}
+	before, after := es[:b], es[b:]
+	if !worded && (!slices.ContainsFunc(before, func(e entry) bool { return !e.heading && !e.item && e.text != "" }) ||
+		slices.ContainsFunc(before, func(e entry) bool { return e.item })) {
+		return plain(es) // the role's part before isn't prose alone
+	}
+	if !slices.ContainsFunc(before, func(e entry) bool { return !e.heading && e.text != "" }) {
+		return plain(es)
+	}
+	for _, e := range after {
+		if !e.heading && !e.sub && !(e.item && !worded) && !(worded && desirable(e.line)) {
+			return plain(es) // the part isn't all after the rest
+		}
+	}
+	for len(after) > 0 && after[0].heading {
+		after = after[1:] // the part's own heading, which head replaces
+	}
+	if len(after) == 0 {
+		return plain(es)
+	}
+	out := append(plain(before), head)
+	for _, e := range after {
+		if !(e.heading && e.sub) && e.text != "" {
+			out = append(out, e.text)
+		}
+	}
+	return out
+}
+
+// desirable reports whether a line says it's desirable, by the desirable
+// phrases of the sections' headings ("would be an advantage", "ideally").
+func desirable(line string) bool {
+	return line != "" && slices.Contains(sections.All(headings.Key(line)), sections.Desirable)
+}
+
+// essential returns the requirements' entries with each heading of the
+// desirable said "Desirable" only ("Desirable Experience"), boundary or
+// not (D2), and the heading that marks the essential ("Essential
+// criteria:") made the standard "Essential", if and only if the chunk
+// begins with prose (roadmap 2026-0080, D5).
+func essential(es []entry) []entry {
+	out := slices.Clone(es)
+	for i, e := range out {
+		if e.heading && e.sub && e.text != "" {
+			out[i].text = "Desirable"
+		}
+	}
+	first := slices.IndexFunc(out, func(e entry) bool { return e.text != "" })
+	if first < 0 || out[first].heading || out[first].item {
+		return out
+	}
+	for i, e := range out {
+		if e.heading && e.text != "" && strings.HasPrefix(headings.Key(e.text), "essential") {
+			out[i].text = "Essential"
+		}
+	}
+	return out
 }

@@ -163,10 +163,14 @@ sieve places lines in six kinds, not eight: the **role** takes in the
 responsibilities, and the **requirements** the desirable, each filled
 out with every line of its pair in the order they come. Telling those
 pairs apart line by line was the hardest call in judging, for people
-and models alike; [roadmap 2026-0080](../ROADMAP.md#2026-0080-role-and-requirements-split-by-their-shape)
-splits them again by the shape of the section, prose from a list and
-the essential from the desirable that follows. The chunker keeps the
-eight meanwhile.
+and models alike, so [roadmap 2026-0080](changes/2026-0080-role-and-requirements-subheaded.md)
+tells them apart by the shape of the chunk instead: where the role's
+prose gives way to its responsibilities, headed or listed, they go
+under the subheading "Responsibilities", and the desirable at the end
+of the requirements, headed or worded so, under "Desirable", the
+essential under "Essential" where the requirements open with prose and
+the ad heads them so. The right to work and safeguarding close the
+requirements as a paragraph of prose. The chunker keeps the eight.
 
 | Eight kinds | Six kinds |
 |---|---|

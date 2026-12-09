@@ -36,7 +36,16 @@ func TestLine(t *testing.T) {
 		{"💷 £30,000 per annum", "Pay: £30,000 per annum", "Pay: "},
 		{"💰Competitive salary", "Pay: Competitive salary", "Pay: "},
 		{"⏰ Monday to Friday, 8am-5pm", "Hours: Monday to Friday, 8am-5pm", "Hours: "},
-		{"📞 Call Vicki on 0113", "Contact: Call Vicki on 0113", "Contact: "},
+		// 📞 is no label: the emoji goes, and the sieve reads the text
+		// (roadmap 2026-0027, D3), as "📞 Participate in an on-call rota"
+		// is no contact.
+		{"📞 Call Vicki on 0113", "Call Vicki on 0113", ""},
+		{"📞 Participate in an on-call rota", "Participate in an on-call rota", ""},
+		// Every clock face is Hours (D2).
+		{"🕐 Monday to Friday, 8am-5pm", "Hours: Monday to Friday, 8am-5pm", "Hours: "},
+		{"🕧 37.5 hours per week", "Hours: 37.5 hours per week", "Hours: "},
+		// A line with a label symbol and bars is a strapline: no label (D1).
+		{"📍 Scunthorpe | 💰 Up to £24 per hour + Bonus | 🕐 Monday to Friday", "Scunthorpe | Up to £24 per hour + Bonus | Monday to Friday", ""},
 		{"📧 jobs@example.com", "Email: jobs@example.com", "Email: "},
 		// A line with a label of its own keeps it, and takes no other.
 		{"📍 Location: Leeds", "Location: Leeds", ""},
@@ -57,7 +66,7 @@ func TestLine(t *testing.T) {
 		{"💰 Competitive salary + bonus", "Pay: Competitive salary + bonus", "Pay: "},
 		{"⏰ Full time, 40 hours", "Hours: Full time, 40 hours", "Hours: "},
 		{"⏰ Working with us", "Working with us", ""},
-		{"📞 (phone number removed)", "Contact: (phone number removed)", "Contact: "},
+		{"📞 (phone number removed)", "(phone number removed)", ""},
 		{"📧 Apply today", "Apply today", ""},
 	}
 	for _, tt := range tests {
@@ -122,6 +131,22 @@ func TestLead(t *testing.T) {
 		lead, line := Lead(tt.lead, tt.line)
 		if lead != tt.wantLead || line != tt.wantLine {
 			t.Errorf("Lead(%q, %q) = %q, %q; want %q, %q", tt.lead, tt.line, lead, line, tt.wantLead, tt.wantLine)
+		}
+	}
+}
+
+// A strapline is a line with a label symbol and bars between its pieces
+// (roadmap 2026-0027, D1), wherever the symbol is.
+func TestStrapline(t *testing.T) {
+	for s, want := range map[string]bool{
+		"📍 Scunthorpe | 💰 Up to £24 per hour | 🕐 Monday to Friday": true,
+		"Vehicle Technician📍 Cardiff | 💰 Up to £40,000 OTE":        true,
+		"📍 Leeds, West Yorkshire":                                  false,
+		"Uxbridge | Permanent | Full-time":                         false,
+		"✅ Free parking | Pension":                                 false,
+	} {
+		if got := Strapline(s); got != want {
+			t.Errorf("Strapline(%q) = %v, want %v", s, got, want)
 		}
 	}
 }

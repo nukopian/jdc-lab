@@ -2,6 +2,7 @@ package sieve
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -31,8 +32,14 @@ const straplineTermWords = 5
 const straplineLines = 3
 
 // straplineMarks are the marks a strapline's pieces are joined by (D1):
-// a cleaned en or em dash between words is " -- ".
+// a cleaned en or em dash between words is " -- ". " / " is one too where
+// a line has it twice or more (slashMarks); once, it's the title made
+// longer ("HGV Technician / HGV Mechanic"), and unspaced, "Temp/Perm",
+// an alternation, never a mark.
 var straplineMarks = []string{" | ", " + ", " -- ", " - "}
+
+// slashMarks is how many times " / " must come in a line to be a mark.
+const slashMarks = 2
 
 // A piece is a part of a strapline, and the mark before it, "" for the
 // first.
@@ -46,11 +53,23 @@ type piece struct {
 // ("£45,000 - £50,000") stays whole. A line that followed the title, which
 // the headings stage split off (afterTitle), is the rest alone, with no
 // title piece. It returns nil for any other line, or one of one piece.
-func strapline(text, title string, afterTitle bool) []piece {
+//
+// A line of symbols (2026-0027, D1), split wherever it is, needs no title
+// or pay: if it opens with the title, the title is a piece; if not, there
+// is no title piece.
+func strapline(text, title string, afterTitle, symbols bool) []piece {
 	title = strings.TrimSpace(title)
 	fs := facts.Find(text)
-	if !hasPay(fs) || strings.Contains(text, ". ") || strings.HasSuffix(strings.TrimSpace(text), ".") {
+	if !symbols && (!hasPay(fs) || strings.Contains(text, ". ") || strings.HasSuffix(strings.TrimSpace(text), ".")) {
 		return nil // no pay, or prose that opens with the title
+	}
+	if symbols && (title == "" || len(text) <= len(title) || !strings.EqualFold(text[:len(title)], title)) {
+		afterTitle = true // no title piece
+	}
+	marks := straplineMarks
+	slashed := strings.Count(text, " / ") >= slashMarks
+	if slashed {
+		marks = append(slices.Clone(marks), " / ")
 	}
 	if afterTitle {
 		title = ""
@@ -58,7 +77,7 @@ func strapline(text, title string, afterTitle bool) []piece {
 		return nil
 	} else if next, _ := utf8.DecodeRuneInString(text[len(title):]); unicode.IsLetter(next) || unicode.IsDigit(next) {
 		return nil // the title made longer: "Sales Engineers"
-	} else if strings.HasPrefix(strings.TrimSpace(text[len(title):]), "/") {
+	} else if !slashed && strings.HasPrefix(strings.TrimSpace(text[len(title):]), "/") {
 		return nil // or with a slash: "HGV Technician / HGV Mechanic"
 	}
 	// The runes no split may fall inside: each fact's.
@@ -74,16 +93,13 @@ func strapline(text, title string, afterTitle bool) []piece {
 	}
 	rest, mark := text[len(title):], ""
 	// The rest opens with a mark, or a space: "Sales Engineer Birmingham".
-	for _, m := range straplineMarks {
-		if strings.HasPrefix(rest, m) {
-			rest, mark = rest[len(m):], m
-			break
-		}
+	if m := markAt(rest, marks); m != "" {
+		rest, mark = rest[len(m):], m
 	}
 	at := utf8.RuneCountInString(text) - utf8.RuneCountInString(rest) // rest's first rune, in text
 	start := 0
 	for i := 0; i < len(rest); {
-		m := markAt(rest[i:])
+		m := markAt(rest[i:], marks)
 		runeAt := at + utf8.RuneCountInString(rest[:i])
 		if m != "" && !inFact[runeAt] {
 			ps = append(ps, piece{text: rest[start:i], mark: mark})
@@ -98,7 +114,7 @@ func strapline(text, title string, afterTitle bool) []piece {
 	ps = append(ps, piece{text: rest[start:], mark: mark})
 	var out []piece
 	for _, p := range ps {
-		p.text = strings.TrimSpace(strings.Trim(p.text, "|-+"))
+		p.text = strings.TrimSpace(strings.Trim(strings.TrimSpace(p.text), "|-+/"))
 		if p.text != "" {
 			out = append(out, p)
 		}
@@ -109,9 +125,9 @@ func strapline(text, title string, afterTitle bool) []piece {
 	return out
 }
 
-// markAt returns the strapline mark s opens with, or "".
-func markAt(s string) string {
-	for _, m := range straplineMarks {
+// markAt returns the mark of marks s opens with, or "".
+func markAt(s string, marks []string) string {
+	for _, m := range marks {
 		if strings.HasPrefix(s, m) {
 			return m
 		}
@@ -129,8 +145,11 @@ func splitStraplines(ls []Line, title string) []Line {
 	var out []Line
 	for _, l := range ls {
 		ps := []piece(nil)
-		if l.part < straplineLines && !l.item && l.Section == sections.Summary {
-			ps = strapline(l.Text, title, l.afterTitle)
+		switch {
+		case l.strapline:
+			ps = strapline(l.Text, title, l.afterTitle, true)
+		case l.part < straplineLines && !l.item && l.Section == sections.Summary:
+			ps = strapline(l.Text, title, l.afterTitle, false)
 		}
 		if ps == nil {
 			out = append(out, l)
@@ -140,7 +159,7 @@ func splitStraplines(ls []Line, title string) []Line {
 			t := l
 			t.Text, t.Sentence, t.Kind, t.By, t.piece = p.text, k+1, Uncategorised, "", true
 			switch fs := facts.Find(p.text); {
-			case k == 0 && !l.afterTitle:
+			case k == 0 && ps[0].mark == "" && !l.afterTitle && strings.EqualFold(p.text, strings.TrimSpace(title)):
 				t.Kind, t.By = TitleAgain, ByStraplineTitle
 			case hasPay(fs):
 				t.Facts = fs

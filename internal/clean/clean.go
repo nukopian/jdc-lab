@@ -18,15 +18,31 @@ import (
 
 // labels are the symbols that, opening a line, stand for one thing, and
 // the English label each becomes: those ads use most, with one meaning.
+// The telephone receiver is no label: "📞 Participate in an on-call rota"
+// is no contact, so it goes, and the sieve reads the text (roadmap
+// 2026-0027, D3).
 var labels = map[rune]string{
 	0x1F4CD: "Location", // round pushpin
 	0x1F4B7: "Pay",      // banknote with pound sign
 	0x1F4B0: "Pay",      // money bag
 	0x23F0:  "Hours",    // alarm clock
-	0x1F552: "Hours",    // clock face, three o'clock
 	0x23F1:  "Hours",    // stopwatch
-	0x1F4DE: "Contact",  // telephone receiver
 	0x1F4E7: "Email",    // e-mail symbol
+}
+
+func init() {
+	// Every clock face, one o'clock to twelve-thirty, is Hours (D2).
+	for r := rune(0x1F550); r <= 0x1F567; r++ {
+		labels[r] = "Hours"
+	}
+}
+
+// Strapline reports whether s is a line of pieces between bars with a
+// label symbol among them, "📍 Scunthorpe | 💰 Up to £24 per hour | 🕐
+// Monday to Friday": it takes no label, its symbols go, and the sieve
+// splits it as a strapline (roadmap 2026-0027, D1).
+func Strapline(s string) bool {
+	return strings.ContainsFunc(s, func(r rune) bool { _, ok := labels[r]; return ok }) && strings.Contains(Text(s), " | ")
 }
 
 // fold are the punctuation marks that become plain ASCII: quotes and
@@ -194,6 +210,9 @@ func Line(s string) (text, added string) {
 		}
 	}
 	text = Text(s)
+	if Strapline(s) {
+		return text, ""
+	}
 	label := opening(s)
 	if label == "" || text == "" || labelled(text) || strings.ContainsAny(text[len(text)-1:], ":?!") || !fits(label, text) {
 		return text, ""

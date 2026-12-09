@@ -25,7 +25,8 @@
 # find phrases for.
 
 desirable, desirables, nice to have, nice to haves, ideally, bonus points,
-	advantageous, would be a plus, would be an advantage, preferred, beneficial
+	advantageous, would be a plus, would be an advantage, preferred, beneficial,
+	an advantage, a plus, an asset
 
 benefits, benefit, perk, offer, offering, what's on offer, on offer,
 	what we offer, in return, what's in it for you, what's in it for me,

@@ -488,7 +488,8 @@ func TestSafeguardingAndTheRightToWorkGoLast(t *testing.T) {
 		if c.Kind != "requirements" {
 			continue
 		}
-		want := "- Coded welding\n- A forklift licence\n- All appointments are subject to an enhanced DBS check.\n- You must have the right to work in the UK."
+		// Their last paragraph, prose (roadmap 2026-0080, D3).
+		want := "- Coded welding\n- A forklift licence\nAll appointments are subject to an enhanced DBS check. You must have the right to work in the UK."
 		if c.Text != want {
 			t.Errorf("requirements:\n%s\nwant\n%s", c.Text, want)
 		}
@@ -778,7 +779,7 @@ func TestAHeadingPlacesShortLinesPastItsList(t *testing.T) {
 // out, a place the details', pay and the perks joined to it by "+" the
 // benefits, the rest the summary.
 func TestAStraplineIsSplitIntoItsPieces(t *testing.T) {
-	chunk.UsePlaces([]string{"Glasgow", "Essex", "Birmingham"})
+	chunk.UsePlaces([]string{"Glasgow", "Essex", "Birmingham", "Darwen"})
 	defer chunk.UsePlaces(nil)
 	const body = `<p>Earn commission selling high-value machinery while taking ownership of a large territory across the region.</p>`
 	for _, c := range []struct {
@@ -796,6 +797,11 @@ func TestAStraplineIsSplitIntoItsPieces(t *testing.T) {
 		}},
 		{"Support Worker", "Support Worker | ASAP Start | 6 months | £13.50 per hour", map[string]string{
 			"ASAP Start": "details", "6 months": "details", "£13.50 per hour": "benefits",
+		}},
+		// " / " is a mark where it's repeated; "Temp/Perm", unspaced, is
+		// one piece.
+		{"Manufacturing Engineer", "Manufacturing Engineer / Darwen / £40,000 to £50,000 Per Annum / Temp/Perm / 4-Day Working Week", map[string]string{
+			"Darwen": "details", "£40,000 to £50,000 Per Annum": "benefits", "Temp/Perm": "details",
 		}},
 		{"Mobile Tyre Fitter", "Mobile Tyre Fitter | Glasgow | Up to £31,000 plus generous monthly bonus and genuine progression", map[string]string{
 			"Mobile Tyre Fitter": "title again", "Glasgow": "details",
@@ -839,5 +845,125 @@ func TestAStraplineIsSplitIntoItsPieces(t *testing.T) {
 	}
 	if !slices.Equal(pay, []string{"£45,000 - £50,000"}) {
 		t.Errorf("pay facts %q, want the strapline's once", pay)
+	}
+}
+
+// A line of pieces between bars with label symbols, wherever it is, is
+// a strapline: its symbols go, no label is written, and its pieces are
+// placed as a strapline's (roadmap 2026-0027, D1).
+func TestAStraplineOfSymbolsIsSplit(t *testing.T) {
+	chunk.UsePlaces([]string{"Scunthorpe"})
+	defer chunk.UsePlaces(nil)
+	h := `<p>We are looking for a vehicle technician to join a busy main dealer workshop in the town.</p>` +
+		`<p><b>The role</b></p><p>📍 Scunthorpe | 💰 Up to £24 per hour + Bonus | 🕐 Monday to Friday | 📋 Permanent</p>`
+	got := map[string]string{}
+	for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Vehicle Technician", HTML: h}), "Vehicle Technician") {
+		got[l.Text] = string(l.Kind)
+	}
+	for text, want := range map[string]string{
+		"Scunthorpe": "details", "Up to £24 per hour": "benefits", "Bonus": "benefits",
+		"Monday to Friday": "details", "Permanent": "details",
+	} {
+		if got[text] != want {
+			t.Errorf("%q: %q, want %s (all: %q)", text, got[text], want, got)
+		}
+	}
+}
+
+// The role's prose and its responsibilities, where the boundary between
+// them is clear, a responsibilities heading or a list after the prose,
+// are one chunk with "Responsibilities" over the list, in place of any
+// heading it had (roadmap 2026-0080, D1); the requirements' essential
+// and desirable one chunk with "Desirable" over the desirable (D2), and
+// the right to work its last paragraph, prose (D3).
+func TestRoleAndRequirementsSubheaded(t *testing.T) {
+	const intro = `<p>We are looking for a project engineer to deliver extraction projects across the North West.</p>`
+	for name, c := range map[string]struct {
+		html string
+		kind sections.Kind
+		want string
+	}{
+		"responsibilities headed": {
+			`<p><b>The role</b></p><p>You will lead a small team delivering ventilation projects across the region.</p>` +
+				`<p><b>Your Role Will Include:</b></p><ul><li>Managing project budgets</li><li>Reporting to the director</li></ul>`,
+			sections.Role, "You will lead a small team delivering ventilation projects across the region.\nResponsibilities\n- Managing project budgets\n- Reporting to the director",
+		},
+		"responsibilities listed": {
+			`<p><b>About the role</b></p><p>You will lead a small team delivering ventilation projects across the region.</p>` +
+				`<ul><li>Managing project budgets</li><li>Reporting to the director</li></ul>`,
+			sections.Role, "You will lead a small team delivering ventilation projects across the region.\nResponsibilities\n- Managing project budgets\n- Reporting to the director",
+		},
+		"a list before the responsibilities heading": {
+			`<p><b>The role</b></p><p>You will lead a small team delivering ventilation projects across the region.</p>` +
+				`<ul><li>Managing project budgets</li></ul><p><b>Key Responsibilities:</b></p><ul><li>Reporting to the director</li></ul>`,
+			sections.Role, "You will lead a small team delivering ventilation projects across the region.\n- Managing project budgets\n- Reporting to the director",
+		},
+		"desirable headed": {
+			`<p><b>Requirements</b></p><ul><li>A degree in mechanical engineering</li><li>Experience of AutoCAD</li></ul>` +
+				`<p><b>Nice to have:</b></p><ul><li>A forklift licence</li></ul>`,
+			sections.Requirements, "- A degree in mechanical engineering\n- Experience of AutoCAD\nDesirable\n- A forklift licence",
+		},
+		"desirable worded, the right to work last": {
+			`<p><b>Requirements</b></p><ul><li>A degree in mechanical engineering</li><li>Right to work in the UK</li>` +
+				`<li>Experience of AutoCAD</li><li>Experience of SAP would be an advantage</li></ul>`,
+			sections.Requirements, "- A degree in mechanical engineering\n- Experience of AutoCAD\nDesirable\n- Experience of SAP would be an advantage\nRight to work in the UK",
+		},
+		"essential headed, after prose": {
+			`<p><b>Requirements</b></p><p>We are looking for an experienced engineer with a strong technical background.</p>` +
+				`<p><b>Essential criteria:</b></p><ul><li>A degree in mechanical engineering</li></ul>` +
+				`<p><b>Desirable:</b></p><ul><li>A forklift licence</li></ul>`,
+			sections.Requirements, "We are looking for an experienced engineer with a strong technical background.\nEssential\n- A degree in mechanical engineering\nDesirable\n- A forklift licence",
+		},
+		"essential headed, no prose first": {
+			`<p><b>Essential criteria:</b></p><ul><li>A degree in mechanical engineering</li></ul>` +
+				`<p><b>Desirable:</b></p><ul><li>A forklift licence</li></ul>`,
+			sections.Requirements, "Essential criteria:\n- A degree in mechanical engineering\nDesirable\n- A forklift licence",
+		},
+		"a desirable heading, the boundary unclear": {
+			`<p><b>Requirements</b></p><ul><li>A degree in mechanical engineering</li></ul>` +
+				`<p><b>Desirable Experience</b></p><ul><li>A forklift licence</li></ul>` +
+				`<p><b>Essential skills</b></p><ul><li>Experience of AutoCAD</li></ul>`,
+			sections.Requirements, "- A degree in mechanical engineering\nDesirable\n- A forklift licence\nEssential skills\n- Experience of AutoCAD",
+		},
+		"desirable worded \"is an advantage\"": {
+			`<p><b>Requirements</b></p><ul><li>A degree in mechanical engineering</li><li>Exposure to Python, SQL, or Excel is an advantage</li></ul>`,
+			sections.Requirements, "- A degree in mechanical engineering\nDesirable\n- Exposure to Python, SQL, or Excel is an advantage",
+		},
+		"no clear boundary": {
+			`<p><b>Requirements</b></p><ul><li>A degree in mechanical engineering</li><li>Experience of AutoCAD</li></ul>`,
+			sections.Requirements, "- A degree in mechanical engineering\n- Experience of AutoCAD",
+		},
+	} {
+		var got string
+		for _, ch := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Project Engineer", HTML: intro + c.html}), "Project Engineer") {
+			if ch.Kind == c.kind {
+				got = ch.Text
+			}
+		}
+		if got != c.want {
+			t.Errorf("%s:\n got %q\nwant %q", name, got, c.want)
+		}
+	}
+}
+
+// A warning of recruitment fraud is the recruiter's notice, boilerplate,
+// whatever the heading over it; a fraud investigator's duties aren't.
+func TestAFraudWarningIsANotice(t *testing.T) {
+	h := `<p>We are looking for an investigator to join our counter-fraud team in the city.</p><p><b>Why Join Us?</b></p><ul><li>Company pension</li>` +
+		`<li>If you receive suspicious outreach claiming to be from us, please contact us via our website.</li>` +
+		`<li>Recruitment Fraud Warning: we never charge candidates any fees at any stage.</li></ul>` +
+		`<p><b>Responsibilities</b></p><ul><li>Investigating fraudulent insurance claims</li></ul>`
+	got := map[string]string{}
+	for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Fraud Investigator", HTML: h}), "Fraud Investigator") {
+		got[l.Text] = string(l.Kind)
+	}
+	for text, want := range map[string]string{
+		"If you receive suspicious outreach claiming to be from us, please contact us via our website.": "boilerplate",
+		"Recruitment Fraud Warning: we never charge candidates any fees at any stage.":                  "boilerplate",
+		"Investigating fraudulent insurance claims":                                                     "role",
+	} {
+		if got[text] != want {
+			t.Errorf("%q: %s, want %s", text, got[text], want)
+		}
 	}
 }

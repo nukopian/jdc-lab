@@ -1,12 +1,14 @@
 # 2026-0027. Keep what label emoji mean, wherever they are
 
-**Status:** in progress
+**Status:** shipped, unreleased
 
 **Decisions:** D1 settled: a line with " | " and a label emoji is a strapline, its emoji gone. D2 settled: every clock face is Hours. D3 settled: 📞 is no label.
 
 **Origin:** roadmap 2026-0027
 
 **Started:** 2026-12-09, in the commit that ships it
+
+**Finished:** 2026-12-09
 
 ## Decisions
 
@@ -43,3 +45,20 @@ lines.
 **Done when** the tests pass and the change is measured over every ad.
 
 ## What happened
+
+- **Outcome:** against Done when, met. "📍 Scunthorpe | 💰 Up to £24 per
+  hour + Bonus | 🕐 Monday to Friday | 📋 Permanent", under any heading,
+  is five lines: the place and the terms the details, the pay and the
+  bonus the benefits.
+- **Over every ad** (`chunk -json` and `lines -sieve`, with the
+  classifier, against the run with 2026-0089's " / " mark): 192 ads
+  change; straplines are split in 754 ads, against 618 before both;
+  the facts 97,849 against 97,836; hours fields 3,639 against 3,689, as
+  a strapline's opening symbol no longer makes the whole line one
+  field, more than the clock faces add; the share embedded holds at
+  81.5%, and the test lines at 80%.
+- **Changes from the plan:** the headings stage reads a strapline's part
+  as text whatever its look, as one in bold would otherwise be taken for
+  a heading; and the sieve's strapline step needs no title or pay for
+  such a line, a piece that's the title alone being the title again.
+

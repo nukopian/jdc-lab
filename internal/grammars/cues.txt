@@ -55,7 +55,10 @@ employment agency, employment business, conduct of employment agencies,
 	data protection, registered candidate, registered office,
 	reserve the right, reasonable adjustments, reasonable adjustment,
 	salary will be determined, salary advertised is, the actual salary,
-	salary offered will be => notice
+	salary offered will be,
+	claiming to be from, suspicious outreach, suspicious communications,
+	recruitment fraud, recruitment scam, recruitment scams, job scam,
+	job scams, jobsaware, never charge candidates, never ask for payment => notice
 notice ~ :i ^ \W* 'thank you' \W* $
 
 # A job's reference, its number with the recruiter: the recruiter's

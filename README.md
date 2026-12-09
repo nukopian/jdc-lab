@@ -79,7 +79,7 @@ embeddings, and a large language model only where those fall short.
   probably needn't be embedded: a first answer to whether search can
   improve while embedding less. A third of ads state a working
   pattern, such as "Monday to Friday, 9am–5pm": a fact for metadata,
-  not embedding. Chunked, an ad's embedded text is 81.6% of its tokens,
+  not embedding. Chunked, an ad's embedded text is 81.4% of its tokens,
   its title and benefits included: the rest is facts, and boilerplate,
   applying, legal text and the employer's account of itself among it;
   the lines the classifier places, which the rules alone left out, add

@@ -12,6 +12,28 @@ has the steps).
 
 ## Unreleased
 
+- The sieve's role and requirements chunks keep their pairs apart by
+  their shape: "Responsibilities" over the responsibilities after the
+  role's prose, in 8,038 role chunks; "Desirable" over the desirable
+  after the essential, in 5,364 requirements chunks; "Essential" over
+  the essential where the requirements open with prose, in 641; each in
+  place of the ad's own heading. The right to work and safeguarding
+  close the requirements as a paragraph of prose. The normalised
+  description shows the subheadings (roadmap 2026-0080; [record](docs/changes/2026-0080-role-and-requirements-subheaded.md)).
+- A line of pieces between bars with label emoji among them ("📍
+  Scunthorpe | 💰 Up to £24 per hour + Bonus | 🕐 Monday to Friday") is
+  a strapline wherever it is, its emoji gone and no label written, its
+  pieces placed by the facts and the pay; every clock face is Hours; and
+  📞 is no label, as it's as often decoration ("📞 Participate in an
+  on-call rota"). Straplines are split in 754 ads, against 618 (roadmap
+  2026-0027; [record](docs/changes/2026-0027-what-label-emoji-mean.md)).
+- " / " splits a strapline too where it comes twice or more
+  ("Manufacturing Engineer / Darwen / £40,000 to £50,000 Per Annum /
+  Permanent"), as the maintainer extended 2026-0089's D1; 18 ads.
+- A warning of recruitment fraud ("If you receive suspicious outreach
+  claiming to be from us…") is the recruiter's notice, boilerplate, not
+  the benefit or requirement its heading made it: 74 embedded before,
+  none now.
 - A strapline atop an ad, its title, places, terms, pay and perks on
   one line ("Sales Engineer Birmingham £45,000 - £50,000 + Commission +
   Training + Progression"), is split at " | ", " + " and " - " into its

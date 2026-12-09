@@ -83,4 +83,11 @@ after.
   places the run's locations don't name ("Taffs Well", a postcode
   "RM13"); terms the facts don't read ("5 IN 7 ROTA", "Evening & weekend
   shifts"); a perk joined by " | " rather than " + " ("Weekly Pay").
+- **D1 extended,** by the maintainer on 2026-12-09, after shipping:
+  " / " is a mark too where a line has it twice or more ("Manufacturing
+  Engineer / Darwen / £40,000 to £50,000 Per Annum / Permanent"); once,
+  it's the title made longer, and unspaced ("Temp/Perm") an
+  alternation, never a mark. 18 ads change; the share and the facts
+  hold. And with 2026-0027, a line of pieces between bars with a label
+  emoji among them is a strapline wherever it is.
 

@@ -55,47 +55,9 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-### 2026-0027. Keep what label emoji mean, wherever they are
-
-**Serves:** structure
-
-**Added:** 2026-10-30; to Now 2026-12-09. **Size:** M (3)
-
-Cleaning writes a label emoji as its English label only when it opens a
-line ("📍 Leeds" is "Location: Leeds"), and drops it anywhere else. So
-a line of facts set between emoji ("📍 Bristol | 💰 £26,000-£28,000")
-keeps the location's label but loses the pay's, a label emoji after a
-bullet gets none, and only one of the 24 clock faces is mapped (about
-56 lines in the samples open with another). The other way, a mapped
-emoji used as decoration gets a label it shouldn't ("📞 Participate in
-an on-call rota" would be a contact): a label could wait for text that
-reads as a value of it.
-
-Its record: [docs/changes/2026-0027-what-label-emoji-mean.md](docs/changes/2026-0027-what-label-emoji-mean.md).
+Nothing, since 2026-0027 and 2026-0080 shipped: 2026-0069 is first in Next.
 
 ## Next
-
-### 2026-0080. Role and requirements split by their shape
-
-**Serves:** structure
-
-**Size:** M (3)
-
-**What:** with the role and the requirements each one section in the
-sieve, split them again: the role's prose from the list of
-responsibilities, which may not be bulleted, and the requirements from
-the desirable, which come after them, usually marked, by finding the
-point where each changes, working back from the section's end, rather
-than placing each line apart.
-
-**Why:** judging showed these pairs the hardest to tell apart line by
-line, and the essential and the desirable matter to matching a
-candidate. One decision a section, made by the shape of the text, is
-cheaper and steadier than one a line.
-
-**Done when** the split is scored against the judged lines of those
-kinds, and the chunks keep the requirements' essential and desirable
-apart again.
 
 ### 2026-0069. Pay's basis and ranges read more closely
 

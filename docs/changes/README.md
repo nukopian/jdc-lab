@@ -88,8 +88,20 @@ Why, What's known, Steps, Done when.
 
 Newest first.
 
+- [Role and requirements split by their shape](2026-0080-role-and-requirements-subheaded.md)
+  (roadmap 2026-0080), shipped, unreleased
+- [Keep what label emoji mean, wherever they are](2026-0027-what-label-emoji-mean.md)
+  (roadmap 2026-0027), shipped, unreleased
+- [Headings of their kind's words alone left out](2026-0091-headings-of-their-kinds-words.md)
+  (roadmap 2026-0091), open
+- [Straplines atop an ad split into their pieces](2026-0089-straplines-split-into-their-pieces.md)
+  (roadmap 2026-0089), shipped, unreleased
+- [A smaller model for the classifier](2026-0086-a-smaller-classifier.md)
+  (roadmap 2026-0086), dropped
 - [Keywords and titles read as fields](2026-0029-keywords-and-titles-read-as-fields.md)
-  (roadmap 2026-0029), open
+  (roadmap 2026-0029), shipped, unreleased
+- [All pay in the benefits](2026-0088-all-pay-in-the-benefits.md)
+  (roadmap 2026-0088), shipped, unreleased
 - [Split inline lists into items](2026-0025-split-inline-lists-into-items.md)
   (roadmap 2026-0025), shipped in v0.10.0
 - [Pay in the benefits](2026-0087-pay-in-the-benefits.md)
