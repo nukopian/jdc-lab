@@ -2,23 +2,23 @@
 
 **Status:** open
 
-**Decisions:** D1 open: which marks split a strapline. D2 open: where each piece goes.
+**Decisions:** D1 settled: " | ", " + ", " - " (and a cleaned " -- "), not a pay range's dash. D2 settled: title left out, place and terms the details, pay and perks the benefits, the rest the summary.
 
 **Origin:** roadmap 2026-0089, from the maintainer's reading of ad 225682457 on 2026-12-09
 
 ## Decisions
 
-- [ ] **D1.** Which marks split a strapline atop an ad into pieces?
-  The bars and dashes already split a title off where the rest is short
-  (`headings.afterTitle`); the strapline goes on past ten words, joins
-  perks with "+" ("+ Commission + Training + Progression"), and may have
-  only a space between the title, a place and the pay ("Sales Engineer
-  Birmingham £45,000"). Recommended: in an ad's first three lines, a line
-  opening with the job's title and holding pay splits at " | ", " - ",
-  " + ", and before its first currency figure; "plus" and "with" are
-  left alone, as they join a phrase ("Up to £31,000 plus generous
-  monthly bonus").
-- [ ] **D2.** Where does each piece go? Recommended: the title is the
+- [x] **D1.** Which marks split a strapline atop an ad into pieces?
+  " | ", " + " and " - ", settled by the maintainer on 2026-12-09; not
+  before the first currency figure, nor at "plus" or "with". Two points
+  of reading it: a " - " between two figures of pay is the range's
+  ("£45,000 - £50,000"), not a split; and cleaning makes an en or em
+  dash between words " -- ", not " - ", so " -- " splits too. A line with
+  only a space before its pay ("Sales Engineer Birmingham £45,000 -
+  £50,000 + Commission") splits at its " + "s, the title then split off
+  its first piece as `headings.afterTitle` does.
+- [x] **D2.** Where does each piece go? As recommended, settled by the
+  maintainer on 2026-12-09: the title is the
   title again, left out (D7); a piece that's only a place is the
   details' location; one only of the job's terms ("Temp-to-Perm",
   "Monday-Friday") the details; a piece with pay, or a perk ("Commission",

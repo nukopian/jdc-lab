@@ -648,3 +648,65 @@ func TestARewardsPackageHeadingIsLeftOut(t *testing.T) {
 		}
 	}
 }
+
+// A closing string of keywords between bars, six items or more in the
+// ad's last lines, bold or not, is a keywords field of the details,
+// metadata, not embedded (roadmap 2026-0029, D1); a strapline of the
+// job's terms atop the ad is not.
+func TestClosingKeywordsAreAField(t *testing.T) {
+	const kw = "Installation | Project Engineer | LEV | Dust| Extraction | Duct| Fume | Mechanical | Electrical | M&E | Project Management | Greater Manchester | Wigan | Warrington"
+	body := `<p>We are looking for a project engineer to deliver extraction projects across the North West.</p>` +
+		`<p><b>Requirements</b></p><ul><li>Experience of duct installation</li><li>A full driving licence</li></ul>`
+	for name, closing := range map[string]string{
+		"bold":  `<p><strong>` + strings.ReplaceAll(kw, "&", "&amp;") + `</strong></p>`,
+		"plain": `<p>` + strings.ReplaceAll(kw, "&", "&amp;") + `</p>`,
+	} {
+		var keywords string
+		for _, c := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Project Engineer", HTML: body + closing}), "Project Engineer") {
+			if c.Use == chunk.Embed && strings.Contains(c.Text, "Warrington") {
+				t.Errorf("%s: the keywords embedded, in the %s: %q", name, c.Kind, c.Text)
+			}
+			for _, f := range c.Fields {
+				if f.Label == "keywords" {
+					keywords = f.Value
+				}
+			}
+		}
+		if keywords != kw {
+			t.Errorf("%s: keywords field %q, want the closing line", name, keywords)
+		}
+	}
+	// Atop the ad, a line of the job's terms between bars is the header's.
+	top := `<p>Project Engineer | Wigan | Permanent | Full Time | £45,000 | Hybrid</p>` + body
+	for _, c := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Project Engineer", HTML: top}), "Project Engineer") {
+		for _, f := range c.Fields {
+			if f.Label == "keywords" {
+				t.Errorf("a strapline atop the ad read as keywords: %q", f.Value)
+			}
+		}
+	}
+}
+
+// A list under a heading "Keywords" is a keywords field too, its items
+// between bars, wherever it is (roadmap 2026-0029).
+func TestAListOfKeywordsIsAField(t *testing.T) {
+	for _, heading := range []string{"Keywords", "Key Words:"} {
+		h := `<p>We are looking for a senior accountant to join a growing practice in the city centre.</p>` +
+			`<p><b>` + heading + `</b></p><ul><li>Accounts Senior</li><li>Senior Accountant</li><li>ACA</li></ul>` +
+			`<p>Please apply today with your CV, and we will be in touch within two working days.</p>`
+		var keywords string
+		for _, c := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Senior Accountant", HTML: h}), "Senior Accountant") {
+			if c.Use == chunk.Embed && strings.Contains(c.Text, "ACA") {
+				t.Errorf("%q: the keywords embedded, in the %s: %q", heading, c.Kind, c.Text)
+			}
+			for _, f := range c.Fields {
+				if f.Label == "keywords" || f.Label == "key words" {
+					keywords = f.Value
+				}
+			}
+		}
+		if keywords != "Accounts Senior | Senior Accountant | ACA" {
+			t.Errorf("%q: keywords field %q, want the list's items between bars", heading, keywords)
+		}
+	}
+}

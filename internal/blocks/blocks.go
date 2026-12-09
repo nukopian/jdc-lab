@@ -115,7 +115,7 @@ func Split(src string) []Block {
 		switch z.Next() {
 		case html.ErrorToken: // the end of src: the tokenizer stops at nothing else
 			b.finish()
-			return barred(bulleted(b.blocks))
+			return barred(keywords(bulleted(b.blocks)))
 		case html.TextToken:
 			b.text(string(z.Text()))
 		case html.StartTagToken, html.SelfClosingTagToken:
@@ -504,6 +504,65 @@ func barred(bs []Block) []Block {
 		}
 		if b.Kind != List && barParts(b.Text) == nil && len(strings.Fields(b.Text)) >= proseWords {
 			header = false
+		}
+		out = append(out, b)
+	}
+	return out
+}
+
+// A closing string of keywords between bars has at least keywordItems
+// items, in one of the ad's last keywordBlocks blocks (roadmap 2026-0029,
+// D1).
+const (
+	keywordItems  = 6
+	keywordBlocks = 3
+	// keywordsLabel is the label a closing string of keywords is given,
+	// a field's that the headings stage knows.
+	keywordsLabel = "Keywords: "
+)
+
+// keywords labels a closing string of keywords, "Installation | Project
+// Engineer | LEV | … | Wigan | Warrington", as a field, so the headings
+// stage reads it as one, and barred, as it's labelled, leaves it whole:
+// a paragraph or line of keywordItems or more short items between bars,
+// in bold or not, in the ad's last keywordBlocks blocks, after its
+// header (roadmap 2026-0029, D1). Atop the ad, such a line is a
+// strapline of the job's terms, the header's. A list under a heading
+// "Keywords" or "Key Words" becomes one such line, its items between
+// bars, wherever it is.
+func keywords(bs []Block) []Block {
+	bs = keywordLists(bs)
+	header := true
+	for i := range bs {
+		b := &bs[i]
+		parts := barParts(b.Text)
+		if !header && i >= len(bs)-keywordBlocks && b.Kind != List && len(parts) >= keywordItems && !labelled(b.Cues) && !b.Cues.Heading {
+			b.Text = keywordsLabel + b.Text
+			b.Cues.Added, b.Cues.Bold = keywordsLabel, false
+		}
+		if b.Kind != List && parts == nil && len(strings.Fields(b.Text)) >= proseWords {
+			header = false
+		}
+	}
+	return bs
+}
+
+// keywordLists makes each list under a heading "Keywords" or "Key Words"
+// one block with the heading, a keywords field's label, and the list's
+// items between bars.
+func keywordLists(bs []Block) []Block {
+	var out []Block
+	for i := 0; i < len(bs); i++ {
+		b := bs[i]
+		head := strings.ToLower(strings.TrimSuffix(strings.TrimSpace(b.Text), ":"))
+		if b.Kind != List && (head == "keywords" || head == "key words") && i+1 < len(bs) && bs[i+1].Kind == List {
+			var items []string
+			for _, it := range bs[i+1].Items {
+				items = append(items, it.Text)
+			}
+			out = append(out, Block{Kind: Paragraph, Text: keywordsLabel + strings.Join(items, " | "), Cues: Cues{Added: keywordsLabel}})
+			i++
+			continue
 		}
 		out = append(out, b)
 	}

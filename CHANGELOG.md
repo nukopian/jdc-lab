@@ -12,6 +12,12 @@ has the steps).
 
 ## Unreleased
 
+- An ad's keywords are a `keywords` field of the details, metadata, not
+  embedded: a closing string of six or more items between bars, bold or
+  not, and a list under a heading "Keywords". Over every ad, 107 more
+  such fields; about 830 lines leave the embedded chunks, among them
+  keyword items that had been taken for perks, requirements or the
+  role (roadmap 2026-0029; [record](docs/changes/2026-0029-keywords-and-titles-read-as-fields.md)).
 - "Rewards package" and "benefits package" are headings of the
   benefits, said whole, so the sieve leaves them out of the chunk, as
   it does "Benefits", where they were a line of it: 415 headings over

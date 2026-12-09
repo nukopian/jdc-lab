@@ -79,26 +79,11 @@ figures in the record.
 
 Its record: [docs/changes/2026-0086-a-smaller-classifier.md](docs/changes/2026-0086-a-smaller-classifier.md).
 
-### 2026-0029. Keywords and titles read as fields
-
-**Serves:** taxonomies
-
-**Added:** 2026-10-30; to Later 2026-12-04; to Now 2026-12-09. **Size:** S (2). **Split from:** 2026-0008
-(skills and occupations as taxonomy links, added 2026-10-25)
-
-Read an ad's "Keywords:" lists, now filed as details, and its title as
-fields of their own, the first step to linking them to the existing
-taxonomies, so that they're filtered on, not embedded. A closing
-string of keywords between bars is a `keywords` field, D1 in its
-[record](docs/changes/2026-0029-keywords-and-titles-read-as-fields.md).
-
-## Next
-
 ### 2026-0089. Straplines atop an ad split into their pieces
 
 **Serves:** structure
 
-**Added:** 2026-12-09. **Size:** M (3)
+**Added:** 2026-12-09; to Now 2026-12-09. **Size:** M (3)
 
 **What:** a strapline atop an ad, the job's title followed by places,
 terms, pay and perks ("Sales Engineer Birmingham £45,000 - £50,000 +
@@ -113,10 +98,12 @@ title's split (`headings.afterTitle`) wants a mark after the title and
 at most ten words, and a header's line between bars stays whole
 (2026-0025's D2).
 
-**Done when** its decisions are settled (two open, in its
-[record](docs/changes/2026-0089-straplines-split-into-their-pieces.md)),
-and the straplines' pieces are placed, judged on a sample, the share
+**Done when** the straplines' pieces are placed, as its
+[record](docs/changes/2026-0089-straplines-split-into-their-pieces.md)'s
+decisions settle, judged on a sample, the share
 embedded and the test lines measured before and after.
+
+## Next
 
 ### 2026-0080. Role and requirements split by their shape
 
