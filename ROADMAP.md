@@ -213,22 +213,6 @@ the job's ("guaranteed 42.5 hours per week"), as the cues keep no hours
 from boilerplate. Measured at the wash-up of
 2026-12-04 and left for this item.
 
-### 2026-0082. "Contract" read as a work pattern only where it's one
-
-**Serves:** metadata
-
-**Added:** 2026-12-08; to Later 2026-12-09. **Size:** S (2)
-
-The facts grammar reads "contract" as a work pattern wherever it is:
-"contract documentation", "a Contracts Manager", "construction contract
-law", in 3,268 lines the sieve now leaves alone, which the chunker
-lists in the details as a contract job. And it reads "permanent
-contract" as two patterns, permanent and contract, which the cues count
-as a range of contracts, an agency's (`chunk.ContractKinds`). 2026-0079's
-sieve guards against both (`ofTheJob`, `ofOnePhrase`); the grammar
-should read them right instead, for the chunker and the sieve alike,
-judged on a sample, the details' facts compared before and after.
-
 ## Ideas
 
 An idea is a heading with its id, the date it was added, its size, and
@@ -245,18 +229,6 @@ requirements under "Responsibilities:", embedded as duties. The
 openings that already place a line's wording as duties or requirements
 could split such a list off, as a section of its own.
 
-### 2026-0065. Characters cleaning misses, and a fold it makes needless
-
-**Added:** 2026-12-01. **Size:** S (2)
-
-The bullet U+2981 opens 236 lines in 13 ads that aren't read as lists,
-and "bold" letters from Unicode's mathematical alphabets (U+1D5F2, an
-"e") in 6 ads match no rule; clean both. And `headings.Key` folds
-quotes, dashes and spaces that cleaning has folded already, but in
-titles and locations, which aren't cleaned: cleaning those first would
-let the fold go. Tidiness, not speed: dropping it saves no measurable
-time, and without that cleaning changes 6 ads.
-
 ### 2026-0068. Bold labels of terms read as fields
 
 **Added:** 2026-12-01. **Size:** S (2)
@@ -266,19 +238,6 @@ Status:** Inside", "**Start time:** …", "**Grade:** …") is a heading of
 no known kind over one line, as its label isn't a known field's: some of
 1,195 lone labels with a colon, and of the terms in 2026-0028's runs.
 "Please note:", 185 of them, isn't one. Found by 2026-0028.
-
-### 2026-0074. Repeats in other words found by embeddings
-
-**Added:** 2026-12-04. **Size:** M (3)
-
-A line an ad says twice in other words is embedded twice: "Full UK
-driving licence and access to your own vehicle (essential)" and "Full UK
-driving license and your own vehicle is a requirement". Exact repeats
-are embedded once since roadmap 2026-0071's first round; these need a
-measure of meaning. Embed an ad's lines, take pairs above a similarity
-as repeats, and measure it on pairs judged by hand, as word overlap
-alone takes "PhD in statistics" for "MSc in statistics": a narrow,
-measured first use of a model in the chunker.
 
 ### 2026-0075. Lone lines that are headings no rule knows
 
@@ -301,18 +260,6 @@ TEACHERACTIVE?" over perks, "NQT SPECIAL SUPPORT". 144 such lines in
 summaries, mixed with list items set in capitals ("- ADHD"), so a rule
 needs judging. Found in roadmap 2026-0071's first round.
 
-### 2026-0078. The lab's Python package installed into the venv
-
-**Added:** 2026-12-08. **Size:** XS (1)
-
-`jdclab` is found through `PYTHONPATH` and pytest's settings, which a
-notebook's kernel in an editor may not have. Give `python/pyproject.toml`
-a `[project]` table and a build system whose package directory is `lib`,
-`pip install -e python/` into the venv, and keep `python/lib` on
-`PYTHONPATH` as well, since Inline::Python doesn't read an editable
-install's `.pth` file. Freeze with `--exclude-editable`, as
-MAINTAINING.md says. Wanted when a notebook first imports `jdclab`.
-
 ### 2026-0090. What the pay grammar reads as pay that isn't
 
 **Added:** 2026-12-09. **Size:** S (2)
@@ -321,4 +268,3 @@ Pay is embedded now (2026-0088), so its misreads are too: a project's
 or contract's value ("Project Value: £200,000"), hours ("Hours: 40 Per
 week"), and a postcode's "0PA" read as per annum, about 150 lines. Fixed
 in grammar's Pay, with a task there, or guarded here.
-
