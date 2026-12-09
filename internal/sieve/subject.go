@@ -15,6 +15,9 @@ const (
 	ByApplying = "the recruiter's: applying"
 	ByNotice   = "the recruiter's: a notice"
 	ByPitch    = "the client's: its pitch"
+	// ByJobRef places a job's reference, in a short line or one asking
+	// for it to be quoted, in the boilerplate, wherever it is.
+	ByJobRef = "the recruiter's: a job's reference"
 	// ByWhoSuits places a line saying who'd suit, then calling them to
 	// apply, in the requirements (D13).
 	ByWhoSuits = "who'd suit, then a call to apply (D13)"
@@ -37,6 +40,11 @@ const (
 func placeBySubject(l *Line, title string) {
 	if l.Kind == Uncategorised && l.By == ByRecruiter {
 		l.Kind = chunk.Boilerplate
+		return
+	}
+	if jobRef(l) {
+		// Its facts kept, as a line of terms can carry the reference.
+		l.Kind, l.By = chunk.Boilerplate, ByJobRef
 		return
 	}
 	if !(l.Kind == Uncategorised && l.By == "" || l.Kind == Job) {
@@ -91,4 +99,21 @@ func employersPitch(line string) bool {
 	}
 	kind, _, ok := wording.Of(line)
 	return !ok || kind != sections.Benefits
+}
+
+// jobRefWords is the most words a line naming a job's reference may have
+// and still be only that, the reference and the recruiter's code or
+// contact beside it.
+const jobRefWords = 15
+
+// jobRef reports whether a line no step but the facts placed is a job's
+// reference ("JOB REF - 5464", "Vacancy Reference: 62471 AB"): short, or
+// asking for it to be quoted ("please contact…, quoting job reference
+// 54183"). The recruiter's, not the job's, whatever its heading.
+func jobRef(l *Line) bool {
+	open := l.Kind == Uncategorised && l.By == "" || l.Kind == Job || l.Kind == sections.Details && l.By != ByPlace
+	if !open || !grammars.Holds(grammars.CueJobRef, l.Text) {
+		return false
+	}
+	return len(strings.Fields(l.Text)) <= jobRefWords || grammars.Holds(grammars.CueQuoteRef, l.Text)
 }

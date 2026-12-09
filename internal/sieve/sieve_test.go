@@ -322,6 +322,37 @@ func TestARecruiterSayingWhatItIs(t *testing.T) {
 	}
 }
 
+// A job's reference is the recruiter's, boilerplate, wherever it is: a
+// short line, or one asking for it to be quoted; a line of terms with
+// one keeps its facts.
+func TestAJobsReferenceIsBoilerplate(t *testing.T) {
+	h := `<p><b>Benefits</b></p><ul><li>Company pension</li><li>Job Ref: 1G4S (G139)</li></ul>` +
+		`<p>JOB REF - 5464 - (url removed)</p>` +
+		`<p>£28,000 - £30,000 | Job Ref: 1234</p>`
+	ss := chunk.SectionsOf(ads.Ad{ID: "1", Title: "Chef", HTML: h})
+	got := map[string]string{}
+	for _, l := range Lines(ss, "Chef") {
+		got[l.Text] = string(l.Kind)
+	}
+	for _, text := range []string{"Job Ref: 1G4S (G139)", "JOB REF - 5464 - (url removed)", "£28,000 - £30,000 | Job Ref: 1234"} {
+		if got[text] != "boilerplate" {
+			t.Errorf("%q: %s, want boilerplate", text, got[text])
+		}
+	}
+	if got["Company pension"] != "benefits" {
+		t.Errorf("Company pension: %s, want benefits", got["Company pension"])
+	}
+	pay := false
+	for _, c := range Of(ss, "Chef") {
+		for _, f := range c.Facts {
+			pay = pay || f.Kind == "pay"
+		}
+	}
+	if !pay {
+		t.Error("the terms line's pay lost from the details with its reference")
+	}
+}
+
 func TestHeaderTermsAreDetails(t *testing.T) {
 	h := `<p>Harrow - Full-Time - October Start</p><p>Part-Time Flatbed Driver</p>` +
 		`<p>We're looking for a driver to join our busy team in Harrow this autumn.</p>`

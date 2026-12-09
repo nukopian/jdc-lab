@@ -12,6 +12,10 @@ has the steps).
 
 ## Unreleased
 
+- A job's reference ("JOB REF - 5464", "Vacancy Reference: 62471 AB",
+  "…quoting job reference 54183") is the recruiter's, boilerplate, in
+  the sieve, wherever it is: 315 lines, 180 of them closing a benefits
+  list. A line of terms carrying one keeps its facts.
 - A recruiter saying what it is ("Elix Sourcing Solutions is a
   specialist recruiter for Engineering, IT, and Science roles") is its
   notice, boilerplate, in the sieve, wherever it is, unless the line

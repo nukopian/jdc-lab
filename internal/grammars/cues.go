@@ -34,6 +34,8 @@ const (
 	CueSponsorship     = "sponsorship"     // visa sponsorship, offered unless rightToWork says not
 	CueDescribedPay    = "describedPay"    // pay described beyond a figure, as a perk
 	CueRecruiterItself = "recruiterItself" // a recruiter saying what it is
+	CueJobRef          = "jobRef"          // a job's reference number
+	CueQuoteRef        = "quoteRef"        // asking for a reference to be quoted
 )
 
 //go:embed cues.txt

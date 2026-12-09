@@ -58,6 +58,15 @@ employment agency, employment business, conduct of employment agencies,
 	salary offered will be => notice
 notice ~ :i ^ \W* 'thank you' \W* $
 
+# A job's reference, its number with the recruiter: the recruiter's
+# notice, in a short line or one asking for it to be quoted (see the
+# sieve's subject step).
+job ref, job reference, job id, job number, job no, job code,
+	vacancy ref, vacancy reference, vacancy id, vacancy number, vacancy no,
+	position ref, position reference, role ref, advert ref, our ref,
+	your ref, reference number, ref no, ref number => jobRef
+quoteRef ~ :i << [ quote | quoting | quoted | state | stating ] >> . ** 0..20 << [ ref | reference | number | id ] >>
+
 # A recruiter saying what it is ("X is a specialist recruiter for…"):
 # a notice, the recruiter's of itself, unless the line also says who's
 # sought, as an agency's own job, or a paragraph going on to the job,

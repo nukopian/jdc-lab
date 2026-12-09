@@ -1260,7 +1260,9 @@ Its steps so far:
 3. **Who a line is about** (D12): the recruiter's, applying, by its
    opening or a call to apply within it, and notices, an agency's notice
    of itself, or a recruiter saying what it is ("X is a specialist
-   recruiter for…"), unless the line also says who's sought, privacy, how applications are handled, a referral scheme,
+   recruiter for…"), unless the line also says who's sought, a job's
+   reference ("JOB REF - 5464"), in a short line or one asking for it
+   to be quoted, its facts kept, privacy, how applications are handled, a referral scheme,
    and in prose its statements of equal opportunities and diversity;
    and the client's, its pitch, in prose, the employer speaking of
    itself in words of pride, awards, history or standing, but not its
