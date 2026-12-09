@@ -459,7 +459,8 @@ equal opportunity, equal opportunities, diversity, ...,
 
 Legal's rule is, because "legal" in a heading more often names a job's
 field than a notice: "The successful Legal Secretary will have:" isn't
-one. `internal/sections` asks grammar to read `=>` so, with its
+one; and so is role's, as "role" is in headings of every kind ("Role
+Requirements", "Benefits of the role"). `internal/sections` asks grammar to read `=>` so, with its
 `MapOnly` option: by default, as in Elasticsearch, the name would be a
 phrase too.
 
@@ -471,7 +472,7 @@ would otherwise make them responsibilities or apply.
 **Choosing between kinds.** Where a heading has phrases of two kinds, the
 kind whose rule comes first in the file wins. The file's order is the
 ranking: desirable, benefits, legal, requirements, responsibilities,
-company, apply, details, summary. So "Desirable skills" is desirable, not
+company, apply, details, role, summary. So "Desirable skills" is desirable, not
 requirements, and "What our client offers" benefits, not company.
 
 **Phrases that overlap all count.** In "To succeed in this role, you will
@@ -1286,10 +1287,13 @@ Its steps so far:
    KINDS.md has it; a bare figure stays the details' (roadmap 2026-0087):
    3,154 lines, the 60 of them judged all rightly moved. Statements of safeguarding and
    the right to work go at the end of their chunk, as they say less of
-   the job than the rest of their section. A heading that only names its
-   chunk's kind ("Job Responsibilities:" over the role) isn't said again
-   in its text, as the chunker has it (`chunk.Standard`): about a point
-   of the text, 147,450 tokens.
+   the job than the rest of their section. A heading goes in the chunk
+   of its lines: the kind it gave them, or the kind they were all given,
+   by whatever rule, or the details' over fields alone; only over lines
+   placed apart is it uncategorised, left to place. One that only names
+   its chunk's kind ("Job Responsibilities:" over the role) isn't said
+   again in its text, as the chunker has it (`chunk.Standard`): about a
+   point of the text, 147,450 tokens.
 4. **Known headings:** a line under a heading of a job's kind takes it,
    in six kinds, but for prose under a details heading, which says what
    the job is (2026-0070); and under a summary heading, a line, or under
@@ -1418,8 +1422,9 @@ line as the sieve places it, with the rule that did, and counts them;
 
 ```
 go run ./cmd/lines -sieve -classify=false data/runs/claude/sieve-lines.jsonl
-``` With it off, every
-program's output is as before, byte for byte. `pipeline compare` reads
+```
+
+With it off, every program's output is as before, byte for byte. `pipeline compare` reads
 the stages' summaries, which don't depend on the chunks, so comparing
 the two ways needs a comparison of their kinds, line by line, which
 is the item's last step.
@@ -1938,7 +1943,9 @@ only naming its chunk's kind left out of the sieve's chunks, the same
 day: 81.4%; and with the headings learned from the classifier's labels
 (roadmap 2026-0081), 81.3%, 196,315 chunks; and with pay described as
 a perk in the benefits on 2026-12-09 (roadmap 2026-0087), 81.5%; and
-with a recruiter saying what it is boilerplate, the same day, 81.4%.
+with a recruiter saying what it is boilerplate, the same day, 81.4%;
+and with each heading in its lines' chunk, not left uncategorised, after
+the wash-up, 81.6%, the uncategorised 39% smaller.
 Facts are read in 35% of ads.
 
 Boilerplate's thresholds are counts of title groups, which a larger

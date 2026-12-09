@@ -72,6 +72,21 @@ func TestSplit(t *testing.T) {
 			[]string{`paragraph "We are hiring a driver for our depot in Leeds today."`, "list", `  "Free parking"`, `  "Pension"`, `  "25 days' holiday"`, `paragraph "A van"`},
 		},
 		{
+			"a bold lead over bars stays its line's, for the headings",
+			`<p>We are hiring a driver for our depot in Leeds today.</p><p><strong>Benefits:</strong> Company Van | Fuel Card | Paid Overtime</p>`,
+			[]string{`paragraph "We are hiring a driver for our depot in Leeds today."`, `paragraph "Benefits: Company Van | Fuel Card | Paid Overtime" lead="Benefits:"`},
+		},
+		{
+			"a bold first item over bars is a list's still",
+			`<p>We are hiring a driver for our depot in Leeds today.</p><p><strong>Manufacturer Training</strong> | Overtime Available | Career Progression</p>`,
+			[]string{`paragraph "We are hiring a driver for our depot in Leeds today."`, "list", `  "Manufacturer Training"`, `  "Overtime Available"`, `  "Career Progression"`},
+		},
+		{
+			"bars with no space about them aren't a list's",
+			`<p>We are hiring a driver for our depot in Leeds today.</p><p>Use A|B|C syntax in the shell</p>`,
+			[]string{`paragraph "We are hiring a driver for our depot in Leeds today."`, `paragraph "Use A|B|C syntax in the shell"`},
+		},
+		{
 			"a list's item run along with bars",
 			`<p>We are hiring a driver for our depot in Leeds today.</p><ul><li>Pension</li><li>Company Van | Fuel Card | Phone</li></ul>`,
 			[]string{`paragraph "We are hiring a driver for our depot in Leeds today."`, "list", `  "Pension"`, `  "Company Van"`, `  "Fuel Card"`, `  "Phone"`},

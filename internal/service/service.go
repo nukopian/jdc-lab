@@ -62,6 +62,7 @@ type Service struct {
 	text   []string       // each ad's title, place and text, in lower case, to search next
 	boiler map[string]bool
 	sieve  *sieve.Options // how the sieve places an ad's lines, or nil for the chunker (see Sieve)
+	pages  *sieve.Options // how the pages' sieve tab places them, with the chunker's API (see PagesSieve)
 }
 
 // New returns a Service for the ads as, keeping the first of each ID, and
@@ -203,8 +204,11 @@ func (s *Service) Chunk(a ads.Ad) (chunk.Ad, error) {
 func (s *Service) both(a ads.Ad, why, home string) (page.Ad, error) {
 	bp := func(t string) bool { return s.boiler[headings.Key(t)] }
 	o := sieve.Options{}
-	if s.sieve != nil {
+	switch {
+	case s.sieve != nil:
 		o = *s.sieve
+	case s.pages != nil:
+		o = *s.pages
 	}
 	sv, err := o.OfAd(a, bp)
 	if err != nil {
@@ -218,6 +222,11 @@ func (s *Service) both(a ads.Ad, why, home string) (page.Ad, error) {
 // or not, not the chunker; its pages show both, the sieve's as o says.
 // Call it before serving.
 func (s *Service) Sieve(o sieve.Options) { s.sieve = &o }
+
+// PagesSieve has the pages' sieve tab place an ad's lines with o, where
+// the API gives the chunker's chunks: as the flags ask, not the sieve's
+// zero options.
+func (s *Service) PagesSieve(o sieve.Options) { s.pages = &o }
 
 // layout matches a tag that lays text out, which makes a pasted
 // description HTML rather than plain text.

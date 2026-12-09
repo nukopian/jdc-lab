@@ -63,7 +63,8 @@ embeddings, and a large language model only where those fall short.
   chunks, saying what to embed, what becomes metadata, and what placed
   each, as text, data, or web pages of ads before and after, each ad as
   written or as the normalised job description its chunks make, for any
-  number of ads, every ad of the samples in under a minute; and each
+  number of ads, every ad of the samples in about five minutes, or half
+  a minute without the classifier; and each
   run shows 20 ads in their chunks, the same in every run, to read by
   eye. `chunkd` serves the chunks on this machine: a page to find
   any ad, or paste one, and see it beside its chunks, and a JSON API
@@ -78,7 +79,7 @@ embeddings, and a large language model only where those fall short.
   probably needn't be embedded: a first answer to whether search can
   improve while embedding less. A third of ads state a working
   pattern, such as "Monday to Friday, 9am–5pm": a fact for metadata,
-  not embedding. Chunked, an ad's embedded text is 81.4% of its tokens,
+  not embedding. Chunked, an ad's embedded text is 81.6% of its tokens,
   its title and benefits included: the rest is facts, and boilerplate,
   applying, legal text and the employer's account of itself among it;
   the lines the classifier places, which the rules alone left out, add

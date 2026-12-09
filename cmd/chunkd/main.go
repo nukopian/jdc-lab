@@ -37,9 +37,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/nukopian/jdc-lab/internal/classifier"
+	"github.com/nukopian/jdc-lab/internal/placing"
 	"github.com/nukopian/jdc-lab/internal/service"
-	"github.com/nukopian/jdc-lab/internal/sieve"
 )
 
 func main() {
@@ -59,20 +58,17 @@ func main() {
 	if err != nil {
 		log.Fatalf("chunkd: %v", err)
 	}
-	if !*byChunker {
-		learnedHeadings, err := sieve.LearnedIf(*learned, func(s string) { log.Print("chunkd: " + s) })
-		if err != nil {
-			log.Fatal(err)
-		}
-		o := sieve.Options{Learned: learnedHeadings}
-		if *classify {
-			c, err := classifier.Open()
-			if err != nil {
-				log.Fatalf("chunkd: %v; or -classify=false, without it", err)
-			}
-			defer c.Close()
-			o.Classify = c.Ranked
-		}
+	// The pages show the sieve's chunks whatever the API gives, with the
+	// learned headings as -learned says; with -chunker, without the
+	// classifier, which it then needn't have.
+	o, done, err := placing.Sieve("chunkd", *classify && !*byChunker, *learned)
+	if err != nil {
+		log.Fatalf("chunkd: %v", err)
+	}
+	defer done()
+	if *byChunker {
+		s.PagesSieve(o)
+	} else {
 		s.Sieve(o)
 	}
 	log.Printf("chunkd: %d ads from %s in %s; on http://%s/", s.Len(), *run, time.Since(start).Round(time.Millisecond), *addr)

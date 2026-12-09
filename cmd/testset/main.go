@@ -120,7 +120,7 @@ func main() {
 			}
 		}
 		r.Shuffle(len(differ), func(i, j int) { differ[i], differ[j] = differ[j], differ[i] })
-		n := min(*disagree, len(differ))
+		n := min(*disagree, *per, len(differ)) // never more than -per in all
 		picked := differ[:n]
 		rest := append(slices.Clone(differ[n:]), same...)
 		r.Shuffle(len(rest), func(i, j int) { rest[i], rest[j] = rest[j], rest[i] })

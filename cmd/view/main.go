@@ -33,10 +33,9 @@ import (
 	"github.com/nukopian/jdc-lab/internal/ads"
 	"github.com/nukopian/jdc-lab/internal/boilerplate"
 	"github.com/nukopian/jdc-lab/internal/chunk"
-	"github.com/nukopian/jdc-lab/internal/classifier"
 	"github.com/nukopian/jdc-lab/internal/headings"
+	"github.com/nukopian/jdc-lab/internal/placing"
 	"github.com/nukopian/jdc-lab/internal/sections"
-	"github.com/nukopian/jdc-lab/internal/sieve"
 	"github.com/nukopian/jdc-lab/internal/view"
 )
 
@@ -55,19 +54,11 @@ func main() {
 	source, dir := flag.Arg(0), flag.Arg(1)
 	place := chunk.AdOf
 	if !*byChunker {
-		learnedHeadings, err := sieve.LearnedIf(*learned, func(s string) { log.Print("view: " + s) })
+		o, done, err := placing.Sieve("view", *classify, *learned)
 		if err != nil {
-			log.Fatal(err)
+			log.Fatalf("view: %v", err)
 		}
-		o := sieve.Options{Learned: learnedHeadings}
-		if *classify {
-			c, err := classifier.Open()
-			if err != nil {
-				log.Fatalf("view: %v; or -classify=false, without it", err)
-			}
-			defer c.Close()
-			o.Classify = c.Ranked
-		}
+		defer done()
 		place = func(id, title string, ss []sections.Section, bp func(string) bool) chunk.Ad {
 			a, err := o.AdOf(id, title, ss, bp)
 			if err != nil {

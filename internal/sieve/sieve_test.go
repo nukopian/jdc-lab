@@ -298,6 +298,28 @@ func TestDescribedPayIsABenefit(t *testing.T) {
 			}
 		}
 	}
+	// A perk's word in the job's title is the title's, not a perk: the
+	// wash-up's find.
+	for title, line := range map[string]string{
+		"Dental Nurse":         "Dental Nurse, £25,000 per annum, full time",
+		"Training Coordinator": "Training Coordinator: £28,000 per annum",
+		"Vehicle Technician":   "Vehicle Technician £32,000 per annum",
+	} {
+		h := `<p><b>Job details</b></p><ul><li>` + line + `</li><li>Monday to Friday</li></ul>`
+		for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: title, HTML: h}), title) {
+			if l.Text == line && l.Kind != "details" {
+				t.Errorf("%q in an ad for a %s: %s, want details", line, title, l.Kind)
+			}
+		}
+	}
+	// A title naming its perks still has them read after the pay.
+	title := "Trainee Recruitment Consultant - Uncapped Commission"
+	h = `<p><b>Job details</b></p><ul><li>£28,000 + Uncapped Commission + Quarterly Promotion</li><li>Monday to Friday</li></ul>`
+	for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: title, HTML: h}), title) {
+		if strings.HasPrefix(l.Text, "£28,000") && l.Kind != "benefits" {
+			t.Errorf("%q in an ad titled %q: %s, want benefits", l.Text, title, l.Kind)
+		}
+	}
 	if payFacts != 3 {
 		t.Errorf("%d pay facts in the details, want 3: a benefit's pay is still metadata", payFacts)
 	}
@@ -350,6 +372,50 @@ func TestAJobsReferenceIsBoilerplate(t *testing.T) {
 	}
 	if !pay {
 		t.Error("the terms line's pay lost from the details with its reference")
+	}
+}
+
+// A classifier ranking too few lines, or too few kinds, is an error, not
+// a panic (the wash-up's find).
+func TestClassifyShortRanking(t *testing.T) {
+	ss := chunk.SectionsOf(ads.Ad{ID: "1", Title: "Welder", HTML: `<p><b>Odds and Ends</b></p><p>The workshop sits by the canal.</p>`})
+	for name, f := range map[string]func(hs, ts []string) ([][]string, error){
+		"too few lines": func(hs, ts []string) ([][]string, error) { return nil, nil },
+		"too few kinds": func(hs, ts []string) ([][]string, error) {
+			out := make([][]string, len(ts))
+			for i := range out {
+				out[i] = []string{"role"}
+			}
+			return out, nil
+		},
+	} {
+		if _, err := (Options{Classify: f}).Lines(ss, "Welder"); err == nil {
+			t.Errorf("%s: no error", name)
+		}
+	}
+}
+
+// A heading goes with its lines, not to the uncategorised, whatever
+// placed them (the wash-up's find): a company's heading over its pitch
+// with the boilerplate, a learned heading with its lines, a details
+// heading over fields alone with the details.
+func TestAHeadingGoesWithItsLines(t *testing.T) {
+	h := `<p>We are hiring a welder to join our busy team in Leeds this spring.</p>` +
+		`<p><b>About Us</b></p><p>We are proud to be the leading award winning maker of frames since 1902.</p>` +
+		`<p><b>Odds and Ends</b></p><ul><li>Free parking</li><li>A pension</li></ul>` +
+		`<p><b>Job Details</b></p><p><b>Salary:</b> £30,000</p>`
+	ss := chunk.SectionsOf(ads.Ad{ID: "1", Title: "Welder", HTML: h})
+	cs, err := Options{Learned: map[string]sections.Kind{"odds and ends": "benefits"}}.Of(ss, "Welder")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range cs {
+		if c.Kind == Uncategorised {
+			t.Errorf("headings left uncategorised: %q", c.Text)
+		}
+		if c.Kind == "benefits" && !strings.Contains(c.Text, "Odds and Ends") {
+			t.Errorf("the benefits lack their learned heading: %q", c.Text)
+		}
 	}
 }
 

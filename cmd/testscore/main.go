@@ -124,6 +124,8 @@ func main() {
 			}
 		}
 		if !found {
+			// Not scored with the kind of whatever line now has its ID.
+			delete(rules, t.ID)
 			log.Printf("testscore: test line %s not in the run", t.ID)
 		}
 	}

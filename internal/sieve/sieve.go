@@ -34,6 +34,7 @@
 package sieve
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 
@@ -217,7 +218,7 @@ func placed(ss []sections.Section, title string) []Line {
 		if header[ls[i].part] {
 			placeByHeader(&ls[i], title)
 		}
-		placeByWhatItSays(&ls[i])
+		placeByWhatItSays(&ls[i], title)
 		placeBySubject(&ls[i], title)
 		placeByHeading(&ls[i], ls[i].headed)
 	}
@@ -249,6 +250,14 @@ func classify(lss [][]Line, f func(headings, texts []string) ([][]string, error)
 	ranked, err := f(hs, ts)
 	if err != nil {
 		return err
+	}
+	if len(ranked) != len(which) {
+		return fmt.Errorf("sieve: the classifier ranked %d lines of %d", len(ranked), len(which))
+	}
+	for n, r := range ranked {
+		if len(r) < 2 {
+			return fmt.Errorf("sieve: the classifier ranked %d kinds for line %d, want them all", len(r), n)
+		}
 	}
 	for n, l := range which {
 		k := sections.Kind(ranked[n][0])
@@ -324,13 +333,9 @@ func chunksOf(ss []sections.Section, ls []Line) []chunk.Chunk {
 	for si, s := range ss {
 		if s.Heading != "" {
 			// A heading goes over its lines, in the chunk its kind gave
-			// them; or, if none took it, with the uncategorised.
-			k := Uncategorised
-			if six := sections.Kind(score.Six(string(s.Kind))); slices.ContainsFunc(ls[at:at+linesOf(ls[at:], si)], func(l Line) bool {
-				return l.Kind == six && strings.Contains(l.By, ByHeading)
-			}) {
-				k = six
-			}
+			// them (see headingKind); or, if none took it, with the
+			// uncategorised.
+			k := headingKind(s, ls[at:at+linesOf(ls[at:], si)])
 			// A heading that only names its chunk's kind ("Job
 			// Responsibilities:" over the role) needn't be said again in
 			// its text, as the chunker has it (chunk.Standard).
@@ -398,6 +403,34 @@ func chunksOf(ss []sections.Section, ls []Line) []chunk.Chunk {
 	return cs
 }
 
+// headingKind returns the chunk a section's heading goes in: the kind
+// its heading gave a line; or the kind all its lines were given, by
+// whatever rule, a learned heading's, a company's pitch as boilerplate,
+// the classifier's; or, over fields alone, the details'; or, its lines
+// placed apart, the uncategorised, as what's left to place.
+func headingKind(s sections.Section, sec []Line) sections.Kind {
+	six := sections.Kind(score.Six(string(s.Kind)))
+	if slices.ContainsFunc(sec, func(l Line) bool { return l.Kind == six && strings.Contains(l.By, ByHeading) }) {
+		return six
+	}
+	if len(sec) == 0 {
+		if slices.ContainsFunc(s.Parts, func(p headings.Part) bool { return p.Role == headings.Field }) {
+			return sections.Details
+		}
+		return Uncategorised
+	}
+	k := sec[0].Kind
+	for _, l := range sec[1:] {
+		if l.Kind != k {
+			return Uncategorised
+		}
+	}
+	if k == Job || k == TitleAgain {
+		return Uncategorised
+	}
+	return k
+}
+
 // goesLast reports whether a line goes at the end of its kind's chunk:
 // a statement of safeguarding (D15) or of the right to work (D17), which
 // a search should find but which says less of the job than the rest of
@@ -445,9 +478,11 @@ const ByTakenOut = "a sentence taken out of a job's paragraph (D14)"
 // placeBySubject), as lines of their own, boilerplate, after what's left
 // of the paragraph, which keeps its kind; but not a sentence of the
 // summary that's the employer's pitch, as the employer introducing itself
-// there is the summary (judged so, 12 of 14). A paragraph placed boilerplate,
-// left for the classifier, or the title again stays whole, and so does
-// one all of whose sentences are the recruiter's.
+// there is the summary (judged so, 12 of 14). It runs after the
+// classifier, so a paragraph the classifier placed is a job's like any
+// other. A paragraph placed boilerplate, left without a kind (as without
+// a classifier), or the title again stays whole, and so does one all of
+// whose sentences are the recruiter's.
 func takeOut(ls []Line, title string) []Line {
 	out := make([]Line, 0, len(ls))
 	for _, l := range ls {
@@ -464,7 +499,7 @@ func takeOut(ls []Line, title string) []Line {
 		var taken []Line
 		for k, w := range ws {
 			t := Line{Text: w, Heading: l.Heading, Section: l.Section, Kind: Uncategorised, item: l.item, headed: l.headed, part: l.part, sec: l.sec}
-			placeByWhatItSays(&t)
+			placeByWhatItSays(&t, title)
 			placeBySubject(&t, title)
 			if t.Kind != chunk.Boilerplate || l.Kind == sections.Summary && t.By == ByPitch {
 				keep = append(keep, w) // in the summary, the employer introducing itself is the summary

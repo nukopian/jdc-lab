@@ -62,9 +62,9 @@ import (
 	"github.com/nukopian/jdc-lab/internal/ads"
 	"github.com/nukopian/jdc-lab/internal/boilerplate"
 	"github.com/nukopian/jdc-lab/internal/chunk"
-	"github.com/nukopian/jdc-lab/internal/classifier"
 	"github.com/nukopian/jdc-lab/internal/headings"
 	"github.com/nukopian/jdc-lab/internal/page"
+	"github.com/nukopian/jdc-lab/internal/placing"
 	"github.com/nukopian/jdc-lab/internal/sieve"
 )
 
@@ -84,7 +84,7 @@ func main() {
 		log.Fatal("chunk: -sentences is the sieve's, not the chunker's")
 	}
 	if *pages == "" && flag.NArg() == 0 {
-		log.Fatal("usage: chunk [-json | -yaml] [-sieve] [-run DIR] [-title TITLE] AD...\n       chunk -pages FILE [-run DIR]")
+		log.Fatal("usage: chunk [-json | -yaml] [-chunker | -sentences] [-classify=false] [-learned=false] [-run DIR] [-title TITLE] AD...\n       chunk -pages FILE [-run DIR] [-classify=false] [-learned=false]")
 	}
 	if *pages != "" && (flag.NArg() > 0 || *asJSON || *asYAML || *title != "" || *byChunker || *bySentence) {
 		log.Fatal("chunk: -pages takes the ads from its file, with -run only: its pages show the sieve's chunks and the chunker's")
@@ -102,29 +102,18 @@ func main() {
 		log.Fatal(err)
 	}
 	chunk.UsePlaces(places)
-	learnedHeadings, err := sieve.LearnedIf(*learned, func(s string) { log.Print("chunk: " + s) })
+	o, done, err := placing.Sieve("chunk", *classify && !*byChunker, *learned)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatalf("chunk: %v", err)
 	}
-	o := sieve.Options{Sentences: *bySentence, Learned: learnedHeadings}
-	if *classify && !*byChunker {
-		c, err := classifier.Open()
-		if err != nil {
-			log.Fatalf("chunk: %v; or -classify=false, without it", err)
-		}
-		defer c.Close()
-		o.Classify = c.Ranked
-	}
+	defer done()
+	o.Sentences = *bySentence
 	sieved := func(a ads.Ad) chunk.Ad {
 		c, err := o.OfAd(a, isBoilerplate)
 		if err != nil {
 			log.Fatal(err)
 		}
 		return c
-	}
-	chunked := sieved
-	if *byChunker {
-		chunked = func(a ads.Ad) chunk.Ad { return chunk.OfAd(a, isBoilerplate) }
 	}
 	if *pages != "" {
 		bySieve := sieved
@@ -149,7 +138,7 @@ func main() {
 		var c chunk.Ad
 		switch {
 		case *byChunker:
-			c = chunked(a)
+			c = chunk.OfAd(a, isBoilerplate)
 		default:
 			if i%blockSize == 0 {
 				end := min(i+blockSize, len(as))

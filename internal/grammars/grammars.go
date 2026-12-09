@@ -52,10 +52,11 @@ var pay = grammar.Assertion("pay", func(m *scalar.SV) bool {
 // Hours is hours of work: "40hrs pw", "37.5 hours per week", "12 hours
 // per day", "40 hours", "40 hour week", "a 40-hour working week". A bare
 // "h", or "hour", is hours only with a period after it, as "24h support"
-// and "a 3-hour training course" aren't.
+// and "a 3-hour training course" aren't; so is one with a hyphen, as in
+// "a 40-hour week", as "48-hours notice" isn't.
 var Hours = grammar.MustCompile(`
 grammar Hours {
-    token TOP  { <!after <[\d.]>> <num> [ '-' | \s* ] :i [ [ hours | hrs | hr ] >> [ \s* <per> ]? | [ hour | h ] >> \s* <per> ] <!{ implausible($/) }> }
+    token TOP  { <!after <[\d.]>> <num> :i [ \s* [ hours | hrs | hr ] >> [ \s* <per> ]? | [ '-' | \s* ] [ hours | hour | hrs | hr | h ] >> \s* <per> ] <!{ implausible($/) }> }
     token num  { \d+ [ '.' \d+ ]? }
     token per  { <week> | <day> }
     token week { :i [ per \s+ week | pw | 'p/w' | a \s+ week | weekly | [ working \s+ ]? week ] >> }
@@ -207,7 +208,8 @@ grammar Schedule {
                                     | sessions? | mins? | minutes ] >> ] | $<unit>='%' ]? }
     token shift { [ $<count>=[ \d \s* ] ]? << :i [ days | nights ] >> }
     token week  { <!after <[\d.]>> [ $<n>=[ \d [ '.' 5 ]? ] | << $<n>=[ :i [ three | four | five | six | seven ] ] ]
-                  [ '-' | \s+ ] :i days? [ '-' | \s+ ] [ :i working [ '-' | \s+ ] ]? :i week >> }
+                  [ '-' | \s+ ] :i days? [ '-' | \s+ ] [ :i working [ '-' | \s+ ] ]? :i week >>
+                  <!before \s+ :i [ in | at | from ] \s+ [ :i the \s+ ]? :i office > }
 }`)
 
 // Figure is a long figure, three digits or more, as in a reference

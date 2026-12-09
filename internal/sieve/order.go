@@ -62,8 +62,9 @@ func wordingKind(text string) sections.Kind {
 
 // placeByOrder places, section by section, the lines no earlier step
 // did (D6): the ad's opening, before any heading, is the summary until a
-// list begins, but for a line whose opening gives another kind and a
-// line of the job's facts, which wait for the classifier, as an ad with
+// list begins, but for a line whose opening gives another kind, placed
+// so at once, and a line of the job's facts, which waits for the
+// classifier, as an ad with
 // no headings sets its terms and perks out after its summary; prose under a details heading
 // likewise; under an applying or legal heading, boilerplate; under the
 // company's, a line worded as a kind that kind, its setting, a line of

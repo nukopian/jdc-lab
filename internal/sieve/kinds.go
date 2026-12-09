@@ -4,6 +4,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/nukopian/jdc-lab/internal/chunk"
 	"github.com/nukopian/jdc-lab/internal/facts"
 	"github.com/nukopian/jdc-lab/internal/grammars"
 	"github.com/nukopian/jdc-lab/internal/sections"
@@ -43,7 +44,7 @@ func aboutRightToWork(s string) bool {
 // lines, as a safeguarding statement can name the agency. The right to
 // work needed, or visa sponsorship not offered, is a requirement, and
 // visa sponsorship offered a benefit (D17), in the same way.
-func placeByWhatItSays(l *Line) {
+func placeByWhatItSays(l *Line, title string) {
 	open := l.Kind == Uncategorised && (l.By == "" || l.By == ByRecruiter) ||
 		l.Kind == Job || l.Kind == sections.Details && l.By != ByPlace
 	switch {
@@ -52,7 +53,7 @@ func placeByWhatItSays(l *Line) {
 		set(l, sections.Requirements, BySafeguarding)
 	case grammars.Holds(grammars.CueEnhancedPay, l.Text):
 		set(l, sections.Benefits, ByEnhancedPay)
-	case l.Kind == sections.Details && hasPay(l.Facts) && grammars.Holds(grammars.CueDescribedPay, l.Text):
+	case l.Kind == sections.Details && hasPay(l.Facts) && grammars.Holds(grammars.CueDescribedPay, withoutTitleWords(l.Text, title)):
 		// A line of terms whose pay is described as a perk, commission,
 		// a car, an allowance: the benefits, to be embedded, its facts
 		// still the details' (roadmap 2026-0087).
@@ -68,4 +69,35 @@ func placeByWhatItSays(l *Line) {
 // hasPay reports whether fs hold pay.
 func hasPay(fs []facts.Fact) bool {
 	return slices.ContainsFunc(fs, func(f facts.Fact) bool { return f.Kind == "pay" })
+}
+
+// withoutTitleWords returns text with the job's title blanked where the
+// line opens with it, two or more of the title's words in a row, so that
+// a cue's phrase in the title isn't read in the line: "Vehicle
+// Technician £32,000 per annum" names no vehicle on offer, nor "Training
+// Coordinator: £28,000" training (the wash-up's find). Only the opening:
+// a title that names its perks ("Trainee Recruitment Consultant -
+// Uncapped Commission") still has them read after the pay, as in
+// "£28,000 + Commission".
+func withoutTitleWords(text, title string) string {
+	words := chunk.ContentWords(title)
+	if len(words) == 0 {
+		return text
+	}
+	f := strings.Fields(text)
+	n := 0
+	for n < len(f) {
+		core := strings.TrimFunc(strings.ToLower(f[n]), func(r rune) bool { return r < 'a' || r > 'z' })
+		if !words[strings.TrimSuffix(core, "s")] {
+			break
+		}
+		n++
+	}
+	if n < 2 {
+		return text
+	}
+	for i := range n {
+		f[i] = "_"
+	}
+	return strings.Join(f, " ")
 }

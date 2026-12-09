@@ -12,6 +12,30 @@ has the steps).
 
 ## Unreleased
 
+- The wash-up's fixes, before the release:
+  - A heading goes in the chunk of its lines, whatever placed them, a
+    learned heading, the company's pitch, the classifier, where the
+    sieve left it uncategorised unless its own heading rule placed a
+    line: 89,199 tokens of headings counted as what's left to place,
+    the uncategorised 39% smaller, the embedded share 81.4% to 81.6%.
+  - Pay described as a perk isn't read in the job's title opening the
+    line: "Vehicle Technician £32,000 per annum" was the benefits, for
+    "vehicle".
+  - A line opening with a label ("Benefits: Company Van | Fuel Card |
+    Paid Overtime") isn't split at its bars, which made its label an
+    item and left the section unstarted; nor bars with no space either
+    side ("A|B|C").
+  - "48-hours notice" isn't hours, nor "a 3 day week in office" the
+    working week.
+  - The sieve returns an error, not a panic, where the classifier ranks
+    too few lines or kinds; the classifier checks its labels and never
+    loops on a batch size below one; `testscore` no longer scores a
+    test line it can't find with another line's kind, and `testset`
+    doesn't panic where `-per` is below `-disagree`.
+  - `chunkd -chunker`'s pages place the sieve's tab as its flags say,
+    not with the sieve's zero options; the four programs set the sieve
+    up through one package, `internal/placing`; and `chunk`'s usage
+    names its real flags.
 - The learned headings are kept in the private data store, read at run
   time, not in the code: some named an advertiser or a person, as the
   ads used them. Without the store, the sieve places without them and

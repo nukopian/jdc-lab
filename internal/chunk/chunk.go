@@ -1046,8 +1046,10 @@ func placedBy(s sections.Section) string {
 	return fmt.Sprintf("the heading %q: %s", s.Heading, sections.Explain(headings.Key(s.Heading)))
 }
 
-// MinProseWords is the fewest words a line of a details section has to be
-// a sentence, and embedded (see prose).
+// MinProseWords is the fewest words a line has to be a sentence, prose,
+// not a term or a list's item: for a details section's lines to be
+// embedded (see prose), and for the sieve's tests of an ad's header, its
+// subject and its order.
 const MinProseWords = 8
 
 // prose reports whether a line of a details section, with its facts fs,

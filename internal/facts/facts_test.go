@@ -82,6 +82,8 @@ func TestFind(t *testing.T) {
 		{"4.5 day week", `schedule "4.5 day week" map[days_a_week:4.5]`},
 		{"one day a week in the office", ""},
 		{"A free 3-hour training course", ""},
+		{"48-hours notice required", ""},
+		{"Hybrid: 3 day week in office", `pattern "Hybrid" map[value:hybrid]`}, // office days, not the week
 		{"Site visits within 1 hour", ""},
 		{"202 High Street, Gateshead NE8 1AQ.", `location "NE8 1AQ" map[postcode:NE8 1AQ]`},
 		// Nothing: figures that aren't pay, a time with no day, words.

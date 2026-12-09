@@ -43,8 +43,8 @@ import (
 	"github.com/nukopian/jdc-lab/internal/ads"
 	"github.com/nukopian/jdc-lab/internal/boilerplate"
 	"github.com/nukopian/jdc-lab/internal/chunk"
-	"github.com/nukopian/jdc-lab/internal/classifier"
 	"github.com/nukopian/jdc-lab/internal/headings"
+	"github.com/nukopian/jdc-lab/internal/placing"
 	"github.com/nukopian/jdc-lab/internal/sieve"
 )
 
@@ -79,21 +79,14 @@ func main() {
 	learned := flag.Bool("learned", true, "the sieve places lines under the headings it learned from the classifier first (roadmap 2026-0081)")
 	flag.Parse()
 	if flag.NArg() != 1 || *bySentence && !*bySieve {
-		log.Fatal("usage: lines [-run DIR] [-sieve [-sentences] [-classify=false]] OUT")
+		log.Fatal("usage: lines [-run DIR] [-sieve [-sentences] [-classify=false] [-learned=false]] OUT")
 	}
-	learnedHeadings, err := sieve.LearnedIf(*learned, func(s string) { log.Print("lines: " + s) })
+	o, done, err := placing.Sieve("lines", *bySieve && *classify, *bySieve && *learned)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatalf("lines: %v", err)
 	}
-	o := sieve.Options{Sentences: *bySentence, Learned: learnedHeadings}
-	if *bySieve && *classify {
-		c, err := classifier.Open()
-		if err != nil {
-			log.Fatalf("lines: %v; or -classify=false, without it", err)
-		}
-		defer c.Close()
-		o.Classify = c.Ranked
-	}
+	defer done()
+	o.Sentences = *bySentence
 	verdicts, err := boilerplate.Verdicts(filepath.Join(*run, "boilerplate", "repeated.tsv"))
 	if err != nil {
 		log.Fatal(err)

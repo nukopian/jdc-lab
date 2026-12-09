@@ -76,6 +76,9 @@ func Load(dir string) (*Classifier, error) {
 	if err != nil {
 		return nil, err
 	}
+	if len(labels) == 0 || slices.Contains(labels, "") {
+		return nil, fmt.Errorf("%s: labels.txt: want a kind a line, and no blank ones", dir)
+	}
 	session, err := ort.NewDynamicAdvancedSession(filepath.Join(dir, "model.onnx"),
 		[]string{"input_ids", "attention_mask", "token_type_ids"},
 		[]string{"logits"}, nil)
@@ -165,9 +168,10 @@ func (c *Classifier) Logits(ps []Pair) ([][]float32, error) {
 	slices.SortStableFunc(order, func(a, b int) int { return len(es[a].IDs) - len(es[b].IDs) })
 
 	distinct := make([][]float32, len(es))
-	batch := make([]wordpiece.Encoding, 0, c.BatchSize)
-	for start := 0; start < len(order); start += c.BatchSize {
-		these := order[start:min(start+c.BatchSize, len(order))]
+	size := max(c.BatchSize, 1) // a size below one would never move on
+	batch := make([]wordpiece.Encoding, 0, size)
+	for start := 0; start < len(order); start += size {
+		these := order[start:min(start+size, len(order))]
 		batch = batch[:0]
 		for _, i := range these {
 			batch = append(batch, es[i])

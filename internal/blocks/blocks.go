@@ -471,7 +471,10 @@ const (
 // but not in the ad's header, before its first block of prose, where a
 // line of terms, "Uxbridge | Permanent | Full-time", is read whole (D2),
 // nor a heading's or a line all in bold, which later steps may read as a
-// heading.
+// heading, nor one with a label, a bold lead ending in a colon
+// ("Benefits:") or one cleaning added, which the headings stage reads
+// off its line; a bold first item ("Manufacturer Training | Overtime
+// Available | …") is an item still.
 func barred(bs []Block) []Block {
 	var out []Block
 	header := true
@@ -480,7 +483,7 @@ func barred(bs []Block) []Block {
 		case b.Kind == List:
 			var items []Item
 			for _, it := range b.Items {
-				if parts := barParts(it.Text); parts != nil && !header {
+				if parts := barParts(it.Text); parts != nil && !header && !labelled(it.Cues) {
 					for _, p := range parts {
 						items = append(items, Item{Text: p})
 					}
@@ -489,7 +492,7 @@ func barred(bs []Block) []Block {
 				items = append(items, it)
 			}
 			b.Items = items
-		case header || b.Cues.Heading || b.Cues.Bold:
+		case header || b.Cues.Heading || b.Cues.Bold || labelled(b.Cues):
 		default:
 			if parts := barParts(b.Text); parts != nil {
 				list := Block{Kind: List}
@@ -507,12 +510,24 @@ func barred(bs []Block) []Block {
 	return out
 }
 
+// labelled reports whether cues say text opens with a label: a bold lead
+// ending in a colon, or one cleaning added.
+func labelled(c Cues) bool {
+	return strings.HasSuffix(strings.TrimSpace(c.BoldLead), ":") || c.Added != ""
+}
+
 // barParts returns the items of a list run along s between bars, or nil
 // if s isn't one: fewer than barItems items, or one of more than
-// barItemWords words.
+// barItemWords words, or a bar with no space either side of it, as in
+// "A|B|C" syntax.
 func barParts(s string) []string {
 	if !strings.Contains(s, "|") {
 		return nil
+	}
+	for i := range len(s) {
+		if s[i] == '|' && (i == 0 || s[i-1] != ' ') && (i == len(s)-1 || s[i+1] != ' ') {
+			return nil
+		}
 	}
 	var parts []string
 	for p := range strings.SplitSeq(s, "|") {
