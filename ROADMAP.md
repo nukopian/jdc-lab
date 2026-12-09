@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0090.
+commits is 2026-0007. Last id: 2026-0091.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -507,3 +507,15 @@ Pay is embedded now (2026-0088), so its misreads are too: a project's
 or contract's value ("Project Value: £200,000"), hours ("Hours: 40 Per
 week"), and a postcode's "0PA" read as per annum, about 150 lines. Fixed
 in grammar's Pay, with a task there, or guarded here.
+
+### 2026-0091. Headings of their kind's words alone left out
+
+**Added:** 2026-12-09. **Size:** S (2)
+
+A heading is left out of its chunk only when the whole of it is one of
+its kind's phrases ("Benefits"), so "Your Role as a Sales Engineer Will
+Include:", "The package" (172 ads), "Pay & Benefits" (85) and "Our
+benefits" (40) stay in it as lines, embedded. Leave out a heading made
+only of its kind's phrases, a few fillers ("as a", "the", "our") and
+the job's title.
+
