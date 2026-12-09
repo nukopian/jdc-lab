@@ -291,14 +291,6 @@ requirements under "Responsibilities:", embedded as duties. The
 openings that already place a line's wording as duties or requirements
 could split such a list off, as a section of its own.
 
-### 2026-0030. Skills linked to a skills taxonomy
-
-**Added:** 2026-10-30. **Size:** L (5). **Split from:** 2026-0008
-
-Match the skills an ad names, in its keywords and its requirements, to
-an existing skills taxonomy, so they're filtered on, not embedded.
-Needs the taxonomy's data in the lab.
-
 ### 2026-0046. Divide each ad once for every stage
 
 **Added:** 2026-11-03. **Size:** M (3)
