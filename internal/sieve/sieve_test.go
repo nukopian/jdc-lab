@@ -635,3 +635,16 @@ func TestAFieldOfPayIsABenefit(t *testing.T) {
 		t.Errorf("the details' fields %q, want location and salary", fields)
 	}
 }
+
+// A heading only naming the benefits in other words, "REWARDS PACKAGE",
+// is left out of the chunk, as "Benefits" is.
+func TestARewardsPackageHeadingIsLeftOut(t *testing.T) {
+	for _, heading := range []string{"REWARDS PACKAGE", "Benefits Package"} {
+		h := `<p>We are hiring a care assistant to join our friendly team at the home.</p><p><b>` + heading + `</b></p><ul><li>Free meals on shift</li><li>Company pension</li></ul>`
+		for _, c := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Care Assistant", HTML: h}), "Care Assistant") {
+			if c.Kind == sections.Benefits && c.Text != "- Free meals on shift\n- Company pension" {
+				t.Errorf("%q: benefits %q, want its items alone", heading, c.Text)
+			}
+		}
+	}
+}

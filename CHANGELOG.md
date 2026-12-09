@@ -12,6 +12,11 @@ has the steps).
 
 ## Unreleased
 
+- "Rewards package" and "benefits package" are headings of the
+  benefits, said whole, so the sieve leaves them out of the chunk, as
+  it does "Benefits", where they were a line of it: 415 headings over
+  every ad, most of one employer's ads. 85 lines under them, all
+  perks, move to the benefits from the role and requirements.
 - The sieve lists the facts of an ad's fields again, as the chunker
   does: "Salary: £55,000 - £65,000" written as a field was no pay fact
   since the sieve became the default in v0.10.0. Over every ad, 25,936
