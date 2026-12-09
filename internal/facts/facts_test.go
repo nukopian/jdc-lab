@@ -76,6 +76,13 @@ func TestFind(t *testing.T) {
 		{"Mon-Fri 07:00-15:30", `schedule "Mon-Fri 07:00-15:30" map[days:Mon-Fri times:07:00-15:30]`},
 		{"M-F 8-4", `schedule "M-F 8-4" map[days:M-F times:8-4]`},
 		{"4 on 4 off, days and nights", `schedule "4 on 4 off" map[rota:4 on 4 off]`},
+		{"Monday - Friday, 40 hour week", "schedule \"Monday - Friday\" map[days:Monday-Friday]\nhours \"40 hour week\" map[per_week:40]"},
+		{"a 37.5-hour working week", `hours "37.5-hour working week" map[per_week:37.5]`},
+		{"Four-Day Working Week", `schedule "Four-Day Working Week" map[days_a_week:4]`},
+		{"4.5 day week", `schedule "4.5 day week" map[days_a_week:4.5]`},
+		{"one day a week in the office", ""},
+		{"A free 3-hour training course", ""},
+		{"Site visits within 1 hour", ""},
 		{"202 High Street, Gateshead NE8 1AQ.", `location "NE8 1AQ" map[postcode:NE8 1AQ]`},
 		// Nothing: figures that aren't pay, a time with no day, words.
 		{"Minimum 5 years' experience", ""},

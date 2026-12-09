@@ -211,5 +211,12 @@ func scheduleOf(m *scalar.SV) map[string]string {
 	if m.At("rota").Defined() {
 		v["rota"] = strings.Join(strings.Fields(m.At("rota.~").Str()), " ")
 	}
+	if m.At("week").Defined() {
+		// "a four-day week": its days a week, as a figure.
+		v["days_a_week"] = map[string]string{"three": "3", "four": "4", "five": "5", "six": "6", "seven": "7"}[strings.ToLower(m.At("week.n.~").Str())]
+		if v["days_a_week"] == "" {
+			v["days_a_week"] = m.At("week.n.~").Str()
+		}
+	}
 	return v
 }

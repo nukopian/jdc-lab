@@ -50,14 +50,15 @@ var pay = grammar.Assertion("pay", func(m *scalar.SV) bool {
 }, "cur", "period")
 
 // Hours is hours of work: "40hrs pw", "37.5 hours per week", "12 hours
-// per day", "40 hours". A bare "h" is hours only with a period after it,
-// as "24h support" isn't.
+// per day", "40 hours", "40 hour week", "a 40-hour working week". A bare
+// "h", or "hour", is hours only with a period after it, as "24h support"
+// and "a 3-hour training course" aren't.
 var Hours = grammar.MustCompile(`
 grammar Hours {
-    token TOP  { <!after <[\d.]>> <num> \s* :i [ [ hours | hrs | hr ] >> [ \s* <per> ]? | h >> \s* <per> ] <!{ implausible($/) }> }
+    token TOP  { <!after <[\d.]>> <num> [ '-' | \s* ] :i [ [ hours | hrs | hr ] >> [ \s* <per> ]? | [ hour | h ] >> \s* <per> ] <!{ implausible($/) }> }
     token num  { \d+ [ '.' \d+ ]? }
     token per  { <week> | <day> }
-    token week { :i [ per \s+ week | pw | 'p/w' | a \s+ week | weekly ] >> }
+    token week { :i [ per \s+ week | pw | 'p/w' | a \s+ week | weekly | [ working \s+ ]? week ] >> }
     token day  { :i [ per \s+ day | a \s+ day | daily | per \s+ shift ] >> }
 }`, implausible)
 
@@ -188,7 +189,7 @@ grammar Check {
 // that isn't inside another, so "Friday7:00am" is a time and "745am" none.
 var Schedule = grammar.MustCompile(`
 grammar Schedule {
-    token TOP   { <days> [ \s* ','? \s* <times> ]? | <times=clocks> | <rota> }
+    token TOP   { <days> [ \s* ','? \s* <times> ]? | <times=clocks> | <rota> | <week> }
     token day   { << :i [ monday | tuesday | wednesday | thursday | friday | saturday | sunday
                         | mon | tues | tue | weds | wed | thurs | thur | thu | fri | sat | sun ] >> '.'? }
     token to    { \s* [ '-' | :i to | :i till? | :i until ] \s* }
@@ -205,6 +206,8 @@ grammar Schedule {
                   [ \s* $<unit>=[ :i [ hours? | hrs? | days? | nights? | weeks? | months? | years? | yrs
                                     | sessions? | mins? | minutes ] >> ] | $<unit>='%' ]? }
     token shift { [ $<count>=[ \d \s* ] ]? << :i [ days | nights ] >> }
+    token week  { <!after <[\d.]>> [ $<n>=[ \d [ '.' 5 ]? ] | << $<n>=[ :i [ three | four | five | six | seven ] ] ]
+                  [ '-' | \s+ ] :i days? [ '-' | \s+ ] [ :i working [ '-' | \s+ ] ]? :i week >> }
 }`)
 
 // Figure is a long figure, three digits or more, as in a reference
@@ -227,7 +230,8 @@ grammar Postcode {
 //
 //   - Pay, Hours, Postcode and Figure: a digit, as \d is, any of Unicode's.
 //   - Schedule: a digit, a day's first three letters, in any case, or
-//     "M" and "F" with a "-", for "M - F".
+//     "M" and "F" with a "-", for "M - F", or "day" and "week", for a
+//     "four-day week".
 //   - Pattern: the first word of one of its phrases, in any case.
 func MayHold(g *grammar.Grammar, line string) bool {
 	switch g {
@@ -237,7 +241,8 @@ func MayHold(g *grammar.Grammar, line string) bool {
 		if hasDigit(line) || strings.Contains(line, "M") && strings.Contains(line, "F") && strings.Contains(line, "-") {
 			return true
 		}
-		return containsAny(folded(line), days)
+		f := folded(line)
+		return containsAny(f, days) || strings.Contains(f, "day") && strings.Contains(f, "week")
 	case Pattern:
 		return containsAny(folded(line), patternStems)
 	}

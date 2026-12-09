@@ -12,6 +12,12 @@ has the steps).
 
 ## Unreleased
 
+- Hours read as "40 hour week" and "a 37.5-hour working week", and a
+  schedule as "a four-day week" or "4.5 day week" (`days_a_week`), so
+  that "Monday - Friday, 40 hour week" in bold is a line of facts, not
+  a heading over the paragraphs after it; a "3-hour training course"
+  isn't hours. 366 lines move in the sieve, most to the details from the
+  benefits, where hours closed a list.
 - A list run along a line between bars or bullets ("Company Van | Fuel
   Card | Paid Overtime") is a list, each item placed on its own, where
   it has three or more items of at most six words, after the ad's

@@ -880,9 +880,9 @@ above), so that a line is a time, or a rota, by one set of rules:
 | Fact | Reads | Values |
 |---|---|---|
 | pay | "£45k - £55,000 per annum", "£12.71ph", "50,000pa"; a bare figure after a pay label, "Pay Rate - 13.10" | `min`, `max`, `currency`, `period`, and `basis` and `uncapped` (below) |
-| hours | "40hrs pw", "37.5 hours per week", "12 hours per day", "40 hours" | `per_week`, `per_day`, or `hours` with no period |
+| hours | "40hrs pw", "37.5 hours per week", "12 hours per day", "40 hours", "40 hour week", "a 37.5-hour working week" | `per_week`, `per_day`, or `hours` with no period |
 | pattern | "Full-time", "Permanent", "Temp to perm", from a word list of canonical values; remote and hybrid are read apart (below) | `value`, and `remote` |
-| schedule | "Monday to Friday, 8am - 5pm", "Mon-Fri 07:00-15:30", "M-F 8-4", "4 on 4 off" | `days`, `times`, `rota` |
+| schedule | "Monday to Friday, 8am - 5pm", "Mon-Fri 07:00-15:30", "M-F 8-4", "4 on 4 off", "a four-day week" | `days`, `times`, `rota`, `days_a_week` |
 | location | a UK postcode, "NE8 1AQ" | `postcode` |
 | check | "Enhanced DBS required", "right to work in the UK", "two references", "SC clearance", "must be over 18"; read apart (below) | `check`, and `level`, `min` or `offered` |
 

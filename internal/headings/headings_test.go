@@ -228,10 +228,12 @@ func TestRead(t *testing.T) {
 		{
 			"bold lines of facts alone are text, unless they end in a colon",
 			`<p><b>Permanent | Full-time</b></p><p><b>Monday - Friday</b></p><p><b>£30,000 per annum</b></p>` +
+				`<p><b>Monday - Friday, 40 hour week</b></p><p><b>Four-Day Working Week</b></p>` +
 				`<p><b>Monday - Friday:</b></p><p><b>Permanent Roles</b></p>` +
 				// A field's label is a heading still, though it names a pattern.
 				`<p><b>Hybrid Working</b></p>`,
 			[]string{`text "Permanent | Full-time"`, `text "Monday - Friday"`, `text "£30,000 per annum"`,
+				`text "Monday - Friday, 40 hour week"`, `text "Four-Day Working Week"`,
 				`heading "Monday - Friday:" key="monday friday"`, `heading "Permanent Roles" key="permanent roles"`,
 				`heading "Hybrid Working" key="hybrid working"`},
 		},
