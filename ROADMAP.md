@@ -317,13 +317,6 @@ Match the skills an ad names, in its keywords and its requirements, to
 an existing skills taxonomy, so they're filtered on, not embedded.
 Needs the taxonomy's data in the lab.
 
-### 2026-0035. Compared with a managed embedding service
-
-**Added:** 2026-10-30. **Size:** L (5). **Split from:** 2026-0010
-
-Run the retrieval test against a managed service's embeddings too, to
-see whether local models are competitive. Needs access to one.
-
 ### 2026-0046. Divide each ad once for every stage
 
 **Added:** 2026-11-03. **Size:** M (3)
