@@ -66,7 +66,10 @@ func placeBySubject(l *Line, title string) {
 	case grammars.Holds(grammars.CueApplying, l.Text):
 		by = ByApplying
 	case grammars.Holds(grammars.CueNotice, l.Text),
-		prose && grammars.Holds(grammars.CuePolicy, l.Text):
+		prose && grammars.Holds(grammars.CuePolicy, l.Text),
+		grammars.Holds(grammars.CueRecruiterItself, l.Text) && !grammars.Holds(grammars.CueSought, l.Text):
+		// A recruiter saying what it is, unless the line says who's
+		// sought too: an agency's own job, or the job's summary.
 		by = ByNotice
 	case prose && employersPitch(l.Text):
 		by = ByPitch

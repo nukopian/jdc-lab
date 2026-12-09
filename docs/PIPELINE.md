@@ -1259,7 +1259,8 @@ Its steps so far:
    adding a second job, a shift or a setting.
 3. **Who a line is about** (D12): the recruiter's, applying, by its
    opening or a call to apply within it, and notices, an agency's notice
-   of itself, privacy, how applications are handled, a referral scheme,
+   of itself, or a recruiter saying what it is ("X is a specialist
+   recruiter for…"), unless the line also says who's sought, privacy, how applications are handled, a referral scheme,
    and in prose its statements of equal opportunities and diversity;
    and the client's, its pitch, in prose, the employer speaking of
    itself in words of pride, awards, history or standing, but not its
@@ -1926,7 +1927,8 @@ the sieve alone left out; 196,293 chunks, against 178,846. A heading
 only naming its chunk's kind left out of the sieve's chunks, the same
 day: 81.4%; and with the headings learned from the classifier's labels
 (roadmap 2026-0081), 81.3%, 196,315 chunks; and with pay described as
-a perk in the benefits on 2026-12-09 (roadmap 2026-0087), 81.5%.
+a perk in the benefits on 2026-12-09 (roadmap 2026-0087), 81.5%; and
+with a recruiter saying what it is boilerplate, the same day, 81.4%.
 Facts are read in 35% of ads.
 
 Boilerplate's thresholds are counts of title groups, which a larger

@@ -12,27 +12,28 @@ import (
 // whose it is, the recruiter's or the client's, and what a fact in it
 // means. Holds says whether a line holds one.
 const (
-	CueApplying       = "applying"       // a call to apply or to get in touch
-	CueNotice         = "notice"         // a notice to applicants
-	CuePolicy         = "policy"         // a statement of policy: equal opportunities, diversity
-	CuePitch          = "pitch"          // the employer's account of itself
-	CueSpeaksOfItself = "speaksOfItself" // an employer speaking of itself
-	CueSpeaks         = "speaks"         // someone speaking, to the reader or for the employer
-	CueSought         = "sought"         // who's sought
-	CueOffered        = "offered"        // something offered to the reader
-	CueFlexibility    = "flexibility"    // a recruiter offering its range of work
-	CueCompany        = "company"        // a company's legal address
-	CueNotTheJobs     = "notTheJobs"     // hours or a schedule that aren't the job's
-	CueLaterPermanent = "laterPermanent" // permanence only perhaps offered later
-	CueQualified      = "qualified"      // a work pattern's words before "contract", at the text's end
-	CueOfTheJob       = "ofTheJob"       // "contract" said of the job
-	CueWhoSuits       = "whoSuits"       // a line opening by saying who'd suit
-	CueInterested     = "interested"     // a line opening by saying the reader is interested
-	CueSafeguarding   = "safeguarding"   // a statement of safeguarding, and its checks
-	CueEnhancedPay    = "enhancedPay"    // pay above the job's rate
-	CueRightToWork    = "rightToWork"    // the right to work needed, or sponsorship not offered
-	CueSponsorship    = "sponsorship"    // visa sponsorship, offered unless rightToWork says not
-	CueDescribedPay   = "describedPay"   // pay described beyond a figure, as a perk
+	CueApplying        = "applying"        // a call to apply or to get in touch
+	CueNotice          = "notice"          // a notice to applicants
+	CuePolicy          = "policy"          // a statement of policy: equal opportunities, diversity
+	CuePitch           = "pitch"           // the employer's account of itself
+	CueSpeaksOfItself  = "speaksOfItself"  // an employer speaking of itself
+	CueSpeaks          = "speaks"          // someone speaking, to the reader or for the employer
+	CueSought          = "sought"          // who's sought
+	CueOffered         = "offered"         // something offered to the reader
+	CueFlexibility     = "flexibility"     // a recruiter offering its range of work
+	CueCompany         = "company"         // a company's legal address
+	CueNotTheJobs      = "notTheJobs"      // hours or a schedule that aren't the job's
+	CueLaterPermanent  = "laterPermanent"  // permanence only perhaps offered later
+	CueQualified       = "qualified"       // a work pattern's words before "contract", at the text's end
+	CueOfTheJob        = "ofTheJob"        // "contract" said of the job
+	CueWhoSuits        = "whoSuits"        // a line opening by saying who'd suit
+	CueInterested      = "interested"      // a line opening by saying the reader is interested
+	CueSafeguarding    = "safeguarding"    // a statement of safeguarding, and its checks
+	CueEnhancedPay     = "enhancedPay"     // pay above the job's rate
+	CueRightToWork     = "rightToWork"     // the right to work needed, or sponsorship not offered
+	CueSponsorship     = "sponsorship"     // visa sponsorship, offered unless rightToWork says not
+	CueDescribedPay    = "describedPay"    // pay described beyond a figure, as a perk
+	CueRecruiterItself = "recruiterItself" // a recruiter saying what it is
 )
 
 //go:embed cues.txt

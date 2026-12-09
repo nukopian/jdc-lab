@@ -303,6 +303,25 @@ func TestDescribedPayIsABenefit(t *testing.T) {
 	}
 }
 
+// A recruiter saying what it is is its notice, boilerplate, whatever
+// the heading; but not where the line says who's sought too, as an
+// agency hiring for itself does.
+func TestARecruiterSayingWhatItIs(t *testing.T) {
+	h := `<p><b>The Candidate:</b></p><ul><li>Full clean driving licence</li>` +
+		`<li>Elix Sourcing Solutions is a specialist recruiter for Engineering, IT, and Science roles ranging from mid to senior-level positions.</li></ul>` +
+		`<p><b>About Us</b></p><p>Smile Education is an award-winning recruitment business looking for ambitious graduates to join our Birmingham team.</p>`
+	got := map[string]string{}
+	for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Project Engineer", HTML: h}), "Project Engineer") {
+		got[l.Text] = string(l.Kind)
+	}
+	if k := got["Elix Sourcing Solutions is a specialist recruiter for Engineering, IT, and Science roles ranging from mid to senior-level positions."]; k != "boilerplate" {
+		t.Errorf("the recruiter saying what it is: %s, want boilerplate", k)
+	}
+	if k := got["Smile Education is an award-winning recruitment business looking for ambitious graduates to join our Birmingham team."]; k == "boilerplate" {
+		t.Error("an agency saying who it seeks for itself taken for its notice")
+	}
+}
+
 func TestHeaderTermsAreDetails(t *testing.T) {
 	h := `<p>Harrow - Full-Time - October Start</p><p>Part-Time Flatbed Driver</p>` +
 		`<p>We're looking for a driver to join our busy team in Harrow this autumn.</p>`

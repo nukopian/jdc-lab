@@ -58,6 +58,12 @@ employment agency, employment business, conduct of employment agencies,
 	salary offered will be => notice
 notice ~ :i ^ \W* 'thank you' \W* $
 
+# A recruiter saying what it is ("X is a specialist recruiter for…"):
+# a notice, the recruiter's of itself, unless the line also says who's
+# sought, as an agency's own job, or a paragraph going on to the job,
+# does (see the sieve's subject step).
+recruiterItself ~ :i << [ is | are | 'we' <[ \' ’ ]> 're' ] ' ' [ a | an ] ' ' [ <[ \w \- , ]>+ ' ' ] ** 0..4 [ recruiter | 'recruitment ' [ agency | consultancy | specialist | business | company | partner | firm ] ] >>
+
 # A statement of policy: equal opportunities, diversity, safeguarding.
 equal opportunity, equal opportunities, protected characteristic,
 	protected characteristics, diverse workforce, diverse and inclusive,

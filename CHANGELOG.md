@@ -12,6 +12,11 @@ has the steps).
 
 ## Unreleased
 
+- A recruiter saying what it is ("Elix Sourcing Solutions is a
+  specialist recruiter for Engineering, IT, and Science roles") is its
+  notice, boilerplate, in the sieve, wherever it is, unless the line
+  says who's sought too, as an agency hiring for itself does: 534 lines,
+  all 40 judged rightly moved. Embedded share 81.5% to 81.4%.
 - "You'll also need:" and "You will also need:" head the requirements,
   where "you'll" alone made them the responsibilities: 557 lines, such
   as "Strong attention to detail" and "CSCS Black Card", leave the role

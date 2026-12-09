@@ -58,6 +58,10 @@ func TestCues(t *testing.T) {
 		{CueDescribedPay, "Salary £28,000 - £35,000 dependent on experience.", false},
 		{CueDescribedPay, "£15.45 per hour | 30-35 days holiday (pro rata)", true},
 		{CueDescribedPay, "Weekday Lates OT £25.32", true},
+		{CueRecruiterItself, "Elix Sourcing Solutions is a specialist recruiter for Engineering, IT, and Science roles ranging from mid to senior-level positions.", true},
+		{CueRecruiterItself, "We're an award-winning recruitment agency covering the South West.", true},
+		{CueRecruiterItself, "Experience in a recruitment agency is essential.", false},
+		{CueRecruiterItself, "You will be a specialist recruiter within our IT team.", false},
 		{CueDescribedPay, "£100 joining fee when you register and start work", true},
 		{CueRightToWork, "NOTE: Only candidates with permanent, unrestricted UK working rights will be considered, as visa sponsorship is not offered for this position.", true},
 		{CueRightToWork, "Right to work in the UK", true},
@@ -88,12 +92,12 @@ func TestCues(t *testing.T) {
 func TestEveryCueCompiles(t *testing.T) {
 	for _, cue := range []string{CueApplying, CueNotice, CuePolicy, CuePitch, CueSpeaksOfItself, CueSpeaks, CueSought, CueOffered,
 		CueFlexibility, CueCompany, CueNotTheJobs, CueLaterPermanent, CueQualified, CueOfTheJob, CueWhoSuits, CueInterested,
-		CueSafeguarding, CueEnhancedPay, CueRightToWork, CueSponsorship, CueDescribedPay} {
+		CueSafeguarding, CueEnhancedPay, CueRightToWork, CueSponsorship, CueDescribedPay, CueRecruiterItself} {
 		if cues[cue] == nil {
 			t.Errorf("no grammar for %s in cues.txt", cue)
 		}
 	}
-	if len(cues) != 21 {
-		t.Errorf("%d cues in cues.txt, want the 21 named", len(cues))
+	if len(cues) != 22 {
+		t.Errorf("%d cues in cues.txt, want the 22 named", len(cues))
 	}
 }
