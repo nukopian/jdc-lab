@@ -291,18 +291,6 @@ requirements under "Responsibilities:", embedded as duties. The
 openings that already place a line's wording as duties or requirements
 could split such a list off, as a section of its own.
 
-### 2026-0046. Divide each ad once for every stage
-
-**Added:** 2026-11-03. **Size:** M (3)
-
-With the stages run at once, a run keeps the machine's processors busy,
-about 60 s of their time in 12 s, so it's faster only for less work.
-Four of the five stages divide every ad into blocks, headings and
-sections again, and boilerplate and view each build the same index of
-every ad. Divide each ad once, for every stage, either by a stage whose
-output the others read, which the stages don't yet do, or by one
-program for the stages that share the most. Found by roadmap 2026-0045.
-
 ### 2026-0065. Characters cleaning misses, and a fold it makes needless
 
 **Added:** 2026-12-01. **Size:** S (2)

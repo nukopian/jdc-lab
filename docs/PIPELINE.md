@@ -126,8 +126,9 @@ at a time, every stage's output the same. With the stages at once, a
 run now keeps the machine's processors busy, about 60 s of their time
 in 12 s on four fast cores and four slower ones, so it's faster only
 for less work: dividing every ad into sections, done again by four of
-the five stages, is a large part of it (roadmap idea
-2026-0046).
+the five stages, is a large part of it. Doing it once for every stage
+(roadmap idea 2026-0046) was dropped on 2026-12-09, as a chunk run's
+time is the classifier's, not the stages'.
 
 Each stage's program can also be run alone, on one sample, into any
 folder:
