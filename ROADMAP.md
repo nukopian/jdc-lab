@@ -315,16 +315,6 @@ Match the skills an ad names, in its keywords and its requirements, to
 an existing skills taxonomy, so they're filtered on, not embedded.
 Needs the taxonomy's data in the lab.
 
-### 2026-0032. A set of judged queries
-
-**Added:** 2026-10-30. **Size:** L (5). **Split from:** 2026-0010 (does
-it make search better?, added 2026-10-25; a first slice, with job titles
-as queries, is in its
-[record](docs/changes/2026-0010-a-first-retrieval-test.md))
-
-Queries with the ads people judge right for them, so retrieval is
-measured by more than titles. Needs people's judgements.
-
 ### 2026-0035. Compared with a managed embedding service
 
 **Added:** 2026-10-30. **Size:** L (5). **Split from:** 2026-0010
@@ -366,16 +356,6 @@ sections again, and boilerplate and view each build the same index of
 every ad. Divide each ad once, for every stage, either by a stage whose
 output the others read, which the stages don't yet do, or by one
 program for the stages that share the most. Found by roadmap 2026-0045.
-
-### 2026-0049. Retrieval with boilerplate left out, on judged queries
-
-**Added:** 2026-11-03. **Size:** M (3). **Split from:** 2026-0033
-**Depends on:** 2026-0032
-
-Whether leaving what boilerplate's verdict takes out of the embeddings
-costs retrieval, for queries a title can't answer: skills, duties,
-conditions. The first retrieval test found nothing lost for job titles,
-which can't see it. Waits on idea 2026-0032's judged queries.
 
 ### 2026-0065. Characters cleaning misses, and a fold it makes needless
 

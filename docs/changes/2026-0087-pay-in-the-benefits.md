@@ -74,7 +74,8 @@ and after.
   beside it ("+ Car Allowance + Fuel Card") is the benefits". The sieve
   now follows it; the chunker's placement is unchanged.
 - **What's left:** whether bare figures should be embedded too waits on
-  judged queries to test it with (roadmap 2026-0032).
+  judged queries to test it with (roadmap 2026-0032, dropped by the
+  maintainer on 2026-12-09); 2026-0088 settled it without them.
 - **D1 revised,** 2026-12-09: the maintainer settled that bare figures
   are embedded with the benefits too (roadmap 2026-0088;
   [record](2026-0088-all-pay-in-the-benefits.md)).
