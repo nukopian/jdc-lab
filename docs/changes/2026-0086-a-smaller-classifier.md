@@ -1,8 +1,8 @@
 # 2026-0086. A smaller model for the classifier
 
-**Status:** dropped
+**Status:** open, reopened 2026-12-09
 
-**Decisions:** D1 settled: MiniLM-L6 first, then MiniLM-L3 if L6 holds. D2 settled: if L6 falls short, distil it from bge-small.
+**Decisions:** D1 settled: MiniLM-L6 first, then MiniLM-L3 if L6 holds. D2 settled: if L6 falls short, distil it from bge-small. D3 settled: judge it by where its lines cross embedded and left out.
 
 **Origin:** roadmap 2026-0086
 
@@ -27,6 +27,14 @@
   once; then, if that comes close but short, MiniLM-L6 trained on
   bge-small's probabilities for each kind, which needs a change to
   `train_classifier.py`.
+
+- [x] **D3.** Is the six-kind score on the 214 hardest lines the right
+  test? Not alone, settled with the maintainer on 2026-12-09, after the
+  drop: the lab's chunks serve the vector half of fused search, where
+  what matters most is whether a line is embedded or left out. Over
+  every ad, the two models place 9,210 of 759,167 lines differently,
+  and only 3,437 cross between embedded and left out. So a blind sample
+  of those is judged, embed or leave out, before the item is closed.
 
 ## The plan
 
@@ -105,4 +113,13 @@ figures in the record.
 - **What's left:** the classifier's time, 378 s of a run, is cut by
   sending it fewer lines: 2026-0089 and the heading fixes settle more by
   rule.
+- **Reopened** the same evening, at the maintainer's word, by D3. The
+  full runs compared (`lines -sieve` with each model, the same code,
+  2026-12-09): 60,706 lines placed by a classifier, 9,210 placed
+  differently (1.2% of all lines), most between kinds embedded either
+  way (role and summary 2,277, summary and requirements 1,604); 3,437
+  cross between embedded and left out. **New Done when:** MiniLM-L6 is
+  kept if, on a blind sample of 100 of the crossing lines, judged embed
+  or leave out, it's right about as often as bge-small; otherwise the
+  drop stands, with those figures.
 
