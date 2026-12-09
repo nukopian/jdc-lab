@@ -726,8 +726,11 @@ allocations (see [Facts](#facts)), and keys and cleaned text were made
 faster. The facts and boilerplate rules added from 2026-12-01 to
 2026-12-04 took it to 28 s, timed at each commit on the same ads.
 Winning that back was dropped on 2026-12-09, as the sieve, not the
-chunker, is now the default, and the classifier takes most of its time
-([roadmap 2026-0086](../ROADMAP.md#2026-0086-a-smaller-model-for-the-classifier)):
+chunker, is now the default, and the classifier takes most of its time:
+378 s over every ad on 2026-12-09. A model half as deep, MiniLM-L6, ran
+in 215 s but placed 4 points fewer of the test lines, and neither more
+training nor bge-small's labels closed the gap, so it was dropped
+(roadmap 2026-0086, [record](changes/2026-0086-a-smaller-classifier.md)):
 
 ```
 xargs go run ./cmd/chunk -json < ids.txt > chunks.jsonl

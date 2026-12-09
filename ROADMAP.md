@@ -55,30 +55,6 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-### 2026-0086. A smaller model for the classifier
-
-**Serves:** deployment
-
-**Added:** 2026-12-08; to Next 2026-12-09; to Now 2026-12-09. **Size:** M (3)
-
-**What:** retrain a 6-layer encoder, such as all-MiniLM-L6-v2, in the
-six kinds as bge-small (12 layers) was, export it as 2026-0036 did, and
-run it in the sieve in bge-small's place.
-
-**Why:** the classifier takes about 5½ of the 6 minutes `chunk` spends
-over every ad, against the chunker's 28 s. Measured first, on 10,000 of
-the lines the sieve leaves: running the model in several sessions at
-once gains at most 11%, Core ML won't run it, 8-bit quantization
-(2026-0083, dropped) runs 1.85 times faster but loses 4 points of the
-test lines, and 2026-0081's learned headings cut the time by only 4%.
-A model half as deep should be about twice as fast.
-
-**Done when** the smaller model is kept if the test lines score as well
-as bge-small's 80% and a run is measurably faster, or dropped with its
-figures in the record.
-
-Its record: [docs/changes/2026-0086-a-smaller-classifier.md](docs/changes/2026-0086-a-smaller-classifier.md).
-
 ### 2026-0089. Straplines atop an ad split into their pieces
 
 **Serves:** structure
