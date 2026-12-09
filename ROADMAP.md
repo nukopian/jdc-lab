@@ -117,31 +117,13 @@ reads: a range read as from £42 drops its ad from "over £30,000".
 judged, of which few with an on-target figure are left in the held
 half.
 
-### 2026-0044. Hours per month and per fortnight
-
-**Serves:** metadata
-
-**Size:** XS (1)
-
-**What:** Hours knows only a day and a week, so "168 hours per month"
-and "84 Hours per Fortnight" are read as bare hours, and, over 80,
-dropped as implausible. Give Hours a month and a fortnight, with limits
-of their own, about 744 and 336, so such hours are read with their
-period.
-
-**Why:** hours as a filter (2026-0048) compares hours across periods,
-as pay is compared.
-
-**Done when** such hours are read with their period, and the run shows
-which facts moved.
-
 ### 2026-0048. Pay and hours as filters in the retrieval test
 
 **Serves:** search
 
 **Size:** M (3)
 
-**Depends on:** 2026-0069 and 2026-0044
+**Depends on:** 2026-0069
 
 **What:** test pay and hours as filters, as roadmap 2026-0034 tested
 place and work pattern: queries with a range ("Warehouse Operative over
