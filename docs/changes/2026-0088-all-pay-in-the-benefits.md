@@ -71,3 +71,11 @@ lines hold at 80%.
   a project's or contract's value ("Project Value: £200,000"), which
   the facts step reads as pay: a misread that was already in the
   details' facts, now embedded too.
+- **Found after, reading ad 225669248:** its salary is a field
+  ("Salary: £55,000 - £65,000 + Bonus & Benefits"), which the sieve
+  copied into the details without reading its facts, since it became
+  the default in v0.10.0. Fixed (`chunk.FieldFacts`): 25,936 facts come
+  back over every ad, 97,841 against 71,905; ads with pay, 18,940
+  against 13,599; 656 salary fields still have none, all without a
+  figure ("Competitive, dependent on experience"). No chunk's text
+  changed.

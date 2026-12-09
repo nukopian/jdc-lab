@@ -347,6 +347,9 @@ func chunksOf(ss []sections.Section, ls []Line) []chunk.Chunk {
 			switch {
 			case p.Role == headings.Field:
 				fields = append(fields, chunk.Field{Label: p.Key, Value: p.Value})
+				// Its facts too, as the chunker lists them: a salary
+				// written as a field is pay still.
+				fs = append(fs, chunk.FieldFacts(s.Kind, p.Text)...)
 			case p.Role == headings.Text:
 				// The paragraph's lines: one, or a line for each sentence,
 				// those of one kind in a row joined again.

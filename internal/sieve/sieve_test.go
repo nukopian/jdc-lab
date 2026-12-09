@@ -583,3 +583,25 @@ func TestAHeadingNamingItsKindGoes(t *testing.T) {
 	}
 	t.Error("no role chunk")
 }
+
+// A field's facts are the details', as the chunker lists them: "Salary:
+// £55,000 - £65,000" written as a field is pay still (the sieve left
+// them out until 2026-12-09); but not in what the employer says of
+// itself or of applying.
+func TestAFieldsFactsAreListed(t *testing.T) {
+	h := `<p><strong>Job Title</strong>: Embedded Software Engineer<br><strong>Location</strong>: Cambridge (On-Site)<br>` +
+		`<strong>Salary</strong>: &pound;55,000 - &pound;65,000 + Bonus &amp; Benefits (Depending on Experience)</p>` +
+		`<p>You will write software for medical devices, working closely with the hardware team every day.</p>`
+	ss := chunk.SectionsOf(ads.Ad{ID: "1", Title: "Software Engineer", HTML: h})
+	var pay []string
+	for _, c := range Of(ss, "Software Engineer") {
+		for _, f := range c.Facts {
+			if f.Kind == "pay" {
+				pay = append(pay, f.Text)
+			}
+		}
+	}
+	if !slices.Equal(pay, []string{"£55,000 - £65,000"}) {
+		t.Errorf("pay facts %q, want the salary field's", pay)
+	}
+}

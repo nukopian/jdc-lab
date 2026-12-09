@@ -12,6 +12,11 @@ has the steps).
 
 ## Unreleased
 
+- The sieve lists the facts of an ad's fields again, as the chunker
+  does: "Salary: £55,000 - £65,000" written as a field was no pay fact
+  since the sieve became the default in v0.10.0. Over every ad, 25,936
+  facts come back, 97,841 against 71,905, and 18,940 ads have pay,
+  against 13,599; no chunk's text changes.
 - Every line of pay is the benefits in the sieve, embedded, a bare
   figure too ("£50k - £65k base salary"), where it was a fact in the
   details alone, out of search: 8,738 more lines, and 82.0% of an ad's

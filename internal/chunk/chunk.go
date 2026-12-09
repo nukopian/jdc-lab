@@ -768,6 +768,16 @@ func placeless(fs []facts.Fact) []facts.Fact {
 // whole sentence (see arrangements).
 func listed(fs []facts.Fact) []facts.Fact { return placeless(arrangementless(fs)) }
 
+// FieldFacts returns the facts of a field's line, as the details list
+// them, for a field in a section of kind k: none in what the employer
+// says of itself or of applying, as the chunker reads them.
+func FieldFacts(k sections.Kind, line string) []facts.Fact {
+	if aboutTheEmployer(k) {
+		return nil
+	}
+	return listed(facts.Find(line))
+}
+
 // together returns cs with an ad's chunks of each kind made one, where
 // the first of them stands: two summaries, the ad's own details and those
 // gathered from its other sections, the requirements and the desirable
