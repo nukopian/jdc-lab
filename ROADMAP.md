@@ -273,14 +273,6 @@ An idea is a heading with its id, the date it was added, its size, and
 a line or two on what and why. Each wash-up prunes them: each is kept,
 promoted to Later or Next with its id, or dropped.
 
-### 2026-0009. A fair test of embedding models
-
-**Added:** 2026-10-25; to Ideas 2026-10-27. **Size:** L (5)
-
-Rerun the first comparison of `BAAI/bge-base-en-v1.5` and
-`intfloat/e5-small-v2` fairly, with E5's prefixes and many sections,
-beside other small local models.
-
 ### 2026-0023. Split a list with no heading by its wording
 
 **Added:** 2026-10-28. **Size:** M (3)
