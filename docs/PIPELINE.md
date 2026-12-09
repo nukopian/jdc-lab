@@ -719,9 +719,10 @@ before), once roadmap 2026-0043 read facts only in lines that can hold
 them, grammar v0.4.3 and v0.5.2 matched them faster, with fewer
 allocations (see [Facts](#facts)), and keys and cleaned text were made
 faster. The facts and boilerplate rules added from 2026-12-01 to
-2026-12-04 took it to 28 s, timed at each commit on the same ads;
-[roadmap 2026-0077](../ROADMAP.md#2026-0077-chunking-back-to-its-speed-before-december)
-is to win some of it back:
+2026-12-04 took it to 28 s, timed at each commit on the same ads.
+Winning that back was dropped on 2026-12-09, as the sieve, not the
+chunker, is now the default, and the classifier takes most of its time
+([roadmap 2026-0086](../ROADMAP.md#2026-0086-a-smaller-model-for-the-classifier)):
 
 ```
 xargs go run ./cmd/chunk -json < ids.txt > chunks.jsonl

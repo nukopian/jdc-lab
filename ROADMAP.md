@@ -71,6 +71,28 @@ The plan is in its
 
 ## Next
 
+### 2026-0086. A smaller model for the classifier
+
+**Serves:** deployment
+
+**Added:** 2026-12-08; to Next 2026-12-09. **Size:** M (3)
+
+**What:** retrain a 6-layer encoder, such as all-MiniLM-L6-v2, in the
+six kinds as bge-small (12 layers) was, export it as 2026-0036 did, and
+run it in the sieve in bge-small's place.
+
+**Why:** the classifier takes about 5½ of the 6 minutes `chunk` spends
+over every ad, against the chunker's 28 s. Measured first, on 10,000 of
+the lines the sieve leaves: running the model in several sessions at
+once gains at most 11%, Core ML won't run it, 8-bit quantization
+(2026-0083, dropped) runs 1.85 times faster but loses 4 points of the
+test lines, and 2026-0081's learned headings cut the time by only 4%.
+A model half as deep should be about twice as fast.
+
+**Done when** the smaller model is kept if the test lines score as well
+as bge-small's 80% and a run is measurably faster, or dropped with its
+figures in the record.
+
 ### 2026-0080. Role and requirements split by their shape
 
 **Serves:** structure
@@ -195,6 +217,20 @@ environment" 32, "inclusion" 66. The same ad's "Dornan Strava Club:
 employees can take part in fitness challenges…", a perk the classifier
 calls the role, shows its other weak spot, the employer's culture.
 
+### 2026-0084. An employer's setting told by what it does
+
+**Serves:** structure
+
+**Added:** 2026-12-08; to Later 2026-12-09. **Size:** S (2)
+
+Under an "About Us" or "About the School" heading, a line telling the
+setting by what it provides ("we provide specialist education for
+learners who need …"), rather than by what it is, is the employer's
+own text to the sieve, boilerplate, and left out of search: 38 lines of
+one wording alone. A cue for a setting told by its service, or the
+classifier asked of the company heading's lines, measured on the
+settings and pitches judged so far.
+
 ### 2026-0042. Codes and straplines aren't headings
 
 **Serves:** structure
@@ -250,6 +286,22 @@ rightly, and 5 pay, referral rewards, rightly too, but 37 hours, mostly
 the job's ("guaranteed 42.5 hours per week"), as the cues keep no hours
 from boilerplate. Measured at the wash-up of
 2026-12-04 and left for this item.
+
+### 2026-0082. "Contract" read as a work pattern only where it's one
+
+**Serves:** metadata
+
+**Added:** 2026-12-08; to Later 2026-12-09. **Size:** S (2)
+
+The facts grammar reads "contract" as a work pattern wherever it is:
+"contract documentation", "a Contracts Manager", "construction contract
+law", in 3,268 lines the sieve now leaves alone, which the chunker
+lists in the details as a contract job. And it reads "permanent
+contract" as two patterns, permanent and contract, which the cues count
+as a range of contracts, an agency's (`chunk.ContractKinds`). 2026-0079's
+sieve guards against both (`ofTheJob`, `ofOnePhrase`); the grammar
+should read them right instead, for the chunker and the sieve alike,
+judged on a sample, the details' facts compared before and after.
 
 ### 2026-0029. Keywords and titles read as fields
 
@@ -444,19 +496,6 @@ TEACHERACTIVE?" over perks, "NQT SPECIAL SUPPORT". 144 such lines in
 summaries, mixed with list items set in capitals ("- ADHD"), so a rule
 needs judging. Found in roadmap 2026-0071's first round.
 
-### 2026-0077. Chunking back to its speed before December
-
-**Added:** 2026-12-08. **Size:** M (3)
-
-Chunking every ad of the samples took 16 s on 2026-11-30 and takes 28 s
-now, the same ads on the same machine, timed at each commit. Four
-commits added 8 of the 12 seconds: job sentences and company list items
-back from the boilerplate (+2.6 s), the employer's account of itself
-and places (+2.1 s), remote and hybrid (+1.8 s), and the checks a job
-requires (+1.6 s). Each adds work, so some cost is due; time each part
-by the clock, then profile those four, and keep what pays, as the
-2026-11-03 work did. Found while timing roadmap 2026-0040's classifier.
-
 ### 2026-0078. The lab's Python package installed into the venv
 
 **Added:** 2026-12-08. **Size:** XS (1)
@@ -469,42 +508,3 @@ a `[project]` table and a build system whose package directory is `lib`,
 install's `.pth` file. Freeze with `--exclude-editable`, as
 MAINTAINING.md says. Wanted when a notebook first imports `jdclab`.
 
-### 2026-0082. "Contract" read as a work pattern only where it's one
-
-**Added:** 2026-12-08. **Size:** S (2)
-
-The facts grammar reads "contract" as a work pattern wherever it is:
-"contract documentation", "a Contracts Manager", "construction contract
-law", in 3,268 lines the sieve now leaves alone, which the chunker
-lists in the details as a contract job. And it reads "permanent
-contract" as two patterns, permanent and contract, which the cues count
-as a range of contracts, an agency's (`chunk.ContractKinds`). 2026-0079's
-sieve guards against both (`ofTheJob`, `ofOnePhrase`); the grammar
-should read them right instead, for the chunker and the sieve alike,
-judged on a sample, the details' facts compared before and after.
-
-### 2026-0084. An employer's setting told by what it does
-
-**Added:** 2026-12-08. **Size:** S (2)
-
-Under an "About Us" or "About the School" heading, a line telling the
-setting by what it provides ("we provide specialist education for
-learners who need …"), rather than by what it is, is the employer's
-own text to the sieve, boilerplate, and left out of search: 38 lines of
-one wording alone. A cue for a setting told by its service, or the
-classifier asked of the company heading's lines, measured on the
-settings and pitches judged so far.
-
-### 2026-0086. A smaller model for the classifier
-
-**Added:** 2026-12-08. **Size:** M (3)
-
-The six-kind classifier, bge-small, 12 layers, takes about 5½ of the 6
-minutes `chunk` spends over every ad. A 6-layer encoder, such as
-all-MiniLM-L6-v2, retrained in six kinds as bge-small was, would be
-about twice as fast: kept only if the test lines score as well. To try
-if 2026-0081's rules don't bring the time down enough. Measured first,
-on 10,000 of the lines the sieve leaves: running the model in several
-sessions at once gains at most 11%, Core ML won't run it, and 8-bit
-quantization (2026-0083, dropped) runs 1.85 times faster but loses 4
-points of the test lines.
