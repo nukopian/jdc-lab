@@ -81,7 +81,11 @@ func main() {
 	if flag.NArg() != 1 || *bySentence && !*bySieve {
 		log.Fatal("usage: lines [-run DIR] [-sieve [-sentences] [-classify=false]] OUT")
 	}
-	o := sieve.Options{Sentences: *bySentence, Learned: *learned}
+	learnedHeadings, err := sieve.LearnedIf(*learned, func(s string) { log.Print("lines: " + s) })
+	if err != nil {
+		log.Fatal(err)
+	}
+	o := sieve.Options{Sentences: *bySentence, Learned: learnedHeadings}
 	if *bySieve && *classify {
 		c, err := classifier.Open()
 		if err != nil {

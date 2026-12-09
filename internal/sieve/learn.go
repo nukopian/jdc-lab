@@ -2,8 +2,11 @@ package sieve
 
 import (
 	"bufio"
-	_ "embed"
+	"errors"
 	"fmt"
+	"io"
+	"io/fs"
+	"os"
 	"slices"
 	"strings"
 
@@ -15,24 +18,24 @@ import (
 // Learned headings (roadmap 2026-0081): headings whose lines the
 // classifier placed in one kind nearly always, in a run, reviewed by the
 // maintainer and kept, so that the sieve places their lines itself and
-// the classifier is asked of fewer. They're read only when
-// Options.Learned asks, so that the lab can come back from them (D3).
+// the classifier is asked of fewer. They're used only when
+// Options.Learned holds them, so that the lab can come back from them
+// (D3). They're learned from ads, and some name an advertiser, or a
+// person, so they're kept in the private data store, not here.
 
 // ByLearned is the rule of a line placed by a learned heading.
 const ByLearned = "a learned heading (2026-0081)"
 
-//go:embed learned.txt
-var learnedRules string
+// LearnedFile is where the learned headings are kept: in the private
+// data store, which data/ links to.
+const LearnedFile = "data/learned/headings.txt"
 
-// learned maps a learned heading's key to its kind.
-var learned = readLearned(learnedRules)
-
-// readLearned reads learned.txt: a heading's key, a tab and its kind a
-// line; blank lines and lines opening with # are skipped. It panics on
-// a line it can't read, as that's a mistake in the file, not the text.
-func readLearned(text string) map[string]sections.Kind {
+// ReadLearned reads learned headings: a heading's key, a tab and its
+// kind a line; blank lines and lines opening with # are skipped. A line
+// it can't read is an error, a mistake in the file.
+func ReadLearned(r io.Reader) (map[string]sections.Kind, error) {
 	m := map[string]sections.Kind{}
-	sc := bufio.NewScanner(strings.NewReader(text))
+	sc := bufio.NewScanner(r)
 	for sc.Scan() {
 		l := sc.Text()
 		if strings.TrimSpace(l) == "" || strings.HasPrefix(l, "#") {
@@ -40,11 +43,45 @@ func readLearned(text string) map[string]sections.Kind {
 		}
 		key, kind, ok := strings.Cut(l, "\t")
 		if !ok || key != headings.Key(key) || !slices.Contains(SixKinds, kind) {
-			panic(fmt.Sprintf("sieve: learned.txt: %q isn't a heading's key, a tab and one of the six kinds", l))
+			return nil, fmt.Errorf("learned headings: %q isn't a heading's key, a tab and one of the six kinds", l)
 		}
 		m[key] = sections.Kind(kind)
 	}
-	return m
+	return m, sc.Err()
+}
+
+// LoadLearned reads the learned headings at path. Where there's no file,
+// as in a clone without the private data store, it returns none and
+// missing true, for the caller to say so and go on without them.
+func LoadLearned(path string) (m map[string]sections.Kind, missing bool, err error) {
+	f, err := os.Open(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, true, nil
+	}
+	if err != nil {
+		return nil, false, err
+	}
+	defer f.Close()
+	m, err = ReadLearned(f)
+	if err != nil {
+		return nil, false, fmt.Errorf("%s: %w", path, err)
+	}
+	return m, false, nil
+}
+
+// LearnedIf returns the learned headings at LearnedFile if use is set,
+// as the programs' -learned flag asks, or none. Where there's no file, it
+// says so through warn and returns none, so that a clone without the
+// private data store places its ads without them.
+func LearnedIf(use bool, warn func(string)) (map[string]sections.Kind, error) {
+	if !use {
+		return nil, nil
+	}
+	m, missing, err := LoadLearned(LearnedFile)
+	if missing {
+		warn("no learned headings at " + LearnedFile + ", in the private data store: placing without them (roadmap 2026-0081)")
+	}
+	return m, err
 }
 
 // SixKinds are the kinds the sieve places a line in, as the classifier
@@ -55,7 +92,7 @@ var SixKinds = []string{"summary", "role", "requirements", "benefits", "details"
 // gave a kind, under a learned heading: it takes the heading's kind, but
 // a job's line, whose facts are the job's (D4 of 2026-0079), is never
 // boilerplate.
-func placeByLearned(l *Line) {
+func placeByLearned(l *Line, learned map[string]sections.Kind) {
 	if !(l.Kind == Uncategorised && l.By == "" || l.Kind == Job) || l.Heading == "" {
 		return
 	}

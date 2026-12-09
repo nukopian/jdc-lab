@@ -55,7 +55,11 @@ func main() {
 	source, dir := flag.Arg(0), flag.Arg(1)
 	place := chunk.AdOf
 	if !*byChunker {
-		o := sieve.Options{Learned: *learned}
+		learnedHeadings, err := sieve.LearnedIf(*learned, func(s string) { log.Print("view: " + s) })
+		if err != nil {
+			log.Fatal(err)
+		}
+		o := sieve.Options{Learned: learnedHeadings}
 		if *classify {
 			c, err := classifier.Open()
 			if err != nil {

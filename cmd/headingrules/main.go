@@ -2,8 +2,9 @@
 // classifier's labels, for the maintainer to review, and writes those he
 // keeps as the sieve's list (roadmap 2026-0081).
 //
-// It reads every line of a run as `lines -sieve` writes it, with the
-// classifier, and proposes each heading over the lines the classifier
+// It reads every line of a run as `lines -sieve -learned=false` writes
+// it, with the classifier and without the headings already learned,
+// whose lines the classifier would never see, and proposes each heading over the lines the classifier
 // placed that clears the bar (D2): in -ads ads or more, over -lines lines
 // or more, one kind at least -share of them. It lays them out to review
 // on a page (internal/judgepage), most lines first: each heading as the
@@ -14,7 +15,9 @@
 //
 // With -keep, it reads the review's answers, as the page downloads them,
 // and the proposals, and writes the headings kept, each with the kind
-// given in review in six kinds, to OUT, internal/sieve/learned.txt.
+// given in review in six kinds, to OUT, sieve.LearnedFile in the
+// private data store, as they come from ads: with those OUT already has,
+// a review's verdict on one of them taking its place.
 //
 // Usage:
 //
@@ -23,9 +26,9 @@
 //
 // For example:
 //
-//	go run ./cmd/lines -sieve data/runs/claude/sieve-classified.jsonl
+//	go run ./cmd/lines -sieve -learned=false data/runs/claude/sieve-classified.jsonl
 //	go run ./cmd/headingrules data/runs/claude/sieve-classified.jsonl data/judgements
-//	go run ./cmd/headingrules -keep data/judgements/2026-0081-headings.jsonl data/judgements/2026-0081-headings-lines.jsonl internal/sieve/learned.txt
+//	go run ./cmd/headingrules -keep data/judgements/2026-0081-headings.jsonl data/judgements/2026-0081-headings-lines.jsonl data/learned/headings.txt
 package main
 
 import (
@@ -35,6 +38,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/nukopian/jdc-lab/internal/jsonl"
@@ -71,6 +75,11 @@ func propose(path, out string, bar sieve.Bar) error {
 	ls, err := jsonl.Read[sieve.Labelled](path)
 	if err != nil {
 		return err
+	}
+	for _, l := range ls {
+		if strings.Contains(l.By, sieve.ByLearned) {
+			return fmt.Errorf("%s: lines placed by learned headings, which the classifier never saw: write it with lines -sieve -learned=false", path)
+		}
 	}
 	ps := sieve.Propose(ls, bar)
 	if err := jsonl.Write(filepath.Join(out, name+"-lines.jsonl"), ps); err != nil {
@@ -118,6 +127,18 @@ func writeKept(answers, proposals, out string) error {
 	for _, a := range as {
 		kind[a.ID] = a.Kind
 	}
+	// The headings kept before stay, but where this review judged them.
+	before, _, err := sieve.LoadLearned(out)
+	if err != nil {
+		return err
+	}
+	var keys []string
+	for k := range before {
+		if _, judged := kind[k]; !judged {
+			keys = append(keys, k)
+		}
+	}
+	slices.Sort(keys)
 	f, err := os.Create(out)
 	if err != nil {
 		return err
@@ -126,9 +147,13 @@ func writeKept(answers, proposals, out string) error {
 	fmt.Fprint(w, `# Headings the sieve has learned from the classifier's labels (roadmap
 # 2026-0081): a heading's key (headings.Key), a tab, and the kind its
 # lines take, one of the six. Proposed by cmd/headingrules from a run,
-# reviewed by the maintainer, and read only when sieve.Options.Learned
-# asks. Written by cmd/headingrules -keep: change the review, not this.
+# reviewed by the maintainer, and used only when sieve.Options.Learned
+# holds them. Written by cmd/headingrules -keep: change the review, not
+# this.
 `)
+	for _, k := range keys {
+		fmt.Fprintf(w, "%s\t%s\n", k, before[k])
+	}
 	kept, changed := 0, 0
 	for _, p := range ps {
 		k, ok := kind[p.Key]
@@ -148,6 +173,6 @@ func writeKept(answers, proposals, out string) error {
 	if err := f.Close(); err != nil {
 		return err
 	}
-	fmt.Printf("%d of %d headings kept, %d given another kind than proposed, to %s\n", kept, len(ps), changed, out)
+	fmt.Printf("%d of %d headings kept, %d given another kind than proposed, and %d kept before, to %s\n", kept, len(ps), changed, len(keys), out)
 	return nil
 }

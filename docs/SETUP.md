@@ -196,8 +196,10 @@ and labels beside it. The sieve, which places an ad's lines by default,
 asks it of the lines its rules leave, so `chunk`, `chunkd`, `view`,
 `lines -sieve` and `pipeline run` need it, and stop, saying so, without
 it; `-classify=false` runs them without it, the leftover lines' kinds
-then less often right. Once the model is in
-`models/classifier-bge-small-six`, export it:
+then less often right. The sieve also reads the headings it has learned
+from the classifier's labels, `data/learned/headings.txt`, from the
+private data store; without it, it says so and places without them.
+Once the model is in `models/classifier-bge-small-six`, export it:
 
 ```
 python python/bin/export_classifier.py models/classifier-bge-small-six

@@ -1354,9 +1354,11 @@ go run ./cmd/lines -sieve data/runs/claude/sieve-classified.jsonl
 
 `cmd/headingrules` proposes headings whose lines the classifier places
 in one kind nearly always, in 3 or more ads, for the maintainer to
-review, and writes those kept to `internal/sieve/learned.txt`, whose
-lines the sieve then places itself, before the classifier is asked,
-unless `-learned=false` ([roadmap
+review, and writes those kept to `data/learned/headings.txt`, in the
+private data store, as some name an advertiser; the sieve then places
+their lines itself, before the classifier is asked, unless
+`-learned=false`, and without the store says so and places without
+them ([roadmap
 2026-0081](changes/2026-0081-rules-learned-from-a-models-labels.md)).
 The maintainer reviewed the 180 of 283 proposed that cover 90% of their
 lines, and kept 177, 54 of them in another kind than the classifier's
@@ -1368,9 +1370,14 @@ quicker. On the test lines, 80% in six kinds, a line lower than without
 them, where the maintainer's judgement of the line and of its heading
 differ.
 
+Proposing reads a run placed without the learned headings, whose lines
+the classifier never sees, and `-keep` adds to the headings kept
+before:
+
 ```
+go run ./cmd/lines -sieve -learned=false data/runs/claude/sieve-classified.jsonl
 go run ./cmd/headingrules data/runs/claude/sieve-classified.jsonl data/judgements
-go run ./cmd/headingrules -keep data/judgements/2026-0081-headings.jsonl data/judgements/2026-0081-headings-lines.jsonl internal/sieve/learned.txt
+go run ./cmd/headingrules -keep data/judgements/2026-0081-headings.jsonl data/judgements/2026-0081-headings-lines.jsonl data/learned/headings.txt
 ```
 
 `-sentences` takes out of a job's paragraph of more

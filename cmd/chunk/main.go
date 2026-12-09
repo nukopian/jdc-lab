@@ -102,7 +102,11 @@ func main() {
 		log.Fatal(err)
 	}
 	chunk.UsePlaces(places)
-	o := sieve.Options{Sentences: *bySentence, Learned: *learned}
+	learnedHeadings, err := sieve.LearnedIf(*learned, func(s string) { log.Print("chunk: " + s) })
+	if err != nil {
+		log.Fatal(err)
+	}
+	o := sieve.Options{Sentences: *bySentence, Learned: learnedHeadings}
 	if *classify && !*byChunker {
 		c, err := classifier.Open()
 		if err != nil {

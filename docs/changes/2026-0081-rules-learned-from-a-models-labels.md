@@ -200,4 +200,12 @@ default or the record saying why not.
   `lines`, `chunkd`, `view` and `pipeline run` turns the list off, and
   deleting `internal/sieve/learned.txt`'s lines undoes the item (D3's
   proviso). The runtime is left to 2026-0086, a smaller model.
-
+- **Moved to the private data store, on 2026-12-09.** The wash-up found
+  the kept list named two people and about a dozen advertisers, the
+  headings ads used, in a public file. It's now
+  `data/learned/headings.txt` in the store, read at run time
+  (`sieve.LoadLearned`); a clone without the store places without it,
+  saying so. `develop`'s history was rewritten to drop those headings
+  from the file as it was. Proposing now refuses a run placed by learned
+  headings, whose lines the classifier never sees, and `-keep` adds to
+  the headings kept before rather than replacing them.

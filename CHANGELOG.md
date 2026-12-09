@@ -12,6 +12,13 @@ has the steps).
 
 ## Unreleased
 
+- The learned headings are kept in the private data store, read at run
+  time, not in the code: some named an advertiser or a person, as the
+  ads used them. Without the store, the sieve places without them and
+  says so. `headingrules -keep` adds to the headings kept before, where
+  re-running the documented steps would have replaced all 177 with the
+  next review's; and proposing refuses a run already placed by them
+  (roadmap 2026-0081).
 - Hours read as "40 hour week" and "a 37.5-hour working week", and a
   schedule as "a four-day week" or "4.5 day week" (`days_a_week`), so
   that "Monday - Friday, 40 hour week" in bold is a line of facts, not

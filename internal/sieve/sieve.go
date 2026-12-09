@@ -100,10 +100,11 @@ type Options struct {
 	// for each the six kinds, the likeliest first (roadmap 2026-0040's
 	// classifier, as classifier.Classifier.Ranked gives them).
 	Classify func(headings, texts []string) ([][]string, error)
-	// Learned places a line under a heading the sieve has learned from the
-	// classifier's labels, kept in review, before the classifier is asked
-	// (roadmap 2026-0081, see learn.go).
-	Learned bool
+	// Learned, if set, places a line under a heading the sieve has
+	// learned from the classifier's labels, kept in review, before the
+	// classifier is asked: each heading's key and its kind (roadmap
+	// 2026-0081, see learn.go and LoadLearned).
+	Learned map[string]sections.Kind
 }
 
 // ByClassifier is the rule of a line the classifier placed.
@@ -174,9 +175,9 @@ func (o Options) ManyLines(as []Sectioned) ([][]Line, error) {
 	lss := make([][]Line, len(as))
 	for i, a := range as {
 		lss[i] = placed(a.Sections, a.Title)
-		if o.Learned {
+		if o.Learned != nil {
 			for j := range lss[i] {
-				placeByLearned(&lss[i][j])
+				placeByLearned(&lss[i][j], o.Learned)
 			}
 		}
 	}
