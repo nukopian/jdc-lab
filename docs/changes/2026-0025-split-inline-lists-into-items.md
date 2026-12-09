@@ -1,6 +1,6 @@
 # 2026-0025. Split inline lists into items
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.10.0
 
 **Decisions:** D1 settled: three or more items of at most six words. D2 settled: the ad's header and bold lines stay whole.
 

@@ -1,6 +1,6 @@
 # 2026-0079. A sieve beside the chunker
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.10.0
 
 **Decisions:** D1 settled: six kinds, the pairs filled out in order.
 D2 settled: every stage before placement shared, a switch. D3 settled:

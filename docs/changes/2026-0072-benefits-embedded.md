@@ -1,6 +1,6 @@
 # 2026-0072. Benefits embedded
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.10.0
 
 **Decisions:** D1 settled: its lines of facts go to the details. D2
 settled: its lines aren't asked of the boilerplate. D3 settled: figures,

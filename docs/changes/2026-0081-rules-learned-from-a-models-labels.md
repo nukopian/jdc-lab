@@ -1,6 +1,6 @@
 # 2026-0081. Rules learned from a model's labels
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.10.0
 
 **Decisions:** D1 settled: headings first. D2 settled: 3 or more ads, 5
 or more lines, one kind 90%. D3 settled: the sieve's own list, behind an

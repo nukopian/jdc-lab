@@ -1,6 +1,6 @@
 # 2026-0036. The model's tokenizer in Go
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.10.0
 
 **Decisions:** D1 settled: our own WordPiece in Go. D2 settled: Python's
 IDs, types and mask on every pair, and its kinds, logits within 1e-4.

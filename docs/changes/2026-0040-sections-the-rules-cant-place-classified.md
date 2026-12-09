@@ -6,7 +6,7 @@ places what the rules flag as unsure, not only sections of no known
 kind, and it's trained and run on the lab's own machines. The record
 keeps its name.
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.10.0
 
 **Started:** 2026-12-04, after 3bd357839f4c675341d76d8bb547cc4044d1e7b4
 

@@ -12,6 +12,12 @@ has the steps).
 
 ## Unreleased
 
+Nothing yet.
+
+## v0.10.0 (2026-12-09)
+
+A sieve places each line of an ad by default, its rules first and a small classifier, run from Go, for what they leave; pay in the benefits, lists between bars split, and a round of reading the chunks before each release
+
 - A round of reading the chunks by hand comes before every release:
   how is in MAINTAINING.md's releases and PIPELINE.md, the findings
   kept in the data store as labelled examples. The second round, the

@@ -1,6 +1,6 @@
 # 2026-0067. A sentence whose opening words are bold isn't under a heading
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.10.0
 
 **Decisions:** D1 settled: no known kind, going on in lower case or after
 a comma or semicolon. D2 settled: known kinds left. D3 settled: whole,

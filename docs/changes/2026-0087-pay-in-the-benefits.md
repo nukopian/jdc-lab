@@ -1,6 +1,6 @@
 # 2026-0087. Pay in the benefits
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.10.0
 
 **Decisions:** D1 settled: all pay shown under the benefits; pay described embedded with them; bare figures facts only.
 

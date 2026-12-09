@@ -1,6 +1,6 @@
 # 2026-0070. Prose under a details heading embedded
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.10.0
 
 **Decisions:** D1 settled: sentences of 8 words or more, not facts or
 fields. D2 settled: by their wording, else the summary. D3 settled: asked

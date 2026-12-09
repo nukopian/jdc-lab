@@ -91,21 +91,21 @@ Newest first.
 - [Keywords and titles read as fields](2026-0029-keywords-and-titles-read-as-fields.md)
   (roadmap 2026-0029), open
 - [Split inline lists into items](2026-0025-split-inline-lists-into-items.md)
-  (roadmap 2026-0025), shipped, unreleased
+  (roadmap 2026-0025), shipped in v0.10.0
 - [Pay in the benefits](2026-0087-pay-in-the-benefits.md)
-  (roadmap 2026-0087), shipped, unreleased
+  (roadmap 2026-0087), shipped in v0.10.0
 - [Rules learned from a model's labels](2026-0081-rules-learned-from-a-models-labels.md)
-  (roadmap 2026-0081), shipped, unreleased
+  (roadmap 2026-0081), shipped in v0.10.0
 - [The model's tokenizer in Go](2026-0036-the-models-tokenizer-in-go.md)
-  (roadmap 2026-0036), shipped, unreleased
+  (roadmap 2026-0036), shipped in v0.10.0
 - [A sieve beside the chunker](2026-0079-a-sieve-beside-the-chunker.md)
-  (roadmap 2026-0079), shipped, unreleased
+  (roadmap 2026-0079), shipped in v0.10.0
 - [A normalised job description behind the ad as written](2026-0073-a-normalised-job-description.md)
-  (roadmap 2026-0073), shipped, unreleased
+  (roadmap 2026-0073), shipped in v0.10.0
 - [Benefits embedded](2026-0072-benefits-embedded.md)
-  (roadmap 2026-0072), shipped, unreleased
+  (roadmap 2026-0072), shipped in v0.10.0
 - [A review loop for the chunks](2026-0071-a-review-loop-for-the-chunks.md)
-  (roadmap 2026-0071), shipped, unreleased
+  (roadmap 2026-0071), shipped in v0.10.0
 - [The setting kept from the company's text](2026-0053-the-setting-kept-from-the-companys-text.md)
   (roadmap 2026-0053), shipped in v0.9.0
 - [Facts of this job read in boilerplate](2026-0052-facts-of-this-job-read-in-boilerplate.md)
@@ -117,9 +117,9 @@ Newest first.
 - [An employer's own account of the role isn't boilerplate](2026-0050-an-employers-own-account-of-the-role.md)
   (roadmap 2026-0050), shipped in v0.9.0
 - [Prose under a details heading embedded](2026-0070-prose-under-a-details-heading.md)
-  (roadmap 2026-0070), shipped, unreleased
+  (roadmap 2026-0070), shipped in v0.10.0
 - [A sentence whose opening words are bold isn't under a heading](2026-0067-a-sentence-whose-opening-words-are-bold.md)
-  (roadmap 2026-0067), shipped, unreleased
+  (roadmap 2026-0067), shipped in v0.10.0
 - [Base pay told from on-target earnings](2026-0066-base-pay-told-from-on-target-earnings.md)
   (roadmap 2026-0066), shipped in v0.9.1
 - [Bold labels on benefit lines aren't headings](2026-0028-bold-labels-on-benefit-lines.md)
@@ -129,7 +129,7 @@ Newest first.
 - [The checks a job requires, read as metadata](2026-0062-the-checks-a-job-requires.md)
   (roadmap 2026-0062), shipped in v0.9.1
 - [A small local classifier as a second step](2026-0040-sections-the-rules-cant-place-classified.md)
-  (roadmap 2026-0040), shipped, unreleased
+  (roadmap 2026-0040), shipped in v0.10.0
 - [Boilerplate's verdict checked](2026-0033-boilerplates-verdict-checked.md)
   (roadmap 2026-0033), shipped in v0.8.0
 - [Metadata as filters in the retrieval test](2026-0034-metadata-as-filters-in-the-retrieval-test.md)

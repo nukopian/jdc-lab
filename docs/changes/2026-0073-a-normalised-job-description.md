@@ -1,6 +1,6 @@
 # 2026-0073. A normalised job description behind the ad as written
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.10.0
 
 **Decisions:** D1 settled: the title, then summary, role,
 responsibilities, requirements and benefits. D2 settled: made once, in

@@ -1,6 +1,6 @@
 # 2026-0071. A review loop for the chunks
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.10.0
 
 **Decisions:** D1 settled: a fixed panel of about 30 ads, and 10 fresh
 each round. D2 settled: notes in a file first, marking on the page
