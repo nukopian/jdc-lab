@@ -710,3 +710,64 @@ func TestAListOfKeywordsIsAField(t *testing.T) {
 		}
 	}
 }
+
+// "The Successful Sales Engineer Will Need:" heads the requirements, its
+// lines placed by it and it their first line, not uncategorised, though
+// the recruiter's lines follow it in the same section.
+func TestWillNeedHeadsTheRequirements(t *testing.T) {
+	h := `<p>We are looking for a sales engineer to sell machinery across the Midlands and the North.</p>` +
+		`<p><strong>The Successful Sales Engineer Will Need:</strong></p>` +
+		`<p>* Technical sales or business development experience<br> * A full UK driving licence and willingness to travel</p>` +
+		`<p>Please apply or contact us for immediate consideration.</p>`
+	var req string
+	for _, c := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Sales Engineer", HTML: h}), "Sales Engineer") {
+		if c.Kind == Uncategorised {
+			t.Errorf("uncategorised: %q", c.Text)
+		}
+		if c.Kind == sections.Requirements {
+			req = c.Text
+		}
+	}
+	if !strings.HasPrefix(req, "The Successful Sales Engineer Will Need:\n- Technical sales or business development experience") {
+		t.Errorf("requirements %q, want the heading and the lines under it", req)
+	}
+}
+
+// A known heading places its list, not the recruiter's sign-off that
+// runs on after it with no heading between: "Please visit our website…"
+// is left to the later steps, as it was under a heading of no known kind.
+func TestAHeadingPlacesItsListNotTheSignOff(t *testing.T) {
+	h := `<p>We are looking for a sales engineer to sell machinery across the Midlands and the North.</p>` +
+		`<p><strong>The Successful Sales Engineer Will Need:</strong></p>` +
+		`<p>* Technical sales or business development experience<br> * A full UK driving licence and willingness to travel</p>` +
+		`<p>Please visit our website to view other positions we are currently handling.</p>`
+	for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Sales Engineer", HTML: h}), "Sales Engineer") {
+		if strings.HasPrefix(l.Text, "Please visit") && strings.Contains(l.By, ByHeading) {
+			t.Errorf("%q placed by its heading: %s", l.Text, l.Kind)
+		}
+		if strings.HasPrefix(l.Text, "Technical sales") && l.Kind != sections.Requirements {
+			t.Errorf("%q: %s, want requirements, by its heading", l.Text, l.Kind)
+		}
+	}
+}
+
+// Past the list, a short line is still its heading's ("Experience in a
+// similar role required"); and under a details heading, every line.
+func TestAHeadingPlacesShortLinesPastItsList(t *testing.T) {
+	h := `<p>We are looking for a sales engineer to sell machinery across the Midlands and the North.</p>` +
+		`<p><strong>Requirements</strong></p><ul><li>Technical sales experience</li><li>A full UK driving licence</li></ul>` +
+		`<p>Experience in a similar role required</p>` +
+		`<p><strong>Job details</strong></p><ul><li>Monday to Friday</li></ul><p>(phone number removed)</p>`
+	got := map[string]string{}
+	for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Sales Engineer", HTML: h}), "Sales Engineer") {
+		got[l.Text] = string(l.Kind)
+	}
+	for text, want := range map[string]string{
+		"Experience in a similar role required": "requirements",
+		"(phone number removed)":                "details",
+	} {
+		if got[text] != want {
+			t.Errorf("%q: %s, want %s, by its heading", text, got[text], want)
+		}
+	}
+}

@@ -1308,7 +1308,13 @@ Its steps so far:
    in six kinds, but for prose under a details heading, which says what
    the job is (2026-0070); and under a summary heading, a line, or under
    a role heading, an item, takes the kind its wording gives ("Overview",
-   then "Manage customer orders…", is the role).
+   then "Manage customer orders…", is the role). Prose after the last
+   item of its section's list, outside the details, isn't the heading's:
+   the recruiter's sign-off runs on there with no heading between
+   ("Please visit our website to view other positions…"), so the later
+   steps and the classifier place it. Over every ad on 2026-12-09, 3,805
+   such lines left the embedded chunks for the boilerplate, about 100
+   moved between the job's kinds, and the test lines held at 80%.
 
 5. **The rest in order** (D6): the ad's opening, before any heading,
    is the summary until a list begins, but for a line its opening gives
@@ -1975,7 +1981,9 @@ with a recruiter saying what it is boilerplate, the same day, 81.4%;
 and with each heading in its lines' chunk, not left uncategorised, after
 the wash-up, 81.6%, the uncategorised 39% smaller; and with every line
 of pay in the benefits (roadmap 2026-0088), 82.0%, 197,915 chunks; and
-with every field of pay there too, 82.5%, 200,569 chunks.
+with every field of pay there too, 82.5%, 200,569 chunks; and with the
+prose past a heading's list no longer its heading's, 81.6%, 201,195
+chunks, the recruiter's sign-offs left out.
 Facts are read in 35% of ads.
 
 Boilerplate's thresholds are counts of title groups, which a larger

@@ -77,8 +77,13 @@ type Line struct {
 	Facts  []facts.Fact `json:"-"`
 	item   bool
 	headed bool // its section has a heading
-	part   int  // the paragraph it is or was split from, by its place in the ad's lines of text
-	sec    int  // its section, by its place in the ad's sections
+	// pastList is true for a line that isn't a list's item and comes
+	// after the last item of its section's list: a recruiter's sign-off
+	// runs on there, with no heading between, which the heading doesn't
+	// place (see pastLists).
+	pastList bool
+	part     int // the paragraph it is or was split from, by its place in the ad's lines of text
+	sec      int // its section, by its place in the ad's sections
 }
 
 // Part returns the place of the paragraph a line is or was split from,
@@ -212,6 +217,7 @@ func placed(ss []sections.Section, title string) []Line {
 			part++
 		}
 	}
+	pastLists(ls)
 	top, header := atTop(ss, part), atHeader(ss)
 	for i := range ls {
 		placeByFacts(&ls[i], top[ls[i].part])
@@ -220,7 +226,7 @@ func placed(ss []sections.Section, title string) []Line {
 		}
 		placeByWhatItSays(&ls[i], title)
 		placeBySubject(&ls[i], title)
-		placeByHeading(&ls[i], ls[i].headed)
+		placeByHeading(&ls[i], ls[i].headed && !ls[i].pastList)
 	}
 	placeByOrder(ls, ss)
 	return ls
@@ -511,7 +517,7 @@ func takeOut(ls []Line, title string) []Line {
 		var keep []string
 		var taken []Line
 		for k, w := range ws {
-			t := Line{Text: w, Heading: l.Heading, Section: l.Section, Kind: Uncategorised, item: l.item, headed: l.headed, part: l.part, sec: l.sec}
+			t := Line{Text: w, Heading: l.Heading, Section: l.Section, Kind: Uncategorised, item: l.item, headed: l.headed, pastList: l.pastList, part: l.part, sec: l.sec}
 			placeByWhatItSays(&t, title)
 			placeBySubject(&t, title)
 			if t.Kind != chunk.Boilerplate || l.Kind == sections.Summary && t.By == ByPitch {
@@ -531,4 +537,27 @@ func takeOut(ls []Line, title string) []Line {
 		out = append(out, taken...)
 	}
 	return out
+}
+
+// pastLists marks the lines past each section's list: prose, not items,
+// after its last item. Under a known heading, a list is what the heading
+// heads; the prose after it, at the section's end, is as often the
+// recruiter's sign-off ("Please visit our website to view other
+// positions…"), which the heading would otherwise place as its kind. A
+// short line there is still the heading's ("Experience in a similar role
+// required"), and so is every line under a details heading, whose terms
+// and contacts are short.
+func pastLists(ls []Line) {
+	last := map[int]int{} // each section's last item, by its index in ls
+	for i, l := range ls {
+		if l.item {
+			last[l.sec] = i
+		}
+	}
+	for i := range ls {
+		l := &ls[i]
+		if j, ok := last[l.sec]; ok && i > j && !l.item && l.Section != sections.Details && len(strings.Fields(l.Text)) >= chunk.MinProseWords {
+			l.pastList = true
+		}
+	}
 }

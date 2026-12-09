@@ -12,6 +12,13 @@ has the steps).
 
 ## Unreleased
 
+- A known heading places its list, not the prose that runs on after it
+  with no heading between, as often the recruiter's sign-off ("Please
+  visit our website to view other positions…") as the job's: 3,805 such
+  lines leave the embedded chunks for the boilerplate, and 82.5% of an
+  ad's tokens embedded becomes 81.6%. "… will need" heads the
+  requirements too ("The Successful Sales Engineer Will Need:"), where
+  its lines were left to the classifier and it uncategorised.
 - An ad's keywords are a `keywords` field of the details, metadata, not
   embedded: a closing string of six or more items between bars, bold or
   not, and a list under a heading "Keywords". Over every ad, 107 more

@@ -62,7 +62,7 @@ requirements, requirement, what we're looking for, what we are looking for,
 	who thrives here, candidate who, candidates who, teacher who, teachers who,
 	what you need, must have, what we need, qualities, licence, certification, eligible,
 	suitable candidate, perfect candidate, right candidate, candidate background,
-	will have, should have, your background, what you bring,
+	will have, should have, will need, your background, what you bring,
 	would like from you, applicants must, likely to have, what will you need,
 	need to have, key requirements, job requirements, the ideal candidate,
 	skills and experience, experience required
