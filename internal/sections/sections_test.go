@@ -103,6 +103,11 @@ func TestOf(t *testing.T) {
 		{"To be eligible for this role, the potential 1:1 Tutor must:", Requirements},
 		{"Recruitment Process", Apply},
 		{"What you need:", Requirements},
+		// "also" parts "you'll" from "need": without a phrase of its own, it
+		// was "you'll", the responsibilities.
+		{"You'll also need:", Requirements},
+		{"You will also need:", Requirements},
+		{"Your Day-to-Day", Responsibilities},
 		{"What you need to do now", Apply},
 		// Legal's name isn't one of its phrases: in a heading, it's more often a
 		// job's field than a notice.

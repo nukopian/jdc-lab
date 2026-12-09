@@ -12,6 +12,10 @@ has the steps).
 
 ## Unreleased
 
+- "You'll also need:" and "You will also need:" head the requirements,
+  where "you'll" alone made them the responsibilities: 557 lines, such
+  as "Strong attention to detail" and "CSCS Black Card", leave the role
+  for the requirements in the sieve, and the chunker's the same.
 - Pay described as a perk, commission, a car, an allowance, a bonus,
   overtime, is the benefits in the sieve, embedded, where a line only of
   the job's terms went to the details alone, out of search: 3,154
