@@ -312,7 +312,9 @@ judged on a sample, the details' facts compared before and after.
 
 Read an ad's "Keywords:" lists, now filed as details, and its title as
 fields of their own, the first step to linking them to the existing
-taxonomies, so that they're filtered on, not embedded.
+taxonomies, so that they're filtered on, not embedded. A closing
+string of keywords between bars is a `keywords` field, D1 in its
+[record](docs/changes/2026-0029-keywords-and-titles-read-as-fields.md).
 
 
 ## Ideas

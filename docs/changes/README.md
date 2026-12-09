@@ -88,6 +88,8 @@ Why, What's known, Steps, Done when.
 
 Newest first.
 
+- [Keywords and titles read as fields](2026-0029-keywords-and-titles-read-as-fields.md)
+  (roadmap 2026-0029), open
 - [Split inline lists into items](2026-0025-split-inline-lists-into-items.md)
   (roadmap 2026-0025), shipped, unreleased
 - [Pay in the benefits](2026-0087-pay-in-the-benefits.md)
