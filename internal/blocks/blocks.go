@@ -16,6 +16,7 @@ import (
 	"golang.org/x/net/html/atom"
 
 	"github.com/nukopian/jdc-lab/internal/clean"
+	"github.com/nukopian/jdc-lab/internal/grammars"
 )
 
 // A Kind is what sort of block a Block is.
@@ -542,7 +543,7 @@ func keywords(bs []Block) []Block {
 		parts := barParts(b.Text)
 		if !header && i >= len(bs)-keywordBlocks && b.Kind != List && len(parts) >= keywordItems && !labelled(b.Cues) && !b.Cues.Heading {
 			b.Text = keywordsLabel + b.Text
-			b.Cues.Added, b.Cues.Bold = keywordsLabel, false
+			b.Cues.Added, b.Cues.Bold, b.Cues.Strapline = keywordsLabel, false, false
 		}
 		if b.Kind != List && parts == nil && len(strings.Fields(b.Text)) >= proseWords {
 			header = false
@@ -734,6 +735,20 @@ func (p *piece) take() (Item, bool) {
 	it := Item{Text: text, Cues: Cues{Added: added, Bullet: clean.Bullet(p.text.String()), Strapline: clean.Strapline(raw)}}
 	it.Cues.Bold = p.bold && !p.plain
 	it.Cues.Italic = p.italic && !p.upright
+	switch {
+	case it.Cues.Bold && clean.JobCode(text):
+		// A job board's code in bold sets nothing apart: text, the
+		// recruiter's (roadmap 2026-0042, D2).
+		it.Cues.Bold = false
+	case it.Cues.Bold && grammars.Holds(grammars.CueRightToWork, text):
+		// Nor does a statement of the right to work ("UK work
+		// authorisation required"): a requirement, not a heading.
+		it.Cues.Bold = false
+	case it.Cues.Bold && barParts(text) != nil:
+		// A line of terms between bars in bold is a strapline, not a
+		// heading, for the sieve to split (D1).
+		it.Cues.Strapline = true
+	}
 	if p.bold && p.plain && p.leadDone {
 		it.Cues.BoldLead, it.Text = clean.Lead(p.lead.String(), text)
 	}

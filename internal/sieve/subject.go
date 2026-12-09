@@ -5,6 +5,7 @@ import (
 
 	bp "github.com/nukopian/jdc-lab/internal/boilerplate"
 	"github.com/nukopian/jdc-lab/internal/chunk"
+	"github.com/nukopian/jdc-lab/internal/clean"
 	"github.com/nukopian/jdc-lab/internal/grammars"
 	"github.com/nukopian/jdc-lab/internal/sections"
 	"github.com/nukopian/jdc-lab/internal/wording"
@@ -18,6 +19,9 @@ const (
 	// ByJobRef places a job's reference, in a short line or one asking
 	// for it to be quoted, in the boilerplate, wherever it is.
 	ByJobRef = "the recruiter's: a job's reference"
+	// ByJobCode places a job board's code on a line of its own
+	// ("INDPSAL", "#LI-KC1") (roadmap 2026-0042, D2).
+	ByJobCode = "the recruiter's: a job board's code"
 	// ByWhoSuits places a line saying who'd suit, then calling them to
 	// apply, in the requirements (D13).
 	ByWhoSuits = "who'd suit, then a call to apply (D13)"
@@ -45,6 +49,10 @@ func placeBySubject(l *Line, title string) {
 	if jobRef(l) {
 		// Its facts kept, as a line of terms can carry the reference.
 		l.Kind, l.By = chunk.Boilerplate, ByJobRef
+		return
+	}
+	if l.Kind == Uncategorised && l.By == "" && clean.JobCode(l.Text) {
+		l.Kind, l.By = chunk.Boilerplate, ByJobCode
 		return
 	}
 	if !(l.Kind == Uncategorised && l.By == "" || l.Kind == Job) {

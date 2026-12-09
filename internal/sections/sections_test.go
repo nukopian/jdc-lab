@@ -407,7 +407,8 @@ func TestDivideBoldLabels(t *testing.T) {
 			[]string{`unmapped "What Drives Us":`, `unmapped "Care": text(- We look after people.) text(That's all.)`}},
 		"after a code": {
 			`<p><b>#LI-AB1</b></p><p><b>Care</b> - We look after people.</p><p><b>Pride</b> - We do it well.</p>`,
-			[]string{`unmapped "#LI-AB1":`, `unmapped "Care": text(- We look after people.)`, `unmapped "Pride": text(- We do it well.)`}},
+			// A job board's code is text, no heading (roadmap 2026-0042).
+			[]string{`summary "": text(#LI-AB1)`, `unmapped "Care": text(- We look after people.)`, `unmapped "Pride": text(- We do it well.)`}},
 		"after a field": {
 			`<p>Location: Leeds</p><p><b>Care</b> - We look after people.</p><p><b>Pride</b> - We do it well.</p>`,
 			[]string{`summary "": field(Location: Leeds)`, `unmapped "Care": text(- We look after people.)`, `unmapped "Pride": text(- We do it well.)`}},

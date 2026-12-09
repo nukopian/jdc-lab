@@ -174,23 +174,6 @@ one wording alone. A cue for a setting told by its service, or the
 classifier asked of the company heading's lines, measured on the
 settings and pitches judged so far.
 
-### 2026-0042. Codes and straplines aren't headings
-
-**Serves:** structure
-
-**Added:** 2026-10-31; to Later 2026-12-04. **Size:** S (2)
-
-Job-board codes ("INDPSAL", "#LI-KC1") on a line of their own, in bold,
-are read as headings, in about 450 ads in the samples, and so are
-straplines of terms between bars ("Permanent | Full-time | 37.5 hours
-per week"), in about 400, some of them facts. Most are of no known
-kind, starting a section the guess places; one with a kind's word in it
-("Application Support | SQL") starts that kind's section, taking the
-ad's opening with it. Read a line of codes as text, and one of three or
-more terms between bars as text, or as facts. Found by roadmap
-2026-0026, which reads those set in italic alone, of no known kind, as
-text.
-
 ### 2026-0064. A heading with nothing under it left out of the embeddings
 
 **Serves:** embeddings

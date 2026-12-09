@@ -12,6 +12,14 @@ has the steps).
 
 ## Unreleased
 
+- A job board's code on a line of its own ("INDPSAL", "#LI-KC1", a line
+  opening with one) is the recruiter's, boilerplate, not a heading, in
+  1,831 ads; a bold line of terms between bars is a strapline, split,
+  not a heading; and "UK work authorisation required", in bold, is the
+  right to work, a requirement (roadmap 2026-0042; [record](docs/changes/2026-0042-codes-and-straplines-arent-headings.md)).
+- "Essential" heads the essential requirements wherever the desirable
+  follow them, and any essential heading without a closing colon, as
+  the maintainer refined 2026-0080 ("Essential Experience & Skills").
 - The sieve's role and requirements chunks keep their pairs apart by
   their shape: "Responsibilities" over the responsibilities after the
   role's prose, in 8,038 role chunks; "Desirable" over the desirable

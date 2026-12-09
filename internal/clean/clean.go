@@ -11,6 +11,7 @@
 package clean
 
 import (
+	"regexp"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -365,4 +366,26 @@ func labelled(text string) bool {
 		i = j
 	}
 	return i > 0 && len(strings.Fields(text[:i])) <= 4
+}
+
+// jobCode matches a job board's code on a line of its own: a hashtag
+// ("#LI-KC1", "#BB1"), or a line opening with one, whatever follows
+// ("#LI-Hybrid #LI-DNI", at the maintainer's word), or an "IND…" code
+// ("INDPSAL", "IND-TEACH") (roadmap 2026-0042, D2); not capitals and
+// figures alone, as "HS2" is a railway and "M25" a road.
+var jobCode = regexp.MustCompile(`^(?:#[A-Za-z0-9][\w-]*(?:\s.*)?|IND-?[A-Z]{2,})$`)
+
+// notJobCodes are words a code's shape would take: capitals that are
+// English, and IR35, a contract's status.
+var notJobCodes = map[string]bool{
+	"industry": true, "industrial": true, "india": true, "indian": true, "index": true, "indoor": true,
+	"indoors": true, "indeed": true, "indigo": true, "independent": true, "individual": true,
+	"individuals": true, "induction": true, "indirect": true, "ir35": true,
+}
+
+// JobCode reports whether s is only a job board's code, one token, not a
+// word: "INDPSAL", "#LI-KC1", but not "HS2" or "INDUSTRY".
+func JobCode(s string) bool {
+	s = strings.TrimSpace(s)
+	return jobCode.MatchString(s) && !notJobCodes[strings.ToLower(s)]
 }

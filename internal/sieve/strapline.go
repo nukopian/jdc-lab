@@ -159,7 +159,7 @@ func splitStraplines(ls []Line, title string) []Line {
 			t := l
 			t.Text, t.Sentence, t.Kind, t.By, t.piece = p.text, k+1, Uncategorised, "", true
 			switch fs := facts.Find(p.text); {
-			case k == 0 && ps[0].mark == "" && !l.afterTitle && strings.EqualFold(p.text, strings.TrimSpace(title)):
+			case k == 0 && ps[0].mark == "" && !l.afterTitle && titleInShort(p.text, title):
 				t.Kind, t.By = TitleAgain, ByStraplineTitle
 			case hasPay(fs):
 				t.Facts = fs
@@ -175,4 +175,23 @@ func splitStraplines(ls []Line, title string) []Line {
 		}
 	}
 	return out
+}
+
+// titleInShort reports whether a strapline's first piece is the job's
+// title, or the title in short, made only of its words: "Administrator"
+// of "Administrator (Legal)".
+func titleInShort(piece, title string) bool {
+	if strings.EqualFold(piece, strings.TrimSpace(title)) {
+		return true
+	}
+	pw, tw := chunk.ContentWords(piece), chunk.ContentWords(title)
+	if len(pw) == 0 {
+		return false
+	}
+	for w := range pw {
+		if !tw[w] {
+			return false
+		}
+	}
+	return true
 }

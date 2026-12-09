@@ -901,12 +901,12 @@ func TestRoleAndRequirementsSubheaded(t *testing.T) {
 		"desirable headed": {
 			`<p><b>Requirements</b></p><ul><li>A degree in mechanical engineering</li><li>Experience of AutoCAD</li></ul>` +
 				`<p><b>Nice to have:</b></p><ul><li>A forklift licence</li></ul>`,
-			sections.Requirements, "- A degree in mechanical engineering\n- Experience of AutoCAD\nDesirable\n- A forklift licence",
+			sections.Requirements, "Essential\n- A degree in mechanical engineering\n- Experience of AutoCAD\nDesirable\n- A forklift licence",
 		},
 		"desirable worded, the right to work last": {
 			`<p><b>Requirements</b></p><ul><li>A degree in mechanical engineering</li><li>Right to work in the UK</li>` +
 				`<li>Experience of AutoCAD</li><li>Experience of SAP would be an advantage</li></ul>`,
-			sections.Requirements, "- A degree in mechanical engineering\n- Experience of AutoCAD\nDesirable\n- Experience of SAP would be an advantage\nRight to work in the UK",
+			sections.Requirements, "Essential\n- A degree in mechanical engineering\n- Experience of AutoCAD\nDesirable\n- Experience of SAP would be an advantage\nRight to work in the UK",
 		},
 		"essential headed, after prose": {
 			`<p><b>Requirements</b></p><p>We are looking for an experienced engineer with a strong technical background.</p>` +
@@ -917,17 +917,28 @@ func TestRoleAndRequirementsSubheaded(t *testing.T) {
 		"essential headed, no prose first": {
 			`<p><b>Essential criteria:</b></p><ul><li>A degree in mechanical engineering</li></ul>` +
 				`<p><b>Desirable:</b></p><ul><li>A forklift licence</li></ul>`,
-			sections.Requirements, "Essential criteria:\n- A degree in mechanical engineering\nDesirable\n- A forklift licence",
+			sections.Requirements, "Essential\n- A degree in mechanical engineering\nDesirable\n- A forklift licence",
 		},
 		"a desirable heading, the boundary unclear": {
 			`<p><b>Requirements</b></p><ul><li>A degree in mechanical engineering</li></ul>` +
 				`<p><b>Desirable Experience</b></p><ul><li>A forklift licence</li></ul>` +
 				`<p><b>Essential skills</b></p><ul><li>Experience of AutoCAD</li></ul>`,
-			sections.Requirements, "- A degree in mechanical engineering\nDesirable\n- A forklift licence\nEssential skills\n- Experience of AutoCAD",
+			sections.Requirements, "- A degree in mechanical engineering\nDesirable\n- A forklift licence\nEssential\n- Experience of AutoCAD",
 		},
 		"desirable worded \"is an advantage\"": {
 			`<p><b>Requirements</b></p><ul><li>A degree in mechanical engineering</li><li>Exposure to Python, SQL, or Excel is an advantage</li></ul>`,
-			sections.Requirements, "- A degree in mechanical engineering\nDesirable\n- Exposure to Python, SQL, or Excel is an advantage",
+			sections.Requirements, "Essential\n- A degree in mechanical engineering\nDesirable\n- Exposure to Python, SQL, or Excel is an advantage",
+		},
+		"essential headed, a heading not prose": {
+			`<p><b>Essential Experience & Skills</b></p><ul><li>A degree in mechanical engineering</li></ul>` +
+				`<p><b>Desirable:</b></p><ul><li>A forklift licence</li></ul>`,
+			sections.Requirements, "Essential\n- A degree in mechanical engineering\nDesirable\n- A forklift licence",
+		},
+		"essential listed, desirable after": {
+			`<p><b>Requirements</b></p><p>We need someone who loves building reliable trading software for our clients.</p>` +
+				`<ul><li>Strong commercial C++ experience</li><li>Experience with AWS/cloud platforms</li></ul>` +
+				`<p><b>Desirable</b></p><p>Open Banking, fintech/payments or React experience.</p>`,
+			sections.Requirements, "We need someone who loves building reliable trading software for our clients.\nEssential\n- Strong commercial C++ experience\n- Experience with AWS/cloud platforms\nDesirable\nOpen Banking, fintech/payments or React experience.",
 		},
 		"no clear boundary": {
 			`<p><b>Requirements</b></p><ul><li>A degree in mechanical engineering</li><li>Experience of AutoCAD</li></ul>`,
@@ -964,6 +975,58 @@ func TestAFraudWarningIsANotice(t *testing.T) {
 	} {
 		if got[text] != want {
 			t.Errorf("%q: %s, want %s", text, got[text], want)
+		}
+	}
+}
+
+// A bold line of three or more terms between bars is no heading but a
+// strapline, split (roadmap 2026-0042, D1); a bold job-board code is no
+// heading but the recruiter's, boilerplate (D2), and the lines after it
+// keep their section.
+func TestBoldStraplinesAndCodesArentHeadings(t *testing.T) {
+	h := `<p>We are looking for a support analyst to join a growing team at our offices in the city.</p>` +
+		`<p><b>Requirements</b></p><ul><li>Experience of SQL</li></ul>` +
+		`<p><b>Permanent | Full-time | 37.5 hours per week</b></p>` +
+		`<p><b>INDPSAL</b></p><ul><li>A full driving licence</li></ul><p><b>#LI-KC1</b></p>`
+	got := map[string]string{}
+	for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Support Analyst", HTML: h}), "Support Analyst") {
+		got[l.Text] = string(l.Kind)
+	}
+	for text, want := range map[string]string{
+		"Permanent": "details", "Full-time": "details", "37.5 hours per week": "details",
+		"INDPSAL": "boilerplate", "#LI-KC1": "boilerplate", "A full driving licence": "requirements",
+	} {
+		if got[text] != want {
+			t.Errorf("%q: %q, want %s (all %q)", text, got[text], want, got)
+		}
+	}
+}
+
+// "UK work authorisation required", in bold, is the right to work, a
+// requirement, not a heading.
+func TestWorkAuthorisationIsTheRightToWork(t *testing.T) {
+	h := `<p>We are looking for a software engineer to join a small product team working remotely.</p>` +
+		`<p><b>Requirements</b></p><ul><li>Strong commercial C++ experience</li></ul>` +
+		`<p><strong>UK work authorisation required</strong></p>`
+	for _, c := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Software Engineer", HTML: h}), "Software Engineer") {
+		if c.Kind == sections.Requirements && c.Text != "- Strong commercial C++ experience\nUK work authorisation required" {
+			t.Errorf("requirements %q, want the right to work last", c.Text)
+		}
+		if c.Kind != sections.Requirements && strings.Contains(c.Text, "authorisation") {
+			t.Errorf("%s: %q", c.Kind, c.Text)
+		}
+	}
+}
+
+// A strapline's first piece made only of the title's words is the title
+// in short, left out: "Administrator" of "Administrator (Legal)".
+func TestAStraplinesTitleInShort(t *testing.T) {
+	chunk.UsePlaces([]string{"Crawley"})
+	defer chunk.UsePlaces(nil)
+	h := `<p><b>Administrator | Crawley | £30,000 - £32,000</b></p><p>We are looking for an administrator to join a busy legal team in the town centre.</p>`
+	for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Administrator (Legal)", HTML: h}), "Administrator (Legal)") {
+		if l.Text == "Administrator" && l.Kind != TitleAgain {
+			t.Errorf("%q: %s, want the title again", l.Text, l.Kind)
 		}
 	}
 }

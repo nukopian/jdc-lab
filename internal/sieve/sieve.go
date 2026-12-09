@@ -678,6 +678,9 @@ func subheaded(es []entry, head string, worded bool) []string {
 	if len(after) == 0 {
 		return plain(es)
 	}
+	if worded {
+		before = essentialListed(before)
+	}
 	out := append(plain(before), head)
 	for _, e := range after {
 		if !(e.heading && e.sub) && e.text != "" {
@@ -696,8 +699,9 @@ func desirable(line string) bool {
 // essential returns the requirements' entries with each heading of the
 // desirable said "Desirable" only ("Desirable Experience"), boundary or
 // not (D2), and the heading that marks the essential ("Essential
-// criteria:") made the standard "Essential", if and only if the chunk
-// begins with prose (roadmap 2026-0080, D5).
+// criteria:") made the standard "Essential": always, if it has no
+// closing colon, and otherwise if and only if the chunk begins with
+// prose (roadmap 2026-0080, D5).
 func essential(es []entry) []entry {
 	out := slices.Clone(es)
 	for i, e := range out {
@@ -706,13 +710,41 @@ func essential(es []entry) []entry {
 		}
 	}
 	first := slices.IndexFunc(out, func(e entry) bool { return e.text != "" })
-	if first < 0 || out[first].heading || out[first].item {
-		return out
-	}
+	prose := first >= 0 && !out[first].heading && !out[first].item
 	for i, e := range out {
-		if e.heading && e.text != "" && strings.HasPrefix(headings.Key(e.text), "essential") {
+		// A heading ending with a colon reads as prose introducing its
+		// list ("Essential criteria:"), made "Essential" only after prose;
+		// one without is a heading ("Essential Experience & Skills"),
+		// made "Essential" wherever it is (D5, revised).
+		colon := strings.HasSuffix(strings.TrimSpace(e.text), ":")
+		if e.heading && e.text != "" && strings.HasPrefix(headings.Key(e.text), "essential") && (prose || !colon) {
 			out[i].text = "Essential"
 		}
+	}
+	return out
+}
+
+// essentialListed returns the essential requirements, where the
+// desirable follow them, with "Essential" over their list: the ad's own
+// essential heading made so, whatever its punctuation, or, with none,
+// "Essential" put before the list's first item, after any prose that
+// opens them (roadmap 2026-0080, D5 revised again).
+func essentialListed(es []entry) []entry {
+	out := slices.Clone(es)
+	found := false
+	for i, e := range out {
+		if e.heading && e.text != "" && strings.HasPrefix(headings.Key(e.text), "essential") {
+			out[i].text, found = "Essential", true
+		}
+		if e.text == "Essential" {
+			found = true
+		}
+	}
+	if found {
+		return out
+	}
+	if i := slices.IndexFunc(out, func(e entry) bool { return e.item }); i >= 0 {
+		out = slices.Insert(out, i, entry{text: "Essential", heading: true})
 	}
 	return out
 }

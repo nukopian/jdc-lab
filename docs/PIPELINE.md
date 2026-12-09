@@ -196,6 +196,8 @@ English:
 | A symbol that opens a line, stands for one thing, and is followed by a value of it | its English label, unless the line has one, is bold, or ends as a heading does (`:` `?` `!`) | "📍 Leeds" → "Location: Leeds", a field; also 💷 💰 Pay, ⏰ ⏱ and every clock face Hours, 📧 Email; but "💷 What We Offer" keeps no label, 📞 just goes, as it's as often decoration, and a line of pieces between bars with such a symbol among them, a strapline, takes none, for the sieve to split (roadmap 2026-0027) |
 | Lines in a row that open with the same symbol, not ending with it | a list, each an item | "✅ Weekly pay" and "✅ Free parking" on lines of their own → two items |
 | A list run along a line, three or more items of at most six words each, between bars or bullets, after the ad's header and not in bold | a list, each an item (roadmap 2026-0025) | "Company Van \| Fuel Card \| Paid Overtime" → three items; "Full Time \| 40 Hours Per Week", two, and "Uxbridge \| Permanent \| Full-time" atop the ad stay whole |
+| A bold line of a job board's code ("INDPSAL", "#LI-KC1"), or of a statement of the right to work ("UK work authorisation required") | not bold, so no heading: text for the sieve, which places a code as the recruiter's (roadmap 2026-0042) | "#LI-KC1" → boilerplate; "HS2", capitals and figures, isn't a code |
+| A bold line of three or more terms between bars | a strapline, for the sieve to split, not a heading (2026-0042) | "Permanent \| Full-time \| 37.5 hours per week" → three details |
 | Six or more such items in one of the ad's last three blocks, after its header, bold or not; or a list under a heading "Keywords" or "Key Words" | a line labelled "Keywords: ", which the headings stage reads as a `keywords` field, metadata (roadmap 2026-0029) | "Installation \| Project Engineer \| LEV \| … \| Wigan \| Warrington" at an ad's end → one field, not embedded |
 | A line that opens with `*`, or with `-` before a space or a letter | the same: the mark goes, and lines in a row with it are a list | "*Home based" → "Home based"; "-5 degrees" keeps its minus |
 | Other emoji and pictographs, and symbols used as bullets | nothing: when in doubt, a symbol goes | "✅ Long term work" → "Long term work"; "📢 Hiring now 📢" → "Hiring now" |
@@ -2010,7 +2012,8 @@ with every field of pay there too, 82.5%, 200,569 chunks; and with the
 prose past a heading's list no longer its heading's, 81.6%, 201,195
 chunks, the recruiter's sign-offs left out; with straplines split, 81.5%;
 and with the role and the requirements subheaded, their headings
-replaced, 81.4%, 201,635 chunks.
+replaced, 81.4%, 201,635 chunks; and with codes and bold straplines no
+headings (roadmap 2026-0042), 81.5%, 202,117 chunks.
 Facts are read in 35% of ads.
 
 Boilerplate's thresholds are counts of title groups, which a larger
@@ -2053,7 +2056,6 @@ and the figures in [What it measured](#what-it-measured) are updated.
 
 | Gap | Effect | Likely fix |
 |---|---|---|
-| [Codes and straplines taken for headings](../ROADMAP.md#2026-0042-codes-and-straplines-arent-headings) | Job-board codes ("INDPSAL", "#LI-KC1") and straplines of terms between bars, set in bold, are headings, mostly of no known kind; a strapline with a kind's word in it ("Application Support \| SQL") starts that kind's section | Read a line of codes, or of three or more terms between bars, as text, or as facts |
 | [A setting told by what it does](../ROADMAP.md#2026-0084-an-employers-setting-told-by-what-it-does) | An employer's account of what it provides ("we provide specialist education for learners who need …"), rather than what it is, is left out of search from the company's section | A cue for a setting told by its service, or the classifier asked of the company heading's lines |
 
 ## Words used here

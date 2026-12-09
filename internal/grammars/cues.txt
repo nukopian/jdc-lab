@@ -221,6 +221,7 @@ commission, ote, on target earnings, on-target earnings, bonus, bonuses,
 rightToWork ~ :i ^ \W* [ [ full | valid | uk | the | a | an | unrestricted | current ] ' ' ]? [ right | rights | eligibility | permission | entitlement ] ' to ' [ 'live and ' ]? work >>
 rightToWork ~ :i << [ must | only | require | requires | required | requirement | need | needs | essential | have | has | hold | holds | possess | valid | full | unrestricted | proof | evidence | eligible | accept | considered | consider ] >> . ** 0..60 << [ right | rights | eligibility | permission | entitlement | entitled | eligible | authorised | authorized | able ] ' to ' [ 'live and ' | 'remain and ' | 'legally ' ]? work >>
 rightToWork ~ :i << [ must | only | require | requires | required | need | needs | essential | have | hold | holds | possess | valid | full | unrestricted | proof | eligible | accept ] >> . ** 0..60 << [ 'working rights' | 'work rights' | 'work permit' | 'working visa' | 'work visa' | visa ] >>
+rightToWork ~ :i << [ work | working | employment ] ' ' [ authorisation | authorization ] >>
 rightToWork ~ :i << [ no | not | unable | cannot | without | nor | never ] >> . ** 0..40 << sponsor
 rightToWork ~ :i n <[ \' ’ ]> t >> . ** 0..40 << sponsor
 rightToWork ~ :i << sponsor \w* >> . ** 0..30 << [ not | no | unavailable | n <[ \' ’ ]> t ] >>

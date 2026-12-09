@@ -150,3 +150,17 @@ func TestStrapline(t *testing.T) {
 		}
 	}
 }
+
+// A job board's code is a line of one token: a hashtag, an "IND…" code,
+// or a few capitals and figures; "IR35" and words in capitals aren't.
+func TestJobCode(t *testing.T) {
+	for s, want := range map[string]bool{
+		"INDPSAL": true, "IND-TEACH": true, "#LI-KC1": true, "#BB1": true, "#INDNOTTS": true, "HS2": false, "M25": false,
+		"#LI-Hybrid #LI-DNI": true, "#INDPSAL Recruiter: Acme": true, "# Not a code": false,
+		"IR35": false, "SUMMARY": false, "REWARDS PACKAGE": false, "Indeed": false, "INDUSTRY": false, "C++": false,
+	} {
+		if got := JobCode(s); got != want {
+			t.Errorf("JobCode(%q) = %v, want %v", s, got, want)
+		}
+	}
+}

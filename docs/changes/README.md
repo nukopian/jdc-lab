@@ -88,6 +88,8 @@ Why, What's known, Steps, Done when.
 
 Newest first.
 
+- [Codes and straplines aren't headings](2026-0042-codes-and-straplines-arent-headings.md)
+  (roadmap 2026-0042), shipped, unreleased
 - [Role and requirements split by their shape](2026-0080-role-and-requirements-subheaded.md)
   (roadmap 2026-0080), shipped, unreleased
 - [Keep what label emoji mean, wherever they are](2026-0027-what-label-emoji-mean.md)

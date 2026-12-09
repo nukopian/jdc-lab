@@ -92,4 +92,16 @@ kinds, and the chunks keep the essential and the desirable apart again.
   was added while the work was under way.
 - **What's left:** the judged lines of the role and the
   responsibilities, judged again under D1.
+- **D5 revised,** by the maintainer on 2026-12-09, reading ad 225682807:
+  an essential heading with no closing colon ("Essential Experience &
+  Skills", an ampersand and no punctuation) is a heading, not prose, so
+  it's "Essential" wherever it is; one ending with a colon reads as
+  prose introducing its list ("Essential criteria:"), and is made
+  "Essential" only where the requirements open with prose, as D5 had it.
+- **And again,** the same evening, reading ad 225682393: where the
+  requirements split into the essential and the desirable, and the
+  essential are listed, "Essential" goes over their list, in place of
+  the ad's own essential heading, whatever its punctuation, or before
+  the list's first item, after any prose that opens them, where they
+  had none; it looked odd without it.
 
