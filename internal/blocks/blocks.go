@@ -115,7 +115,7 @@ func Split(src string) []Block {
 		switch z.Next() {
 		case html.ErrorToken: // the end of src: the tokenizer stops at nothing else
 			b.finish()
-			return bulleted(b.blocks)
+			return barred(bulleted(b.blocks))
 		case html.TextToken:
 			b.text(string(z.Text()))
 		case html.StartTagToken, html.SelfClosingTagToken:
@@ -454,6 +454,83 @@ func bulleted(bs []Block) []Block {
 	return out
 }
 
+// A list run along one line between bars, "Company Van | Fuel Card |
+// Paid Overtime", is a list if it has at least barItems items, each of
+// at most barItemWords words (roadmap 2026-0025, D1): "Full Time | 40
+// Hours Per Week" stays a line, one term.
+const (
+	barItems     = 3
+	barItemWords = 6
+	// proseWords is the fewest words of a block that's prose, which
+	// ends an ad's header: chunk.MinProseWords.
+	proseWords = 8
+)
+
+// barred makes each paragraph or line run along with bars a list, each
+// part an item, and splits a list's item so run into items of its own;
+// but not in the ad's header, before its first block of prose, where a
+// line of terms, "Uxbridge | Permanent | Full-time", is read whole (D2),
+// nor a heading's or a line all in bold, which later steps may read as a
+// heading.
+func barred(bs []Block) []Block {
+	var out []Block
+	header := true
+	for _, b := range bs {
+		switch {
+		case b.Kind == List:
+			var items []Item
+			for _, it := range b.Items {
+				if parts := barParts(it.Text); parts != nil && !header {
+					for _, p := range parts {
+						items = append(items, Item{Text: p})
+					}
+					continue
+				}
+				items = append(items, it)
+			}
+			b.Items = items
+		case header || b.Cues.Heading || b.Cues.Bold:
+		default:
+			if parts := barParts(b.Text); parts != nil {
+				list := Block{Kind: List}
+				for _, p := range parts {
+					list.Items = append(list.Items, Item{Text: p})
+				}
+				b = list
+			}
+		}
+		if b.Kind != List && barParts(b.Text) == nil && len(strings.Fields(b.Text)) >= proseWords {
+			header = false
+		}
+		out = append(out, b)
+	}
+	return out
+}
+
+// barParts returns the items of a list run along s between bars, or nil
+// if s isn't one: fewer than barItems items, or one of more than
+// barItemWords words.
+func barParts(s string) []string {
+	if !strings.Contains(s, "|") {
+		return nil
+	}
+	var parts []string
+	for p := range strings.SplitSeq(s, "|") {
+		p = strings.TrimSpace(p)
+		if p == "" {
+			continue
+		}
+		if len(strings.Fields(p)) > barItemWords {
+			return nil
+		}
+		parts = append(parts, p)
+	}
+	if len(parts) < barItems {
+		return nil
+	}
+	return parts
+}
+
 // finish ends whatever is open at the end of the HTML.
 func (b *builder) finish() {
 	if b.inItem {
@@ -564,10 +641,17 @@ var joining = map[string]bool{
 // take returns what's been gathered as an Item, and whether it has anything
 // visible, and starts afresh.
 func (p *piece) take() (Item, bool) {
-	// The text is cleaned for the stages after: see internal/clean.
-	text, added := clean.Line(p.text.String())
+	// The text is cleaned for the stages after: see internal/clean. A
+	// bullet between items of a list run along the line is a bar first,
+	// as cleaning drops it, so barred can split it; where they're no
+	// list's items, the bullets go as before.
+	raw := p.text.String()
+	if barred := inlineBullets(raw); barred != raw && barParts(clean.Text(barred)) != nil {
+		raw = barred
+	}
+	text, added := clean.Line(raw)
 	if p.bold && !p.plain { // all bold, a heading's, so no label
-		text, added = clean.Text(p.text.String()), ""
+		text, added = clean.Text(raw), ""
 	}
 	it := Item{Text: text, Cues: Cues{Added: added, Bullet: clean.Bullet(p.text.String())}}
 	it.Cues.Bold = p.bold && !p.plain
@@ -578,6 +662,24 @@ func (p *piece) take() (Item, bool) {
 	ok := visible(text)
 	*p = piece{}
 	return it, ok
+}
+
+// inlineBulletMarks are the bullets ads run a list along a line with:
+// "Free parking • Pension • 25 days' holiday".
+var inlineBulletMarks = []string{"•", "·", "●", "▪", "∙"}
+
+// inlineBullets returns s with each bullet between two words, a space
+// either side, made a bar, as a list run along a line between bars has
+// it; a bullet opening s is the line's own (see Cues.Bullet).
+func inlineBullets(s string) string {
+	for _, b := range inlineBulletMarks {
+		mark := " " + b + " "
+		if i := strings.Index(s, mark); i > 0 && strings.TrimSpace(s[:i]) != "" {
+			head, rest := s[:i], s[i:]
+			s = head + strings.ReplaceAll(rest, mark, " | ")
+		}
+	}
+	return s
 }
 
 // collapse appends s to w with each run of HTML white space (space, tab,

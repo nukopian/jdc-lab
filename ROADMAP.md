@@ -339,15 +339,6 @@ requirements under "Responsibilities:", embedded as duties. The
 openings that already place a line's wording as duties or requirements
 could split such a list off, as a section of its own.
 
-### 2026-0025. Split inline lists into items
-
-**Added:** 2026-10-30. **Size:** S (2)
-
-Some ads run a list along one line, its items between bullet symbols
-("Free parking • Pension • 25 days' holiday"). Cleaning drops the
-symbols, so the list is embedded as one line of text: the symbols could
-split it into items instead. 49 ads in the samples.
-
 ### 2026-0027. Keep what label emoji mean, wherever they are
 
 **Added:** 2026-10-30. **Size:** M (3)

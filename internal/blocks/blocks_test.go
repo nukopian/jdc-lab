@@ -53,6 +53,29 @@ func TestSplit(t *testing.T) {
 		html string
 		want []string
 	}{
+		// Bars run a list along a line (roadmap 2026-0025): three or more
+		// short items are a list's, after the ad's header; two, or a long
+		// one, or in the header, the line stays whole.
+		{
+			"a list run along a line between bars",
+			`<p>We are hiring a driver for our depot in Leeds today.</p><p>Company Van | Fuel Card | Paid Overtime | Excellent Benefits</p>`,
+			[]string{`paragraph "We are hiring a driver for our depot in Leeds today."`, "list", `  "Company Van"`, `  "Fuel Card"`, `  "Paid Overtime"`, `  "Excellent Benefits"`},
+		},
+		{
+			"bars in the header, two items, or a long item",
+			`<p>Uxbridge | Permanent | Full-time</p><p>We are hiring a driver for our depot in Leeds today.</p><p>Full Time | 40 Hours Per Week</p><p>Contract role for a minimum of 6 months | likely extended | could become permanent</p>`,
+			[]string{`paragraph "Uxbridge | Permanent | Full-time"`, `paragraph "We are hiring a driver for our depot in Leeds today."`, `paragraph "Full Time | 40 Hours Per Week"`, `paragraph "Contract role for a minimum of 6 months | likely extended | could become permanent"`},
+		},
+		{
+			"a list run along a line between bullets",
+			`<p>We are hiring a driver for our depot in Leeds today.</p><p>Free parking • Pension • 25 days' holiday</p><p>• A van</p>`,
+			[]string{`paragraph "We are hiring a driver for our depot in Leeds today."`, "list", `  "Free parking"`, `  "Pension"`, `  "25 days' holiday"`, `paragraph "A van"`},
+		},
+		{
+			"a list's item run along with bars",
+			`<p>We are hiring a driver for our depot in Leeds today.</p><ul><li>Pension</li><li>Company Van | Fuel Card | Phone</li></ul>`,
+			[]string{`paragraph "We are hiring a driver for our depot in Leeds today."`, "list", `  "Pension"`, `  "Company Van"`, `  "Fuel Card"`, `  "Phone"`},
+		},
 		{
 			"a bold heading, then text",
 			`<p><strong>The role</strong></p><p>We build things.</p>`,

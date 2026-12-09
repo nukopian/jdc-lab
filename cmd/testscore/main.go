@@ -46,9 +46,25 @@ var flags = []string{chunk.FlagUnmapped, chunk.FlagHeader, chunk.FlagEmployer, c
 // A runLine is one of cmd/lines' records.
 type runLine struct {
 	ID   string `json:"id"`
+	Ad   string `json:"ad"`
+	Text string `json:"text"`
 	Held bool   `json:"held"`
 	Flag string `json:"flag,omitempty"`
 	Kind string `json:"kind"`
+}
+
+// A testText is a test line's ad and text, to find it in a run whose
+// lines are numbered otherwise.
+type testText struct {
+	ID   string `json:"id"`
+	Ad   string `json:"ad"`
+	Text string `json:"text"`
+}
+
+// sameText reports whether a run's line is a test line's text: the same,
+// or but for a lead's colon trimmed since (": D7-HS-004").
+func sameText(run, test string) bool {
+	return run == test || run == strings.TrimSpace(strings.TrimPrefix(test, ":"))
 }
 
 // A label is a kind given or judged.
@@ -80,10 +96,35 @@ func main() {
 
 	size := map[string]int{}
 	rules := map[string]string{}
+	runByID := map[string]runLine{}
 	for _, l := range run {
+		runByID[l.ID] = l
 		if l.Held && l.Flag != "" {
 			size[l.Flag]++
 			rules[l.ID] = l.Kind
+		}
+	}
+	// A test line is found by its ID, or, where an ad's lines are numbered
+	// otherwise since it was drawn (a list split from a line, roadmap
+	// 2026-0025), by its ad and its text.
+	texts, err := jsonl.Read[testText](flag.Arg(1))
+	if err != nil {
+		log.Fatal(err)
+	}
+	for _, t := range texts {
+		if l, ok := runByID[t.ID]; ok && sameText(l.Text, t.Text) {
+			rules[t.ID] = l.Kind
+			continue
+		}
+		found := false
+		for _, l := range run {
+			if l.Ad == t.Ad && sameText(l.Text, t.Text) {
+				rules[t.ID], found = l.Kind, true
+				break
+			}
+		}
+		if !found {
+			log.Printf("testscore: test line %s not in the run", t.ID)
 		}
 	}
 	wordcount := map[string]string{}

@@ -88,6 +88,8 @@ Why, What's known, Steps, Done when.
 
 Newest first.
 
+- [Split inline lists into items](2026-0025-split-inline-lists-into-items.md)
+  (roadmap 2026-0025), shipped, unreleased
 - [Pay in the benefits](2026-0087-pay-in-the-benefits.md)
   (roadmap 2026-0087), shipped, unreleased
 - [Rules learned from a model's labels](2026-0081-rules-learned-from-a-models-labels.md)

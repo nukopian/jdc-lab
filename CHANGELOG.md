@@ -12,6 +12,15 @@ has the steps).
 
 ## Unreleased
 
+- A list run along a line between bars or bullets ("Company Van | Fuel
+  Card | Paid Overtime") is a list, each item placed on its own, where
+  it has three or more items of at most six words, after the ad's
+  header and not in bold: 2,502 more lines in 428 ads. Perks and terms
+  leave the summary for the benefits and the details; a string of
+  keywords is placed item by item, as before it was whole, which
+  2026-0029 is to read as fields. The test lines hold at 80%, and
+  `testscore` finds a test line by its ad and text where an ad's lines
+  are numbered otherwise (roadmap 2026-0025; [record](docs/changes/2026-0025-split-inline-lists-into-items.md)).
 - A job's reference ("JOB REF - 5464", "Vacancy Reference: 62471 AB",
   "…quoting job reference 54183") is the recruiter's, boilerplate, in
   the sieve, wherever it is: 315 lines, 180 of them closing a benefits
