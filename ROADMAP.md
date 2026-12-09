@@ -55,15 +55,11 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-Nothing, since 2026-0071 shipped: 2026-0086 is first in Next.
-
-## Next
-
 ### 2026-0086. A smaller model for the classifier
 
 **Serves:** deployment
 
-**Added:** 2026-12-08; to Next 2026-12-09. **Size:** M (3)
+**Added:** 2026-12-08; to Next 2026-12-09; to Now 2026-12-09. **Size:** M (3)
 
 **What:** retrain a 6-layer encoder, such as all-MiniLM-L6-v2, in the
 six kinds as bge-small (12 layers) was, export it as 2026-0036 did, and
@@ -80,6 +76,10 @@ A model half as deep should be about twice as fast.
 **Done when** the smaller model is kept if the test lines score as well
 as bge-small's 80% and a run is measurably faster, or dropped with its
 figures in the record.
+
+Its record: [docs/changes/2026-0086-a-smaller-classifier.md](docs/changes/2026-0086-a-smaller-classifier.md).
+
+## Next
 
 ### 2026-0080. Role and requirements split by their shape
 
