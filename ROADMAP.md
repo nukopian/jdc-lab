@@ -135,7 +135,9 @@ which facts moved.
 
 **Serves:** search
 
-**Size:** M (3). **Depends on:** 2026-0069 and 2026-0044
+**Size:** M (3)
+
+**Depends on:** 2026-0069 and 2026-0044
 
 **What:** test pay and hours as filters, as roadmap 2026-0034 tested
 place and work pattern: queries with a range ("Warehouse Operative over
@@ -172,6 +174,26 @@ boilerplate is judged for an ad never seen, and how it would run beside
 other services.
 
 ## Later
+
+### 2026-0085. An employer's inclusion statement, boilerplate
+
+**Serves:** structure
+
+**Added:** 2026-12-08; to Later 2026-12-08. **Size:** S (2)
+
+The sieve's policy cue (2026-0079, D12) knows equal opportunities and
+"diverse and inclusive", but not an employer's inclusion statement in
+other words: "We want everyone at Dornan to feel welcome, valued, and
+supported. By embracing different backgrounds…" (ad 225682840, under
+"Be Yourself:") goes to the classifier, which calls it the summary.
+Phrases to add, judged before they're kept, as "inclusion" alone is
+often a school's work with its pupils or a requirement ("Commitment to
+inclusion and celebrating all abilities"): among the lines the
+classifier puts in a job's kind, "be themselves" 10, "feel welcome" 12,
+"valued and supported" 15, "different backgrounds" 9, "inclusive
+environment" 32, "inclusion" 66. The same ad's "Dornan Strava Club:
+employees can take part in fitness challenges…", a perk the classifier
+calls the role, shows its other weak spot, the employer's culture.
 
 ### 2026-0042. Codes and straplines aren't headings
 
@@ -240,26 +262,6 @@ Read an ad's "Keywords:" lists, now filed as details, and its title as
 fields of their own, the first step to linking them to the existing
 taxonomies, so that they're filtered on, not embedded.
 
-
-### 2026-0085. An employer's inclusion statement, boilerplate
-
-**Serves:** structure
-
-**Added:** 2026-12-08, to Later. **Size:** S (2)
-
-The sieve's policy cue (2026-0079, D12) knows equal opportunities and
-"diverse and inclusive", but not an employer's inclusion statement in
-other words: "We want everyone at Dornan to feel welcome, valued, and
-supported. By embracing different backgrounds…" (ad 225682840, under
-"Be Yourself:") goes to the classifier, which calls it the summary.
-Phrases to add, judged before they're kept, as "inclusion" alone is
-often a school's work with its pupils or a requirement ("Commitment to
-inclusion and celebrating all abilities"): among the lines the
-classifier puts in a job's kind, "be themselves" 10, "feel welcome" 12,
-"valued and supported" 15, "different backgrounds" 9, "inclusive
-environment" 32, "inclusion" 66. The same ad's "Dornan Strava Club:
-employees can take part in fitness challenges…", a perk the classifier
-calls the role, shows its other weak spot, the employer's culture.
 
 ## Ideas
 
@@ -343,14 +345,14 @@ see whether local models are competitive. Needs access to one.
 
 ### 2026-0037. The model run from Go
 
-**Added:** 2026-10-30. **Size:** M (3). **Split from:** 2026-0011.
+**Added:** 2026-10-30. **Size:** M (3). **Split from:** 2026-0011
 
 Run the chosen model with ONNX Runtime from Go, pooling (CLS or mean, as
 the model expects) and normalising its output.
 
 ### 2026-0038. Go's vectors held to Python's
 
-**Added:** 2026-10-30. **Size:** S (2). **Split from:** 2026-0011.
+**Added:** 2026-10-30. **Size:** S (2). **Split from:** 2026-0011
 **Depends on:** 2026-0037
 
 Tests that Go's vectors match Python's for the same text, within a
@@ -358,7 +360,7 @@ tolerance, as the ONNX demo's scores are held in all three languages.
 
 ### 2026-0039. Vectors ready for a search engine's dense field
 
-**Added:** 2026-10-30. **Size:** S (2). **Split from:** 2026-0011.
+**Added:** 2026-10-30. **Size:** S (2). **Split from:** 2026-0011
 **Depends on:** 2026-0037
 
 Vectors normalised for an Elasticsearch `dense_vector` field with
@@ -378,7 +380,7 @@ program for the stages that share the most. Found by roadmap 2026-0045.
 
 ### 2026-0049. Retrieval with boilerplate left out, on judged queries
 
-**Added:** 2026-11-03. **Size:** M (3). **Split from:** 2026-0033.
+**Added:** 2026-11-03. **Size:** M (3). **Split from:** 2026-0033
 **Depends on:** 2026-0032
 
 Whether leaving what boilerplate's verdict takes out of the embeddings
