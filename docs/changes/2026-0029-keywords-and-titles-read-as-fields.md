@@ -78,6 +78,6 @@ not embedded, and the change is measured over every ad.
   label; 7 are closing straplines of terms ("Plumbing Lecturer |
   Caerphilly | 4 days per week | £27,060-£51,963 pro rata"), whose facts
   are still read, and whose pay, a field's, goes to the benefits.
-- **What's left:** the title as a field, with 2026-0031; a recruiter's
+- **What's left:** the title as a field, which 2026-0031 was to code, dropped by the maintainer on 2026-12-09, so none for now; a recruiter's
   brands told from keywords, if the label matters for search.
 

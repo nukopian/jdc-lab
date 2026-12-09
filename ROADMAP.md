@@ -315,14 +315,6 @@ Match the skills an ad names, in its keywords and its requirements, to
 an existing skills taxonomy, so they're filtered on, not embedded.
 Needs the taxonomy's data in the lab.
 
-### 2026-0031. An occupation coded from the title
-
-**Added:** 2026-10-30. **Size:** L (5). **Split from:** 2026-0008
-
-Code each ad's occupation from its title against an existing occupation
-taxonomy, to filter on, as titles embed well but don't group by
-occupation.
-
 ### 2026-0032. A set of judged queries
 
 **Added:** 2026-10-30. **Size:** L (5). **Split from:** 2026-0010 (does
