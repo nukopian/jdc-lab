@@ -1241,7 +1241,16 @@ go run ./cmd/chunk -chunker 225682916
 go run ./cmd/pipeline run -chunker claude/chunker
 ```
 
-Its steps so far:
+Its steps so far, after one that splits a strapline (roadmap 2026-0089):
+among an ad's first three lines, one that opens with the job's title,
+or follows it, and holds pay ("Sales Engineer Birmingham £45,000 -
+£50,000 + Commission + Training + Progression") is split at " | ", " + ",
+" - " and " -- ", not inside a fact, nor where it's prose or the title
+made longer with a slash; each piece is a line of its own: the title
+left out, a piece with pay or one joined by " + " the benefits, a place,
+a start or a contract's length the details, the rest to the steps
+below. On 2026-12-09, 2,305 pieces in 618 ads, 90% of 80 judged blind
+rightly placed, the share embedded and the test lines unchanged.
 
 1. **Facts** (D4): a line stating a fact of the job, its pay, hours,
    schedule, postcode or work pattern, is the job's: details if it's

@@ -55,29 +55,7 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-### 2026-0089. Straplines atop an ad split into their pieces
-
-**Serves:** structure
-
-**Added:** 2026-12-09; to Now 2026-12-09. **Size:** M (3)
-
-**What:** a strapline atop an ad, the job's title followed by places,
-terms, pay and perks ("Sales Engineer Birmingham £45,000 - £50,000 +
-Commission + Training + Progression", "Mobile Tyre Fitter | Glasgow |
-Up to £31,000 plus generous monthly bonus"), is split into its pieces,
-each placed as it would be alone: the title left out, a place and the
-job's terms the details', pay and perks the benefits.
-
-**Why:** in the ads' first three lines, 343 open with the title and
-carry pay, and 309 of them are embedded whole in the summary. The
-title's split (`headings.afterTitle`) wants a mark after the title and
-at most ten words, and a header's line between bars stays whole
-(2026-0025's D2).
-
-**Done when** the straplines' pieces are placed, as its
-[record](docs/changes/2026-0089-straplines-split-into-their-pieces.md)'s
-decisions settle, judged on a sample, the share
-embedded and the test lines measured before and after.
+Nothing, since 2026-0089 shipped and 2026-0086 was dropped: 2026-0080 is first in Next.
 
 ## Next
 

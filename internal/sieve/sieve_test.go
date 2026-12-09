@@ -771,3 +771,73 @@ func TestAHeadingPlacesShortLinesPastItsList(t *testing.T) {
 		}
 	}
 }
+
+// A strapline atop the ad, the title followed by places, terms, pay and
+// perks, is split at " | ", " + " and " - ", not inside a range of pay,
+// and each piece placed (roadmap 2026-0089, D1 and D2): the title left
+// out, a place the details', pay and the perks joined to it by "+" the
+// benefits, the rest the summary.
+func TestAStraplineIsSplitIntoItsPieces(t *testing.T) {
+	chunk.UsePlaces([]string{"Glasgow", "Essex", "Birmingham"})
+	defer chunk.UsePlaces(nil)
+	const body = `<p>Earn commission selling high-value machinery while taking ownership of a large territory across the region.</p>`
+	for _, c := range []struct {
+		title, strapline string
+		want             map[string]string
+	}{
+		{"Sales Engineer", "Sales Engineer Birmingham £45,000 - £50,000 + Commission + Training + Progression", map[string]string{
+			"Sales Engineer": "title again", "Birmingham £45,000 - £50,000": "benefits",
+			"Commission": "benefits", "Training": "benefits", "Progression": "benefits",
+		}},
+		{"Construction Project Manager", "Construction Project Manager | Main Contractor | Essex | £55,000-£65,000 + Bonus + Benefits", map[string]string{
+			// The title is a repeat the headings stage split off, no line.
+			"Main Contractor": "summary", "Essex": "details",
+			"£55,000-£65,000": "benefits", "Bonus": "benefits", "Benefits": "benefits",
+		}},
+		{"Support Worker", "Support Worker | ASAP Start | 6 months | £13.50 per hour", map[string]string{
+			"ASAP Start": "details", "6 months": "details", "£13.50 per hour": "benefits",
+		}},
+		{"Mobile Tyre Fitter", "Mobile Tyre Fitter | Glasgow | Up to £31,000 plus generous monthly bonus and genuine progression", map[string]string{
+			"Mobile Tyre Fitter": "title again", "Glasgow": "details",
+			"Up to £31,000 plus generous monthly bonus and genuine progression": "benefits",
+		}},
+	} {
+		got := map[string]string{}
+		for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: c.title, HTML: "<p>" + c.strapline + "</p>" + body}), c.title) {
+			got[l.Text] = string(l.Kind)
+		}
+		for text, want := range c.want {
+			if got[text] != want {
+				t.Errorf("%q, of %q: %q, want %s", text, c.strapline, got[text], want)
+			}
+		}
+		if _, ok := got[c.strapline]; ok {
+			t.Errorf("%q kept whole", c.strapline)
+		}
+	}
+	// Nor is the title made longer with a slash.
+	for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "HGV Technician", HTML: "<p>HGV Technician / HGV Mechanic | Leeds | £40,000</p>" + body}), "HGV Technician") {
+		if strings.HasPrefix(l.Text, "/") {
+			t.Errorf("a slash's fragment: %q, %s", l.Text, l.Kind)
+		}
+	}
+	// Prose that opens with the title is no strapline.
+	const prose = "Quantity Surveyor - our client is a leading contractor searching for a Quantity Surveyor. Salary is £40,000, plus bonus."
+	for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Quantity Surveyor", HTML: "<p>" + prose + "</p>" + body}), "Quantity Surveyor") {
+		if l.piece {
+			t.Errorf("prose split as a strapline: %q, %s", l.Text, l.Kind)
+		}
+	}
+	// Its pay is a fact of the details once.
+	var pay []string
+	for _, c := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Sales Engineer", HTML: "<p>Sales Engineer Birmingham £45,000 - £50,000 + Commission</p>" + body}), "Sales Engineer") {
+		for _, f := range c.Facts {
+			if f.Kind == "pay" {
+				pay = append(pay, f.Text)
+			}
+		}
+	}
+	if !slices.Equal(pay, []string{"£45,000 - £50,000"}) {
+		t.Errorf("pay facts %q, want the strapline's once", pay)
+	}
+}

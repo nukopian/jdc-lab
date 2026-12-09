@@ -82,8 +82,12 @@ type Line struct {
 	// runs on there, with no heading between, which the heading doesn't
 	// place (see pastLists).
 	pastList bool
-	part     int // the paragraph it is or was split from, by its place in the ad's lines of text
-	sec      int // its section, by its place in the ad's sections
+	piece    bool // a piece of a strapline, a line of its own (roadmap 2026-0089)
+	// afterTitle is true for what followed the ad's title in its block,
+	// the headings stage having split the title off.
+	afterTitle bool
+	part       int // the paragraph it is or was split from, by its place in the ad's lines of text
+	sec        int // its section, by its place in the ad's sections
 }
 
 // Part returns the place of the paragraph a line is or was split from,
@@ -213,13 +217,17 @@ func placed(ss []sections.Section, title string) []Line {
 			if p.Role != headings.Text {
 				continue
 			}
-			ls = append(ls, Line{Text: p.Text, Heading: s.Heading, Section: s.Kind, Kind: Uncategorised, item: p.Item, headed: s.Heading != "", part: part, sec: si})
+			ls = append(ls, Line{Text: p.Text, Heading: s.Heading, Section: s.Kind, Kind: Uncategorised, item: p.Item, headed: s.Heading != "", part: part, sec: si, afterTitle: p.AfterTitle})
 			part++
 		}
 	}
+	ls = splitStraplines(ls, title)
 	pastLists(ls)
 	top, header := atTop(ss, part), atHeader(ss)
 	for i := range ls {
+		if ls[i].piece && ls[i].By != "" {
+			continue // placed as a strapline's piece, its facts read (roadmap 2026-0089)
+		}
 		placeByFacts(&ls[i], top[ls[i].part])
 		if header[ls[i].part] {
 			placeByHeader(&ls[i], title)
@@ -379,7 +387,7 @@ func chunksOf(ss []sections.Section, ls []Line) []chunk.Chunk {
 					switch {
 					case l.By == ByPlace:
 						fields = append(fields, chunk.Field{Label: "location", Value: l.Text})
-					case l.Kind == prev && l.Sentence > 1 && goesLast(l) == prevLast:
+					case l.Kind == prev && l.Sentence > 1 && !l.piece && goesLast(l) == prevLast:
 						n := len(to[l.Kind]) - 1
 						to[l.Kind][n] += " " + l.Text
 					default:

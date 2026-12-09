@@ -12,6 +12,13 @@ has the steps).
 
 ## Unreleased
 
+- A strapline atop an ad, its title, places, terms, pay and perks on
+  one line ("Sales Engineer Birmingham £45,000 - £50,000 + Commission +
+  Training + Progression"), is split at " | ", " + " and " - " into its
+  pieces, each placed: the title left out, pay and perks the benefits,
+  places and terms the details, the rest the summary. 2,305 pieces in
+  618 ads, which had been embedded whole in the summary; 90% of a sample
+  judged right (roadmap 2026-0089; [record](docs/changes/2026-0089-straplines-split-into-their-pieces.md)).
 - A known heading places its list, not the prose that runs on after it
   with no heading between, as often the recruiter's sign-off ("Please
   visit our website to view other positions…") as the job's: 3,805 such
