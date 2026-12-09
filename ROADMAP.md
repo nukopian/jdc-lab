@@ -55,7 +55,23 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-Nothing, since 2026-0089 shipped and 2026-0086 was dropped: 2026-0080 is first in Next.
+### 2026-0027. Keep what label emoji mean, wherever they are
+
+**Serves:** structure
+
+**Added:** 2026-10-30; to Now 2026-12-09. **Size:** M (3)
+
+Cleaning writes a label emoji as its English label only when it opens a
+line ("📍 Leeds" is "Location: Leeds"), and drops it anywhere else. So
+a line of facts set between emoji ("📍 Bristol | 💰 £26,000-£28,000")
+keeps the location's label but loses the pay's, a label emoji after a
+bullet gets none, and only one of the 24 clock faces is mapped (about
+56 lines in the samples open with another). The other way, a mapped
+emoji used as decoration gets a label it shouldn't ("📞 Participate in
+an on-call rota" would be a contact): a label could wait for text that
+reads as a value of it.
+
+Its record: [docs/changes/2026-0027-what-label-emoji-mean.md](docs/changes/2026-0027-what-label-emoji-mean.md).
 
 ## Next
 
@@ -293,20 +309,6 @@ requirements under "Responsibilities:", embedded as duties. The
 openings that already place a line's wording as duties or requirements
 could split such a list off, as a section of its own.
 
-### 2026-0027. Keep what label emoji mean, wherever they are
-
-**Added:** 2026-10-30. **Size:** M (3)
-
-Cleaning writes a label emoji as its English label only when it opens a
-line ("📍 Leeds" is "Location: Leeds"), and drops it anywhere else. So
-a line of facts set between emoji ("📍 Bristol | 💰 £26,000-£28,000")
-keeps the location's label but loses the pay's, a label emoji after a
-bullet gets none, and only one of the 24 clock faces is mapped (about
-56 lines in the samples open with another). The other way, a mapped
-emoji used as decoration gets a label it shouldn't ("📞 Participate in
-an on-call rota" would be a contact): a label could wait for text that
-reads as a value of it.
-
 ### 2026-0030. Skills linked to a skills taxonomy
 
 **Added:** 2026-10-30. **Size:** L (5). **Split from:** 2026-0008
@@ -321,29 +323,6 @@ Needs the taxonomy's data in the lab.
 
 Run the retrieval test against a managed service's embeddings too, to
 see whether local models are competitive. Needs access to one.
-
-### 2026-0037. The model run from Go
-
-**Added:** 2026-10-30. **Size:** M (3). **Split from:** 2026-0011
-
-Run the chosen model with ONNX Runtime from Go, pooling (CLS or mean, as
-the model expects) and normalising its output.
-
-### 2026-0038. Go's vectors held to Python's
-
-**Added:** 2026-10-30. **Size:** S (2). **Split from:** 2026-0011
-**Depends on:** 2026-0037
-
-Tests that Go's vectors match Python's for the same text, within a
-tolerance, as the ONNX demo's scores are held in all three languages.
-
-### 2026-0039. Vectors ready for a search engine's dense field
-
-**Added:** 2026-10-30. **Size:** S (2). **Split from:** 2026-0011
-**Depends on:** 2026-0037
-
-Vectors normalised for an Elasticsearch `dense_vector` field with
-`dot_product`, and quantised (`int8_hnsw`) to cut its memory.
 
 ### 2026-0046. Divide each ad once for every stage
 
