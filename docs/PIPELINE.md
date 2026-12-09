@@ -709,9 +709,10 @@ requirements (the desirable among them) and benefits, those it has, in
 that order, whatever order the ad wrote them in, each part its chunk's
 kind, heading and text. It's the job description the lab means each ad
 to become, to read whole; its details and boilerplate aren't in it
-(roadmap 2026-0073), but for the details' lines of pay, which open its
-benefits, as what the job offers (roadmap 2026-0087). The text and YAML leave it out, as it repeats the
-chunks.
+(roadmap 2026-0073), but for the lines of pay, the details' and the
+benefits' own, which open its benefits, once each, as what the job
+offers (roadmap 2026-0087, 2026-0088). The text and YAML leave it out,
+as it repeats the chunks.
 
 Given many ads, `chunk` and `shape` find them all in one reading of the
 run's ads, so a few thousand cost little more than one: 500 ads spread
@@ -1284,8 +1285,11 @@ Its steps so far:
    whose pay is described as a perk, commission, a car, an allowance, a
    bonus, overtime ("£45,000 - £50,000 basic + commission, company car"),
    is a benefit, embedded, its pay still a fact in the details, as
-   KINDS.md has it; a bare figure stays the details' (roadmap 2026-0087):
-   3,154 lines, the 60 of them judged all rightly moved. Statements of safeguarding and
+   KINDS.md has it (roadmap 2026-0087): 3,154 lines, the 60 of them
+   judged all rightly moved. Every other line of pay in the details, a
+   bare figure too ("£50k - £65k base salary"), is a benefit as well,
+   embedded, its pay still a fact in the details, unless it names the
+   job's reference (roadmap 2026-0088): 8,738 more lines. Statements of safeguarding and
    the right to work go at the end of their chunk, as they say less of
    the job than the rest of their section. A heading goes in the chunk
    of its lines: the kind it gave them, or the kind they were all given,
@@ -1963,7 +1967,8 @@ day: 81.4%; and with the headings learned from the classifier's labels
 a perk in the benefits on 2026-12-09 (roadmap 2026-0087), 81.5%; and
 with a recruiter saying what it is boilerplate, the same day, 81.4%;
 and with each heading in its lines' chunk, not left uncategorised, after
-the wash-up, 81.6%, the uncategorised 39% smaller.
+the wash-up, 81.6%, the uncategorised 39% smaller; and with every line
+of pay in the benefits (roadmap 2026-0088), 82.0%, 197,915 chunks.
 Facts are read in 35% of ads.
 
 Boilerplate's thresholds are counts of title groups, which a larger

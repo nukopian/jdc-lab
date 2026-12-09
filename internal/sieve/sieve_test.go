@@ -90,7 +90,7 @@ func TestFactsPlaceTheJobsLines(t *testing.T) {
 		kind string
 		by   string
 	}{
-		{"£30,000 per annum", true, "details", ByPay},
+		{"£30,000 per annum", true, "benefits", ByPay + ", " + ByBarePay}, // its facts still the details' (roadmap 2026-0088)
 		{"40 hours per week", false, "details", ByHours},
 		{"Monday to Friday, 8am to 4pm", false, "details", BySchedule},
 		{"This is a full-time, permanent role working with a friendly team in our busy workshop.", false, "summary", ByPattern + ", " + ByJobLine},
@@ -281,8 +281,8 @@ func TestDescribedPayIsABenefit(t *testing.T) {
 	}
 	for text, want := range map[string]string{
 		"£45,000 - £50,000 basic + commission, company car or car allowance": "benefits",
-		"£28,000 - £30,000 per annum":                                        "details",
-		"£17.38 per hour including holiday pay":                              "details", // holiday pay rolled into the rate isn't a perk
+		"£28,000 - £30,000 per annum":                                        "benefits", // a bare figure too (roadmap 2026-0088)
+		"£17.38 per hour including holiday pay":                              "benefits",
 	} {
 		if got[text] != want {
 			t.Errorf("%q: %s, want %s", text, got[text], want)
@@ -299,7 +299,7 @@ func TestDescribedPayIsABenefit(t *testing.T) {
 		}
 	}
 	// A perk's word in the job's title is the title's, not a perk: the
-	// wash-up's find.
+	// wash-up's find. The line is still pay, a benefit, but alone.
 	for title, line := range map[string]string{
 		"Dental Nurse":         "Dental Nurse, £25,000 per annum, full time",
 		"Training Coordinator": "Training Coordinator: £28,000 per annum",
@@ -307,8 +307,8 @@ func TestDescribedPayIsABenefit(t *testing.T) {
 	} {
 		h := `<p><b>Job details</b></p><ul><li>` + line + `</li><li>Monday to Friday</li></ul>`
 		for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: title, HTML: h}), title) {
-			if l.Text == line && l.Kind != "details" {
-				t.Errorf("%q in an ad for a %s: %s, want details", line, title, l.Kind)
+			if l.Text == line && (l.Kind != "benefits" || !strings.HasSuffix(l.By, ByBarePay)) {
+				t.Errorf("%q in an ad for a %s: %s by %q, want benefits by %q", line, title, l.Kind, l.By, ByBarePay)
 			}
 		}
 	}

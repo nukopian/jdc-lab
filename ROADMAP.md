@@ -488,16 +488,3 @@ a `[project]` table and a build system whose package directory is `lib`,
 `PYTHONPATH` as well, since Inline::Python doesn't read an editable
 install's `.pth` file. Freeze with `--exclude-editable`, as
 MAINTAINING.md says. Wanted when a notebook first imports `jdclab`.
-
-### 2026-0088. All pay in the benefits
-
-**Added:** 2026-12-09. **Size:** XS (1)
-
-2026-0087 put pay described as a perk into the embedded benefits, and
-every line of pay at the head of the normalised description's
-benefits, but kept a bare figure out of the embeddings, as a fact
-alone. Reading ad 225682393, whose "£50k - £65k base salary" was in
-the metadata only, the maintainer settled on 2026-12-09 that
-remuneration belongs in the benefits: every line of pay is the
-benefits, embedded, its figures still facts in the details. To do
-first after v0.10.0, measured as 2026-0087 was.

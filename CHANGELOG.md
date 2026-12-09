@@ -12,7 +12,12 @@ has the steps).
 
 ## Unreleased
 
-Nothing yet.
+- Every line of pay is the benefits in the sieve, embedded, a bare
+  figure too ("£50k - £65k base salary"), where it was a fact in the
+  details alone, out of search: 8,738 more lines, and 82.0% of an ad's
+  tokens embedded, against 81.6%. Its pay is still a fact in the
+  details, and the normalised description's benefits still open with
+  it, each line once (roadmap 2026-0088; [record](docs/changes/2026-0088-all-pay-in-the-benefits.md)).
 
 ## v0.10.0 (2026-12-09)
 

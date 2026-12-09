@@ -18,6 +18,7 @@ const (
 	ByRightToWork  = "the right to work needed, or sponsorship not offered, a requirement (D17)"
 	BySponsorship  = "visa sponsorship offered, a benefit (D17)"
 	ByDescribedPay = "pay described as a perk, a benefit (roadmap 2026-0087)"
+	ByBarePay      = "pay alone, a benefit (roadmap 2026-0088)"
 )
 
 // aboutRightToWork reports whether s may speak of the right to work or
@@ -43,7 +44,9 @@ func aboutRightToWork(s string) bool {
 // details, which enhanced pay isn't, and the facts step's recruiter's
 // lines, as a safeguarding statement can name the agency. The right to
 // work needed, or visa sponsorship not offered, is a requirement, and
-// visa sponsorship offered a benefit (D17), in the same way.
+// visa sponsorship offered a benefit (D17), in the same way. Every line
+// of the details that states pay is the benefits (roadmap 2026-0087,
+// 2026-0088).
 func placeByWhatItSays(l *Line, title string) {
 	open := l.Kind == Uncategorised && (l.By == "" || l.By == ByRecruiter) ||
 		l.Kind == Job || l.Kind == sections.Details && l.By != ByPlace
@@ -58,6 +61,13 @@ func placeByWhatItSays(l *Line, title string) {
 		// a car, an allowance: the benefits, to be embedded, its facts
 		// still the details' (roadmap 2026-0087).
 		set(l, sections.Benefits, ByDescribedPay)
+	case l.Kind == sections.Details && hasPay(l.Facts) && !jobRef(l):
+		// Any other line of pay, a bare figure too: remuneration is
+		// the benefits, embedded, its facts still the details'
+		// (roadmap 2026-0088). Kept apart from described pay by its
+		// rule, to weigh the two apart. A line of terms naming the
+		// job's reference stays the recruiter's, as before.
+		set(l, sections.Benefits, ByBarePay)
 	case !aboutRightToWork(l.Text):
 	case grammars.Holds(grammars.CueRightToWork, l.Text):
 		set(l, sections.Requirements, ByRightToWork)

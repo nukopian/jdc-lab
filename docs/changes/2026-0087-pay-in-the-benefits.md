@@ -75,3 +75,6 @@ and after.
   now follows it; the chunker's placement is unchanged.
 - **What's left:** whether bare figures should be embedded too waits on
   judged queries to test it with (roadmap 2026-0032).
+- **D1 revised,** 2026-12-09: the maintainer settled that bare figures
+  are embedded with the benefits too (roadmap 2026-0088;
+  [record](2026-0088-all-pay-in-the-benefits.md)).

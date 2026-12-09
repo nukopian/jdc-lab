@@ -136,7 +136,7 @@ placed so by the rules where they can.
 | A statement of safeguarding ("The school is committed to safeguarding and promoting the welfare of children and young people… All appointments are subject to an enhanced DBS check") | requirements | it brings checks the person must pass, whatever the heading over it ("The school offers:"); equal opportunities and diversity statements stay boilerplate (roadmap 2026-0079, D15) |
 | Pay above the job's rate ("Premium overtime rates at an additional £1 per hour", "Enhanced evening and weekend pay") | benefits | a perk of pay, wherever it is; the job's own rate is the details (roadmap 2026-0079, D16) |
 | The right to work, or sponsorship not offered ("Only candidates with permanent, unrestricted UK working rights will be considered, as visa sponsorship is not offered", "Right to work in the UK") | requirements | a need of the candidate's, whatever the heading over it, and its "permanent" or "full" the right's, not the job's work pattern; visa sponsorship offered is benefits (roadmap 2026-0079, D17) |
-| Pay alone ("Salary £50K", "£13.45 per hour") | details | a term to filter on, though a reader may count it an offer; pay with perks beside it ("+ Car Allowance + Fuel Card") is the benefits |
+| Pay ("Salary £50K", "£13.45 per hour", "£45,000 + Car Allowance + Fuel Card") | benefits | what the job offers, embedded, a bare figure too; its figures are facts in the details as well, to filter on (roadmap 2026-0087, 2026-0088). A line of terms naming the job's reference is the recruiter's |
 
 ## When a line is two kinds
 
