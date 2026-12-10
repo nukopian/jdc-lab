@@ -18,6 +18,13 @@ has the steps).
   ("project values around £5m" was pay of £5). 2,195 pay facts out,
   facts from 86,892 to 84,697; the lines stay embedded (roadmap
   2026-0090; [record](docs/changes/2026-0090-pay-that-isnt-the-jobs-pay.md)).
+- Pay's basis, ranges and hours read as they're meant: "£42-48,000" is
+  from £42,000, not £42; "uncapped OTE" and "estimated earnings" are on
+  target; an extra that can be earned ("a further £8,000") is a sum;
+  "Hours: 40 per week" is hours, not pay of 40 a week; "2 hours away" is
+  no hours; and a postcode's "0PA" or "6PH" isn't pay, so 127 lines of
+  hours or a place leave the benefits for the details. Facts 84,697 to
+  84,026 (roadmap 2026-0090; [record](docs/changes/2026-0090-pay-that-isnt-the-jobs-pay.md)).
 - A role that is only a list, its responsibilities alone, is under the
   subheading "Responsibilities" too, as the role's list after its prose
   is: 6,955 ads (the maintainer, on ad 225682393; roadmap 2026-0080).

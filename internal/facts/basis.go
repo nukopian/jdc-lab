@@ -22,7 +22,7 @@ const (
 const (
 	fill = `[^.;|,+&/£$€]`
 	// earnings names what can be earned.
-	earnings = `(O\.?T\.?E\b\.?|on[- ]target([- ](earnings?|salary|pay|income))?\b|(earnings?|income|salary) potential\b|potential (to earn|earnings?|income|salary)\b|(realistic|total|expected|achievable|average|annual|uncapped|potential|possible) (first[- ]year |annual |yearly )?(earnings?|income)\b)`
+	earnings = `(O\.?T\.?E\b\.?|on[- ]target([- ](earnings?|salary|pay|income))?\b|(earnings?|income|salary) potential\b|potential (to earn|earnings?|income|salary)\b|(realistic|total|expected|estimated|achievable|average|annual|uncapped|potential|possible) (first[- ]year |annual |yearly )?(earnings?|income)\b)`
 	// basics names the base. "Based" and "basic skills" don't.
 	basics = `\b(basic|base)\b`
 )
@@ -30,7 +30,7 @@ const (
 var (
 	earningsWords  = regexp.MustCompile(`(?i)\b` + earnings)
 	earningsBefore = regexp.MustCompile(`(?i)\b` + earnings + `(` + fill + `|approx\.|c\.){0,30}$`)
-	earningsAfter  = regexp.MustCompile(`(?i)^\s?\+?\s?(pa\b|per annum|p/a)?[\s(-]*(circa |realistic |expected |achievable )?` + earnings)
+	earningsAfter  = regexp.MustCompile(`(?i)^\s?\+?\s?(pa\b|per annum|p/a)?[\s(-]*(circa |realistic |expected |estimated |achievable |uncapped )?` + earnings)
 	// A total over what's in it: "£60,000 (£30,000 basic + …".
 	total = regexp.MustCompile(`^\s*\(\s*$`)
 	// "£30,000 + OTE": the figure is what the OTE is on top of.
@@ -42,6 +42,9 @@ var (
 	onTop      = regexp.MustCompile(`(?i)\b(commission|bonus(es)?|overtime|uncapped|incentives?)\b`)
 	// A total that says what's in it.
 	withOnTop = regexp.MustCompile(`(?i)^\s*\(?\s*(this )?(inc\.?|incl\.?|including|includes|inclusive of) (\w+,? ){0,4}(overtime|commission|bonus(es)?)\b`)
+	// The chance to earn more than a figure makes it the base: "Earn
+	// £35,517 annually, with the opportunity to boost your earnings".
+	boost = regexp.MustCompile(`(?i)\b(opportunity|chance|ability|option|scope)\s+to\s+(boost|increase|top up|enhance|earn more|add to)\b`)
 	// What's earned besides pay.
 	extra = regexp.MustCompile(`(?i)\b(extra|on top|additional)\b`)
 	// What's paid, with more besides; and what someone else earns.
@@ -149,6 +152,8 @@ func payBasis(line string, fs []Fact) {
 			take(base, ba)
 		case bb == nil && sumBefore.MatchString(b), bb != nil && sumBefore.MatchString(b[bb[1]:]):
 		case bb != nil:
+			basis[i] = base
+		case earnBefore.MatchString(b) && boost.MatchString(line) && yearly(fs[i].Values):
 			basis[i] = base
 		case earnBefore.MatchString(b) && onTop.MatchString(line) && !extra.MatchString(line) &&
 			!earningsWords.MatchString(line) && !plus.MatchString(a) && !others.MatchString(line) && yearly(fs[i].Values):

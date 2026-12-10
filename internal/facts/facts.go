@@ -42,7 +42,16 @@ type Fact struct {
 func Find(line string) []Fact {
 	var fs []Fact
 	for _, m := range all(grammars.Pay, line) {
-		fs = append(fs, payOf(m))
+		f := payOf(m)
+		if f.Values["currency"] == "" && hoursLabel.MatchString(line[:byteAt(line, f.From)]) {
+			// "Hours: 40 Per week" is hours, not pay.
+			if p := f.Values["period"]; p == "week" || p == "day" {
+				f = fact("hours", m, map[string]string{"per_" + p: f.Values["min"]})
+				fs = append(fs, f)
+			}
+			continue
+		}
+		fs = append(fs, f)
 	}
 	if !slices.ContainsFunc(fs, func(f Fact) bool { return f.Kind == "pay" }) && may(grammars.Figure, line) {
 		if f, ok := labelledPay(line); ok {
@@ -52,6 +61,9 @@ func Find(line string) []Fact {
 	payBasis(line, fs) // only pay so far
 	markSums(line, fs)
 	for _, m := range all(grammars.Hours, line) {
+		if end := byteAt(line, int(m.At("from").Int())) + len(m.At("~").Str()); away.MatchString(line[min(end, len(line)):]) {
+			continue // "2 hours away" is a distance
+		}
 		n := number(m.At("num.~").Str())
 		v := map[string]string{"hours": n} // with no period, just hours
 		switch {
@@ -72,8 +84,35 @@ func Find(line string) []Fact {
 	for _, m := range all(grammars.Postcode, line) {
 		fs = append(fs, fact("location", m, map[string]string{"postcode": m.At("~").Str()}))
 	}
+	fs = withoutPostcodePay(fs)
 	slices.SortStableFunc(fs, func(a, b Fact) int { return cmp.Compare(a.From, b.From) })
 	return fs
+}
+
+var (
+	// hoursLabel is a label of hours just before a figure.
+	hoursLabel = regexp.MustCompile(`(?i)\b(hours|hrs)\s*[:-]?\s*$`)
+	// away follows hours that are a distance: "2 hours away".
+	away = regexp.MustCompile(`(?i)^\s*(away|drive|commute|travel|by car|from)\b`)
+)
+
+// withoutPostcodePay returns fs without a pay fact with no currency inside
+// a postcode: the "0PA" of "G2 0PA" isn't per annum.
+func withoutPostcodePay(fs []Fact) []Fact {
+	var locs []Fact
+	for _, f := range fs {
+		if f.Kind == "location" {
+			locs = append(locs, f)
+		}
+	}
+	if len(locs) == 0 {
+		return fs
+	}
+	return slices.DeleteFunc(fs, func(f Fact) bool {
+		return f.Kind == "pay" && f.Values["currency"] == "" && slices.ContainsFunc(locs, func(l Fact) bool {
+			return f.From >= l.From && f.From < l.From+utf8.RuneCountInString(l.Text)
+		})
+	})
 }
 
 // all returns the matches of g in line, none inside another.
@@ -110,8 +149,9 @@ func payOf(m *scalar.SV) Fact {
 	v := map[string]string{"min": amount(m.At("min"))}
 	if m.At("max").Defined() {
 		v["max"] = amount(m.At("max"))
-		// "£25-28k": the k of the top figure is the bottom's too.
-		if m.At("max.k").Defined() && !m.At("min.k").Defined() {
+		// "£25-28k": the k of the top figure is the bottom's too; and
+		// "£42-48,000" is from £42,000, its thousands on the top alone.
+		if lo, hi := num(v["min"]), num(v["max"]); m.At("max.k").Defined() && !m.At("min.k").Defined() || !m.At("min.k").Defined() && lo < 1000 && lo*1000 <= hi && lo*1000*3 >= hi {
 			n, _ := strconv.ParseFloat(v["min"], 64)
 			v["min"] = strconv.FormatFloat(n*1000, 'f', -1, 64)
 		}
@@ -127,6 +167,12 @@ func payOf(m *scalar.SV) Fact {
 		v["period"] = periodOf(m.At("period.~").Str())
 	}
 	return fact("pay", m, v)
+}
+
+// num returns a figure as a number, or 0.
+func num(s string) float64 {
+	n, _ := strconv.ParseFloat(s, 64)
+	return n
 }
 
 // amount returns an amount's figure, "45k" as 45000, commas gone.

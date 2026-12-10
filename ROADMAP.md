@@ -59,7 +59,7 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 **Serves:** metadata
 
-**Record:** [2026-0090](docs/changes/2026-0090-pay-that-isnt-the-jobs-pay.md), in progress: sums that aren't the job's pay out of its facts, done; the basis and ranges, hours, and the cues to come.
+**Record:** [2026-0090](docs/changes/2026-0090-pay-that-isnt-the-jobs-pay.md), in progress: sums that aren't the job's pay, the basis and ranges, hours and postcodes, done; the cues over every fact and a blind sample to come.
 
 **Added:** 2026-12-09; to Next 2026-12-10, taking in 2026-0069 and 2026-0063 the same day. **Size:** L (5)
 

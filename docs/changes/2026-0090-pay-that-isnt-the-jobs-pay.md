@@ -68,3 +68,20 @@ not yet judged, the job's own pay unchanged.
   rates about 400, bonuses about 385, one-offs about 85. Every sampled
   fact of the 312 ads left with no pay fact was a project's value, a
   turnover or a bonus.
+- **Steps 2 and 3, basis, ranges, hours and postcodes:** an extra
+  that can be earned is a sum ("earning potential by up to a further
+  £8,000", "could give you an extra £5,000", 576 facts of one template);
+  a figure with the chance to boost it is the base ("Earn £35,517
+  annually, with the opportunity to boost your earnings"); "uncapped
+  OTE" and "estimated earnings" are on target; a range with its
+  thousands on its top figure alone is read whole ("£42-48,000" from
+  £42,000, not £42); a figure under a label of hours is hours ("Hours:
+  40 per week", 117 facts, read as pay of 40 a week); hours followed by
+  "away" or "drive" are a distance ("more than 2 hours away"); and a
+  pay with no currency inside a postcode isn't pay ("G2 0PA" per annum,
+  "AL3 6PH" per hour). Over every ad: 869 pay and 6 hours facts out or
+  changed, 87 pay and 117 hours in or changed, facts 84,697 to 84,026;
+  127 lines leave the benefits, all lines of hours or a place there
+  only for a pay misread ("Hours: 40 per week, Monday to Friday",
+  "Location: Crawley, Gatwick RH6 0PA"), now details. Nothing else in
+  the embedded text moved.

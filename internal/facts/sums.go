@@ -18,6 +18,9 @@ var (
 	sumWords = regexp.MustCompile(`(?i)\b(bonus(es)?|commission|allowance|overtime|voucher|incentive|reward|profit share|budget|turnover|revenue|pension|discount|golden hello|relocation|joining|project values?|contract values?)\b` + fill + `{0,25}$`)
 	// sumNamed names a sum just after its figure: "£4,500 Golden Hello",
 	// "£1000 Welcome Bonus", "£5m", "£5,000 relocation package".
+	// further names a sum earned on top, just before its figure: "earning
+	// potential by up to a further £8,000".
+	further = regexp.MustCompile(`(?i)\b(a\s+)?(further|additional|extra)\s+(up\s+to\s+)?$`)
 	// jobsPay names the job's pay. In a line that doesn't, a sum's first
 	// figure makes the rest the sum's too: "£1,500 joining bonus, paid in
 	// two instalments (£750 at 6 months, £750 at 12 months)".
@@ -48,6 +51,11 @@ func markSums(line string, fs []Fact) {
 		end := min(at+len(f.Text), len(line))
 		before, after := line[min(prev, at):at], line[end:]
 		prev = end
+		if f.Kind == "pay" && further.MatchString(before) {
+			delete(f.Values, "basis")
+			f.Values["sum"] = "yes"
+			continue
+		}
 		if f.Kind != "pay" || f.Values["basis"] != "" {
 			// What's earned on target, or a base, is said of the job's pay.
 			continue
