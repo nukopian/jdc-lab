@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0094.
+commits is 2026-0007. Last id: 2026-0097.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -55,9 +55,29 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-Nothing: 2026-0069 is first in Next.
+Nothing: 2026-0097 is first in Next.
 
 ## Next
+
+### 2026-0097. How often the chunks are wrong, measured
+
+**Serves:** embeddings
+
+**Size:** S (2)
+
+**What:** a blind random sample of embedded lines, and one of the
+details' facts, about 100 each, judged right or wrong as KINDS.md has
+them, a model judging first and the maintainer settling.
+
+**Why:** every reading of chunks so far has been by example, and each
+finds a new template misplaced, a few hundred lines; without a rate,
+no one can say whether that's a long tail or a crack, nor when reading
+more stops paying. The wash-up of 2026-12-10 found eleven such things
+in Mark's run, four of them in the facts.
+
+**Done when** the share of embedded lines and of facts placed wrongly
+is given with its margin in PIPELINE's What it measured, and a reading
+round's finds can be weighed against it.
 
 ### 2026-0069. Pay's basis and ranges read more closely
 
@@ -78,6 +98,30 @@ read as from £42 would drop its ad from a filter of "over £30,000".
 **Done when** each is read as its ad means, checked on ads not yet
 judged, of which few with an on-target figure are left in the held
 half.
+
+### 2026-0090. Pay that isn't the job's pay kept out of its facts
+
+**Serves:** metadata
+
+**Added:** 2026-12-09; to Next 2026-12-10. **Size:** M (3)
+
+**What:** sums the pay grammar reads as the job's pay that aren't: a
+joining bonus or golden hello ("A £500 Golden Hello", 105 ads), a
+relocation sum ("up to £5,000 to help you settle in", 20 ads), a bonus
+on top ("quality based bonuses up to £10k"; a benefits line with
+"bonus" and a sum in 1,948 ads, not all wrong), a project's or
+contract's value ("Project Value: £200,000"), hours that aren't the
+job's ("Hours: 40 Per week" read twice; "Moving from more than 2 hours
+away"), and a postcode's "0PA" read as per annum, about 150 lines. The
+lines stay embedded in the benefits; their sums aren't the job's pay. A
+basis for a one-off sum and a bonus in grammar's Pay, with a task
+there, or cues here, as 2026-0063 keeps a referral reward out.
+
+**Why:** a golden hello listed as pay looks like a second salary, and a
+filter on pay is only as good as the pay it reads.
+
+**Done when** none of those is the job's pay or hours, checked on ads
+not yet judged, the job's own pay unchanged.
 
 ### 2026-0061. The service grown into a proof of concept
 
@@ -226,15 +270,6 @@ no known kind over one line, as its label isn't a known field's: some of
 1,195 lone labels with a colon, and of the terms in 2026-0028's runs.
 "Please note:", 185 of them, isn't one. Found by 2026-0028.
 
-### 2026-0090. What the pay grammar reads as pay that isn't
-
-**Added:** 2026-12-09. **Size:** S (2)
-
-Pay is embedded now (2026-0088), so its misreads are too: a project's
-or contract's value ("Project Value: £200,000"), hours ("Hours: 40 Per
-week"), and a postcode's "0PA" read as per annum, about 150 lines. Fixed
-in grammar's Pay, with a task there, or guarded here.
-
 ### 2026-0092. Courses that read as jobs said so in the summary
 
 **Added:** 2026-12-10. **Size:** S (2)
@@ -270,3 +305,22 @@ against L6's 94.9%, and on the 214 hardest test lines, the classifier
 alone, 66% against L6's 72% and bge-small's 75%, the loss mostly on
 lines under no known heading (70% against 78%): weaker, so judging it
 can wait.
+
+### 2026-0095. A heading that leads the responsibilities made "Responsibilities"
+
+**Added:** 2026-12-10. **Size:** S (2)
+
+2026-0080 puts "Responsibilities" where the role's prose gives way to
+its list, but a heading of the list itself, "Your Day-to-Day" or "Your
+Role and Responsibilities", stays as the ad wrote it, in about 300 ads,
+where the standard subheading would do. Found reading Mark's run.
+
+### 2026-0096. A sentence the ad says twice embedded once
+
+**Added:** 2026-12-10. **Size:** S (2)
+
+"At present we are unable to offer visa sponsorship", after a sentence
+of the same paragraph that already says so, is embedded twice: a
+repeat within an ad, left out the second time, as KINDS.md's
+boilerplate has "a line the ad says twice". 10 ads with the visa
+sentence alone; other repeats not yet counted. Found reading Mark's run.
