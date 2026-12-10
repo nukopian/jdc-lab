@@ -1365,7 +1365,7 @@ func TestTermsAndWhoWouldSuitStayInTheSummary(t *testing.T) {
 	for _, p := range []string{
 		"The role will initially be approximately 21 hours per week, with the opportunity to increase.",
 		"The role will suit an engineer with a strong electrical bias.",
-		"The role will be based from their Billericay office with some travel needed.",
+		"The role will be based from their Leeds office with some travel needed.",
 	} {
 		h := `<p>We are recruiting an Engineer for a manufacturer in Leeds.</p><p>` + p + `</p>` +
 			`<p><b>Key Responsibilities</b></p><ul><li>Fault-find on the line</li><li>Keep the records</li></ul>`

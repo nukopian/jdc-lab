@@ -20,7 +20,7 @@ var (
 	// notTask marks what such an opening says of the candidate, the offer
 	// or the job's terms, not the task: "You will have…", "You'll be
 	// joining…", "The role will suit…", "The role will be 21 hours per
-	// week", "…based from their Billericay office" (as the judged sample
+	// week", "…based from their Leeds office" (as the judged sample
 	// of 2026-12-10 showed).
 	notTask = regexp.MustCompile(`(?i)\byou(?:'ll| will) (?:also |then |initially )?(?:have|need|hold|possess|bring|ideally|be (?:a|an|the|someone|able|joining|rewarded|paid|offered|given|entitled|eligible|based|part|comfortable|confident|experienced|qualified|expected to have)|join|receive|get|enjoy|benefit|earn|gain|love|thrive|feel|find|want|know|already|reap)\b|\b(?:will|would) suit\b|\b\d+(?:\.\d+)? (?:hours|days|hrs)\b|\b(?:hours|days) (?:per|a) week\b|\bbased (?:from|at|in|out of)\b`)
 	// clientCue marks a paragraph about the client or employer, though it
