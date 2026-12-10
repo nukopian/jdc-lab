@@ -116,21 +116,32 @@ not at all, and nothing else moves.
 
 **Serves:** embeddings
 
-**Added:** 2026-12-10; to Later 2026-12-10, the maintainer thinning the backlog first; to Next 2026-12-10, as the stopping rule for polishing before the service. **Size:** S (2)
+**Added:** 2026-12-10; to Later 2026-12-10, the maintainer thinning the backlog first; to Next 2026-12-10, as the stopping rule for polishing before the service; the classifier's second opinion folded in 2026-12-10. **Size:** M (3)
 
 **What:** a blind random sample of embedded lines, and one of the
 details' facts, about 100 each, judged right or wrong as KINDS.md has
-them, a model judging first and the maintainer settling.
+them, the maintainer judging. Then the classifier's second opinion:
+asked of every prose line a heading placed in an embedded chunk, which
+it never sees today, where it calls one boilerplate with high
+confidence, a blind sample for the maintainer; if it's right, it
+overrules the heading for prose lines, and pitch rules stop being
+added; if not, it's retrained with the corrections first.
 
 **Why:** every reading of chunks so far has been by example, and each
 finds a new template misplaced, a few hundred lines; without a rate,
 no one can say whether that's a long tail or a crack, nor when reading
 more stops paying. The wash-up of 2026-12-10 found eleven such things
-in the 2026-12-01 sample's run, four of them in the facts.
+in the 2026-12-01 sample's run, four of them in the facts. And the
+employer's pitch under a job heading is a judgement of meaning, not a
+shape: "At [Employer], we're looking for…" frames the job, "At
+[Employer], we're committed to…" is the pitch, and each rule widened for
+a new wording risks the job too; a few wordings alone cover some 600
+embedded lines (2026-12-10).
 
 **Done when** the share of embedded lines and of facts placed wrongly
 is given with its margin in PIPELINE's What it measured, and a reading
-round's finds can be weighed against it.
+round's finds can be weighed against it; and the classifier's second
+opinion is judged on its sample, and kept or dropped.
 
 ### 2026-0061. The service grown into a proof of concept
 
