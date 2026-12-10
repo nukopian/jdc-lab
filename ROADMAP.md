@@ -112,13 +112,11 @@ in before and afters, a line ending in a colon moves with its list or
 not at all, and nothing else moves.
 
 
-## Later
-
 ### 2026-0097. How often the chunks are wrong, measured
 
 **Serves:** embeddings
 
-**Added:** 2026-12-10; to Later 2026-12-10, the maintainer thinning the backlog first. **Size:** S (2)
+**Added:** 2026-12-10; to Later 2026-12-10, the maintainer thinning the backlog first; to Next 2026-12-10, as the stopping rule for polishing before the service. **Size:** S (2)
 
 **What:** a blind random sample of embedded lines, and one of the
 details' facts, about 100 each, judged right or wrong as KINDS.md has
@@ -138,7 +136,7 @@ round's finds can be weighed against it.
 
 **Serves:** deployment
 
-**Moved:** to Later 2026-12-10, by the maintainer. **Size:** L (5)
+**Moved:** to Later 2026-12-10, by the maintainer; to Next 2026-12-10, after the error rate, at the maintainer's word. **Size:** L (5)
 
 **What:** grow 2026-0060's service towards what another system would
 call: an ad in, every element of its representation out, its chunks,
@@ -155,32 +153,15 @@ API's contract and how it's versioned, which elements it returns, how
 boilerplate is judged for an ad never seen, and how it would run beside
 other services.
 
+## Later
+
+Nothing.
+
 ## Ideas
 
 An idea is a heading with its id, the date it was added, its size, and
 a line or two on what and why. Each wash-up prunes them: each is kept,
 promoted to Later or Next with its id, or dropped.
-
-### 2026-0023. Split a list with no heading by its wording
-
-**Added:** 2026-10-28. **Size:** M (3)
-
-A list that follows a headed one, with no heading of its own, lands
-under the heading before it, even when its lines read as another kind:
-requirements under "Responsibilities:", embedded as duties. The
-openings that already place a line's wording as duties or requirements
-could split such a list off, as a section of its own.
-
-### 2026-0092. Courses that read as jobs said so in the summary
-
-**Added:** 2026-12-10. **Size:** S (2)
-
-Some ads are a training course, not a job, and say so only in passing:
-"Please note that this is a training programme and course fees apply"
-under "Step 4 - Guaranteed Job Placement", "This course is open to
-everyone" under "To be eligible for the course, you must:". Such a line
-belongs at the front of the summary, so the embedded text doesn't read
-as a job. Found judging 2026-0086's sample.
 
 ### 2026-0099. Lines of other kinds stranded in the summary
 
@@ -193,16 +174,3 @@ will have a proven track record…"), who'd suit ("Are you a qualified
 and passionate Nursery Nurse…?"), headings ("Working hours per
 week:"). Counted first, then each moved to its chunk where a rule can
 tell it. Split from 2026-0098's D3.
-
-### 2026-0102. A trace of how an ad became its chunks
-
-**Added:** 2026-12-10. **Size:** M (3)
-
-A flag on `chunk`, and the service, that writes per ad each step in
-order, blocks, sections, each line's placement with the rule and code
-that placed it, each move (2026-0098, 2026-0100, headings left out,
-subheadings given) and the chunks, each step as a diff from the last,
-with the commit and the run. So that a change asked for a year on can
-be traced to the code and rules that made what's there. `cmd/lines
--sieve` names each line's rule already, and each chunk its `placed_by`.
-

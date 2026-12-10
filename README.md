@@ -110,9 +110,9 @@ embeddings, and a large language model only where those fall short.
   for the sieve's rules alone.
 - **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,
   and why: next, the employer's pitch as the summary when an ad has
-  none; later, measuring how often the chunks are
-  wrong, and growing the chunking service towards a proof of
-  concept another system could call.
+  none; then measuring how often the chunks are wrong; then
+  growing the chunking service towards a proof of concept another
+  system could call.
 - **Retrieval** has had a first test: with job titles as queries, an
   ad without its boilerplate is found as well as the whole ad, for 16%
   fewer tokens, and the summary alone nearly as well, for a quarter of
