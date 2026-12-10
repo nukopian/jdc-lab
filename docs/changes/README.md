@@ -96,7 +96,7 @@ Newest first.
   (roadmap 2026-0080), shipped in v0.11.0
 - [Keep what label emoji mean, wherever they are](2026-0027-what-label-emoji-mean.md)
   (roadmap 2026-0027), shipped in v0.11.0
-- [Headings of their kind's words alone left out](2026-0091-headings-of-their-kinds-words.md)
+- [A heading that only names its kind replaced by the kind](2026-0091-a-heading-that-only-names-its-kind.md)
   (roadmap 2026-0091), open
 - [Straplines atop an ad split into their pieces](2026-0089-straplines-split-into-their-pieces.md)
   (roadmap 2026-0089), shipped in v0.11.0

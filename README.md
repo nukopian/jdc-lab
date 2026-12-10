@@ -112,8 +112,8 @@ embeddings, and a large language model only where those fall short.
   none, then keeping pay that isn't the job's (a
   joining bonus, a relocation sum, a misread range) out of its facts,
   growing the chunking service towards a proof of concept another
-  system could call, and leaving out headings made only of their kind's
-  words.
+  system could call, and replacing headings that only name their chunk's
+  kind with the kind itself.
 - **Retrieval** has had a first test: with job titles as queries, an
   ad without its boilerplate is found as well as the whole ad, for 16%
   fewer tokens, and the summary alone nearly as well, for a quarter of

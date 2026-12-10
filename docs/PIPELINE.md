@@ -2091,7 +2091,7 @@ and the figures in [What it measured](#what-it-measured) are updated.
 | Gap | Effect | Likely fix |
 |---|---|---|
 | [Pay that isn't the job's pay](../ROADMAP.md#2026-0090-pay-that-isnt-the-jobs-pay-kept-out-of-its-facts) | A joining bonus, a relocation sum or a bonus on top is listed as the job's pay, and "2 hours away" as its hours; earning potential, on-target pay and a range like "£42-48,000" misread; an agency's range of contracts or a referral reward read as this job's outside boilerplate | A basis for a one-off sum and a bonus in grammar's Pay, its ranges read whole, and the cues for an agency's range and a referral reward asked of every fact, judged first |
-| [Headings of their kind's words](../ROADMAP.md#2026-0091-headings-of-their-kinds-words-alone-left-out) | "Pay & Benefits", "Our benefits", "The package" stay in their chunks as lines, embedded, in about 300 ads | A heading made only of its kind's words and a few fillers left out too, as its record's D1 settles |
+| [A heading that only names its kind](../ROADMAP.md#2026-0091-a-heading-that-only-names-its-kind-replaced-by-the-kind) | Only a heading that is exactly a known phrase is left out; "Duties will include:", "You will ideally have:", "Pay & Benefits" stay in their chunks as lines, embedded | Any heading that only names its kind left out, and each chunk given its kind in title case |
 | [An inclusion statement](../ROADMAP.md#2026-0085-an-employers-inclusion-statement-boilerplate) | An employer's inclusion statement in other words than "equal opportunities" goes to the classifier, which calls it the summary | Phrases added to the policy cue, judged first; one naming whom it welcomes kept as the desirable |
 
 ## Words used here
