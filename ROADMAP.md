@@ -112,6 +112,28 @@ in before and afters, a line ending in a colon moves with its list or
 not at all, and nothing else moves.
 
 
+### 2026-0099. Lines of other kinds stranded in the summary
+
+**Serves:** structure
+
+**Added:** 2026-12-10; to Next 2026-12-10, at the maintainer's word. **Size:** S (2)
+
+**What:** the summary holds lines of other kinds where an ad puts them
+before any heading. The change of 2026-12-10 moves what's required
+("The successful Bodyshop Manager will have a proven track record…")
+to the requirements, and a benefits list with the line introducing it
+to the benefits. Left: list items that are tasks ("- Keeping the
+vehicle clean, tidy and presentable") and headings ("Working hours per
+week:") still in the summary; each counted first, then moved to its
+chunk where a rule can tell it, a line ending in a colon with its list.
+
+**Why:** the summary should say what the job is and where; the tasks
+are the role's.
+
+**Done when** the tasks and headings stranded in the summary are
+counted and moved, marked right in the maintainer's before and afters,
+and nothing else moves.
+
 ### 2026-0097. How often the chunks are wrong, measured
 
 **Serves:** embeddings
@@ -174,14 +196,4 @@ An idea is a heading with its id, the date it was added, its size, and
 a line or two on what and why. Each wash-up prunes them: each is kept,
 promoted to Later or Next with its id, or dropped.
 
-### 2026-0099. Lines of other kinds stranded in the summary
-
-**Added:** 2026-12-10. **Size:** S (2)
-
-The summary holds lines of other kinds where an ad puts them before
-any heading: list items that are tasks ("- Keeping the vehicle clean,
-tidy and presentable"), requirements ("The successful Bodyshop Manager
-will have a proven track record…"), who'd suit ("Are you a qualified
-and passionate Nursery Nurse…?"), headings ("Working hours per
-week:"). Counted first, then each moved to its chunk where a rule can
-tell it. Split from 2026-0098's D3.
+None now.
