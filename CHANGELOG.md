@@ -18,7 +18,7 @@ Nothing yet.
 
 All pay embedded in the benefits, straplines split into their pieces, the role and requirements subheaded, and a classifier half as deep, MiniLM-L6, 1.76 times faster; a wash-up's and a round of reading's fixes
 
-- What the maintainer found reading a round of Mark's chunks is
+- What the maintainer found reading a round of the chunks of the 2026-12-01 sample is
   boilerplate, wherever it is: an employer's closing invitation ("…,
   this is a rewarding place to be", 244 lines), a bank role's clause of
   what cover is (142), a code of four figures or more as a paragraph

@@ -1105,7 +1105,7 @@ func TestDesirableIsAVerdict(t *testing.T) {
 	}
 }
 
-// What the maintainer's reading of Mark's run found in the wash-up of
+// What the maintainer's reading of the 2026-12-01 sample's run found in the wash-up of
 // 2026-12-10: under the benefits, an employer's closing pitch, a code of
 // figures alone, a bank role's clause of cover and "Terms & Conditions
 // Apply" are boilerplate; a perk with its terms, a value under a field's
@@ -1141,7 +1141,7 @@ func TestMarksRunReadingRound(t *testing.T) {
 }
 
 // The details list a fact once, however often the ad says it (the
-// maintainer, reading Mark's run in the wash-up of 2026-12-10).
+// maintainer, reading the 2026-12-01 sample's run in the wash-up of 2026-12-10).
 func TestAFactIsListedOnce(t *testing.T) {
 	h := `<p>We are looking for a warehouse operative to join our busy team in Leeds.</p>` +
 		`<p>Monday to Friday</p><p><b>Requirements</b></p><ul><li>Forklift licence</li></ul>` +

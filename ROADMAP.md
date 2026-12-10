@@ -73,7 +73,7 @@ them, a model judging first and the maintainer settling.
 finds a new template misplaced, a few hundred lines; without a rate,
 no one can say whether that's a long tail or a crack, nor when reading
 more stops paying. The wash-up of 2026-12-10 found eleven such things
-in Mark's run, four of them in the facts.
+in the 2026-12-01 sample's run, four of them in the facts.
 
 **Done when** the share of embedded lines and of facts placed wrongly
 is given with its margin in PIPELINE's What it measured, and a reading
@@ -313,7 +313,7 @@ can wait.
 2026-0080 puts "Responsibilities" where the role's prose gives way to
 its list, but a heading of the list itself, "Your Day-to-Day" or "Your
 Role and Responsibilities", stays as the ad wrote it, in about 300 ads,
-where the standard subheading would do. Found reading Mark's run.
+where the standard subheading would do. Found reading the 2026-12-01 sample's run.
 
 ### 2026-0096. A sentence the ad says twice embedded once
 
@@ -323,4 +323,4 @@ where the standard subheading would do. Found reading Mark's run.
 of the same paragraph that already says so, is embedded twice: a
 repeat within an ad, left out the second time, as KINDS.md's
 boilerplate has "a line the ad says twice". 10 ads with the visa
-sentence alone; other repeats not yet counted. Found reading Mark's run.
+sentence alone; other repeats not yet counted. Found reading the 2026-12-01 sample's run.

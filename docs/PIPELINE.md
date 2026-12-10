@@ -1303,7 +1303,7 @@ wash-up of 2026-12-10, in 11 ads.
    but not "2391" in a list, a qualification), "Terms & Conditions Apply"
    alone, a bank role's clause of what cover is, and an employer's
    closing invitation ("…, this is a rewarding place to be"), the last
-   four found reading Mark's run on 2026-12-10: 541 lines left out of
+   four found reading the 2026-12-01 sample's run on 2026-12-10: 541 lines left out of
    the embedded text. All are boilerplate, wherever they are. An
    ad's footer sits under its last heading, so this comes before the
    headings. But a line that opens by saying who'd suit and then calls
@@ -2046,7 +2046,7 @@ left out. What each change since moved:
 | 2026-12-09 | codes and bold straplines no headings (2026-0042) | 81.5% | 202,117 |
 | 2026-12-10 | MiniLM-L6 the classifier (2026-0086) | 81.5% | 202,081 |
 | 2026-12-10 | the wash-up's fixes: a strapline's place, the desirable's verdicts | 81.5% | 202,073 |
-| 2026-12-10 | the reading of Mark's run: closings, codes, cover, T&Cs boilerplate; facts once | 81.4% | 202,168 |
+| 2026-12-10 | the reading of the 2026-12-01 sample's run: closings, codes, cover, T&Cs boilerplate; facts once | 81.4% | 202,168 |
 
 Boilerplate's thresholds are counts of title groups, which a larger
 sample passes more easily, so boilerplate's share grows with the ads
