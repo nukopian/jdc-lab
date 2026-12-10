@@ -19,7 +19,9 @@ has the steps).
   that names the work ("Your Day-to-Day") is "Responsibilities" over
   what it heads, prose or list. "Responsibilities", "Essential" and
   "Desirable" stand apart in a chunk, a blank line before and after,
-  and are subheadings in the normalised view. Embedded 81.2%, in 202,166
+  and are subheadings in the normalised view; requirements that are a
+  list alone are under "Essential", as a role that is only a list is
+  under "Responsibilities": 5,626 more. Embedded 81.3%, in 202,166
   chunks (roadmap 2026-0091, idea 2026-0095;
   [record](docs/changes/2026-0091-a-heading-that-only-names-its-kind.md)).
 - A sum that isn't the job's pay is no fact of the details: a golden

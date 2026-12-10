@@ -429,7 +429,7 @@ func chunksOf(ss []sections.Section, ls []Line, learned map[string]sections.Kind
 				texts[k] = subheaded(es, "Responsibilities", false)
 			}
 		case sections.Requirements:
-			texts[k] = subheaded(essential(es), "Desirable", true)
+			texts[k] = nakedEssential(subheaded(essential(es), "Desirable", true))
 		default:
 			texts[k] = plain(es)
 		}

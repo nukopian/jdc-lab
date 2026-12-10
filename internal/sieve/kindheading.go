@@ -122,3 +122,25 @@ var work = regexp.MustCompile(`\b(day to day|be doing|you'll do|you will do|typi
 func namesWork(s sections.Section) bool {
 	return s.Kind == sections.Responsibilities || work.MatchString(headings.Key(s.Heading))
 }
+
+// nakedEssential returns a requirements chunk's lines with "Essential"
+// over them where they're a list alone, up to any "Desirable", with no
+// "Essential" said: as a role that is only a list is under
+// "Responsibilities" (the maintainer, 2026-12-10).
+func nakedEssential(ls []string) []string {
+	if len(ls) == 0 || slices.Contains(ls, "Essential") {
+		return ls
+	}
+	for _, l := range ls {
+		if l == "Desirable" {
+			break
+		}
+		if !strings.HasPrefix(l, "- ") {
+			return ls
+		}
+	}
+	if !strings.HasPrefix(ls[0], "- ") {
+		return ls
+	}
+	return append([]string{"Essential"}, ls...)
+}

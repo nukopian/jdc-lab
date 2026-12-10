@@ -171,7 +171,8 @@ under the subheading "Responsibilities", and the desirable at the end
 of the requirements, headed or worded so, under "Desirable" (and a
 role that is only a list under "Responsibilities" too), the
 essential under "Essential" where the requirements open with prose and
-the ad heads them so. The right to work and safeguarding close the
+the ad heads them so, and where they're a list alone, up to any
+"Desirable". The right to work and safeguarding close the
 requirements as a paragraph of prose. A heading that only names its
 chunk's kind, however it's worded ("Duties will include:", "Skills &
 Experience"), is left out, as the normalised view heads each part with

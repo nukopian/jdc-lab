@@ -1373,7 +1373,8 @@ verdict on what the line names, not in "maintain an asset register",
 and never in a line that says it's required), go under "Desirable",
 and a heading of the desirable anywhere is said so; where
 the requirements open with prose and the ad heads the essential, that
-heading is "Essential"; and the right to work and safeguarding are the
+heading is "Essential", and requirements that are a list alone, up to
+any "Desirable", are under "Essential" too (roadmap 2026-0091); and the right to work and safeguarding are the
 requirements' last paragraph, prose. On 2026-12-09, "Responsibilities"
 in 8,038 role chunks, "Desirable" in 5,364 requirements chunks and
 "Essential" in 641. Those three stand apart in a chunk's text, a blank
@@ -2031,7 +2032,7 @@ heading that only names its chunk's kind, and a title written again,
 no longer embedded. The benefits, embedded the same day (roadmap
 2026-0072), took it to 80.8%.
 By the sieve with the classifier (roadmap 2026-0079, 2026-0040), the
-default since 2026-12-08, on 2026-12-10: **81.2% of an ad's tokens
+default since 2026-12-08, on 2026-12-10: **81.3% of an ad's tokens
 embedded, in 202,166 chunks**, with MiniLM-L6 as the classifier
 (roadmap 2026-0086), and 84,026 facts listed, each once in its ad,
 no sum that isn't the job's pay among them (roadmap 2026-0090). On 2026-12-08 the sieve
@@ -2058,7 +2059,7 @@ left out. What each change since moved:
 | 2026-12-10 | the reading of the 2026-12-01 sample's run: closings, codes, cover, T&Cs boilerplate; facts once | 81.4% | 202,168 |
 | 2026-12-10 | "Responsibilities" over a role that is only a list | 81.5% | 202,168 |
 | 2026-12-10 | sums that aren't the job's pay out of the facts; hours and postcodes no longer pay (2026-0090) | | |
-| 2026-12-10 | a heading that only names its kind left out (2026-0091) | 81.2% | 202,166 |
+| 2026-12-10 | a heading that only names its kind left out (2026-0091) | 81.3% | 202,166 |
 
 Boilerplate's thresholds are counts of title groups, which a larger
 sample passes more easily, so boilerplate's share grows with the ads

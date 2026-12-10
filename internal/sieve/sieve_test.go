@@ -30,7 +30,7 @@ func TestChunksInOrderFieldsInTheDetails(t *testing.T) {
 	if su := a.Chunks[1]; su.Text != "We're hiring a welder in Leeds." || su.Use != chunk.Embed {
 		t.Errorf("summary %q (%s), want the opening, embedded", su.Text, su.Use)
 	}
-	if r := a.Chunks[2]; r.Text != "- Coded welding\n- A forklift licence" || r.Use != chunk.Embed {
+	if r := a.Chunks[2]; r.Text != "Essential\n\n- Coded welding\n- A forklift licence" || r.Use != chunk.Embed {
 		t.Errorf("requirements %q (%s), want its items, embedded, its heading, which only names its kind, left out", r.Text, r.Use)
 	}
 	if b := a.Chunks[3]; b.Text != "Salary: £30,000" || b.Use != chunk.Embed {
@@ -489,7 +489,7 @@ func TestSafeguardingAndTheRightToWorkGoLast(t *testing.T) {
 			continue
 		}
 		// Their last paragraph, prose (roadmap 2026-0080, D3).
-		want := "- Coded welding\n- A forklift licence\nAll appointments are subject to an enhanced DBS check. You must have the right to work in the UK."
+		want := "Essential\n\n- Coded welding\n- A forklift licence\nAll appointments are subject to an enhanced DBS check. You must have the right to work in the UK."
 		if c.Text != want {
 			t.Errorf("requirements:\n%s\nwant\n%s", c.Text, want)
 		}
@@ -959,7 +959,7 @@ func TestRoleAndRequirementsSubheaded(t *testing.T) {
 		},
 		"no clear boundary": {
 			`<p><b>Requirements</b></p><ul><li>A degree in mechanical engineering</li><li>Experience of AutoCAD</li></ul>`,
-			sections.Requirements, "- A degree in mechanical engineering\n- Experience of AutoCAD",
+			sections.Requirements, "Essential\n\n- A degree in mechanical engineering\n- Experience of AutoCAD",
 		},
 	} {
 		var got string
@@ -1026,7 +1026,7 @@ func TestWorkAuthorisationIsTheRightToWork(t *testing.T) {
 		`<p><b>Requirements</b></p><ul><li>Strong commercial C++ experience</li></ul>` +
 		`<p><strong>UK work authorisation required</strong></p>`
 	for _, c := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Software Engineer", HTML: h}), "Software Engineer") {
-		if c.Kind == sections.Requirements && c.Text != "- Strong commercial C++ experience\nUK work authorisation required" {
+		if c.Kind == sections.Requirements && c.Text != "Essential\n\n- Strong commercial C++ experience\nUK work authorisation required" {
 			t.Errorf("requirements %q, want the right to work last", c.Text)
 		}
 		if c.Kind != sections.Requirements && strings.Contains(c.Text, "authorisation") {
@@ -1258,5 +1258,32 @@ func TestAHeadingThatOnlyNamesItsKind(t *testing.T) {
 	}
 	if !strings.Contains(all, "Safeguarding and DBS Compliance") {
 		t.Errorf("a heading that says more than its kind went:\n%s", all)
+	}
+}
+
+// Requirements that are a list alone, with no "Essential", are under
+// "Essential", set apart by a blank line, with none before it; with a
+// "Desirable" part after, too (the maintainer, 2026-12-10).
+func TestANakedListOfRequirementsIsEssential(t *testing.T) {
+	for name, tc := range map[string]struct{ h, want string }{
+		"a list alone": {
+			`<p><b>Requirements</b></p><ul><li>A forklift licence</li><li>Two years in a warehouse</li></ul>`,
+			"Essential\n\n- A forklift licence\n- Two years in a warehouse",
+		},
+		"a list, then the desirable": {
+			`<p><b>Requirements</b></p><ul><li>A forklift licence</li></ul><p><b>Desirable</b></p><ul><li>A first aid certificate</li></ul>`,
+			"Essential\n\n- A forklift licence\n\nDesirable\n\n- A first aid certificate",
+		},
+		"prose first": {
+			`<p><b>Requirements</b></p><p>You'll have worked in a busy warehouse.</p><ul><li>A forklift licence</li></ul>`,
+			"You'll have worked in a busy warehouse.\n- A forklift licence",
+		},
+	} {
+		h := `<p>We are looking for a forklift driver to join our team in Leeds.</p>` + tc.h
+		for _, c := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Forklift Driver", HTML: h}), "Forklift Driver") {
+			if c.Kind == sections.Requirements && c.Text != tc.want {
+				t.Errorf("%s:\n got %q\nwant %q", name, c.Text, tc.want)
+			}
+		}
 	}
 }

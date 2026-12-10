@@ -109,6 +109,11 @@ and the test lines are measured.
   summary), "Responsibilities" takes the rank the role's heading would
   have had. The sample's page heads the role after a summary, as the
   lab's does.
+- **"Essential" over a naked list,** the maintainer's the same day:
+  requirements that are a list alone, up to any "Desirable", with no
+  "Essential" said, are under "Essential", as a role that is only a
+  list is under "Responsibilities": requirements opening with it from
+  2,531 to 8,157. No chunk starts with a blank line.
 - **Measured** over every ad, without the classifier, against the run
   after 2026-0090: 7,688 heading lines out of the embedded text, every
   sampled one a wording of its chunk's kind ("In return for the above
@@ -116,7 +121,7 @@ and the test lines are measured.
   168, "Your responsibilities will include:" 163, "Skills & Experience"
   150); "Responsibilities" over 1,318 more roles, nearly all a list
   whose heading went, and 30 more over prose under a heading of the
-  work. With the classifier and the learned headings, as the lab runs: 81.2%
+  work. With the classifier and the learned headings, as the lab runs: 81.3%
   of an ad's tokens embedded, in 202,166 chunks, against 81.5% before. The test lines can't move: the kind of
   each line is placed before the chunks are written, which this
   doesn't touch.
