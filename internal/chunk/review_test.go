@@ -164,7 +164,7 @@ func TestBenefitsMisses(t *testing.T) {
 		{Kind: sections.Benefits, Heading: "Why This Role Stands Out", Parts: []headings.Part{
 			{Role: headings.Field, Text: "Ref: GC93845", Key: "ref", Value: "GC93845"},
 			{Role: headings.Text, Text: "Company pension", Item: true},
-			text("A&B Recruitment Solutions is acting as an employment business in relation to this vacancy."),
+			text("Example Staffing Solutions is acting as an employment business in relation to this vacancy."),
 			text("If you're an experienced Paint Prepper, we'd love to hear from you. Apply today or contact us for more."),
 			text("Call James to discuss the role and apply."),
 			{Role: headings.Text, Text: "Opportunity to act as a mentor to apprentices", Item: true},
@@ -174,7 +174,7 @@ func TestBenefitsMisses(t *testing.T) {
 	if got, want := kind(cs, sections.Benefits).Text, "- Company pension\n- Opportunity to act as a mentor to apprentices"; got != want {
 		t.Errorf("benefits:\n got %q\nwant %q", got, want)
 	}
-	want := "legal: A&B Recruitment Solutions is acting as an employment business in relation to this vacancy.\n" +
+	want := "legal: Example Staffing Solutions is acting as an employment business in relation to this vacancy.\n" +
 		"apply: If you're an experienced Paint Prepper, we'd love to hear from you. Apply today or contact us for more.\n" +
 		"apply: Call James to discuss the role and apply."
 	if got := kind(cs, Boilerplate).Text; got != want {

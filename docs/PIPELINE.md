@@ -697,9 +697,9 @@ list's items as "- " entries), what to do with it, about how many tokens it is (
 for every three words), and what placed it there.
 
 ```
-go run ./cmd/chunk 225682916
-go run ./cmd/chunk -json 225682916
-go run ./cmd/chunk -yaml 225682916
+go run ./cmd/chunk <ad id>
+go run ./cmd/chunk -json <ad id>
+go run ./cmd/chunk -yaml <ad id>
 go run ./cmd/chunk -title "Driver" ad.html
 go run ./cmd/chunk -pages data/pages/ads.tsv
 ```
@@ -1079,6 +1079,16 @@ rightly; and the 20 commonest lines are right
 ([record](changes/2026-0066-base-pay-told-from-on-target-earnings.md)).
 Reading them adds about 4% to chunking's time.
 
+Since 2026-12-10, a sum that isn't the job's pay is no fact of the
+details: a golden hello, a joining, sign-on or relocation sum, a bonus,
+allowance or overtime rate on top, a project's value or a turnover
+(`facts.NotTheJobs`); "a further £8,000" is such a sum now. A range
+written "£42-48,000" reads from £42,000; "Hours: 40 per week" is hours,
+not pay; and a postcode's "0PA" isn't pay. Facts went from 86,892 to
+84,026; 100 changed facts drawn at random were all right
+([record](changes/2026-0090-pay-that-isnt-the-jobs-pay.md)). A line
+whose only sums are such is the benefits, whatever its heading.
+
 **Reading facts cheaply.** Reading facts was most of what chunking
 cost, as every grammar ran over nearly every line of an ad, and the
 chunker read some lines two or three times. Two things make it cheaper,
@@ -1162,7 +1172,7 @@ chunks, the sieve's first, the bar and the normalised description
 following the tab chosen; `chunkd`'s pages do the same. The normalised
 description shows each part under its kind's name but the summary; the
 role's name only after a summary, to set the two apart, and with no
-summary none, the role taking the summary's place (ad 225682840 shows
+summary none, the role taking the summary's place (an ad of the samples shows
 it). FILE lists the
 ads, an ID, a tab and why it's there a line, and the pages go beside it. As `chunk` writes them, a
 rerun shows the chunker as it stands. The ad as posted is cut down to
@@ -1194,7 +1204,7 @@ shows that the same way. Its JSON API does the same for programs:
 
 ```
 curl 'http://127.0.0.1:8060/api/ads?q=driver+leeds'
-curl http://127.0.0.1:8060/api/ads/225682916
+curl http://127.0.0.1:8060/api/ads/<ad id>
 curl -d '{"title": "Chef", "description": "We cook for 200 covers."}' http://127.0.0.1:8060/api/chunk
 ```
 
@@ -1242,8 +1252,8 @@ leftover lines uncategorised, and `-chunker` places the lines by the
 chunker, as before, to compare:
 
 ```
-go run ./cmd/chunk 225682916
-go run ./cmd/chunk -chunker 225682916
+go run ./cmd/chunk <ad id>
+go run ./cmd/chunk -chunker <ad id>
 go run ./cmd/pipeline run -chunker claude/chunker
 ```
 
@@ -1271,10 +1281,14 @@ wash-up of 2026-12-10, in 11 ads.
    schedule, postcode or work pattern, is the job's: details if it's
    only facts, as the chunker judges a line of facts, and kind `job`
    otherwise, for a later step to give its kind. Not the job's: money
-   that's a referral reward or turnover, a time to reply or call, a
-   company's legal address, permanence only perhaps later, "contract"
-   not said of the job ("contract documentation"), a range of contracts
-   away from the ad's top, and any fact in a line with a recruiter's
+   that's a referral reward or turnover ("references" isn't a
+   referral), a time to reply or call, a company's legal address,
+   permanence only perhaps later, "contract" not said of the job
+   ("contract documentation"), a range of contracts away from the ad's
+   top, an agency's range naming supply or a term beside permanent work
+   ("daily supply, long term and permanent opportunities", roadmap
+   2026-0101), and, but for a line that opens by framing the job
+   ("We're looking for…"), any fact in a line with a recruiter's
    notice or account of itself, which is left uncategorised, marked as
    the recruiter's. 51,223 lines, 7%: 20,907 details and 30,316 the
    job's; 4,480 left as the recruiter's. On 40 lines of each rule,
@@ -1393,6 +1407,31 @@ Experience", "In return for the above you can expect to receive:"), is
 left out for it: 7,688 such heading lines on 2026-12-10 (roadmap
 2026-0091). The normalised description shows them, as it takes the
 chunks' text.
+
+Once every line is placed, more moves between chunks, in an order a
+second pass over every ad leaves unchanged (the wash-up of 2026-12-10).
+The advertiser's own lines go to the boilerplate: a heading naming only
+the advertiser ("Why [Agency]?", "About [Agency]", "Safeguarding
+Statement") with its account of itself, the employer's awards, a motto
+under "Our Vision & Purpose", and a line only naming the role ("The HGV
+Technician Role") (roadmap 2026-0103). Lines of another kind leave the
+role and the summary: what's required for the requirements, before
+their list; a line introducing a list, with its list, for the chunk it
+names, the duties, an offer or what's required (roadmap 2026-0099); and
+training the employer offers for the end of the benefits (roadmap
+2026-0104). An employer's inclusion statement is boilerplate, and a
+welcome naming experience is desirable (roadmap 2026-0085). An empty
+summary takes the role's opening lines that frame the job, in any
+sentence, or else, by its place, the role's first line of prose that's
+not a task, a requirement, a closer, the pitch or a line ending in a
+colon: ads with no summary 3,522 to 1,595 on 2026-12-10 (roadmap
+2026-0100). A role or requirements that open with a list get
+"Responsibilities" or "Essential" over it; a short line of pay is the
+benefits whatever its heading; a sentence the ad has already said is
+embedded once, and a lone pay line a listed item repeats is left out
+(roadmap 2026-0096). Throughout, a line ending in a colon and the list
+it introduces move together, or neither moves; and one blank line sets
+two lists apart.
 
 The classifier is MiniLM-L6, retrained in six kinds
 (`train_classifier.py --kinds 6`), since 2026-12-10 (roadmap 2026-0086).
@@ -2041,9 +2080,10 @@ no longer embedded. The benefits, embedded the same day (roadmap
 2026-0072), took it to 80.8%.
 By the sieve with the classifier (roadmap 2026-0079, 2026-0040), the
 default since 2026-12-08, on 2026-12-10: **80.7% of an ad's tokens
-embedded, in 205,032 chunks**, with MiniLM-L6 as the classifier
+embedded, in 205,055 chunks**, with MiniLM-L6 as the classifier
 (roadmap 2026-0086), and 83,519 facts listed, each once in its ad,
-no sum that isn't the job's pay among them (roadmap 2026-0090). On 2026-12-08 the sieve
+no sum that isn't the job's pay among them (roadmap 2026-0090); 1,595
+ads have no summary. On 2026-12-08 the sieve
 took the embedded share from the chunker's 77.3% to 82.3%, as the
 classifier places in the job's kinds most of the lines the sieve alone
 left out. What each change since moved:
@@ -2073,6 +2113,7 @@ left out. What each change since moved:
 | 2026-12-10 | an agency's range of supply and permanent work left out, with its facts (2026-0101) | 81.1% | 202,741 |
 | 2026-12-10 | roles and requirements opening with a list subheaded; repeats, headings naming only the advertiser, mottos and awards left out; training, what's required and benefits lists moved to their chunks (2026-0096, 2026-0103, 2026-0104, part of 2026-0099) | 80.8% | 203,702 |
 | 2026-12-10 | lines introducing a list leave the summary with it; an empty summary takes the role's first prose; the maintainer's spot checks (2026-0099, 2026-0100) | 80.7% | 205,032 |
+| 2026-12-10 | the wash-up: a line ending in a colon and its list move together or not at all; nothing tidied away vanishes | 80.7% | 205,055 |
 
 Boilerplate's thresholds are counts of title groups, which a larger
 sample passes more easily, so boilerplate's share grows with the ads
@@ -2114,6 +2155,7 @@ and the figures in [What it measured](#what-it-measured) are updated.
 
 | Gap | Effect | Likely fix |
 |---|---|---|
+| [No error rate](../ROADMAP.md#2026-0097-how-often-the-chunks-are-wrong-measured) | Each reading of chunks finds misplaced lines by example, with no rate to weigh them against; the employer's pitch under a job heading never reaches the classifier | A blind sample of embedded lines and facts judged, and the classifier's second opinion on lines a heading placed |
 
 ## Words used here
 

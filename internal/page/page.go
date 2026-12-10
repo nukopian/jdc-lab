@@ -190,11 +190,11 @@ func Posted(src string) template.HTML {
 	return template.HTML(b.String())
 }
 
-// A line is a line of a chunk's text: a list's item, or not, and for the
-// boilerplate chunk, where it came from.
 // subheading are the standard subheadings a chunk's text may hold.
 var subheading = map[string]bool{"Responsibilities": true, "Essential": true, "Desirable": true}
 
+// A line is a line of a chunk's text: a list's item, or not, and for the
+// boilerplate chunk, where it came from.
 type line struct {
 	Text, From string
 	Item       bool

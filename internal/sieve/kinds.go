@@ -138,7 +138,7 @@ func perkSum(l *Line) bool {
 	default:
 		return false
 	}
-	return hasPay(l.Facts) && !slices.ContainsFunc(l.Facts, func(f facts.Fact) bool { return f.Kind == "pay" && !facts.NotTheJobs(f) }) && perkWords.MatchString(l.Text)
+	return hasPay(l.Facts) && !jobsPay(l) && perkWords.MatchString(l.Text)
 }
 
 // payLine reports whether a line of the job's is a short one of its pay,
@@ -147,7 +147,7 @@ func perkSum(l *Line) bool {
 // "packages valued at £2 million", names none, and isn't the job's pay.
 func payLine(l *Line) bool {
 	return len(strings.Fields(l.Text)) <= 25 && payOpens.MatchString(l.Text) &&
-		slices.ContainsFunc(l.Facts, func(f facts.Fact) bool { return f.Kind == "pay" && !facts.NotTheJobs(f) }) &&
+		jobsPay(l) &&
 		payWords.MatchString(l.Text)
 }
 
@@ -157,3 +157,9 @@ func payLine(l *Line) bool {
 var payOpens = regexp.MustCompile(`(?i)^\W*(?:(?:basic|base|starting|annual|hourly|high|competitive|great) )*(?:salary|pay|wage|rates?|earnings?|bonus|ote|commission|overtime|up to|from|circa|c\.)?\s*[:=-]?\s*[£€$]|^\W*(?:(?:basic|base|starting|annual) )*(?:salary|pay|wage|rates? of pay)\b\s*[:=]`)
 
 var payWords = regexp.MustCompile(`(?i)\b(?:salary|salaries|wage|pay|per (?:hour|day|week|month|annum|year)|p\.?a\.?|hourly|day rate|rates? of pay|earn(?:ing|ings)?|bonus|ote|commission|overtime)\b`)
+
+// jobsPay reports whether a line has a pay fact that's the job's, not a
+// sum on top (see facts.NotTheJobs).
+func jobsPay(l *Line) bool {
+	return slices.ContainsFunc(l.Facts, func(f facts.Fact) bool { return f.Kind == "pay" && !facts.NotTheJobs(f) })
+}

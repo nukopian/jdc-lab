@@ -78,7 +78,7 @@ right, fixing what they mark wrong, and nothing else moves.
   left its list behind. A one-sentence welcome ending in a colon now
   stays with its list; that put the one line back, and moved nothing
   else.
-- The roadmap's example, ad 225682840, was already boilerplate before
+- The roadmap's example, an ad of the samples, was already boilerplate before
   this change, its "Be Yourself:" section left out by another rule.
 - Not done: the same ad's perk the classifier calls the role (a
   running club), the employer's culture as a perk. That's no

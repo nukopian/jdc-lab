@@ -191,8 +191,7 @@ planning.
   2026-0053's rules couldn't tell from a pitch: a classifier's job
   (2026-0040). The embedded share went from 76.8% to 77.3%.
 - **The second round, on 2026-12-08 and 9,** the release's (D3), as the
-  maintainer chose: his reading of ads 225669248, 225682840, 225680767
-  and 225682659, and the sieve's diagram, rather than the panel. Twelve
+  maintainer chose: his reading of four ads of the samples, and the sieve's diagram, rather than the panel. Twelve
   findings, in the store's `reviews/2026-12-09/findings.jsonl`: eleven
   fixed (the right to work as a requirement, a stray colon, a heading
   repeating its chunk's kind, the role named only after a summary, two

@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode"
 
 	"github.com/nukopian/jdc-lab/internal/sections"
 )
@@ -134,7 +135,7 @@ func summaryFromRole(byKind map[sections.Kind][]entry) bool {
 		if e.heading && e.text == "" {
 			continue // a heading left unsaid
 		}
-		if !prose(e) || e.sub || !frames(e.text) || len(take) == 2 {
+		if !prose(e) || e.sub || !frames(e.text) || endsColon(e.text) || len(take) == 2 {
 			break
 		}
 		take = append(take, i)
@@ -150,7 +151,7 @@ func summaryFromRole(byKind map[sections.Kind][]entry) bool {
 				continue
 			}
 			t := strings.TrimSpace(e.text)
-			if prose(e) && !e.sub && !task(e) && !duty.MatchString(t) && !strings.HasSuffix(t, ":") && !closer.MatchString(t) && !requiresCue.MatchString(t) && !grammars.Holds(grammars.CuePitch, t) {
+			if prose(e) && !e.sub && !task(e) && !duty.MatchString(t) && !endsColon(t) && !closer.MatchString(t) && !requiresCue.MatchString(t) && !grammars.Holds(grammars.CuePitch, t) {
 				take = []int{i}
 			}
 			break
@@ -194,9 +195,19 @@ func allSub(es []entry) bool {
 // benefits by its label.
 func benefitsFromSummary(byKind map[sections.Kind][]entry) {
 	var keep, moved []entry
-	for _, e := range byKind[sections.Summary] {
+	es := byKind[sections.Summary]
+	for i := 0; i < len(es); i++ {
+		e := es[i]
 		if prose(e) && benefitsLabel.MatchString(e.text) {
 			moved = append(moved, e)
+			// A label ending in a colon takes its list (the wash-up of
+			// 2026-12-10).
+			if endsColon(e.text) {
+				for i+1 < len(es) && es[i+1].item {
+					i++
+					moved = append(moved, es[i])
+				}
+			}
 			continue
 		}
 		keep = append(keep, e)
@@ -211,13 +222,13 @@ func benefitsFromSummary(byKind map[sections.Kind][]entry) {
 // trainingFromRole moves the role's prose that offers the employer's
 // training or qualifications ("Our internal Learning and Development
 // team also offer industry recognised apprenticeships…", "We'll provide
-// the training, support and development you need…") to the head of the
-// end of the benefits, as a perk (roadmap 2026-0104). A line ending in a colon
-// heads a list, and stays with it.
+// the training, support and development you need…") to the end of the
+// benefits, as a perk (roadmap 2026-0104). A line ending in a colon heads
+// a list, and stays with it.
 func trainingFromRole(byKind map[sections.Kind][]entry) {
 	var keep, moved []entry
 	for _, e := range byKind[sections.Role] {
-		if prose(e) && trainingOffer.MatchString(e.text) && !strings.HasSuffix(strings.TrimSpace(e.text), ":") {
+		if prose(e) && trainingOffer.MatchString(e.text) && !endsColon(e.text) {
 			moved = append(moved, e)
 			continue
 		}
@@ -241,8 +252,10 @@ var trainingOffer = regexp.MustCompile(`(?i)^\W*(?:in return,? |additionally,? |
 // KINDS.md's boilerplate has "a line the ad says twice" (roadmap
 // 2026-0096): the repeat goes to the boilerplate. The chunks are read in
 // the order they're written, the summary first. A subheading and a line
-// ending in a colon, which heads a list, are kept; a subheading left
-// with nothing under it goes.
+// ending in a colon, which heads a list, are kept, and so are the items
+// under it; a subheading left with nothing under it goes. It tidies the
+// text first (see tidy) and leaves out a lone pay line a listed item
+// repeats (see payOnce).
 func saidOnce(texts map[sections.Kind][]string) {
 	tidy(texts)
 	payOnce(texts)
@@ -257,16 +270,25 @@ func saidOnce(texts map[sections.Kind][]string) {
 	keep := map[sections.Kind][]string{}
 	gone := map[sections.Kind]map[int]bool{}
 	for _, k := range order {
+		underColon := false // in the list a line ending in a colon introduces
 		for _, l := range texts[k] {
-			if subheadings[l] || strings.HasSuffix(strings.TrimSpace(l), ":") {
+			if subheadings[l] || endsColon(l) {
 				keep[k] = append(keep[k], l)
+				underColon = endsColon(l)
 				continue
 			}
 			item := strings.HasPrefix(l, "- ")
+			underColon = underColon && item
+			if underColon {
+				// Kept though said before: dropped, it would leave the
+				// line introducing it alone (the wash-up of 2026-12-10).
+				keep[k] = append(keep[k], l)
+				continue
+			}
 			ss := sentences.Split(strings.TrimPrefix(l, "- "))
 			var kept, dropped []string
 			for _, sn := range ss {
-				key := strings.Join(strings.Fields(strings.ToLower(nonWord.ReplaceAllString(sn, " "))), " ")
+				key := strings.Join(strings.FieldsFunc(strings.ToLower(sn), notLetterOrDigit), " ")
 				first, said := seen[key]
 				switch {
 				case len(strings.Fields(key)) < 4 || !said:
@@ -323,15 +345,19 @@ func saidOnce(texts map[sections.Kind][]string) {
 	}
 }
 
-var nonWord = regexp.MustCompile(`[^\pL\pN]+`)
+// notLetterOrDigit splits a sentence into its words for saidOnce's key,
+// cheaper than a regexp (the wash-up of 2026-12-10).
+func notLetterOrDigit(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) }
 
-// othersFromRole moves out of the role the lines a heading over them
+// othersFromRoleAndSummary moves out of the role and the summary the
+// lines a heading or an ad's opening left there of another kind, and
+// the lists their introducing lines name (see othersFrom). Of the role:
 // left there that are plainly of another kind: what the job requires
 // ("We require a highly organised individual…", "Ideally you will be
 // experienced…") to the end of the requirements, and a line introducing
 // what the job offers ("In return…, you'll get:") with the list it
 // introduces to the end of the benefits (the maintainer, 2026-12-10).
-func othersFromRole(byKind map[sections.Kind][]entry) {
+func othersFromRoleAndSummary(byKind map[sections.Kind][]entry) {
 	othersFrom(byKind, sections.Role, 0)
 	// The summary too, but for its first line, which says what the job
 	// is (roadmap 2026-0099).
@@ -339,17 +365,24 @@ func othersFromRole(byKind map[sections.Kind][]entry) {
 }
 
 // othersFrom moves the requirements and a benefits list out of chunk k,
-// from its line from on (see othersFromRole).
+// from its line from on (see othersFromRoleAndSummary).
 func othersFrom(byKind map[sections.Kind][]entry, k sections.Kind, from int) {
 	es := byKind[k]
 	var keep, reqs, bens, role []entry
+	kept := 0 // lines of prose kept ahead of the moves: the first says what the job is
 	for i := 0; i < len(es); i++ {
 		e := es[i]
-		if i < from {
+		if kept < from && !(prose(e) && endsColon(e.text)) {
+			// The summary's first line of prose stays, but one introducing
+			// a list, which moves with it if its list belongs elsewhere
+			// (the wash-up of 2026-12-10).
+			if prose(e) {
+				kept++
+			}
 			keep = append(keep, e)
 			continue
 		}
-		if prose(e) && strings.HasSuffix(strings.TrimSpace(e.text), ":") && i+1 < len(es) && es[i+1].item {
+		if prose(e) && endsColon(e.text) && i+1 < len(es) && es[i+1].item {
 			// A line introducing a list, which says what the list is of:
 			// the two move together, or stay (roadmap 2026-0099).
 			to := introKind(e.text, k)
@@ -370,7 +403,7 @@ func othersFrom(byKind map[sections.Kind][]entry, k sections.Kind, from int) {
 				continue
 			}
 		}
-		if prose(e) && !strings.HasSuffix(strings.TrimSpace(e.text), ":") && requiresCue.MatchString(e.text) {
+		if prose(e) && !endsColon(e.text) && requiresCue.MatchString(e.text) {
 			reqs = append(reqs, e)
 			continue
 		}
@@ -430,12 +463,14 @@ var (
 	requiresCue = regexp.MustCompile(`(?i)^\W*(?:we (?:require|need|seek) (?:a|an|someone)\b|ideally,? you (?:will|'ll|should|would) (?:be|have)\b|you (?:must|should) (?:have|hold|possess)\b|you will (?:need|hold|possess)\b|you will have (?:a |an )?(?:proven|previous|prior|strong|good|excellent|solid|demonstrable|relevant|significant|extensive|experience|knowledge|qualifications?|(?:a )?(?:degree|full|valid|clean))\b|the (?:ideal|successful) (?:[\w-]+ ){0,3}(?:will|must|should) (?:have|possess|hold|be (?:a|an|able|experienced|qualified|someone|confident|comfortable))\b)`)
 )
 
-// advertiserLines moves to the boilerplate a line of the embedded chunks
-// that's a heading naming only the advertiser ("Why [Agency]?"), with the
-// prose after it up to a list or a subheading, and a heading of the
-// employer's vision, mission or values with its line of motto after it
-// (the maintainer, 2026-12-10).
-func advertiserLines(byKind map[sections.Kind][]entry) {
+// advertisersOwnLines moves to the boilerplate the lines of the embedded
+// chunks that are the advertiser's own, not the job's (roadmap 2026-0103;
+// the maintainer, 2026-12-10): a heading naming only the advertiser ("Why
+// [Agency]?"), with its account of itself after it; the employer's awards
+// and rankings; a line only naming the role ("The HGV Technician Role");
+// and a heading of its vision, mission or values with its motto. A line
+// ending in a colon takes the list it introduces with it.
+func advertisersOwnLines(byKind map[sections.Kind][]entry) {
 	for _, k := range []sections.Kind{sections.Summary, sections.Role, sections.Requirements, sections.Benefits} {
 		es := byKind[k]
 		var keep, out []entry
@@ -454,6 +489,10 @@ func advertiserLines(byKind map[sections.Kind][]entry) {
 				}
 			case (prose(e) || e.heading) && e.text != "" && len(strings.Fields(e.text)) <= 8 && aboutAdvertiser(e.text):
 				out = append(out, e)
+				if j := withList(es, i); j > i {
+					out, i = append(out, es[i+1:j+1]...), j
+					continue
+				}
 				// The advertiser's account of itself after it, not what
 				// it offers, which the benefits keep.
 				for k != sections.Benefits && i+1 < len(es) && prose(es[i+1]) && ofItself(es[i+1].text) {
@@ -471,6 +510,10 @@ func advertiserLines(byKind map[sections.Kind][]entry) {
 				out = append(out, e)
 			case (prose(e) || e.heading) && motto.MatchString(e.text):
 				out = append(out, e)
+				if j := withList(es, i); j > i {
+					out, i = append(out, es[i+1:j+1]...), j
+					continue
+				}
 				if i+1 < len(es) && prose(es[i+1]) && (quoted(es[i+1].text) || grammars.Holds(grammars.CuePitch, es[i+1].text)) {
 					i++
 					out = append(out, es[i])
@@ -487,10 +530,27 @@ func advertiserLines(byKind map[sections.Kind][]entry) {
 	}
 }
 
+// withList returns the index of the last of the list items after es[i],
+// if es[i] ends in a colon, so a line moved takes the list it introduces
+// (the wash-up of 2026-12-10); else i.
+func withList(es []entry, i int) int {
+	if !endsColon(es[i].text) {
+		return i
+	}
+	for i+1 < len(es) && es[i+1].item {
+		i++
+	}
+	return i
+}
+
+// endsColon reports whether a line ends in a colon, introducing what
+// follows it.
+func endsColon(t string) bool { return strings.HasSuffix(strings.TrimSpace(t), ":") }
+
 var (
 	// employersAward matches an employer's award or ranking: "awarded a
-	// two-star outstanding rating by Best Companies, ranked 11th in the
-	// top 20…", "Recognised as a Top Employer", "named among the Top 100".
+	// three-star rating…, ranked 9th in the top 20…", "Recognised as a Top
+	// Employer", "named among the Top 100".
 	employersAward = regexp.MustCompile(`(?i)\b(?:awarded|ranked|voted|named|recogni[sz]ed)\b[^.]{0,80}\b(?:best (?:big )?(?:companies|company|places|employers?|workplaces)|top (?:\d+|employers?)\b|great place to work|employer of the year|inspiring workplaces|investors in people|iip\b)`)
 	// awardOfTheJob matches what keeps an award line the job's: it frames
 	// the opportunity, or it's the setting's, a school's rating.
@@ -505,6 +565,8 @@ var kindLine = regexp.MustCompile(`(?i)^(?:about )?(?:the|your|this|our) (?:[\w&
 // names it: "This is not a standard complaints role".
 var sentence = regexp.MustCompile(`(?i)\b(?:is|are|was|will|would|can|has|have)\b`)
 
+// motto matches a heading of the employer's vision, mission, values,
+// purpose or ethos.
 var motto = regexp.MustCompile(`(?i)^\W*(?:our )?(?:vision|mission|values|purpose|ethos)(?: (?:&|and) (?:vision|mission|values|purpose|ethos))*\W*$`)
 
 // quoted reports whether a line is a quotation.
@@ -597,12 +659,14 @@ var money = regexp.MustCompile(`[£€$]\s?\d[\d,.]*k?`)
 // lines after it a list of their own.
 func tidy(texts map[sections.Kind][]string) {
 	if rs := texts[sections.Requirements]; len(rs) > 0 && !slices.Contains(rs, "Essential") && reqsOnly.MatchString(rs[0]) {
+		texts[chunk.Boilerplate] = append(texts[chunk.Boilerplate], rs[0])
 		rs[0] = "Essential"
 	}
 	if rs := texts[sections.Requirements]; len(rs) > 0 {
 		var keep []string
 		for i, l := range rs {
 			if i > 0 && i+1 < len(rs) && strings.HasPrefix(rs[i+1], "- ") && reqLabel.MatchString(l) {
+				texts[chunk.Boilerplate] = append(texts[chunk.Boilerplate], l)
 				continue
 			}
 			keep = append(keep, l)
@@ -612,7 +676,7 @@ func tidy(texts map[sections.Kind][]string) {
 	for _, k := range []sections.Kind{sections.Summary, sections.Role, sections.Requirements, sections.Benefits} {
 		ls := texts[k]
 		for i := 0; i+1 < len(ls); i++ {
-			if !strings.HasPrefix(ls[i], "- ") || !strings.HasSuffix(strings.TrimSpace(ls[i]), ":") || !lettered.MatchString(ls[i+1]) {
+			if !strings.HasPrefix(ls[i], "- ") || !endsColon(ls[i]) || !lettered.MatchString(ls[i+1]) {
 				continue
 			}
 			ls[i] = strings.TrimPrefix(ls[i], "- ")

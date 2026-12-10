@@ -4,7 +4,7 @@
 
 **Decisions:** D1 settled: a closing string of six or more bar-separated items is a `keywords` field, metadata, not embedded.
 
-**Origin:** roadmap 2026-0029; D1 from the maintainer's reading of ad 225682659 on 2026-12-09
+**Origin:** roadmap 2026-0029; D1 from the maintainer's reading of an ad of the samples on 2026-12-09
 
 **Started:** 2026-12-09, in the commit that ships it
 
@@ -15,7 +15,7 @@
 - [x] **D1.** How is a string of keywords at an ad's end placed?
   "Installation | Project Engineer | LEV | Dust| Extraction | Duct| Fume
   | Mechanical | Electrical | M&E | Project Management | Greater
-  Manchester | Wigan | Warrington", the last line of ad 225682659, sat
+  Manchester | Wigan | Warrington", the last line of an ad of the samples, sat
   in the requirements. Settled with the maintainer on 2026-12-09: a line
   of six or more short items between bars, in the ad's last few lines,
   is a `keywords` field in the details, metadata, left out of the
@@ -40,7 +40,7 @@ ad), so the blocks stage gives the other two that label, and the
 headings stage, the chunker and the sieve read them as they read it.
 
 **Why:** a string of keywords isn't the job described: embedded with
-the requirements, as ad 225682659's was, it's noise in a vector; kept
+the requirements, as the ad's was, it's noise in a vector; kept
 as a field, it can be filtered on and linked to the taxonomies.
 
 **Not in this change:** the ad's title as a field of its own. The title
@@ -48,18 +48,18 @@ is a chunk of its own already, embedded, and a field of it adds nothing
 until it's coded against an occupation taxonomy (roadmap 2026-0031).
 
 **Steps:** failing tests through the sieve: the bold closing line of ad
-225682659 and a plain one each a `keywords` field, not embedded; a
+that ad's and a plain one each a `keywords` field, not embedded; a
 strapline atop the ad not; a list under "Keywords" a field of its items.
 The change in `internal/blocks`, before the bar split, which a labelled
 line is spared. Measured over every ad: the fields made, the lines that
 leave the embedded chunks, and the share embedded.
 
-**Done when** the tests pass, ad 225682659's keywords are a field and
+**Done when** the tests pass, the ad's keywords are a field and
 not embedded, and the change is measured over every ad.
 
 ## What happened
 
-- **Outcome:** against Done when, met. Ad 225682659's closing line is a
+- **Outcome:** against Done when, met. The ad's closing line is a
   `keywords` field of the details, not embedded. The blocks stage
   labels it, before the bar split, which a labelled line is spared, so
   the chunker and the sieve read it alike.

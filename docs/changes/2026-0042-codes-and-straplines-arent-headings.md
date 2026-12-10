@@ -35,7 +35,7 @@ between bars takes the strapline cue, which 2026-0027 carries to the
 sieve, unless it's an ad's closing keywords (2026-0029).
 
 A bold statement of the right to work ("UK work authorisation
-required", ad 225682393, the maintainer's find) isn't set apart either,
+required", an ad of the samples, the maintainer's find) isn't set apart either,
 and the right-to-work cue learns "work authorisation", so it's a
 requirement, the requirements' last paragraph, not a heading of no
 known kind.

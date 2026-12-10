@@ -1558,22 +1558,45 @@ func TestAnAgencysRangeOfSupplyAndPermanentWork(t *testing.T) {
 // prose after the list going first; requirements that open with a list
 // get "Essential" over it, whatever follows (the maintainer, 2026-12-10).
 func TestAListFirstRoleAndRequirements(t *testing.T) {
-	es := []entry{{text: "- Lead the team", item: true}, {text: "- Cook fresh food", item: true}, {text: "As the Head Chef you'll deliver hotel standards.", sub: true}}
-	got := listFirstRole(es)
-	want := []string{"Responsibilities", "- Lead the team", "- Cook fresh food", "As the Head Chef you'll deliver hotel standards."}
-	if !slices.Equal(got, want) {
-		t.Errorf("role:\n got %q\nwant %q", got, want)
+	role := chunkTextAsRole(t, `<p><strong>The Role</strong></p><ul><li>Lead the kitchen team</li><li>Cook fresh food daily</li><li>Plan the weekly menus</li></ul><p>As the Head Chef you'll deliver hotel standards without split shifts.</p>`, "Head Chef", "role")
+	if want := "Responsibilities\n\n- Lead the kitchen team\n- Cook fresh food daily\n- Plan the weekly menus\nAs the Head Chef you'll deliver hotel standards without split shifts."; role != want {
+		t.Errorf("role:\n got %q\nwant %q", role, want)
 	}
-	es = []entry{{text: "- Lead the team", item: true}, {text: "Key duties:"}, {text: "- Order stock", item: true}}
-	got = listFirstRole(es)
-	want = []string{"Responsibilities", "- Lead the team", "Key duties:", "- Order stock"}
-	if !slices.Equal(got, want) {
-		t.Errorf("role with a colon line:\n got %q\nwant %q", got, want)
-	}
-	got = nakedEssential([]string{"- A Level 3 qualification", "If you're ready, we'd love to hear from you."})
+	got := nakedEssential([]string{"- A Level 3 qualification", "If you're ready, we'd love to hear from you."})
 	if got[0] != "Essential" {
 		t.Errorf("requirements: %q", got)
 	}
+}
+
+// chunkTextAsRole is chunkText with the lines the rules leave placed in
+// the role, as the classifier places a role's prose after its list.
+func chunkTextAsRole(t *testing.T, html, title string, kind sections.Kind) string {
+	t.Helper()
+	ss := chunk.SectionsOf(ads.Ad{ID: "1", Title: title, HTML: html})
+	ls := Lines(ss, title)
+	for i := range ls {
+		if ls[i].Kind == Uncategorised && ls[i].By == "" {
+			ls[i].Kind = sections.Role
+		}
+	}
+	for _, c := range chunksOf(ss, ls, nil) {
+		if c.Kind == kind {
+			return c.Text
+		}
+	}
+	return ""
+}
+
+// chunkText returns the text of an ad's chunk of kind, the sieve without
+// the classifier placing its lines.
+func chunkText(t *testing.T, html, title string, kind sections.Kind) string {
+	t.Helper()
+	for _, c := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: title, HTML: html}), title) {
+		if c.Kind == kind {
+			return c.Text
+		}
+	}
+	return ""
 }
 
 // A heading that names only the advertiser is left unsaid (roadmap
@@ -1640,10 +1663,10 @@ func TestTheMaintainersBeforeAndAfters(t *testing.T) {
 		{text: "- 25 days holiday", item: true},
 		{text: "- Company pension", item: true},
 		{text: "Why Example Recruitment?"},
-		{text: "Making Recruitment Personal."},
+		{text: "Hiring Made Simple."},
 	}}
-	othersFromRole(byKind)
-	advertiserLines(byKind)
+	othersFromRoleAndSummary(byKind)
+	advertisersOwnLines(byKind)
 	if got := plain(byKind[sections.Role]); !slices.Equal(got, []string{"- Order picking"}) {
 		t.Errorf("role: %q", got)
 	}
@@ -1660,10 +1683,10 @@ func TestTheMaintainersBeforeAndAfters(t *testing.T) {
 		{text: "Our Vision & Purpose"},
 		{text: "\"At Example, we deliver world-class solutions with people at our core.\""},
 		{text: "Example is looking for a Graduate Chemist to join our team."},
-		{text: "Example have proudly been awarded a two-star outstanding rating by Best Companies, ranked 11th in the top 20 Best Health & Social Care Companies to work for."},
+		{text: "Example have proudly been awarded a three-star rating by an employer survey, ranked 9th in the top 20 Best Big Companies to work for."},
 		{text: "You would be joining a fantastic school ranked OFSTED outstanding, named among the top 20 in the region."},
 	}}
-	advertiserLines(byKind)
+	advertisersOwnLines(byKind)
 	if got := plain(byKind[sections.Summary]); !slices.Equal(got, []string{"Example is looking for a Graduate Chemist to join our team.", "You would be joining a fantastic school ranked OFSTED outstanding, named among the top 20 in the region."}) {
 		t.Errorf("summary: %q", got)
 	}
@@ -1693,7 +1716,7 @@ func TestWhatIsRequiredNotADuty(t *testing.T) {
 		sections.Role:         {{text: "- Lead the team", item: true}, {text: "You should hold a valid HGV licence."}},
 		sections.Requirements: {{text: "- Five years' experience", item: true}},
 	}
-	othersFromRole(byKind)
+	othersFromRoleAndSummary(byKind)
 	if got := plain(byKind[sections.Requirements]); !slices.Equal(got, []string{"You should hold a valid HGV licence.", "Essential", "- Five years' experience"}) {
 		t.Errorf("requirements: %q", got)
 	}
@@ -1746,7 +1769,7 @@ func TestAnIntroducedListLeavesTheSummary(t *testing.T) {
 		{text: "The school places a strong emphasis on:"},
 		{text: "- Wellbeing", item: true},
 	}}
-	othersFromRole(byKind)
+	othersFromRoleAndSummary(byKind)
 	if got := plain(byKind[sections.Role]); !slices.Equal(got, []string{"Key responsibilities of the Production Manager:", "- Lead the shift", "- Plan production"}) {
 		t.Errorf("role: %q", got)
 	}
@@ -1852,8 +1875,123 @@ func TestListsSetApart(t *testing.T) {
 // A sentence about the role isn't a line only naming it (2026-12-10).
 func TestASentenceAboutTheRoleStays(t *testing.T) {
 	byKind := map[sections.Kind][]entry{sections.Requirements: {{text: "This is not a standard complaints role"}, {text: "- A full licence", item: true}}}
-	advertiserLines(byKind)
+	advertisersOwnLines(byKind)
 	if len(byKind[sections.Requirements]) != 2 {
 		t.Errorf("requirements: %+v", byKind[sections.Requirements])
+	}
+}
+
+// The wash-up of 2026-12-10's correctness findings: a line ending in a
+// colon and its list move together, or neither moves; and nothing
+// vanishes.
+func TestWashUpColonLinesKeepTheirLists(t *testing.T) {
+	item := func(s string) entry { return entry{text: s, item: true} }
+	// 1. A framing line introducing a list stays with it in the role.
+	byKind := map[sections.Kind][]entry{sections.Role: {{text: "We are looking for a Care Assistant who can:"}, item("- wash"), item("- feed"), item("- dress")}}
+	summaryFromRole(byKind)
+	if len(byKind[sections.Summary]) != 0 {
+		t.Errorf("1: the framing line left its list: summary %q", plain(byKind[sections.Summary]))
+	}
+	// 2. A repeated item under a colon line is kept, so the line isn't left alone.
+	texts := map[sections.Kind][]string{
+		sections.Summary:      {"You will hold a full UK driving licence."},
+		sections.Requirements: {"Essential", "You will need:", "- You will hold a full UK driving licence."},
+	}
+	saidOnce(texts)
+	if got := texts[sections.Requirements]; len(got) != 3 {
+		t.Errorf("2: requirements %q", got)
+	}
+	// 3. A benefits label ending in a colon takes its list with it.
+	byKind = map[sections.Kind][]entry{sections.Summary: {{text: "Example is a firm in Leeds."}, {text: "Rewards:"}, item("- 25 days holiday"), item("- pension")}}
+	benefitsFromSummary(byKind)
+	if got := plain(byKind[sections.Benefits]); !slices.Equal(got, []string{"Rewards:", "- 25 days holiday", "- pension"}) {
+		t.Errorf("3: benefits %q", got)
+	}
+	// 4. A motto or advertiser line ending in a colon takes its list.
+	byKind = map[sections.Kind][]entry{
+		sections.Summary: {{text: "We are hiring a welder in Leeds."}, {text: "Our Values:"}, item("- Integrity"), item("- Teamwork")},
+		sections.Role:    {{text: "About Example Recruitment:"}, item("- Founded 1990"), item("- 500 staff")},
+	}
+	advertisersOwnLines(byKind)
+	if got := plain(byKind[sections.Summary]); !slices.Equal(got, []string{"We are hiring a welder in Leeds."}) {
+		t.Errorf("4: summary %q", got)
+	}
+	if got := plain(byKind[sections.Role]); len(got) != 0 {
+		t.Errorf("4: role %q", got)
+	}
+}
+
+func TestWashUpTheSummarysFirstLineAndNothingVanishes(t *testing.T) {
+	// 5. The summary's first line of prose is kept, behind an unsaid heading.
+	byKind := map[sections.Kind][]entry{sections.Summary: {{heading: true}, {text: "We require a qualified electrician to join our team."}, {text: "More."}}}
+	othersFromRoleAndSummary(byKind)
+	if got := plain(byKind[sections.Summary]); len(got) != 2 {
+		t.Errorf("5: summary %q", got)
+	}
+	// 6. What tidy replaces or drops goes to the boilerplate.
+	texts := map[sections.Kind][]string{sections.Requirements: {"What you'll need to succeed:", "- A", "Skills:", "- B"}}
+	tidy(texts)
+	if got := texts[chunk.Boilerplate]; len(got) != 2 {
+		t.Errorf("6: boilerplate %q", got)
+	}
+}
+
+// The wash-up of 2026-12-10: rules no test caught when switched off, each
+// now asserted through the whole chunk step.
+func TestWashUpRulesThroughTheChunkStep(t *testing.T) {
+	// Training the employer offers leaves the role for the benefits.
+	h := `<p><strong>The Role</strong></p><ul><li>Lead the kitchen team</li><li>Cook fresh food</li><li>Plan the menus</li></ul><p>Our internal Learning and Development team also offer industry recognised apprenticeships to chefs.</p><p><strong>Benefits</strong></p><ul><li>Free meals on shift</li></ul>`
+	if b := chunkTextAsRole(t, h, "Head Chef", "benefits"); !strings.Contains(b, "apprenticeships") {
+		t.Errorf("training: benefits %q", b)
+	}
+	// "What you'll need to succeed:" opening the requirements is "Essential".
+	h = `<p><strong>Requirements</strong></p><p>What you'll need to succeed:</p><ul><li>A full UK driving licence</li><li>Two years' experience</li></ul>`
+	if r := chunkText(t, h, "Driver", "requirements"); !strings.HasPrefix(r, "Essential") || strings.Contains(r, "succeed") {
+		t.Errorf("tidy: requirements %q", r)
+	}
+	// A line only naming the role is left out of it.
+	h = `<p><strong>The Role</strong></p><p>The HGV Technician Role</p><ul><li>Service vehicles</li><li>Repair hydraulics</li><li>Keep records</li></ul>`
+	for _, k := range []sections.Kind{sections.Summary, sections.Role} {
+		if r := chunkText(t, h, "HGV Technician", k); strings.Contains(r, "HGV Technician Role") {
+			t.Errorf("kindLine: %s %q", k, r)
+		}
+	}
+	// A short strapline after a section's heading naming only the
+	// advertiser goes with it.
+	h = `<p><strong>The Role</strong></p><ul><li>Service vehicles</li><li>Repair hydraulics</li><li>Keep records</li></ul><p><strong>Why Example?</strong></p><p>Hiring Made Simple.</p>`
+	if r := chunkTextAsRole(t, h, "HGV Technician", "role"); strings.Contains(r, "Hiring Made Simple") {
+		t.Errorf("strapline: role %q", r)
+	}
+	// A heading of the responsibilities heads its prose too.
+	h = `<p><strong>About the role</strong></p><p>We are hiring a Site Engineer in Leeds to join a busy team.</p><p><strong>Your Day-to-Day</strong></p><p>You'll set out works on site each morning.</p><ul><li>Set out works</li><li>Check levels</li></ul>`
+	if r := chunkText(t, h, "Site Engineer", "role"); !strings.Contains(r, "Responsibilities\n\nYou'll set out works") {
+		t.Errorf("headed: role %q", r)
+	}
+	// A list item among list items is kept over a lone line it repeats.
+	texts := map[sections.Kind][]string{sections.Benefits: {"Company van and fuel card provided for all engineers.", "- Company van and fuel card provided for all engineers.", "- 25 days' holiday", "- Pension"}}
+	saidOnce(texts)
+	if got := texts[sections.Benefits]; len(got) != 3 || !strings.HasPrefix(got[0], "- ") {
+		t.Errorf("item kept: benefits %q", got)
+	}
+	// A framing line isn't a recruiter's notice for the recruiting it names.
+	l := Line{Text: "We're looking for a permanent Recruitment Consultant to join our recruitment agency in Leeds."}
+	placeByFacts(&l, false)
+	if l.Kind == chunk.Boilerplate || len(l.Facts) == 0 {
+		t.Errorf("framing: %s by %s, facts %v", l.Kind, l.By, l.Facts)
+	}
+}
+
+// The summary's first line of prose, when it introduces the duties, moves
+// to the role with them (the wash-up of 2026-12-10).
+func TestASummarysFirstLineIntroducingDutiesMoves(t *testing.T) {
+	byKind := map[sections.Kind][]entry{sections.Summary: {
+		{text: "- Temporary Operative - Immediate Start", item: true},
+		{text: "We are looking for a reliable Operative. Key duties include:"},
+		{text: "- Assembling pallets", item: true},
+		{text: "- Using hand tools", item: true},
+	}}
+	othersFromRoleAndSummary(byKind)
+	if got := plain(byKind[sections.Role]); len(got) != 3 {
+		t.Errorf("role: %q", got)
 	}
 }

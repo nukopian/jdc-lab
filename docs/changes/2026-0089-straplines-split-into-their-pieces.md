@@ -4,7 +4,7 @@
 
 **Decisions:** D1 settled: " | ", " + ", " - " (and a cleaned " -- "), not a pay range's dash; " / " where it comes twice or more, extended by the maintainer. D2 settled: title left out, place and terms the details, pay and perks the benefits, the rest the summary.
 
-**Origin:** roadmap 2026-0089, from the maintainer's reading of ad 225682457 on 2026-12-09
+**Origin:** roadmap 2026-0089, from the maintainer's reading of an ad of the samples on 2026-12-09
 
 **Started:** 2026-12-09, in the commit that ships it
 
@@ -47,7 +47,7 @@ job's terms in the details and the ad's opening in the summary.
 carry pay, 309 of them embedded whole in the summary, the title, places
 and terms among the pay and perks.
 
-**Steps:** a failing test of three straplines, ad 225682457's among
+**Steps:** a failing test of three straplines, the ad's among
 them; the step (`internal/sieve/strapline.go`), before the others; then
 over every ad, the lines moved and the share embedded, the test lines,
 and a sample of the pieces judged blind on a written rubric.
@@ -58,7 +58,7 @@ after.
 
 ## What happened
 
-- **Outcome:** against Done when, met. Ad 225682457's strapline is five
+- **Outcome:** against Done when, met. The ad's strapline is five
   lines: "Sales Engineer" left out; "Birmingham £45,000 - £50,000",
   "Commission", "Training" and "Progression" the benefits.
 - **Over every ad** (`chunk -json` and `lines -sieve`, with the

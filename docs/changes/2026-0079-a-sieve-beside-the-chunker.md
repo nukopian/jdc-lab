@@ -783,7 +783,7 @@ chunker's default, or this record says why not.
   place a paragraph of more than one sentence sentence by sentence,
   every step for each, its position in the ad its paragraph's; in the
   chunks, a paragraph's sentences of one kind in a row are joined again.
-  A sentence's ID is its paragraph's and its place, "225657272:3.2". Off,
+  A sentence's ID is its paragraph's and its place, "<ad id>:3.2". Off,
   the sieve's lines and the chunker's are the same byte for byte. On,
   over every ad:
 

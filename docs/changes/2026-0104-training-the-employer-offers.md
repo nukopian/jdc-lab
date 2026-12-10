@@ -31,7 +31,7 @@
   requirements that open with a list, the maintainer's before and
   afters, 2026-0099's first part): embedded 81.1% to 80.8%, in 203,702
   chunks; facts 83,515 to 83,519; ads with no summary 2,855 to 2,304.
-  The maintainer marked 18 before and afters, 10 right, and checked the
+  The maintainer marked 18 before and afters, 12 right, and checked the
   other 6 ads fixed, with 4 more issues they raised fixed the same
   night. A second pass of the moves over every ad changed nothing.
 - **Outcome:** shipped, against Done when.

@@ -418,11 +418,15 @@ func chunksOf(ss []sections.Section, ls []Line, learned map[string]sections.Kind
 			}
 		}
 	}
-	// The role's prose found in the summary, and the summary in the role
-	// (roadmap 2026-0098, 2026-0100): only once every line is placed.
-	advertiserLines(byKind)
-	othersFromRole(byKind)   // first: a line of another kind in a role of a list alone would keep rolesProseFromSummary from it
-	trainingFromRole(byKind) // first, for the same reason
+	// Moves between chunks, only once every line is placed, in an order a
+	// second pass leaves unchanged (the wash-up of 2026-12-10): the
+	// advertiser's own lines out (2026-0103); other kinds out of the role
+	// and summary (2026-0099, 2026-0104); training to the benefits; the
+	// role's prose found in the summary (2026-0098); a "Benefits:" line out
+	// of the summary; and the summary found in the role (2026-0100).
+	advertisersOwnLines(byKind)
+	othersFromRoleAndSummary(byKind) // first: a line of another kind in a role of a list alone would keep rolesProseFromSummary from it
+	trainingFromRole(byKind)         // first, for the same reason
 	rolesProseFromSummary(byKind)
 	benefitsFromSummary(byKind) // after: its line may be the summary's first, which rolesProseFromSummary never moves
 	opened := summaryFromRole(byKind)
@@ -430,14 +434,13 @@ func chunksOf(ss []sections.Section, ls []Line, learned map[string]sections.Kind
 	for k, es := range byKind {
 		switch k {
 		case sections.Role:
-			if listOnly(es) || opened && allSub(es) {
-				// Its responsibilities alone, under the same subheading
-				// (the maintainer, 2026-12-10): a list, or all of it the
-				// responsibilities' part, as a role is when its opening
-				// went to make the summary (roadmap 2026-0100).
+			if listFirst(es) || opened && allSub(es) {
+				// "Responsibilities" over a role that opens with a list,
+				// what follows staying after it as a closer, or one all of
+				// the responsibilities' part, as when its opening went to
+				// make the summary (the maintainer, 2026-12-10; roadmap
+				// 2026-0100).
 				texts[k] = append([]string{"Responsibilities"}, plain(es)...)
-			} else if listFirst(es) {
-				texts[k] = listFirstRole(es)
 			} else {
 				texts[k] = subheaded(es, "Responsibilities", false)
 			}
@@ -733,7 +736,7 @@ func subheaded(es []entry, head string, worded bool) []string {
 		before = essentialListed(before)
 	}
 	out := plain(before)
-	if worded || len(out) == 0 || !strings.HasSuffix(strings.TrimSpace(out[len(out)-1]), ":") {
+	if worded || len(out) == 0 || !endsColon(out[len(out)-1]) {
 		// A line of the role's prose that introduces its responsibilities
 		// ("The role of the Project Manager will involve:") heads them
 		// itself (the maintainer, 2026-12-10).
@@ -831,7 +834,7 @@ func essential(es []entry) []entry {
 		// list ("Essential criteria:"), made "Essential" only after prose;
 		// one without is a heading ("Essential Experience & Skills"),
 		// made "Essential" wherever it is (D5, revised).
-		colon := strings.HasSuffix(strings.TrimSpace(e.text), ":")
+		colon := endsColon(e.text)
 		if essentialHeading(e) && (prose || !colon) {
 			out[i].text = "Essential"
 		}
@@ -874,11 +877,4 @@ func listFirst(es []entry) bool {
 		return e.item && !e.heading
 	}
 	return false
-}
-
-// listFirstRole writes a role that opens with a list: "Responsibilities"
-// over the list, and what follows after it as it stands, a closing
-// paragraph closing (the maintainer, 2026-12-10).
-func listFirstRole(es []entry) []string {
-	return append([]string{"Responsibilities"}, plain(es)...)
 }

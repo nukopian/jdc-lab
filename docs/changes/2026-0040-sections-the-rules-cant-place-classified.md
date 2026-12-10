@@ -659,7 +659,7 @@ record says by how much it falls short.
   lines in six kinds. Step 7 needs the model exported to ONNX, which
   step 6 left, and its tokenizer in Go (2026-0036, taken up with it).
 - **Two additions to step 7, on 2026-12-08,** from the maintainer's
-  look at ad 225669248, whose "Job" chunk held only "Only candidates
+  look at an ad of the samples, whose "Job" chunk held only "Only candidates
   with permanent, unrestricted UK working rights will be considered",
   a requirement. "Job" is the sieve's holding kind (2026-0079's D4):
   a line with one of the job's facts that no later step gave a kind,

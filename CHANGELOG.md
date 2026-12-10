@@ -12,13 +12,25 @@ has the steps).
 
 ## Unreleased
 
+- The wash-up before v0.12.0 found six places where a move between
+  chunks could break the rule that a line ending in a colon keeps its
+  list: a framing line, a "Rewards:" label, an advertiser's heading or a
+  motto could leave its list behind, and a repeated item could be taken
+  from under the line introducing it, leaving that line alone. A line
+  and its list now move together, or neither moves; and the lines
+  tidied away ("What you'll need to succeed", "Personal Attributes") go
+  to the boilerplate rather than vanishing, so a run's text still adds
+  up. Seven rules that no test caught when switched off now have tests
+  through the whole chunk step. Chunking every ad is about 9% quicker
+  than at the wash-up's start, its output unchanged. 205,055 chunks;
+  ads with no summary 1,595.
 - A line introducing a list in the summary takes its list to the chunk
   it names: the duties to the role (669 lines), an offer to the benefits
   (434), what's required to the requirements (235) (roadmap 2026-0099;
   [record](docs/changes/2026-0099-lines-stranded-in-the-summary.md)). An
   empty summary takes the role's first line of prose, and a line framing
   the job in a later sentence counts: ads with no summary 2,304 to 1,571
-  (roadmap 2026-0100). From the maintainer's spot checks: a short line
+  (roadmap 2026-0100; [record](docs/changes/2026-0100-the-summary-found-in-the-role.md)). From the maintainer's spot checks: a short line
   of pay is the benefits whatever its heading; a line only naming the
   role, and a bare label over the requirements, are left out; "What
   you'll need to succeed:" is "Essential"; a lone pay line a listed item
@@ -39,7 +51,7 @@ has the steps).
   and the first part of 2026-0099). A line opening by framing the job
   ("We're looking for…") is no longer a recruiter's notice for the
   recruiting it names (71 lines), and a role with a list of three tasks
-  gives its framing lines to a missing summary (2026-0100, D2 revised).
+  gives its framing lines to a missing summary (roadmap 2026-0100, D2 revised; [record](docs/changes/2026-0100-the-summary-found-in-the-role.md)).
   From the maintainer's before and afters of the 2026-12-01 sample's run. Embedded
   81.1% to 80.8%, in 203,702 chunks; ads with no summary 2,855 to 2,304.
 - An agency's range naming supply or a term beside permanent work
@@ -66,9 +78,10 @@ has the steps).
   joining or sign-on bonus, a relocation package, is the benefits,
   whatever its heading: "A £500 Golden Hello is just one of the ways
   we'll reward you…" opened a role, so stopped the framing line after
-  it making the ad's summary (the maintainer, on ad
-  job.3E5IZ6oMA6eQbf5pp5QlNNQFmd4). 27 lines to the benefits, and 4
-  more ads given a summary (roadmap 2026-0090, 2026-0100).
+  it making the ad's summary (the maintainer, on an ad of the
+  2026-12-01 sample). 27 lines to the benefits, and 4
+  more ads given a summary (roadmap 2026-0090, 2026-0100; [record](docs/changes/2026-0090-pay-that-isnt-the-jobs-pay.md);
+  [record](docs/changes/2026-0100-the-summary-found-in-the-role.md)).
 - The summary and the role are sorted between them once every line is
   placed: where the role is a list alone, the summary's last paragraphs
   about the task go to its head (542 paragraphs in 511 ads; roadmap
@@ -112,7 +125,8 @@ has the steps).
   84,026 (roadmap 2026-0090; [record](docs/changes/2026-0090-pay-that-isnt-the-jobs-pay.md)).
 - A role that is only a list, its responsibilities alone, is under the
   subheading "Responsibilities" too, as the role's list after its prose
-  is: 6,955 ads (the maintainer, on ad 225682393; roadmap 2026-0080).
+  is: 6,955 ads (the maintainer, on an ad of the 2026-12-01 sample;
+  roadmap 2026-0080; [record](docs/changes/2026-0080-role-and-requirements-subheaded.md)).
 
 ## v0.11.0 (2026-12-10)
 
@@ -308,7 +322,7 @@ A sieve places each line of an ad by default, its rules first and a small classi
   over the role, isn't repeated in the sieve's chunk, as the chunker
   has it: about a point of the text. "Your day will include" is a
   heading of the responsibilities (the maintainer's findings in
-  ads 225669248 and 225682840).
+  two ads of the samples).
 - The sieve, with the small classifier run from Go, places an ad's
   lines in `chunk`, `chunkd`, `view` and `pipeline run`, in place of
   the chunker's rules: 81% of the hardest judged lines in six kinds
@@ -923,8 +937,8 @@ An ad in the shape its author gave it
 - `shape` shows a job ad at each stage of the pipeline, from its HTML
   as stored to its blocks with their cues, the role headings gives each
   part, its sections and its chunks, so you can judge how it changes
-  shape and find the stage where it goes wrong: `shape 225682313`, or
-  `shape -stage blocks,headings 225682313` for some stages only. It
+  shape and find the stage where it goes wrong: `shape <ad id>`, or
+  `shape -stage blocks,headings <ad id>` for some stages only. It
   runs the code as it stands. `chunk`'s ways of finding an ad, reading
   a run's boilerplate and writing chunks as text moved into packages for
   both to use, its output unchanged (roadmap 2026-0005).

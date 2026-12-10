@@ -2,6 +2,7 @@ package facts
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -16,8 +17,6 @@ var (
 	// £1,400", "project values typically £25,000". Not "worth" or
 	// "receive", which say the job's pay too.
 	sumWords = regexp.MustCompile(`(?i)\b(bonus(es)?|commission|allowance|overtime|voucher|incentive|reward|profit share|budget|turnover|revenue|pension|discount|golden hello|relocation|joining|project values?|contract values?)\b` + fill + `{0,25}$`)
-	// sumNamed names a sum just after its figure: "£4,500 Golden Hello",
-	// "£1000 Welcome Bonus", "£5m", "£5,000 relocation package".
 	// further names a sum earned on top, just before its figure: "earning
 	// potential by up to a further £8,000".
 	further = regexp.MustCompile(`(?i)\b(a\s+)?(further|additional|extra)\s+(up\s+to\s+)?$`)
@@ -29,7 +28,9 @@ var (
 	// "Pay rates including shift allowance £16.64 - £19.61 per hour".
 	including = regexp.MustCompile(`(?i)\b(including|inc\.?|incl\.?|inclusive of|with)\s+(\w+\s+){0,2}(bonus(es)?|allowances?|overtime|commission)\b`)
 	// sumAny names a sum anywhere before a line's first pay.
-	sumAny   = regexp.MustCompile(`(?i)\b(bonus(es)?|allowance|golden hello|relocation|joining|sign[- ]?on)\b`)
+	sumAny = regexp.MustCompile(`(?i)\b(bonus(es)?|allowance|golden hello|relocation|joining|sign[- ]?on)\b`)
+	// sumNamed names a sum just after its figure: "£4,500 Golden Hello",
+	// "£1000 Welcome Bonus", "£5m", "£5,000 relocation package".
 	sumNamed = regexp.MustCompile(`(?i)^(m\b|mil|bn\b|\s*(m\b|million\b|billion\b)|\s*((annual|monthly|yearly|joining|welcome|sign|signing|on|up|retention|performance|referral|quarterly|car|travel|meal|tool|van|vehicle|shift|start|guaranteed|attendance|loyalty|regional|london|location|relocation|golden)[ -]){0,4}(bonus(es)?|allowance|commission|referral|voucher|incentive|profit share|hello|relocation|weighting)\b)`)
 )
 
@@ -39,6 +40,9 @@ func NotTheJobs(f Fact) bool { return f.Values["sum"] != "" }
 // markSums marks each pay fact of line that a sum's words name, before it
 // or after.
 func markSums(line string, fs []Fact) {
+	if !slices.ContainsFunc(fs, func(f Fact) bool { return f.Kind == "pay" }) {
+		return // most lines: no pay to mark (the wash-up of 2026-12-10)
+	}
 	all, first := false, true
 	noPay := !jobsPay.MatchString(line)
 	prev := 0 // where the fact before ends, in bytes

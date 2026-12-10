@@ -4,7 +4,7 @@
 
 **Decisions:** D1 settled: every line of pay is the benefits, embedded, its figures still facts in the details.
 
-**Origin:** roadmap 2026-0088, from the maintainer's reading of ad 225682393 on 2026-12-09
+**Origin:** roadmap 2026-0088, from the maintainer's reading of an ad of the samples on 2026-12-09
 
 **Started:** 2026-12-09, in the commit that ships it
 
@@ -16,7 +16,7 @@
   embedded with the benefits, or stay a fact in the details alone, as
   2026-0087's D1 had it? The benefits, settled by the maintainer on
   2026-12-09: remuneration is what the job offers, and search should
-  find it by meaning, as a reader of ad 225682393 looks for it there.
+  find it by meaning, as a reader of an ad of the samples looks for it there.
   Its figures stay facts in the details, to filter on.
 
 ## The plan
@@ -33,7 +33,7 @@ fact still the details'; the rule; the normalised description; measured
 as 2026-0087 was: the lines moved, the embedded share and the test
 lines.
 
-**Done when** the test passes; ad 225682393's "£50k - £65k base salary"
+**Done when** the test passes; the ad's "£50k - £65k base salary"
 is in its benefits chunk and its pay in the details' facts; the test
 lines hold at 80%.
 
@@ -71,7 +71,7 @@ lines hold at 80%.
   a project's or contract's value ("Project Value: £200,000"), which
   the facts step reads as pay: a misread that was already in the
   details' facts, now embedded too.
-- **Found after, reading ad 225669248:** its salary is a field
+- **Found after, reading an ad of the samples:** its salary is a field
   ("Salary: £55,000 - £65,000 + Bonus & Benefits"), which the sieve
   copied into the details without reading its facts, since it became
   the default in v0.10.0. Fixed (`chunk.FieldFacts`): 25,936 facts come
