@@ -1,10 +1,12 @@
 # 2026-0090. Pay that isn't the job's pay kept out of its facts
 
-**Status:** in progress
+**Status:** shipped, unreleased
 
-**Decisions:** D1 settled: a one-off sum is no pay fact. D2 settled: a bonus on top is no pay fact. D3 settled: the cues over every fact last. D4 settled: a blind sample, and no base pay moved but as meant.
+**Decisions:** D1 settled: a one-off sum is no pay fact. D2 settled: a bonus on top is no pay fact. D3 settled: the cues over every fact split out to 2026-0101. D4 settled: a blind sample, and no base pay moved but as meant.
 
 **Origin:** roadmap 2026-0090, taking in 2026-0069 and 2026-0063
+
+**Finished:** 2026-12-10
 
 **Started:** 2026-12-10, in bfede26
 
@@ -21,7 +23,8 @@
 - [x] **D3.** The part from 2026-0063, the agency and referral cues
   asked of every fact, needs 1,367 work patterns and 164 pay facts
   judged first. Settled the same day: kept in this item, done last,
-  after the pay fixes ship.
+  after the pay fixes ship. Revised by the maintainer the same day, to
+  close the item sooner: split out to 2026-0101, in Later.
 - [x] **D4.** Done when? Settled the same day: about 100 changed facts
   judged blind, a model drafting and the maintainer settling, about 9 in
   10 right; and no base pay fact changes but those meant to, shown over
@@ -85,3 +88,24 @@ not yet judged, the job's own pay unchanged.
   only for a pay misread ("Hours: 40 per week, Monday to Friday",
   "Location: Crawley, Gatwick RH6 0PA"), now details. Nothing else in
   the embedded text moved.
+- **Step 4, the cues over every fact,** split out to 2026-0101 (D3,
+  revised).
+- **Step 5, the blind sample:** 100 facts drawn at random from the
+  3,161 that went, came or changed over every ad (91 out, 4 in, 5
+  changed), each asked blind whether its figure is the job's own pay or
+  hours, and if kept, whether its reading is right. The judge agent
+  agreed with the change on 92. The other 8 were each traced: 7 were
+  "Hours: 40 per week" lines, out as pay and in as hours, which the
+  judge called the job's hours; 1 was an overtime rate ("Overtime is
+  paid at £22.66 per hour") shown beside the ad's other line with the
+  same figure. So all 100 are right, against D4's 9 in 10. The sample,
+  key and verdicts are kept in the private data store, as
+  `judgements/2026-0090-*`.
+- **Outcome:** against Done when: none of the sums, misread hours or
+  postcodes read as pay is the job's pay or hours, checked on the blind
+  sample; the job's own pay unchanged, but for the ranges and bases
+  meant to change. Over every ad, facts 86,892 to 84,026; the
+  embedded text moved only by the 127 lines of hours or a place that
+  left the benefits. The 2026-12-01 sample's run: 103 of its 300 ads
+  changed, facts 4,018 to 3,902.
+- **What's left:** the cues over every fact, 2026-0101.

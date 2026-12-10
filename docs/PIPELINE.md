@@ -2091,7 +2091,7 @@ and the figures in [What it measured](#what-it-measured) are updated.
 
 | Gap | Effect | Likely fix |
 |---|---|---|
-| [Pay that isn't the job's pay](../ROADMAP.md#2026-0090-pay-that-isnt-the-jobs-pay-kept-out-of-its-facts) | An agency's range of contracts or a referral reward read as this job's outside boilerplate (sums that aren't the job's pay, and the misread basis, ranges, hours and postcodes, fixed 2026-12-10) | The cues for an agency's range and a referral reward asked of every fact, judged first |
+| [The agency and referral cues on every fact](../ROADMAP.md#2026-0101-the-agency-and-referral-cues-asked-of-every-fact) | An agency's range of contracts or a referral reward read as this job's outside boilerplate | The cues for an agency's range and a referral reward asked of every fact, judged first |
 | [A heading that only names its kind](../ROADMAP.md#2026-0091-a-heading-that-only-names-its-kind-replaced-by-the-kind) | Only a heading that is exactly a known phrase is left out; "Duties will include:", "You will ideally have:", "Pay & Benefits" stay in their chunks as lines, embedded | Any heading that only names its kind left out, and each chunk given its kind in title case |
 | [An inclusion statement](../ROADMAP.md#2026-0085-an-employers-inclusion-statement-boilerplate) | An employer's inclusion statement in other words than "equal opportunities" goes to the classifier, which calls it the summary | Phrases added to the policy cue, judged first; one naming whom it welcomes kept as the desirable |
 

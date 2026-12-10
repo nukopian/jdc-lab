@@ -89,7 +89,7 @@ Why, What's known, Steps, Done when.
 Newest first.
 
 - [Pay that isn't the job's pay kept out of its facts](2026-0090-pay-that-isnt-the-jobs-pay.md)
-  (roadmap 2026-0090), in progress
+  (roadmap 2026-0090), shipped, unreleased
 - [The role's prose found in the summary](2026-0098-the-roles-prose-found-in-the-summary.md)
   (roadmap 2026-0098), open
 - [Codes and straplines aren't headings](2026-0042-codes-and-straplines-arent-headings.md)

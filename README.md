@@ -50,7 +50,9 @@ embeddings, and a large language model only where those fall short.
   requirements, benefits and the rest), and finds the boilerplate that ads repeat whatever the job. Grammars read
   the facts ads state, pay, base or on target, hours, work pattern,
   remote or hybrid, schedule and postcode, and the checks a job
-  requires, such as DBS or the right to work, as values. Its chunks are what an embedding job would ask for: the
+  requires, such as DBS or the right to work, as values, leaving out
+  sums that aren't the job's pay: a bonus, an allowance, a golden hello,
+  a project's value. Its chunks are what an embedding job would ask for: the
   ad's title on its own, one chunk for each kind of section, the
   requirements with their essential and desirable as sub-lists, and the
   details listing every field and fact the ad states, wherever it
@@ -109,9 +111,7 @@ embeddings, and a large language model only where those fall short.
 - **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,
   and why: next, moving the role's prose from the summary where the
   role is a list alone, and the summary from the role where an ad has
-  none, then keeping pay that isn't the job's (a
-  joining bonus, a relocation sum, a misread range) out of its facts,
-  and replacing headings that only name their chunk's kind with the
+  none, then replacing headings that only name their chunk's kind with the
   kind itself; later, growing the chunking service towards a proof of
   concept another system could call.
 - **Retrieval** has had a first test: with job titles as queries, an

@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0100.
+commits is 2026-0007. Last id: 2026-0101.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -55,51 +55,7 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-### 2026-0090. Pay that isn't the job's pay kept out of its facts
-
-**Serves:** metadata
-
-**Record:** [2026-0090](docs/changes/2026-0090-pay-that-isnt-the-jobs-pay.md), in progress: sums that aren't the job's pay, the basis and ranges, hours and postcodes, done; the cues over every fact and a blind sample to come.
-
-**Added:** 2026-12-09; to Next 2026-12-10, taking in 2026-0069 and 2026-0063 the same day. **Size:** L (5)
-
-**What:** sums the pay grammar reads as the job's pay that aren't: a
-joining bonus or golden hello ("A £500 Golden Hello", 105 ads), a
-relocation sum ("up to £5,000 to help you settle in", 20 ads), a bonus
-on top ("quality based bonuses up to £10k"; a benefits line with
-"bonus" and a sum in 1,948 ads, not all wrong), a project's or
-contract's value ("Project Value: £200,000"), hours that aren't the
-job's ("Hours: 40 Per week" read twice; "Moving from more than 2 hours
-away"), and a postcode's "0PA" read as per annum, about 150 lines. The
-lines stay embedded in the benefits; their sums aren't the job's pay. A
-basis for a one-off sum and a bonus in grammar's Pay, with a task
-there, or cues here, as a referral reward is kept out of boilerplate's
-facts.
-
-Taken in from 2026-0069, pay's basis and ranges: an extra called
-earning potential read as the total ("by up to a further £8,000");
-"Earn £35,517 annually, with the opportunity to boost …" read as on
-target, not base; "£90k-120k uncapped OTE", "estimated earnings" and
-"basic annual earning potential" missed; and a range with its thousands
-on its top figure alone ("£42-48,000", read as from £42), in 88 ads.
-
-Taken in from 2026-0063, a fact that isn't this job's: the cues that
-keep an agency's range of contracts and a referral reward out of
-boilerplate's facts fire on facts read elsewhere too, on 1,367 of
-15,682 work patterns (8.7%) and 164 of 8,279 pay facts (2026-12-01), to
-be judged before they're applied to every fact, by how many ads each
-sentence is in; an agency's range naming one kind of contract ("daily
-supply, long term and permanent opportunities", about 240 ads) is
-missed; and the cues aren't asked of what 2026-0070 takes out of a
-details section, where asking would drop 180 facts in 132 ads, the work
-patterns and pay rightly but 37 hours wrongly, as the cues keep no
-hours from boilerplate.
-
-**Why:** a golden hello listed as pay looks like a second salary, and a
-filter on pay is only as good as the pay it reads.
-
-**Done when** none of those is the job's pay or hours, checked on ads
-not yet judged, the job's own pay unchanged.
+Nothing: 2026-0098 is first in Next.
 
 ## Next
 
@@ -241,6 +197,31 @@ A statement that goes on to name the people it would welcome ("… from
 people with lived experience and/or knowledge of disability or social
 exclusion") says who'd suit the job, and is desirable, not boilerplate
 (the maintainer, 2026-12-10, judging 2026-0086's sample).
+
+### 2026-0101. The agency and referral cues asked of every fact
+
+**Serves:** metadata
+
+**Added:** 2026-12-10, split from 2026-0090 (step 4, from 2026-0063).
+**Size:** S (2)
+
+**What:** the cues that
+keep an agency's range of contracts and a referral reward out of
+boilerplate's facts fire on facts read elsewhere too, on 1,367 of
+15,682 work patterns (8.7%) and 164 of 8,279 pay facts (2026-12-01), to
+be judged before they're applied to every fact, by how many ads each
+sentence is in; an agency's range naming one kind of contract ("daily
+supply, long term and permanent opportunities", about 240 ads) is
+missed; and the cues aren't asked of what 2026-0070 takes out of a
+details section, where asking would drop 180 facts in 132 ads, the work
+patterns and pay rightly but 37 hours wrongly, as the cues keep no
+hours from boilerplate.
+
+**Why:** a fact of an agency's range or a referral reward isn't this
+job's, wherever in the ad it's read.
+
+**Done when** the cues are judged on the facts they'd drop, by how many
+ads each sentence is in, and applied to every fact where they hold.
 
 ### 2026-0061. The service grown into a proof of concept
 
