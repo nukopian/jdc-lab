@@ -173,7 +173,13 @@ role that is only a list under "Responsibilities" too), the
 essential under "Essential" where the requirements open with prose and
 the ad heads them so, and where they're a list alone, up to any
 "Desirable". The right to work and safeguarding close the
-requirements as a paragraph of prose. A heading that only names its
+requirements as a paragraph of prose. Where the role is a list alone,
+the summary's last paragraphs about the task are the role's, at its
+head (roadmap 2026-0098); where an ad has no summary, the role's
+opening lines that frame the job, at most two, are its summary
+(roadmap 2026-0100); a summary line labelled "Benefits:" is the
+benefits; and a role line ending with a colon heads its list in place
+of "Responsibilities". A heading that only names its
 chunk's kind, however it's worded ("Duties will include:", "Skills &
 Experience"), is left out, as the normalised view heads each part with
 its kind; one that names the work ("Your Day-to-Day") is

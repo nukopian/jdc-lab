@@ -12,6 +12,18 @@ has the steps).
 
 ## Unreleased
 
+- The summary and the role are sorted between them once every line is
+  placed: where the role is a list alone, the summary's last paragraphs
+  about the task go to its head (542 paragraphs in 511 ads; roadmap
+  2026-0098; [record](docs/changes/2026-0098-the-roles-prose-found-in-the-summary.md));
+  where an ad has no summary, the role's opening lines that frame the
+  job, at most two, make one (880 lines in 688 ads, ads with no summary
+  3,522 to 2,852; roadmap 2026-0100; [record](docs/changes/2026-0100-the-summary-found-in-the-role.md)).
+  A summary line labelled "Benefits:" goes to the benefits, and a role
+  line ending with a colon heads its list in place of
+  "Responsibilities". Judged blind, 88 of 100 moved lines right, none
+  of the summary's wrong; the maintainer's reading of 12 ads, 10 right
+  and the other 2 now fixed. Embedded 81.3%, in 202,846 chunks.
 - A heading that only names its chunk's kind, however it's worded
   ("Duties will include:", "Skills & Experience", "In return for the
   above you can expect to receive:"), is left out of the chunk: 7,688

@@ -417,13 +417,20 @@ func chunksOf(ss []sections.Section, ls []Line, learned map[string]sections.Kind
 			}
 		}
 	}
+	// The role's prose found in the summary, and the summary in the role
+	// (roadmap 2026-0098, 2026-0100): only once every line is placed.
+	rolesProseFromSummary(byKind)
+	benefitsFromSummary(byKind) // after: its line may be the summary's first, which rolesProseFromSummary never moves
+	opened := summaryFromRole(byKind)
 	texts := map[sections.Kind][]string{}
 	for k, es := range byKind {
 		switch k {
 		case sections.Role:
-			if listOnly(es) {
+			if listOnly(es) || opened && allSub(es) {
 				// Its responsibilities alone, under the same subheading
-				// (the maintainer, 2026-12-10).
+				// (the maintainer, 2026-12-10): a list, or all of it the
+				// responsibilities' part, as a role is when its opening
+				// went to make the summary (roadmap 2026-0100).
 				texts[k] = append([]string{"Responsibilities"}, plain(es)...)
 			} else {
 				texts[k] = subheaded(es, "Responsibilities", false)
@@ -717,7 +724,13 @@ func subheaded(es []entry, head string, worded bool) []string {
 	if worded {
 		before = essentialListed(before)
 	}
-	out := append(plain(before), head)
+	out := plain(before)
+	if worded || len(out) == 0 || !strings.HasSuffix(strings.TrimSpace(out[len(out)-1]), ":") {
+		// A line of the role's prose that introduces its responsibilities
+		// ("The role of the Project Manager will involve:") heads them
+		// itself (the maintainer, 2026-12-10).
+		out = append(out, head)
+	}
 	for _, e := range after {
 		if !(e.heading && e.sub) && e.text != "" {
 			out = append(out, e.text)

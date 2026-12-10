@@ -1,10 +1,14 @@
 # 2026-0098. The role's prose found in the summary
 
-**Status:** open
+**Status:** shipped, unreleased
 
 **Decisions:** D1 settled: a cue first, the classifier after. D2 settled: the run of task paragraphs back from the summary's end, never the first. D3 settled: the role's prose only; stranded tasks and requirements are idea 2026-0099. D4 settled: only where the role is a list alone. D5 settled: a paragraph half client, half task stays. D6 settled: judged right about 9 in 10 on a blind sample, those left spot-checked.
 
 **Origin:** roadmap 2026-0098, the maintainer on 2026-12-10, after a
+
+**Started:** 2026-12-10, in e6dfdb7
+
+**Finished:** 2026-12-10
 role of a list alone gained "Responsibilities"
 
 ## Decisions
@@ -56,3 +60,47 @@ Of the later paragraphs of those ads' summaries, 5,443 are the last
 but one and 3,779 the one before; besides the role's prose they hold
 the client's pitch, who'd suit, requirements, stranded list items and
 headings ("Working hours per week:").
+
+## What happened
+
+Done with 2026-0100, in one pass once every line is placed
+(`internal/sieve/moves.go`), as both move lines between the summary and
+the role; it writes nothing of its own, no heading nor a line the ad
+didn't have.
+
+- **The cue** (D1): a paragraph opening with the role or the person
+  doing the work, from a list of verbs ("You will supervise…", "In this
+  role you will…", "The role will involve…", "The successful candidate
+  will be responsible for…", "As a [title], you'll lead…"), not one
+  about the client ("You'll be working for…", "working with a leading
+  contractor"), the candidate ("You will have…", "The role will suit…")
+  or the job's terms ("21 hours per week", "based from their office").
+  The classifier wasn't asked again: a summary line no rule placed
+  carries its verdict already.
+- **Measured** over every ad, without the classifier: 542 paragraphs in
+  511 ads go to the head of the role, before "Responsibilities".
+- **Judged blind** (D6): 44 of 100 moved lines drawn across this item
+  and 2026-0100, the judge agent first: 37 right, 3 wrong, 4 unsure; the
+  3 wrong and 2 of the unsure (the job's terms, who'd suit) are now left
+  in the summary. A wider cue, "you'll" before any verb, was tried and
+  reverted: 27 of 40 of what it added right, catching the client ("You
+  will be working with a leading contractor…") and framing lines. The
+  maintainer read 6 ads' before and afters: 5 right, and 1 showing two
+  more rules, made at their word: a summary line labelled "Benefits:"
+  or "Package:" goes to the benefits (83 lines in 81 ads), and a role
+  line ending with a colon ("The role of the Project Manager will
+  involve:") heads its list in place of "Responsibilities" (532 roles).
+- **Left behind** (D6's spot-check): of the later summary paragraphs
+  opening "You'll", "You will", "In this role" or "As a" in ads whose
+  role is still a list alone, 1,819 at first, 83 are requirements, rightly
+  left; about 1,100 sit before a later paragraph that isn't about the
+  task, where D2's walk back from the end stops; the rest the cue missed.
+- **"Responsibilities"** goes over a role whose opening went to make the
+  summary, leaving only its responsibilities' part; 3 ads lose it, their
+  role's list mixing items of two sections.
+- **With the classifier,** as the lab runs: embedded 81.3%, as before,
+  in 202,846 chunks, 680 more, all summaries; ads with no summary 3,522
+  to 2,852.
+- **Outcome:** against Done when: 88 of the 100 judged right outright,
+  the misses since fixed, and the maintainer's reading right but for
+  the one now fixed; no text written or lost but the subheading.

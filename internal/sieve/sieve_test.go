@@ -1287,3 +1287,129 @@ func TestANakedListOfRequirementsIsEssential(t *testing.T) {
 		}
 	}
 }
+
+// The role's prose found in the summary (roadmap 2026-0098): where the
+// role is a list alone, the summary's last paragraphs about the task,
+// not the client, go to the head of the role, before "Responsibilities";
+// the summary's first, and one about the client, stay.
+func TestTheRolesProseFoundInTheSummary(t *testing.T) {
+	h := `<p>We are recruiting a Maintenance Manager for a food manufacturer in Leeds.</p>` +
+		`<p>You'll be working for an innovative family business with a strong local name.</p>` +
+		`<p>You will supervise a multi-skilled maintenance team and service partners across the site.</p>` +
+		`<p><b>Key Responsibilities</b></p><ul><li>Plan the maintenance schedule</li><li>Manage the spares budget</li></ul>`
+	got := map[sections.Kind]string{}
+	for _, c := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Maintenance Manager", HTML: h}), "Maintenance Manager") {
+		got[c.Kind] = c.Text
+	}
+	if want := "We are recruiting a Maintenance Manager for a food manufacturer in Leeds.\nYou'll be working for an innovative family business with a strong local name."; got[sections.Summary] != want {
+		t.Errorf("summary:\n got %q\nwant %q", got[sections.Summary], want)
+	}
+	if want := "You will supervise a multi-skilled maintenance team and service partners across the site.\n\nResponsibilities\n\n- Plan the maintenance schedule\n- Manage the spares budget"; got[sections.Role] != want {
+		t.Errorf("role:\n got %q\nwant %q", got[sections.Role], want)
+	}
+}
+
+// The summary found in the role (roadmap 2026-0100): where an ad has no
+// summary and its role has plenty of prose, the role's opening lines
+// that frame the job, at most two, are its summary; a role with too
+// little prose keeps them.
+func TestTheSummaryFoundInTheRole(t *testing.T) {
+	role := `<p><b>About the Role</b></p><p>This is a casual, part-time role offering flexible working.</p>` +
+		`<p>As a Bank Care Assistant at our care home, you'll help residents enjoy each day.</p>` +
+		`<p>You'll assist with daily living, providing support and companionship.</p>` +
+		`<p>Every day will be different, so you can expect varied work.</p>`
+	got := map[sections.Kind]string{}
+	for _, c := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Care Assistant", HTML: role}), "Care Assistant") {
+		got[c.Kind] = c.Text
+	}
+	if want := "This is a casual, part-time role offering flexible working.\nAs a Bank Care Assistant at our care home, you'll help residents enjoy each day."; got[sections.Summary] != want {
+		t.Errorf("summary:\n got %q\nwant %q", got[sections.Summary], want)
+	}
+	if want := "You'll assist with daily living, providing support and companionship.\nEvery day will be different, so you can expect varied work."; got[sections.Role] != want {
+		t.Errorf("role:\n got %q\nwant %q", got[sections.Role], want)
+	}
+	short := `<p><b>About the Role</b></p><p>This is a casual, part-time role offering flexible working.</p>` +
+		`<p>You'll assist with daily living, providing support and companionship.</p>`
+	got = map[sections.Kind]string{}
+	for _, c := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Care Assistant", HTML: short}), "Care Assistant") {
+		got[c.Kind] = c.Text
+	}
+	if got[sections.Summary] != "" {
+		t.Errorf("a role of two prose lines gave a summary: %q", got[sections.Summary])
+	}
+}
+
+// A role whose opening went to make the summary, leaving only its
+// responsibilities' part, is under "Responsibilities" still (roadmap
+// 2026-0100).
+func TestARoleLeftItsResponsibilitiesIsSubheaded(t *testing.T) {
+	h := `<p><b>About the Role</b></p><p>We're seeking an organised Bookkeeper to join a growing practice in York.</p>` +
+		`<p><b>Key Responsibilities</b></p><p>Managing invoices and payments using Xero.</p>` +
+		`<p>Tracking project costs and keeping accurate records.</p><p>Supporting credit control each month.</p>`
+	got := map[sections.Kind]string{}
+	for _, c := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Bookkeeper", HTML: h}), "Bookkeeper") {
+		got[c.Kind] = c.Text
+	}
+	if want := "We're seeking an organised Bookkeeper to join a growing practice in York."; got[sections.Summary] != want {
+		t.Errorf("summary:\n got %q\nwant %q", got[sections.Summary], want)
+	}
+	if !strings.HasPrefix(got[sections.Role], "Responsibilities\n\n") {
+		t.Errorf("role doesn't open with Responsibilities:\n%q", got[sections.Role])
+	}
+}
+
+// A summary paragraph of the job's terms, or of who'd suit it, stays in
+// the summary, though it opens as a task's would (roadmap 2026-0098, the
+// judged sample of 2026-12-10).
+func TestTermsAndWhoWouldSuitStayInTheSummary(t *testing.T) {
+	for _, p := range []string{
+		"The role will initially be approximately 21 hours per week, with the opportunity to increase.",
+		"The role will suit an engineer with a strong electrical bias.",
+		"The role will be based from their Billericay office with some travel needed.",
+	} {
+		h := `<p>We are recruiting an Engineer for a manufacturer in Leeds.</p><p>` + p + `</p>` +
+			`<p><b>Key Responsibilities</b></p><ul><li>Fault-find on the line</li><li>Keep the records</li></ul>`
+		for _, c := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Engineer", HTML: h}), "Engineer") {
+			if c.Kind == sections.Role && strings.Contains(c.Text, p) {
+				t.Errorf("%q moved to the role", p)
+			}
+		}
+	}
+}
+
+// The maintainer's before and afters of 2026-12-10: a summary line
+// that's the benefits by its label goes to the benefits; a line of the
+// role's prose ending in a colon heads its list in place of
+// "Responsibilities"; and a line about the business frames the job.
+func TestTheBeforeAndAftersOf20261210(t *testing.T) {
+	h := `<p>We are recruiting a Project Manager for a fit-out contractor in Leeds.</p>` +
+		`<p>Benefits: Car allowance &amp; Comprehensive benefits package</p>` +
+		`<p>The role of the Project Manager will involve:</p>` +
+		`<p><b>Key Responsibilities</b></p><ul><li>Manage the project from tender to completion</li><li>Report to clients</li></ul>`
+	got := map[sections.Kind]string{}
+	for _, c := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Project Manager", HTML: h}), "Project Manager") {
+		got[c.Kind] = c.Text
+	}
+	if !strings.HasPrefix(got[sections.Benefits], "Benefits: Car allowance") {
+		t.Errorf("benefits: %q", got[sections.Benefits])
+	}
+	es := []entry{
+		{text: "The role of the Project Manager will involve:"},
+		{text: "- Manage the project from tender to completion", item: true},
+		{text: "- Report to clients", item: true},
+	}
+	if got, want := strings.Join(subheaded(es, "Responsibilities", false), "\n"), "The role of the Project Manager will involve:\n- Manage the project from tender to completion\n- Report to clients"; got != want {
+		t.Errorf("role:\n got %q\nwant %q", got, want)
+	}
+	h = `<p><b>About the Role</b></p><p>An exciting opportunity has arisen for an Associate Director to join a cost consultancy.</p>` +
+		`<p>The business delivers cost management services across commercial and residential schemes.</p>` +
+		`<p>This role offers the chance to lead the commercial delivery of flagship projects.</p>` +
+		`<p>This position offers a clear pathway towards Director.</p><p>You will mentor junior surveyors.</p>`
+	got = map[sections.Kind]string{}
+	for _, c := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Associate Director", HTML: h}), "Associate Director") {
+		got[c.Kind] = c.Text
+	}
+	if !strings.Contains(got[sections.Summary], "The business delivers") {
+		t.Errorf("summary: %q", got[sections.Summary])
+	}
+}

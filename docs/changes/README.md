@@ -90,8 +90,10 @@ Newest first.
 
 - [Pay that isn't the job's pay kept out of its facts](2026-0090-pay-that-isnt-the-jobs-pay.md)
   (roadmap 2026-0090), shipped, unreleased
+- [The summary found in the role](2026-0100-the-summary-found-in-the-role.md)
+  (roadmap 2026-0100), shipped, unreleased
 - [The role's prose found in the summary](2026-0098-the-roles-prose-found-in-the-summary.md)
-  (roadmap 2026-0098), open
+  (roadmap 2026-0098), shipped, unreleased
 - [Codes and straplines aren't headings](2026-0042-codes-and-straplines-arent-headings.md)
   (roadmap 2026-0042), shipped in v0.11.0
 - [Role and requirements split by their shape](2026-0080-role-and-requirements-subheaded.md)

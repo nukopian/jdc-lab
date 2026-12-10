@@ -55,66 +55,11 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-Nothing: 2026-0098 is first in Next.
+Nothing.
 
 ## Next
 
-### 2026-0098. The role's prose found in the summary
-
-**Serves:** structure
-
-**Size:** M (3)
-
-**What:** where an ad's role is a list alone, its prose is often in
-the summary: the summary's penultimate paragraphs, those focused on
-the task rather than the client ("You will supervise a multi-skilled
-maintenance team and service partners…"), moved to the head of the
-role, before its "Responsibilities". A paragraph about the client or
-the employer stays in the summary, though it opens the same way
-("You'll be working for an innovative fintech start-up…"), as does the
-first, which says what the job is (the maintainer, 2026-12-10). 1,781
-of the 6,966 ads whose role is only a list have a later paragraph
-opening "You'll", "You will", "In this role" or "As a", by those
-openings alone. Its
-[record](docs/changes/2026-0098-the-roles-prose-found-in-the-summary.md)
-settles D1 to D4 (a cue first, then the classifier; the run of task
-paragraphs back from the summary's end; the role's prose only; only
-where the role is a list alone; a paragraph half client, half task
-stays; done when about 9 in 10 moved are judged right).
-
-**Why:** the summary says what the job is at a glance, the role what
-it's like; the role's prose in the summary blurs both, and leaves a
-role of tasks with no account of the job.
-
-**Done when** the paragraphs moved are judged right on a blind sample,
-about 9 in 10, and none that says what the job is at a glance moves.
-
-### 2026-0100. The summary found in the role
-
-**Serves:** structure
-
-**Size:** S (2)
-
-**What:** the mirror of 2026-0098. Where an ad has no summary and
-plenty of role prose, the role's opening lines that frame the job
-("This is a casual, part-time role…", "As a Care Assistant at one of
-our care homes, you'll help residents…") become its summary, up
-to the first line about the work ("You'll assist with daily
-living…"). "You'll" alone can't tell them apart: the framing "As a
-[title] at [employer]" can. At most two lines move, never the whole
-role, and only where the move is clearly right (the maintainer,
-2026-12-10). Checked once the chunks are built, as only then is it
-known that the ad has no summary: the same pass as 2026-0098, and its
-cue turned round. 3,330 of 29,239 ads have a role and no summary,
-3,179 of them with three role lines or more. To settle: how many lines
-may move, what counts as a line about the work, and how long a role
-must be.
-
-**Why:** the summary says what the job is at a glance; an ad without
-one leaves the normalised description opening on duties.
-
-**Done when** the lines moved are judged right on a blind sample,
-about 9 in 10, and no role is left without its account of the work.
+Nothing: Later and Ideas hold what's left.
 
 ## Later
 

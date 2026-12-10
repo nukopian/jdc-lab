@@ -1374,7 +1374,14 @@ and never in a line that says it's required), go under "Desirable",
 and a heading of the desirable anywhere is said so; where
 the requirements open with prose and the ad heads the essential, that
 heading is "Essential", and requirements that are a list alone, up to
-any "Desirable", are under "Essential" too (roadmap 2026-0091); and the right to work and safeguarding are the
+any "Desirable", are under "Essential" too (roadmap 2026-0091); a
+role line ending with a colon heads its list in place of
+"Responsibilities"; once every line is placed, the summary's last
+paragraphs about the task go to the head of a role that is a list
+alone (542 paragraphs in 511 ads, roadmap 2026-0098), the role's
+opening lines that frame the job, at most two, make the summary of an
+ad with none (880 lines in 688 ads, roadmap 2026-0100), and a summary
+line labelled "Benefits:" goes to the benefits; and the right to work and safeguarding are the
 requirements' last paragraph, prose. On 2026-12-09, "Responsibilities"
 in 8,038 role chunks, "Desirable" in 5,364 requirements chunks and
 "Essential" in 641. Those three stand apart in a chunk's text, a blank
@@ -2033,7 +2040,7 @@ no longer embedded. The benefits, embedded the same day (roadmap
 2026-0072), took it to 80.8%.
 By the sieve with the classifier (roadmap 2026-0079, 2026-0040), the
 default since 2026-12-08, on 2026-12-10: **81.3% of an ad's tokens
-embedded, in 202,166 chunks**, with MiniLM-L6 as the classifier
+embedded, in 202,846 chunks**, with MiniLM-L6 as the classifier
 (roadmap 2026-0086), and 84,026 facts listed, each once in its ad,
 no sum that isn't the job's pay among them (roadmap 2026-0090). On 2026-12-08 the sieve
 took the embedded share from the chunker's 77.3% to 82.3%, as the
@@ -2060,6 +2067,7 @@ left out. What each change since moved:
 | 2026-12-10 | "Responsibilities" over a role that is only a list | 81.5% | 202,168 |
 | 2026-12-10 | sums that aren't the job's pay out of the facts; hours and postcodes no longer pay (2026-0090) | | |
 | 2026-12-10 | a heading that only names its kind left out (2026-0091) | 81.3% | 202,166 |
+| 2026-12-10 | the role's prose found in the summary, and the summary in the role (2026-0098, 2026-0100) | 81.3% | 202,846 |
 
 Boilerplate's thresholds are counts of title groups, which a larger
 sample passes more easily, so boilerplate's share grows with the ads
