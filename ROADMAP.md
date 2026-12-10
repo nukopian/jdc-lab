@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0103.
+commits is 2026-0007. Last id: 2026-0104.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -224,4 +224,13 @@ chunk, embedded: "Who are [Agency]?", "Why Work with [Agency]?", the
 agency's name alone, "Safeguarding Statement". About 199 ads have one,
 found while giving a requirements chunk that opens with a list its
 "Essential". They're the agency's pitch or notices, so boilerplate.
+
+### 2026-0104. Training the employer offers, in the role
+
+**Added:** 2026-12-10. **Size:** S (2)
+
+A line of the training or qualifications the employer offers ("Our
+internal Learning and Development team also offer industry recognised
+apprenticeships…") is a benefit, but the classifier sometimes puts it in
+the role. Found on a role that opens with a list.
 
