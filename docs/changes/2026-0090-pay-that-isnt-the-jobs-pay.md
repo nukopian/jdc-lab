@@ -109,3 +109,9 @@ not yet judged, the job's own pay unchanged.
   left the benefits. The 2026-12-01 sample's run: 103 of its 300 ads
   changed, facts 4,018 to 3,902.
 - **What's left:** the cues over every fact, 2026-0101.
+- **After it shipped,** the maintainer, on an ad whose role opened "A
+  £500 Golden Hello is just one of the ways we'll reward you…": a line
+  whose only sums are a one-off or a bonus, named so, is the benefits,
+  whatever its heading (`perkSum`). A project's value, a sum too, stays
+  where it is. Over every ad: 27 lines to the benefits, and 4 more ads
+  given a summary, the framing line no longer blocked (2026-0100).

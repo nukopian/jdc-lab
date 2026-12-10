@@ -1,6 +1,7 @@
 package sieve
 
 import (
+	"regexp"
 	"slices"
 	"strings"
 
@@ -18,7 +19,10 @@ const (
 	ByRightToWork  = "the right to work needed, or sponsorship not offered, a requirement (D17)"
 	BySponsorship  = "visa sponsorship offered, a benefit (D17)"
 	ByDescribedPay = "pay described as a perk, a benefit (roadmap 2026-0087)"
-	ByBarePay      = "pay alone, a benefit (roadmap 2026-0088)"
+	// ByPerkSum is a line whose only sums are a one-off or a bonus, a
+	// golden hello or a joining bonus: a benefit, whatever its heading.
+	ByPerkSum = "a one-off or bonus, a benefit (roadmap 2026-0090)"
+	ByBarePay = "pay alone, a benefit (roadmap 2026-0088)"
 )
 
 // aboutRightToWork reports whether s may speak of the right to work or
@@ -51,6 +55,8 @@ func placeByWhatItSays(l *Line, title string) {
 	open := l.Kind == Uncategorised && (l.By == "" || l.By == ByRecruiter) ||
 		l.Kind == Job || l.Kind == sections.Details && l.By != ByPlace
 	switch {
+	case perkSum(l):
+		set(l, sections.Benefits, ByPerkSum)
 	case !open:
 	case grammars.Holds(grammars.CueSafeguarding, l.Text):
 		set(l, sections.Requirements, BySafeguarding)
@@ -110,4 +116,21 @@ func withoutTitleWords(text, title string) string {
 		f[i] = "_"
 	}
 	return strings.Join(f, " ")
+}
+
+// perkWords name a one-off or a bonus on top of pay.
+var perkWords = regexp.MustCompile(`(?i)\bgolden hello\b|\b(?:joining|welcome|sign[- ]?(?:on|up)|signing|retention|loyalty|attendance|performance|referral) (?:bonus|payment|reward)\b|\brelocation (?:package|allowance|support|bonus)\b`)
+
+// perkSum reports whether a line of the job's, of any kind but the
+// details', has pay and all of it is a sum that isn't the job's pay,
+// named a one-off or a bonus: "A £500 Golden Hello is just one of the ways
+// we'll reward you…", under a role heading, is the benefits (the
+// maintainer, 2026-12-10). A project's value, a sum too, isn't.
+func perkSum(l *Line) bool {
+	switch l.Kind {
+	case sections.Summary, sections.Role, sections.Responsibilities, sections.Requirements, Job:
+	default:
+		return false
+	}
+	return hasPay(l.Facts) && !slices.ContainsFunc(l.Facts, func(f facts.Fact) bool { return f.Kind == "pay" && !facts.NotTheJobs(f) }) && perkWords.MatchString(l.Text)
 }

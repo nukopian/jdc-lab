@@ -12,6 +12,13 @@ has the steps).
 
 ## Unreleased
 
+- A line whose only sums are a one-off or a bonus, a golden hello, a
+  joining or sign-on bonus, a relocation package, is the benefits,
+  whatever its heading: "A £500 Golden Hello is just one of the ways
+  we'll reward you…" opened a role, so stopped the framing line after
+  it making the ad's summary (the maintainer, on ad
+  job.3E5IZ6oMA6eQbf5pp5QlNNQFmd4). 27 lines to the benefits, and 4
+  more ads given a summary (roadmap 2026-0090, 2026-0100).
 - The summary and the role are sorted between them once every line is
   placed: where the role is a list alone, the summary's last paragraphs
   about the task go to its head (542 paragraphs in 511 ads; roadmap

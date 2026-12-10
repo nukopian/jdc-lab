@@ -1433,3 +1433,25 @@ func TestTheWalkStepsPastAClosingParagraph(t *testing.T) {
 		t.Errorf("role:\n got %q\nwant %q", got[sections.Role], want)
 	}
 }
+
+// A line whose only sum is a one-off, a golden hello, is the benefits,
+// though it's under a role heading (the maintainer, 2026-12-10); and so
+// the role's framing line after it makes the summary of an ad with none
+// (roadmap 2026-0100).
+func TestAGoldenHelloUnderTheRoleIsABenefit(t *testing.T) {
+	h := `<p><b>ABOUT THE ROLE</b></p><p>A £500 Golden Hello is just one of the ways we'll reward you when you join us in this role.</p>` +
+		`<p>As a Care Assistant at our care home, you'll help residents enjoy each day.</p>` +
+		`<p>You'll assist with daily living, providing support and companionship.</p>` +
+		`<p>Every day will be different, so you can expect varied work.</p>` +
+		`<p>It's an opportunity to put your skills to meaningful use.</p>`
+	got := map[sections.Kind]string{}
+	for _, c := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Care Assistant", HTML: h}), "Care Assistant") {
+		got[c.Kind] = c.Text
+	}
+	if !strings.Contains(got[sections.Benefits], "Golden Hello") {
+		t.Errorf("benefits: %q", got[sections.Benefits])
+	}
+	if want := "As a Care Assistant at our care home, you'll help residents enjoy each day."; got[sections.Summary] != want {
+		t.Errorf("summary:\n got %q\nwant %q", got[sections.Summary], want)
+	}
+}
