@@ -1178,3 +1178,21 @@ func TestFiguresInAListArentACode(t *testing.T) {
 	}
 	t.Error("no line \"2391\"")
 }
+
+// A role that is only a list is its responsibilities, under the standard
+// subheading, as the role's list after its prose is (roadmap 2026-0080;
+// the maintainer, 2026-12-10, on ad 225682393).
+func TestARoleOnlyAListIsSubheaded(t *testing.T) {
+	h := `<p>You'll be working for an innovative fintech start-up that's looking for a C++ software engineer to join their growing team.</p>` +
+		`<p><b>What you'll be doing</b></p><ul><li>Develop and maintain C++ services</li><li>Build Python microservices and tooling</li></ul>` +
+		`<p><b>Requirements</b></p><ul><li>Strong commercial C++ experience</li></ul>`
+	for _, c := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Software Engineer", HTML: h}), "Software Engineer") {
+		if c.Kind == sections.Role {
+			if want := "Responsibilities\n- Develop and maintain C++ services\n- Build Python microservices and tooling"; c.Text != want {
+				t.Errorf("role %q, want %q", c.Text, want)
+			}
+			return
+		}
+	}
+	t.Error("no role chunk")
+}

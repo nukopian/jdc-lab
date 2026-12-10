@@ -1364,7 +1364,8 @@ wash-up of 2026-12-10, in 11 ads.
 The sieve's chunks keep the eight kinds' pairs apart by their shape
 (roadmap 2026-0080): where the role's prose gives way to its
 responsibilities, headed or listed after it, "Responsibilities" goes
-over them, in place of their heading; the desirable at the end of the
+over them, in place of their heading, and over a role that is only a
+list too, in 6,955 ads on 2026-12-10; the desirable at the end of the
 requirements, headed or saying so ("would be an advantage", "is a plus
 but not essential"; "an asset", "a plus" and "an advantage" only as a
 verdict on what the line names, not in "maintain an asset register",
@@ -2023,7 +2024,7 @@ heading that only names its chunk's kind, and a title written again,
 no longer embedded. The benefits, embedded the same day (roadmap
 2026-0072), took it to 80.8%.
 By the sieve with the classifier (roadmap 2026-0079, 2026-0040), the
-default since 2026-12-08, on 2026-12-10: **81.4% of an ad's tokens
+default since 2026-12-08, on 2026-12-10: **81.5% of an ad's tokens
 embedded, in 202,168 chunks**, with MiniLM-L6 as the classifier
 (roadmap 2026-0086), and 86,892 facts listed, each once in its ad. On 2026-12-08 the sieve
 took the embedded share from the chunker's 77.3% to 82.3%, as the
@@ -2047,6 +2048,7 @@ left out. What each change since moved:
 | 2026-12-10 | MiniLM-L6 the classifier (2026-0086) | 81.5% | 202,081 |
 | 2026-12-10 | the wash-up's fixes: a strapline's place, the desirable's verdicts | 81.5% | 202,073 |
 | 2026-12-10 | the reading of the 2026-12-01 sample's run: closings, codes, cover, T&Cs boilerplate; facts once | 81.4% | 202,168 |
+| 2026-12-10 | "Responsibilities" over a role that is only a list | 81.5% | 202,168 |
 
 Boilerplate's thresholds are counts of title groups, which a larger
 sample passes more easily, so boilerplate's share grows with the ads

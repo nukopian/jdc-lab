@@ -12,7 +12,9 @@ has the steps).
 
 ## Unreleased
 
-Nothing yet.
+- A role that is only a list, its responsibilities alone, is under the
+  subheading "Responsibilities" too, as the role's list after its prose
+  is: 6,955 ads (the maintainer, on ad 225682393; roadmap 2026-0080).
 
 ## v0.11.0 (2026-12-10)
 

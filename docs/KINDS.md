@@ -168,7 +168,8 @@ and models alike, so [roadmap 2026-0080](changes/2026-0080-role-and-requirements
 tells them apart by the shape of the chunk instead: where the role's
 prose gives way to its responsibilities, headed or listed, they go
 under the subheading "Responsibilities", and the desirable at the end
-of the requirements, headed or worded so, under "Desirable", the
+of the requirements, headed or worded so, under "Desirable" (and a
+role that is only a list under "Responsibilities" too), the
 essential under "Essential" where the requirements open with prose and
 the ad heads them so. The right to work and safeguarding close the
 requirements as a paragraph of prose. The chunker keeps the eight.

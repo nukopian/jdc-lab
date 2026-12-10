@@ -79,7 +79,7 @@ embeddings, and a large language model only where those fall short.
   probably needn't be embedded: a first answer to whether search can
   improve while embedding less. A third of ads state a working
   pattern, such as "Monday to Friday, 9am–5pm": a fact for metadata,
-  not embedding. Chunked, an ad's embedded text is 81.4% of its tokens,
+  not embedding. Chunked, an ad's embedded text is 81.5% of its tokens,
   its title and benefits included: the rest is facts, and boilerplate,
   applying, legal text and the employer's account of itself among it;
   the lines the classifier places, which the rules alone left out, add
@@ -108,7 +108,8 @@ embeddings, and a large language model only where those fall short.
   for the sieve's rules alone.
 - **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,
   and why: next, measuring how often the chunks and facts are wrong,
-  then reading pay's basis and ranges more closely and keeping pay
+  then moving the role's prose from the summary where the role is a
+  list alone, reading pay's basis and ranges more closely and keeping pay
   that isn't the job's (a joining bonus, a relocation sum) out of its
   facts, growing the chunking service towards a proof of concept
   another system could call, and leaving out headings made only of

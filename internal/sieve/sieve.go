@@ -414,7 +414,13 @@ func chunksOf(ss []sections.Section, ls []Line) []chunk.Chunk {
 	for k, es := range byKind {
 		switch k {
 		case sections.Role:
-			texts[k] = subheaded(es, "Responsibilities", false)
+			if listOnly(es) {
+				// Its responsibilities alone, under the same subheading
+				// (the maintainer, 2026-12-10).
+				texts[k] = append([]string{"Responsibilities"}, plain(es)...)
+			} else {
+				texts[k] = subheaded(es, "Responsibilities", false)
+			}
 		case sections.Requirements:
 			texts[k] = subheaded(essential(es), "Desirable", true)
 		default:
@@ -627,6 +633,23 @@ func plain(es []entry) []string {
 		}
 	}
 	return out
+}
+
+// listOnly reports whether every line entries say is an item of a list:
+// a role that is its responsibilities alone, its heading, if any, left
+// unsaid.
+func listOnly(es []entry) bool {
+	said := false
+	for _, e := range es {
+		if e.text == "" {
+			continue
+		}
+		if e.heading || !e.item {
+			return false
+		}
+		said = true
+	}
+	return said
 }
 
 // subheaded returns a role's or requirements' entries as their chunk's
