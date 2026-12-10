@@ -12,6 +12,10 @@ has the steps).
 
 ## Unreleased
 
+- A place at the head of a strapline whose words are also the title's
+  ("📍 Leeds | 💰 £25,000" under "Warehouse Operative Leeds") is the
+  job's place, not the title in short, left out: 11 ads lost their
+  place as a fact (found in the wash-up).
 - The classifier is MiniLM-L6, half bge-small's depth: a run of every
   ad takes 215 s rather than 378 s. It places 76% of the hardest test
   lines against 80%, but where the two differ on whether a line is

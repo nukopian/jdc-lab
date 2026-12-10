@@ -1024,9 +1024,38 @@ func TestAStraplinesTitleInShort(t *testing.T) {
 	chunk.UsePlaces([]string{"Crawley"})
 	defer chunk.UsePlaces(nil)
 	h := `<p><b>Administrator | Crawley | £30,000 - £32,000</b></p><p>We are looking for an administrator to join a busy legal team in the town centre.</p>`
+	found := false
 	for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Administrator (Legal)", HTML: h}), "Administrator (Legal)") {
-		if l.Text == "Administrator" && l.Kind != TitleAgain {
-			t.Errorf("%q: %s, want the title again", l.Text, l.Kind)
+		if l.Text == "Administrator" {
+			found = true
+			if l.Kind != TitleAgain {
+				t.Errorf("%q: %s, want the title again", l.Text, l.Kind)
+			}
 		}
+	}
+	if !found {
+		t.Error("no line \"Administrator\": the strapline wasn't split")
+	}
+}
+
+// A strapline's first piece that is a place, or a term, is that, though
+// its words are the title's too (the wash-up of 2026-12-10): "Leeds" of
+// "Warehouse Operative Leeds" is the job's place, not the title in short.
+func TestAStraplinesPlaceIsntTheTitle(t *testing.T) {
+	chunk.UsePlaces([]string{"Leeds"})
+	defer chunk.UsePlaces(nil)
+	title := "Warehouse Operative Leeds"
+	h := `<p>📍 Leeds | 💰 £25,000 per annum | 🕐 Monday - Friday</p><p>We are looking for a warehouse operative to join our busy team on site.</p>`
+	found := false
+	for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: title, HTML: h}), title) {
+		if l.Text == "Leeds" {
+			found = true
+			if l.Kind != sections.Details {
+				t.Errorf("%q: %s by %q, want details", l.Text, l.Kind, l.By)
+			}
+		}
+	}
+	if !found {
+		t.Error("no line \"Leeds\": the strapline wasn't split")
 	}
 }

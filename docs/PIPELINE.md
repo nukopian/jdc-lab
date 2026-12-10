@@ -1251,13 +1251,20 @@ among an ad's first three lines, one that opens with the job's title,
 or follows it, and holds pay ("Sales Engineer Birmingham £45,000 -
 £50,000 + Commission + Training + Progression"), or, anywhere, a line
 of pieces between bars that had label emoji among them ("📍 Scunthorpe
-| 💰 Up to £24 per hour", roadmap 2026-0027), is split at " | ", " + ",
+| 💰 Up to £24 per hour", roadmap 2026-0027) or was all in bold
+(2026-0042), is split at " | ", " + ",
 " - " and " -- ", and at " / " where it comes twice or more, not inside
-a fact, nor where it's prose or the title made longer with a slash; each piece is a line of its own: the title
-left out, a piece with pay or one joined by " + " the benefits, a place,
-a start or a contract's length the details, the rest to the steps
-below. On 2026-12-09, 2,305 pieces in 618 ads, 90% of 80 judged blind
-rightly placed, the share embedded and the test lines unchanged.
+a fact, nor where it's prose or the title made longer with a slash;
+each piece is a line of its own: the title left out, a piece with pay
+or one joined by " + " the benefits, a place, a start or a contract's
+length the details, a first piece made only of the title's words, once
+it's none of those, the title in short, left out ("Administrator" of
+"Administrator (Legal)"), and the rest to the steps below. On
+2026-12-09, straplines split in 2,002 ads; in the first round, 2,305
+pieces in 618 ads, 90% of 80 judged blind rightly placed, the share
+embedded and the test lines unchanged. A place first, "Leeds" of
+"Warehouse Operative Leeds", was taken for the title in short until the
+wash-up of 2026-12-10, in 11 ads.
 
 1. **Facts** (D4): a line stating a fact of the job, its pay, hours,
    schedule, postcode or work pattern, is the job's: details if it's

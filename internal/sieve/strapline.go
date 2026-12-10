@@ -138,7 +138,9 @@ func markAt(s string, marks []string) string {
 // splitStraplines replaces each strapline among an ad's first lines with
 // its pieces, each a line of its own, and places those D2 settles: the
 // title is the title again, left out; a piece with pay, or a perk joined
-// to it by "+", the benefits; a place the details. The rest are left to
+// to it by "+", the benefits; a place the details; and a first piece
+// made only of the title's words, once it's none of those, the title in
+// short, left out too. The rest are left to
 // the steps that follow, which place the job's terms in the details and
 // the rest of the ad's opening in the summary.
 func splitStraplines(ls []Line, title string) []Line {
@@ -158,8 +160,9 @@ func splitStraplines(ls []Line, title string) []Line {
 		for k, p := range ps {
 			t := l
 			t.Text, t.Sentence, t.Kind, t.By, t.piece = p.text, k+1, Uncategorised, "", true
+			first := k == 0 && ps[0].mark == "" && !l.afterTitle
 			switch fs := facts.Find(p.text); {
-			case k == 0 && ps[0].mark == "" && !l.afterTitle && titleInShort(p.text, title):
+			case first && strings.EqualFold(p.text, strings.TrimSpace(title)):
 				t.Kind, t.By = TitleAgain, ByStraplineTitle
 			case hasPay(fs):
 				t.Facts = fs
@@ -170,6 +173,10 @@ func splitStraplines(ls []Line, title string) []Line {
 				t.Kind, t.By = sections.Details, ByPlace
 			case len(strings.Fields(p.text)) <= straplineTermWords && straplineTerms.MatchString(p.text):
 				t.Kind, t.By = sections.Details, ByStraplineTerms
+			case first && titleInShort(p.text, title):
+				// Only once it's no place or term: "Leeds" of "Warehouse
+				// Operative Leeds" is the place (the wash-up of 2026-12-10).
+				t.Kind, t.By = TitleAgain, ByStraplineTitle
 			}
 			out = append(out, t)
 		}
