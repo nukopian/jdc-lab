@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0098.
+commits is 2026-0007. Last id: 2026-0099.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -75,12 +75,12 @@ the employer stays in the summary, though it opens the same way
 first, which says what the job is (the maintainer, 2026-12-10). 1,781
 of the 6,966 ads whose role is only a list have a later paragraph
 opening "You'll", "You will", "In this role" or "As a", by those
-openings alone. Questions to settle before work starts: how to tell a
-paragraph about the task from one about the client (its subject, the
-work or the employer; a cue, or the classifier); how far back from the
-summary's end, the last paragraph being often a call to apply; not
-"This role would suit…", which says who'd suit, desirable; and a
-paragraph that is half client, half task.
+openings alone. Its
+[record](docs/changes/2026-0098-the-roles-prose-found-in-the-summary.md)
+settles D1 to D4 (a cue first, then the classifier; the run of task
+paragraphs back from the summary's end; the role's prose only; only
+where the role is a list alone; a paragraph half client, half task
+stays; done when about 9 in 10 moved are judged right).
 
 **Why:** the summary says what the job is at a glance, the role what
 it's like; the role's prose in the summary blurs both, and leaves a
@@ -301,3 +301,15 @@ of the same paragraph that already says so, is embedded twice: a
 repeat within an ad, left out the second time, as KINDS.md's
 boilerplate has "a line the ad says twice". 10 ads with the visa
 sentence alone; other repeats not yet counted. Found reading the 2026-12-01 sample's run.
+
+### 2026-0099. Lines of other kinds stranded in the summary
+
+**Added:** 2026-12-10. **Size:** S (2)
+
+The summary holds lines of other kinds where an ad puts them before
+any heading: list items that are tasks ("- Keeping the vehicle clean,
+tidy and presentable"), requirements ("The successful Bodyshop Manager
+will have a proven track record…"), who'd suit ("Are you a qualified
+and passionate Nursery Nurse…?"), headings ("Working hours per
+week:"). Counted first, then each moved to its chunk where a rule can
+tell it. Split from 2026-0098's D3.

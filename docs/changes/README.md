@@ -88,6 +88,8 @@ Why, What's known, Steps, Done when.
 
 Newest first.
 
+- [The role's prose found in the summary](2026-0098-the-roles-prose-found-in-the-summary.md)
+  (roadmap 2026-0098), open
 - [Codes and straplines aren't headings](2026-0042-codes-and-straplines-arent-headings.md)
   (roadmap 2026-0042), shipped in v0.11.0
 - [Role and requirements split by their shape](2026-0080-role-and-requirements-subheaded.md)
