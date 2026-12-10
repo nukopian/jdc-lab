@@ -109,7 +109,8 @@ embeddings, and a large language model only where those fall short.
   an ad, but about 3½ minutes of a run of every ad, against about 40 s
   for the sieve's rules alone.
 - **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,
-  and why: Next is empty; later, measuring how often the chunks are
+  and why: next, the employer's pitch as the summary when an ad has
+  none; later, measuring how often the chunks are
   wrong, and growing the chunking service towards a proof of
   concept another system could call.
 - **Retrieval** has had a first test: with job titles as queries, an

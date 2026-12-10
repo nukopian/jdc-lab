@@ -59,7 +59,27 @@ Nothing.
 
 ## Next
 
-Nothing: Later and Ideas hold what's left.
+### 2026-0093. The employer's pitch as the summary when there's none
+
+**Serves:** structure
+
+**Added:** 2026-12-10; to Next 2026-12-10, at the maintainer's word. **Size:** M (3)
+
+**What:** an ad with no summary of its own sometimes has only the
+employer's pitch to say what and where the job is: "This is a fantastic
+opportunity to join a thriving and highly regarded nursery in
+Fulham…". The pitch is left out today; where nothing else says what
+and where the job is, it could stand as the summary. A rule over the
+whole ad, not one line, checked once the chunks are built, beside
+2026-0100's pass.
+
+**Why:** an ad with no summary has no account of what the job is and
+where, which the normalised description should open with.
+
+**Done when** the pitch lines moved are marked right by the maintainer
+in before and afters, a line ending in a colon moves with its list or
+not at all, and nothing else moves.
+
 
 ## Later
 
@@ -140,17 +160,6 @@ under "Step 4 - Guaranteed Job Placement", "This course is open to
 everyone" under "To be eligible for the course, you must:". Such a line
 belongs at the front of the summary, so the embedded text doesn't read
 as a job. Found judging 2026-0086's sample.
-
-### 2026-0093. The employer's pitch as the summary when there's none
-
-**Added:** 2026-12-10. **Size:** M (3)
-
-An ad with no summary of its own sometimes has only the employer's
-pitch to say where the job is: "This is a fantastic opportunity to join
-a thriving and highly regarded nursery in Fulham…". The pitch is left
-out today; where nothing else says what and where the job is, it could
-stand as the summary. A rule over the whole ad, not one line, so to be
-measured first. Found judging 2026-0086's sample.
 
 ### 2026-0094. A three-layer classifier, MiniLM-L3
 
