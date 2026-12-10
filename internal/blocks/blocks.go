@@ -63,8 +63,9 @@ type Cues struct {
 	// symbol that stood for it: "Location: " for "📍 Leeds".
 	Added string `json:"added,omitempty"`
 	// Strapline is true for a line of pieces between bars with a label
-	// symbol among them, which cleaning took away (see clean.Strapline):
-	// the sieve splits it into its pieces (roadmap 2026-0027, D1).
+	// symbol among them, which cleaning took away (see clean.Strapline),
+	// or all in bold (roadmap 2026-0042): the sieve splits it into its
+	// pieces (roadmap 2026-0027, D1).
 	Strapline bool `json:"strapline,omitempty"`
 	// Bullet is the symbol it opened with, as a bullet (see
 	// clean.Bullet): lines in a row with the same one are a list.
@@ -507,7 +508,7 @@ func barred(bs []Block) []Block {
 				b = list
 			}
 		}
-		if b.Kind != List && barParts(b.Text) == nil && len(strings.Fields(b.Text)) >= proseWords {
+		if endsHeader(b, barParts(b.Text)) {
 			header = false
 		}
 		out = append(out, b)
@@ -545,11 +546,18 @@ func keywords(bs []Block) []Block {
 			b.Text = keywordsLabel + b.Text
 			b.Cues.Added, b.Cues.Bold, b.Cues.Strapline = keywordsLabel, false, false
 		}
-		if b.Kind != List && parts == nil && len(strings.Fields(b.Text)) >= proseWords {
+		if endsHeader(*b, parts) {
 			header = false
 		}
 	}
 	return bs
+}
+
+// endsHeader reports whether a block, its parts between bars given, ends
+// the ad's header: prose of proseWords or more, not a list nor a line
+// between bars.
+func endsHeader(b Block, parts []string) bool {
+	return b.Kind != List && parts == nil && len(strings.Fields(b.Text)) >= proseWords
 }
 
 // keywordLists makes each list under a heading "Keywords" or "Key Words"

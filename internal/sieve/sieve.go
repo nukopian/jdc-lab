@@ -88,7 +88,8 @@ type Line struct {
 	// the headings stage having split the title off.
 	afterTitle bool
 	// strapline is true for a line of pieces between bars that had label
-	// symbols among them, split wherever it is (roadmap 2026-0027, D1).
+	// symbols among them, or was all in bold, split wherever it is
+	// (roadmap 2026-0027, D1; 2026-0042).
 	strapline bool
 	part      int // the paragraph it is or was split from, by its place in the ad's lines of text
 	sec       int // its section, by its place in the ad's sections
@@ -725,6 +726,12 @@ var needed = regexp.MustCompile(`(?i)\b(?:required|essential|must)\b`)
 // attitude" (the wash-up of 2026-12-10).
 var desirableVerdict = regexp.MustCompile(`(?i)\b(?:(?:is|are|be|as)\s+(?:also\s+|definitely\s+|always\s+)?(?:a\s+(?:real\s+|big\s+|huge\s+)?plus|an\s+(?:real\s+|added\s+)?(?:asset|advantage))\b|(?:a\s+plus|an\s+(?:asset|advantage))(?:\s*\)?\s*[.!]?\s*$|\s*[,;]?\s+(?:but|though|although)\b))`)
 
+// essentialHeading reports whether an entry is a heading of the
+// essential: "Essential criteria:", "Essential Experience & Skills".
+func essentialHeading(e entry) bool {
+	return e.heading && e.text != "" && strings.HasPrefix(headings.Key(e.text), "essential")
+}
+
 // essential returns the requirements' entries with each heading of the
 // desirable said "Desirable" only ("Desirable Experience"), boundary or
 // not (D2), and the heading that marks the essential ("Essential
@@ -746,7 +753,7 @@ func essential(es []entry) []entry {
 		// one without is a heading ("Essential Experience & Skills"),
 		// made "Essential" wherever it is (D5, revised).
 		colon := strings.HasSuffix(strings.TrimSpace(e.text), ":")
-		if e.heading && e.text != "" && strings.HasPrefix(headings.Key(e.text), "essential") && (prose || !colon) {
+		if essentialHeading(e) && (prose || !colon) {
 			out[i].text = "Essential"
 		}
 	}
@@ -762,7 +769,7 @@ func essentialListed(es []entry) []entry {
 	out := slices.Clone(es)
 	found := false
 	for i, e := range out {
-		if e.heading && e.text != "" && strings.HasPrefix(headings.Key(e.text), "essential") {
+		if essentialHeading(e) {
 			out[i].text, found = "Essential", true
 		}
 		if e.text == "Essential" {

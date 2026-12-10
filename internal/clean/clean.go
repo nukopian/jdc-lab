@@ -43,7 +43,12 @@ func init() {
 // Monday to Friday": it takes no label, its symbols go, and the sieve
 // splits it as a strapline (roadmap 2026-0027, D1).
 func Strapline(s string) bool {
-	return strings.ContainsFunc(s, func(r rune) bool { _, ok := labels[r]; return ok }) && strings.Contains(Text(s), " | ")
+	return hasLabel(s) && strings.Contains(Text(s), " | ")
+}
+
+// hasLabel reports whether s has a label symbol: "📍", "💰".
+func hasLabel(s string) bool {
+	return strings.ContainsFunc(s, func(r rune) bool { _, ok := labels[r]; return ok })
 }
 
 // fold are the punctuation marks that become plain ASCII: quotes and
@@ -211,7 +216,7 @@ func Line(s string) (text, added string) {
 		}
 	}
 	text = Text(s)
-	if Strapline(s) {
+	if hasLabel(s) && strings.Contains(text, " | ") { // Strapline, cleaned once
 		return text, ""
 	}
 	label := opening(s)

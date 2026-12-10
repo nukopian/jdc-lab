@@ -70,8 +70,9 @@ type Part struct {
 	// for a symbol that stood for it (see blocks.Cues): not the ad's own.
 	Added string `json:"added,omitempty"`
 	// Strapline is true for a line of pieces between bars that had a
-	// label symbol among them (see blocks.Cues): text, whatever its look,
-	// for the sieve to split (roadmap 2026-0027, D1).
+	// label symbol among them, or was all in bold (see blocks.Cues):
+	// text, whatever its look, for the sieve to split (roadmap 2026-0027,
+	// D1; 2026-0042).
 	Strapline bool `json:"strapline,omitempty"`
 	// AfterTitle is true for what followed the ad's title in its block,
 	// the title split off as a repeat: "Oldham" of "Head Chef - Oldham".

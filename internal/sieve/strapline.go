@@ -54,17 +54,22 @@ type piece struct {
 // the headings stage split off (afterTitle), is the rest alone, with no
 // title piece. It returns nil for any other line, or one of one piece.
 //
-// A line of symbols (2026-0027, D1), split wherever it is, needs no title
-// or pay: if it opens with the title, the title is a piece; if not, there
-// is no title piece.
-func strapline(text, title string, afterTitle, symbols bool) []piece {
+// A marked line, of pieces between bars with label symbols among them
+// (2026-0027, D1) or all in bold (2026-0042), split wherever it is, needs
+// no title or pay: if it opens with the title, the title is a piece; if
+// not, there is no title piece.
+func strapline(text, title string, afterTitle, marked bool) []piece {
 	title = strings.TrimSpace(title)
-	fs := facts.Find(text)
-	if !symbols && (!hasPay(fs) || strings.Contains(text, ". ") || strings.HasSuffix(strings.TrimSpace(text), ".")) {
-		return nil // no pay, or prose that opens with the title
-	}
-	if symbols && (title == "" || len(text) <= len(title) || !strings.EqualFold(text[:len(title)], title)) {
+	titled := opensWith(text, title)
+	if marked && !titled {
 		afterTitle = true // no title piece
+	}
+	if !afterTitle && !titled {
+		return nil // most lines: asked before the facts are read
+	}
+	fs := facts.Find(text)
+	if !marked && (!hasPay(fs) || strings.Contains(text, ". ") || strings.HasSuffix(strings.TrimSpace(text), ".")) {
+		return nil // no pay, or prose that opens with the title
 	}
 	marks := straplineMarks
 	slashed := strings.Count(text, " / ") >= slashMarks
@@ -73,8 +78,6 @@ func strapline(text, title string, afterTitle, symbols bool) []piece {
 	}
 	if afterTitle {
 		title = ""
-	} else if title == "" || len(text) <= len(title) || !strings.EqualFold(text[:len(title)], title) {
-		return nil
 	} else if next, _ := utf8.DecodeRuneInString(text[len(title):]); unicode.IsLetter(next) || unicode.IsDigit(next) {
 		return nil // the title made longer: "Sales Engineers"
 	} else if !slashed && strings.HasPrefix(strings.TrimSpace(text[len(title):]), "/") {
@@ -123,6 +126,12 @@ func strapline(text, title string, afterTitle, symbols bool) []piece {
 		return nil
 	}
 	return out
+}
+
+// opensWith reports whether text opens with title, ignoring case, and
+// goes on past it.
+func opensWith(text, title string) bool {
+	return title != "" && len(text) > len(title) && strings.EqualFold(text[:len(title)], title)
 }
 
 // markAt returns the mark of marks s opens with, or "".

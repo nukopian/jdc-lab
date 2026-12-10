@@ -642,10 +642,17 @@ func TestAFieldOfPayIsABenefit(t *testing.T) {
 func TestARewardsPackageHeadingIsLeftOut(t *testing.T) {
 	for _, heading := range []string{"REWARDS PACKAGE", "Benefits Package"} {
 		h := `<p>We are hiring a care assistant to join our friendly team at the home.</p><p><b>` + heading + `</b></p><ul><li>Free meals on shift</li><li>Company pension</li></ul>`
+		benefits := false
 		for _, c := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Care Assistant", HTML: h}), "Care Assistant") {
-			if c.Kind == sections.Benefits && c.Text != "- Free meals on shift\n- Company pension" {
-				t.Errorf("%q: benefits %q, want its items alone", heading, c.Text)
+			if c.Kind == sections.Benefits {
+				benefits = true
+				if c.Text != "- Free meals on shift\n- Company pension" {
+					t.Errorf("%q: benefits %q, want its items alone", heading, c.Text)
+				}
 			}
+		}
+		if !benefits {
+			t.Errorf("%q: no benefits chunk", heading)
 		}
 	}
 }
@@ -742,13 +749,23 @@ func TestAHeadingPlacesItsListNotTheSignOff(t *testing.T) {
 		`<p><strong>The Successful Sales Engineer Will Need:</strong></p>` +
 		`<p>* Technical sales or business development experience<br> * A full UK driving licence and willingness to travel</p>` +
 		`<p>Please visit our website to view other positions we are currently handling.</p>`
+	seen := 0
 	for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Sales Engineer", HTML: h}), "Sales Engineer") {
-		if strings.HasPrefix(l.Text, "Please visit") && strings.Contains(l.By, ByHeading) {
-			t.Errorf("%q placed by its heading: %s", l.Text, l.Kind)
+		if strings.HasPrefix(l.Text, "Please visit") {
+			seen++
+			if strings.Contains(l.By, ByHeading) {
+				t.Errorf("%q placed by its heading: %s", l.Text, l.Kind)
+			}
 		}
-		if strings.HasPrefix(l.Text, "Technical sales") && l.Kind != sections.Requirements {
-			t.Errorf("%q: %s, want requirements, by its heading", l.Text, l.Kind)
+		if strings.HasPrefix(l.Text, "Technical sales") {
+			seen++
+			if l.Kind != sections.Requirements {
+				t.Errorf("%q: %s, want requirements, by its heading", l.Text, l.Kind)
+			}
 		}
+	}
+	if seen != 2 {
+		t.Errorf("found %d of the 2 lines tested", seen)
 	}
 }
 
