@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0091.
+commits is 2026-0007. Last id: 2026-0093.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -159,6 +159,10 @@ classifier puts in a job's kind, "be themselves" 10, "feel welcome" 12,
 environment" 32, "inclusion" 66. The same ad's "Dornan Strava Club:
 employees can take part in fitness challenges…", a perk the classifier
 calls the role, shows its other weak spot, the employer's culture.
+A statement that goes on to name the people it would welcome ("… from
+people with lived experience and/or knowledge of disability or social
+exclusion") says who'd suit the job, and is desirable, not boilerplate
+(the maintainer, 2026-12-10, judging 2026-0086's sample).
 
 ### 2026-0084. An employer's setting told by what it does
 
@@ -268,3 +272,25 @@ Pay is embedded now (2026-0088), so its misreads are too: a project's
 or contract's value ("Project Value: £200,000"), hours ("Hours: 40 Per
 week"), and a postcode's "0PA" read as per annum, about 150 lines. Fixed
 in grammar's Pay, with a task there, or guarded here.
+
+### 2026-0092. Courses that read as jobs said so in the summary
+
+**Added:** 2026-12-10. **Size:** S (2)
+
+Some ads are a training course, not a job, and say so only in passing:
+"Please note that this is a training programme and course fees apply"
+under "Step 4 - Guaranteed Job Placement", "This course is open to
+everyone" under "To be eligible for the course, you must:". Such a line
+belongs at the front of the summary, so the embedded text doesn't read
+as a job. Found judging 2026-0086's sample.
+
+### 2026-0093. The employer's pitch as the summary when there's none
+
+**Added:** 2026-12-10. **Size:** M (3)
+
+An ad with no summary of its own sometimes has only the employer's
+pitch to say where the job is: "This is a fantastic opportunity to join
+a thriving and highly regarded nursery in Fulham…". The pitch is left
+out today; where nothing else says what and where the job is, it could
+stand as the summary. A rule over the whole ad, not one line, so to be
+measured first. Found judging 2026-0086's sample.
