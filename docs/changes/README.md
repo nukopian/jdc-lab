@@ -88,6 +88,8 @@ Why, What's known, Steps, Done when.
 
 Newest first.
 
+- [The agency and referral cues asked of every fact](2026-0101-the-agency-and-referral-cues-asked-of-every-fact.md)
+  (roadmap 2026-0101), shipped, unreleased
 - [An employer's inclusion statement, boilerplate](2026-0085-an-employers-inclusion-statement.md)
   (roadmap 2026-0085), shipped, unreleased
 - [Pay that isn't the job's pay kept out of its facts](2026-0090-pay-that-isnt-the-jobs-pay.md)

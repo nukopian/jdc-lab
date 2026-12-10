@@ -27,8 +27,9 @@ func boilerplateFacts(text string, read factReader) []facts.Fact {
 var notice = regexp.MustCompile(`(?i)\bemployment (agency|business)|\brecruitment (agency|agencies|business|consultancy|company|service|partner)|\bact(s|ing)? as an?\b|\bconduct (of employment agencies )?regulations`)
 
 // notPay matches what an advertiser's money is when it isn't the job's
-// pay: a reward for referring someone, or its turnover.
-var notPay = regexp.MustCompile(`(?i)\brefer|\brecommend|\bturnover|\brevenue`)
+// pay: a reward for referring someone, or its turnover. "References"
+// isn't referring (roadmap 2026-0101).
+var notPay = regexp.MustCompile(`(?i)\brefer(?:s|red|ring|ral|rals)?\b|\brecommend|\bturnover|\brevenue`)
 
 // offered matches a permanent job that's only offered, later or perhaps
 // ("the option to make this role permanent may become available"), which

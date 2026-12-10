@@ -106,7 +106,9 @@ another job, or that only the advertiser needs.
 - **Notices:** equal opportunities, data and privacy, safeguarding
   statements, the employer's own inclusion statement in prose ("We
   celebrate diversity and want everyone to feel welcome"), an agency's notice of what it is ("… acts as an
-  employment business").
+  employment business"), and its range of work ("temporary, contract
+  and permanent roles", "daily supply, long-term and permanent
+  opportunities").
 - **The employer's pitch about itself:** "We're committed to
   excellence and our people are at the heart of everything we do."
   (What it does, or its setting, is the summary: see above.)

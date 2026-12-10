@@ -1530,3 +1530,26 @@ func TestAWelcomeIntroducingItsListStays(t *testing.T) {
 		t.Error("a welcome naming its experience wasn't taken as desirable")
 	}
 }
+
+// An agency's range naming supply or a term beside permanent work keeps
+// its "permanent" out of the job's facts, and a line naming references
+// keeps its pay (roadmap 2026-0101).
+func TestAnAgencysRangeOfSupplyAndPermanentWork(t *testing.T) {
+	l := Line{Text: "Our client base provides us with an abundance of available daily supply, long term and permanent opportunities across all age groups."}
+	placeByFacts(&l, false)
+	for _, f := range l.Facts {
+		if f.Kind == "pattern" {
+			t.Errorf("the range's pattern read as the job's: %+v", f)
+		}
+	}
+	l = Line{Text: "This is a permanent role, subject to satisfactory references."}
+	placeByFacts(&l, false)
+	if len(l.Facts) == 0 {
+		t.Error("one job's permanent pattern was taken for a range")
+	}
+	l = Line{Text: "The rate is £25 per hour, with references required."}
+	placeByFacts(&l, false)
+	if len(l.Facts) == 0 {
+		t.Error("a line naming references lost its pay")
+	}
+}

@@ -83,31 +83,6 @@ in the 2026-12-01 sample's run, four of them in the facts.
 is given with its margin in PIPELINE's What it measured, and a reading
 round's finds can be weighed against it.
 
-### 2026-0101. The agency and referral cues asked of every fact
-
-**Serves:** metadata
-
-**Added:** 2026-12-10, split from 2026-0090 (step 4, from 2026-0063).
-**Size:** S (2)
-
-**What:** the cues that
-keep an agency's range of contracts and a referral reward out of
-boilerplate's facts fire on facts read elsewhere too, on 1,367 of
-15,682 work patterns (8.7%) and 164 of 8,279 pay facts (2026-12-01), to
-be judged before they're applied to every fact, by how many ads each
-sentence is in; an agency's range naming one kind of contract ("daily
-supply, long term and permanent opportunities", about 240 ads) is
-missed; and the cues aren't asked of what 2026-0070 takes out of a
-details section, where asking would drop 180 facts in 132 ads, the work
-patterns and pay rightly but 37 hours wrongly, as the cues keep no
-hours from boilerplate.
-
-**Why:** a fact of an agency's range or a referral reward isn't this
-job's, wherever in the ad it's read.
-
-**Done when** the cues are judged on the facts they'd drop, by how many
-ads each sentence is in, and applied to every fact where they hold.
-
 ### 2026-0061. The service grown into a proof of concept
 
 **Serves:** deployment

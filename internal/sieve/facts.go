@@ -1,6 +1,7 @@
 package sieve
 
 import (
+	"regexp"
 	"slices"
 	"strings"
 
@@ -91,6 +92,12 @@ func placeByFacts(l *Line, top bool) {
 			continue
 		}
 		contracts := chunk.ContractKinds(fs)
+		if contracts == 1 && supplyRange.MatchString(s) {
+			// "daily supply, long term and permanent opportunities": an
+			// agency's range, though it names one kind of contract
+			// (roadmap 2026-0101).
+			contracts = 2
+		}
 		for _, f := range fs {
 			rule := ""
 			switch f.Kind {
@@ -145,3 +152,9 @@ func placeByFacts(l *Line, top bool) {
 		l.By = ByRecruiter
 	}
 }
+
+// supplyRange matches a list of the kinds of work an agency offers that
+// names supply or a term beside permanent work, in the plural:
+// "daily supply, long term and permanent opportunities", "short-term,
+// long-term and permanent roles" (roadmap 2026-0101).
+var supplyRange = regexp.MustCompile(`(?i)\b(?:supply|day[- ]to[- ]day|short[- ]term|long[- ]term)\b[^.;]{0,60}(?:,|\band\b|\bor\b|/)[^.;]{0,30}\bperm(?:anent)?\b[^.;]{0,20}\b(?:opportunities|roles|positions|posts|vacancies|placements|assignments|jobs|work)\b|\bperm(?:anent)?\b[^.;]{0,30}(?:,|\band\b|\bor\b|/)[^.;]{0,30}\b(?:supply|short[- ]term|long[- ]term)\b[^.;]{0,20}\b(?:opportunities|roles|positions|posts|vacancies|placements|assignments|jobs|work)\b`)

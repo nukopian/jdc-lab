@@ -12,6 +12,16 @@ has the steps).
 
 ## Unreleased
 
+- An agency's range naming supply or a term beside permanent work
+  ("daily supply, long term and permanent opportunities", "Long-term and
+  permanent opportunities") is the agency's, not the job's terms, as a
+  range of two kinds of contract already was: 562 lines to the
+  boilerplate, and permanent work patterns in the facts 7,965 to 7,463.
+  "References" no longer reads as a referral reward, which had cost
+  three lines their pay. The cues were already asked of every fact by
+  the sieve; a details section's fields are the job's own terms, so
+  they're left alone. Embedded 81.2% to 81.1% (roadmap 2026-0101;
+  [record](docs/changes/2026-0101-the-agency-and-referral-cues-asked-of-every-fact.md)).
 - An employer's inclusion statement in other words than "equal
   opportunities" ("We embrace diversity and believe that a balanced,
   inclusive workforce is crucial…") is boilerplate, where the classifier
