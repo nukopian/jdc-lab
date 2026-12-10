@@ -55,7 +55,38 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-Nothing.
+### 2026-0096. A sentence the ad says twice embedded once
+
+**Serves:** embeddings
+
+**Added:** 2026-12-10; to Now 2026-12-10. **Size:** S (2)
+
+A sentence of four words or more that the ad has already said in its
+embedded chunks goes to the boilerplate the second time, its first
+kept: 1,989 repeats in 1,022 ads, 0.21% of the embedded text. Near
+repeats in other words aren't caught: they'd need a model, for less
+than they'd save. [Record](docs/changes/2026-0096-a-sentence-the-ad-says-twice.md).
+
+### 2026-0103. An agency's own lines in the requirements
+
+**Serves:** embeddings
+
+**Added:** 2026-12-10; to Now 2026-12-10. **Size:** S (2)
+
+A heading that names only the advertiser, "About [Agency]", "Who are
+[Agency]?", "Why work with us?", "Safeguarding Statement", is left
+unsaid in whatever chunk it heads, its lines placed by their own kinds;
+"About the role" and "About you" stay. [Record](docs/changes/2026-0103-an-agencys-own-lines.md).
+
+### 2026-0104. Training the employer offers, in the role
+
+**Serves:** embeddings
+
+**Added:** 2026-12-10; to Now 2026-12-10. **Size:** S (2)
+
+A role line that opens with the employer offering training or
+qualifications goes to the benefits, as a perk; a line ending in a
+colon stays with its list. [Record](docs/changes/2026-0104-training-the-employer-offers.md).
 
 ## Next
 
@@ -151,18 +182,6 @@ everyone" under "To be eligible for the course, you must:". Such a line
 belongs at the front of the summary, so the embedded text doesn't read
 as a job. Found judging 2026-0086's sample.
 
-### 2026-0096. A sentence the ad says twice embedded once
-
-**Added:** 2026-12-10. **Size:** S (2)
-
-"At present we are unable to offer visa sponsorship", after a sentence
-of the same paragraph that already says so, is embedded twice: a
-repeat within an ad, left out the second time, as KINDS.md's
-boilerplate has "a line the ad says twice". 10 ads with the visa
-sentence alone; other repeats not yet counted. Found reading the 2026-12-01 sample's run. Near repeats too: an ad's framing line said again later in other
-words ("As a Bank Care Assistant, you could be doing…"), found
-adding 2026-0100.
-
 ### 2026-0099. Lines of other kinds stranded in the summary
 
 **Added:** 2026-12-10. **Size:** S (2)
@@ -186,23 +205,4 @@ subheadings given) and the chunks, each step as a diff from the last,
 with the commit and the run. So that a change asked for a year on can
 be traced to the code and rules that made what's there. `cmd/lines
 -sieve` names each line's rule already, and each chunk its `placed_by`.
-
-### 2026-0103. An agency's own lines in the requirements
-
-**Added:** 2026-12-10. **Size:** S (2)
-
-An agency's headings and lines about itself sit in the requirements
-chunk, embedded: "Who are [Agency]?", "Why Work with [Agency]?", the
-agency's name alone, "Safeguarding Statement". About 199 ads have one,
-found while giving a requirements chunk that opens with a list its
-"Essential". They're the agency's pitch or notices, so boilerplate.
-
-### 2026-0104. Training the employer offers, in the role
-
-**Added:** 2026-12-10. **Size:** S (2)
-
-A line of the training or qualifications the employer offers ("Our
-internal Learning and Development team also offer industry recognised
-apprenticeships…") is a benefit, but the classifier sometimes puts it in
-the role. Found on a role that opens with a list.
 
