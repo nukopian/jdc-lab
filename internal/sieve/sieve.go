@@ -362,7 +362,8 @@ func chunksOf(ss []sections.Section, ls []Line, learned map[string]sections.Kind
 			// unsaid, as it marks where the responsibilities or the
 			// desirable begin (see subheaded).
 			e := entry{text: s.Heading, heading: true, sub: subKind(k, s.Kind)}
-			if k != Uncategorised && (chunk.Standard(s) || onlyNamesKind(s, k, learned)) {
+			if k != Uncategorised && (chunk.Standard(s) || onlyNamesKind(s, k, learned) || aboutAdvertiser(s.Heading)) {
+				e.advertiser = aboutAdvertiser(s.Heading)
 				e.text = ""
 				// One that names the work ("Your Day-to-Day", "Duties
 				// will include:") heads the responsibilities, prose or
@@ -419,6 +420,9 @@ func chunksOf(ss []sections.Section, ls []Line, learned map[string]sections.Kind
 	}
 	// The role's prose found in the summary, and the summary in the role
 	// (roadmap 2026-0098, 2026-0100): only once every line is placed.
+	advertiserLines(byKind)
+	othersFromRole(byKind)   // first: a line of another kind in a role of a list alone would keep rolesProseFromSummary from it
+	trainingFromRole(byKind) // first, for the same reason
 	rolesProseFromSummary(byKind)
 	benefitsFromSummary(byKind) // after: its line may be the summary's first, which rolesProseFromSummary never moves
 	opened := summaryFromRole(byKind)
@@ -432,6 +436,8 @@ func chunksOf(ss []sections.Section, ls []Line, learned map[string]sections.Kind
 				// responsibilities' part, as a role is when its opening
 				// went to make the summary (roadmap 2026-0100).
 				texts[k] = append([]string{"Responsibilities"}, plain(es)...)
+			} else if listFirst(es) {
+				texts[k] = listFirstRole(es)
 			} else {
 				texts[k] = subheaded(es, "Responsibilities", false)
 			}
@@ -457,6 +463,7 @@ func chunksOf(ss []sections.Section, ls []Line, learned map[string]sections.Kind
 	for i := range fs {
 		fs[i].From = 0
 	}
+	saidOnce(texts)
 	var cs []chunk.Chunk
 	for _, k := range []sections.Kind{sections.Summary, sections.Role, sections.Requirements, sections.Benefits} {
 		if ls := texts[k]; len(ls) > 0 {
@@ -630,6 +637,7 @@ type entry struct {
 	text, line    string
 	heading, item bool
 	sub           bool
+	advertiser    bool // a heading naming only the advertiser, left unsaid (roadmap 2026-0103)
 }
 
 // subKind reports whether what a section of kind sec gave a chunk of kind
@@ -854,4 +862,23 @@ func essentialListed(es []entry) []entry {
 		out = slices.Insert(out, i, entry{text: "Essential", heading: true})
 	}
 	return out
+}
+
+// listFirst reports whether a role opens with a list, its first line
+// an item, not a heading or prose.
+func listFirst(es []entry) bool {
+	for _, e := range es {
+		if e.text == "" {
+			continue
+		}
+		return e.item && !e.heading
+	}
+	return false
+}
+
+// listFirstRole writes a role that opens with a list: "Responsibilities"
+// over the list, and what follows after it as it stands, a closing
+// paragraph closing (the maintainer, 2026-12-10).
+func listFirstRole(es []entry) []string {
+	return append([]string{"Responsibilities"}, plain(es)...)
 }

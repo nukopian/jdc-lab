@@ -34,8 +34,9 @@ applying ~ :i << for ' ' [ more | further ] ' ' [ information | details ] >> . *
 # An employer's closing invitation, the same in every one of its ads but
 # for the skills it names: "If you'd like to use your people skills in an
 # organisation that provides…, this is a rewarding place to be" (the
-# wash-up of 2026-12-10).
-applying ~ :i << 'this is a rewarding place to ' [ be | work ] >>
+# wash-up of 2026-12-10), "…, [Employer] is a rewarding and empowering
+# place to be" (the maintainer, 2026-12-10).
+applying ~ :i << 'is a rewarding' [ ' and ' <[ \w ]>+ ]? ' place to ' [ be | work ] >>
 
 # A notice to applicants: the recruiter's of itself, of privacy, of how
 # applications are handled, of a referral scheme.

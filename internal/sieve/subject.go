@@ -61,7 +61,7 @@ func placeBySubject(l *Line, title string) {
 	if !(l.Kind == Uncategorised && l.By == "" || l.Kind == Job) {
 		return
 	}
-	if l.Section != sections.Apply && grammars.Holds(grammars.CueWhoSuits, l.Text) && !grammars.Holds(grammars.CueInterested, l.Text) && !introducesWelcomed(l.Text) {
+	if l.Section != sections.Apply && grammars.Holds(grammars.CueWhoSuits, l.Text) && !grammars.Holds(grammars.CueInterested, l.Text) && !introducesWelcomed(l.Text) && !rewardingPlace.MatchString(l.Text) {
 		l.Kind = sections.Requirements // its facts kept: "a permanent role in Croydon"
 		if l.By == "" {
 			l.By = ByWhoSuits
@@ -147,3 +147,9 @@ func employerSpeaks(line string) bool {
 var setting = regexp.MustCompile(`(?i)\b(?:pupils?|students?|children|learners?|learning|education|classrooms?|residents|patients|young people|service users)\b`)
 
 var employerCommitted = regexp.MustCompile(`(?i)\b(?:is|are) (?:actively |deeply |fully )?committed to\b|\b(?:is|are) central to\b`)
+
+// rewardingPlace matches an employer's closing invitation, who'd suit only
+// in form: "If you are looking to work with an organisation that provides
+// the quality of care…, [Employer] is a rewarding and empowering place to
+// be" is its pitch, not who'd suit the job (the maintainer, 2026-12-10).
+var rewardingPlace = regexp.MustCompile(`(?i)\bis a rewarding(?: and \w+)? place to (?:be|work)\b`)

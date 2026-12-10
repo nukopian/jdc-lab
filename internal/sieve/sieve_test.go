@@ -1553,3 +1553,169 @@ func TestAnAgencysRangeOfSupplyAndPermanentWork(t *testing.T) {
 		t.Error("a line naming references lost its pay")
 	}
 }
+
+// A role that opens with a list gets "Responsibilities" over it, its
+// prose after the list going first; requirements that open with a list
+// get "Essential" over it, whatever follows (the maintainer, 2026-12-10).
+func TestAListFirstRoleAndRequirements(t *testing.T) {
+	es := []entry{{text: "- Lead the team", item: true}, {text: "- Cook fresh food", item: true}, {text: "As the Head Chef you'll deliver hotel standards.", sub: true}}
+	got := listFirstRole(es)
+	want := []string{"Responsibilities", "- Lead the team", "- Cook fresh food", "As the Head Chef you'll deliver hotel standards."}
+	if !slices.Equal(got, want) {
+		t.Errorf("role:\n got %q\nwant %q", got, want)
+	}
+	es = []entry{{text: "- Lead the team", item: true}, {text: "Key duties:"}, {text: "- Order stock", item: true}}
+	got = listFirstRole(es)
+	want = []string{"Responsibilities", "- Lead the team", "Key duties:", "- Order stock"}
+	if !slices.Equal(got, want) {
+		t.Errorf("role with a colon line:\n got %q\nwant %q", got, want)
+	}
+	got = nakedEssential([]string{"- A Level 3 qualification", "If you're ready, we'd love to hear from you."})
+	if got[0] != "Essential" {
+		t.Errorf("requirements: %q", got)
+	}
+}
+
+// A heading that names only the advertiser is left unsaid (roadmap
+// 2026-0103), and the role's prose offering the employer's training
+// goes to the benefits (roadmap 2026-0104).
+func TestAdvertiserHeadingsAndTrainingOffers(t *testing.T) {
+	for h, want := range map[string]bool{
+		"About Example Staffing": true, "Who are Example People?": true, "Why work with us?": true,
+		"Example Recruitment": true, "Safeguarding Statement": true,
+		"About the role": false, "About You": false, "About YouTo be successful in this role, you will have:": false, "About You, as a Quality Engineer": false, "Who Are They Looking For?": false, "Why This Role?": false, "Why Join This School?": false, "Who are we looking for?": false, "Why Example?": true, "About The Candidate:": false, "Key Skills": false,
+	} {
+		if got := aboutAdvertiser(h); got != want {
+			t.Errorf("aboutAdvertiser(%q) = %v, want %v", h, got, want)
+		}
+	}
+	byKind := map[sections.Kind][]entry{sections.Role: {
+		{text: "- Lead the kitchen team", item: true},
+		{text: "Our internal Learning and Development team also offer industry recognised apprenticeships."},
+		{text: "We'll support your development with:"},
+		{text: "From handling calls, this is a varied role. We'll provide full training."},
+		{text: "You will support our customers to live independently and offer training to new staff."},
+	}}
+	trainingFromRole(byKind)
+	if len(byKind[sections.Benefits]) != 1 || !strings.Contains(byKind[sections.Benefits][0].text, "apprenticeships") {
+		t.Errorf("benefits: %+v", byKind[sections.Benefits])
+	}
+	if len(byKind[sections.Role]) != 4 {
+		t.Errorf("role: %+v", byKind[sections.Role])
+	}
+}
+
+// A sentence the ad has already said in its embedded chunks goes to the
+// boilerplate the second time, its first kept (roadmap 2026-0096).
+func TestASentenceSaidTwiceIsEmbeddedOnce(t *testing.T) {
+	texts := map[sections.Kind][]string{
+		sections.Summary:      {"We are unable to offer visa sponsorship. Join a friendly team in Leeds."},
+		sections.Role:         {"Responsibilities", "- Lead the team", "Key duties:", "- Lead the team"},
+		sections.Requirements: {"Essential", "- Join a friendly team in Leeds", "Desirable", "- A full UK driving licence"},
+		sections.Benefits:     {"- 30 days holiday (pro rata)", "- 30 days holiday (pro rata)", "We are unable to offer visa sponsorship."},
+	}
+	saidOnce(texts)
+	if got := texts[sections.Benefits]; !slices.Equal(got, []string{"- 30 days holiday (pro rata)"}) {
+		t.Errorf("benefits: %q", got)
+	}
+	if got := texts[sections.Role]; !slices.Equal(got, []string{"Responsibilities", "- Lead the team", "Key duties:", "- Lead the team"}) {
+		t.Errorf("role (short items kept): %q", got)
+	}
+	if got := texts[sections.Requirements]; !slices.Equal(got, []string{"Desirable", "- A full UK driving licence"}) {
+		t.Errorf("requirements (an emptied subheading gone): %q", got)
+	}
+	if got := texts[chunk.Boilerplate]; !slices.Equal(got, []string{"Join a friendly team in Leeds", "30 days holiday (pro rata)", "We are unable to offer visa sponsorship."}) {
+		t.Errorf("boilerplate: %q", got)
+	}
+}
+
+// From the maintainer's before and afters of 2026-12-10: what's required
+// and a benefits list left in the role leave it; "Why [Agency]?" and a
+// motto are boilerplate; a list item is kept over a lone line it repeats.
+func TestTheMaintainersBeforeAndAfters(t *testing.T) {
+	byKind := map[sections.Kind][]entry{sections.Role: {
+		{text: "- Order picking", item: true},
+		{text: "We require a highly organised individual with customer service experience."},
+		{text: "In return for your hard work, you'll get:"},
+		{text: "- 25 days holiday", item: true},
+		{text: "- Company pension", item: true},
+		{text: "Why Example Recruitment?"},
+		{text: "Making Recruitment Personal."},
+	}}
+	othersFromRole(byKind)
+	advertiserLines(byKind)
+	if got := plain(byKind[sections.Role]); !slices.Equal(got, []string{"- Order picking"}) {
+		t.Errorf("role: %q", got)
+	}
+	if got := plain(byKind[sections.Requirements]); len(got) != 1 {
+		t.Errorf("requirements: %q", got)
+	}
+	if got := plain(byKind[sections.Benefits]); len(got) != 3 {
+		t.Errorf("benefits: %q", got)
+	}
+	if got := plain(byKind[chunk.Boilerplate]); len(got) != 2 {
+		t.Errorf("boilerplate: %q", got)
+	}
+	byKind = map[sections.Kind][]entry{sections.Summary: {
+		{text: "Our Vision & Purpose"},
+		{text: "\"At Example, we deliver world-class solutions with people at our core.\""},
+		{text: "Example is looking for a Graduate Chemist to join our team."},
+		{text: "Example have proudly been awarded a two-star outstanding rating by Best Companies, ranked 11th in the top 20 Best Health & Social Care Companies to work for."},
+		{text: "You would be joining a fantastic school ranked OFSTED outstanding, named among the top 20 in the region."},
+	}}
+	advertiserLines(byKind)
+	if got := plain(byKind[sections.Summary]); !slices.Equal(got, []string{"Example is looking for a Graduate Chemist to join our team.", "You would be joining a fantastic school ranked OFSTED outstanding, named among the top 20 in the region."}) {
+		t.Errorf("summary: %q", got)
+	}
+	texts := map[sections.Kind][]string{sections.Benefits: {"Salary: Up to £40,660 (depending on experience)", "- Salary up to £40,660 depending on experience.", "- Company van and fuel card."}}
+	saidOnce(texts)
+	if got := texts[sections.Benefits]; !slices.Equal(got, []string{"- Salary up to £40,660 depending on experience.", "- Company van and fuel card."}) {
+		t.Errorf("benefits kept: %q", got)
+	}
+}
+
+// The requirements' cue takes what's required, not a duty or an offer,
+// and what it moves goes before the list (the maintainer's before and
+// afters, 2026-12-10).
+func TestWhatIsRequiredNotADuty(t *testing.T) {
+	for line, want := range map[string]bool{
+		"The successful Site Engineer will be responsible for supporting the delivery of works.": false,
+		"You will have genuine influence over how technology supports the division.":             false,
+		"The successful Bodyshop Manager will have a proven track record.":                       true,
+		"You will have proven experience of HGV driving.":                                        true,
+		"You should hold a valid HGV 1/C+E Licence.":                                             true,
+	} {
+		if got := requiresCue.MatchString(line); got != want {
+			t.Errorf("requiresCue(%q) = %v, want %v", line, got, want)
+		}
+	}
+	byKind := map[sections.Kind][]entry{
+		sections.Role:         {{text: "- Lead the team", item: true}, {text: "You should hold a valid HGV licence."}},
+		sections.Requirements: {{text: "- Five years' experience", item: true}},
+	}
+	othersFromRole(byKind)
+	if got := plain(byKind[sections.Requirements]); !slices.Equal(got, []string{"You should hold a valid HGV licence.", "Essential", "- Five years' experience"}) {
+		t.Errorf("requirements: %q", got)
+	}
+}
+
+// An employer's closing invitation is boilerplate though it opens as who'd
+// suit (the maintainer, 2026-12-10).
+func TestARewardingPlaceToBeIsBoilerplate(t *testing.T) {
+	h := `<p><strong>Requirements</strong></p><ul><li>A passion for person centred care</li></ul><p>If you are looking to work with an organisation that provides the quality of care you would expect for your loved ones, Example is a rewarding and empowering place to be.</p>`
+	for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Home Manager", HTML: h}), "Home Manager") {
+		if strings.Contains(l.Text, "rewarding and empowering") && l.Kind != chunk.Boilerplate {
+			t.Errorf("the closer is %s, by %s", l.Kind, l.By)
+		}
+	}
+}
+
+// A line framing the job isn't a recruiter's notice for the recruiting it
+// names in passing (2026-12-10).
+func TestAFramingLineIsNoRecruitersNotice(t *testing.T) {
+	l := Line{Text: "We're looking for an ambitious Recruitment Consultant to join our growing Temporary Staffing Division."}
+	placeByFacts(&l, false)
+	if l.Kind == chunk.Boilerplate {
+		t.Errorf("framing filed as %s, by %s", l.Kind, l.By)
+	}
+}

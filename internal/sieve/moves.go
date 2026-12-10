@@ -1,8 +1,12 @@
 package sieve
 
 import (
+	"github.com/nukopian/jdc-lab/internal/chunk"
+	"github.com/nukopian/jdc-lab/internal/grammars"
+	"github.com/nukopian/jdc-lab/internal/sentences"
 	"regexp"
 	"slices"
+	"strings"
 
 	"github.com/nukopian/jdc-lab/internal/sections"
 )
@@ -113,7 +117,16 @@ func summaryFromRole(byKind map[sections.Kind][]entry) bool {
 			n++
 		}
 	}
-	if n < 3 {
+	items := 0
+	for _, e := range role {
+		if e.item {
+			items++
+		}
+	}
+	// Plenty of role: three lines of prose, or a list of three tasks
+	// or more, which is its account of the work (2026-0100, D2 as the
+	// maintainer revised it, 2026-12-10).
+	if n < 3 && items < 3 {
 		return false
 	}
 	var take []int
@@ -126,7 +139,7 @@ func summaryFromRole(byKind map[sections.Kind][]entry) bool {
 		}
 		take = append(take, i)
 	}
-	if len(take) == 0 || n-len(take) < 2 {
+	if len(take) == 0 || n-len(take) < 2 && items < 3 {
 		return false
 	}
 	var moved []entry
@@ -176,4 +189,258 @@ func benefitsFromSummary(byKind map[sections.Kind][]entry) {
 	}
 	byKind[sections.Summary] = keep
 	byKind[sections.Benefits] = append(moved, byKind[sections.Benefits]...)
+}
+
+// trainingFromRole moves the role's prose that offers the employer's
+// training or qualifications ("Our internal Learning and Development
+// team also offer industry recognised apprenticeships…", "We'll provide
+// the training, support and development you need…") to the head of the
+// end of the benefits, as a perk (roadmap 2026-0104). A line ending in a colon
+// heads a list, and stays with it.
+func trainingFromRole(byKind map[sections.Kind][]entry) {
+	var keep, moved []entry
+	for _, e := range byKind[sections.Role] {
+		if prose(e) && trainingOffer.MatchString(e.text) && !strings.HasSuffix(strings.TrimSpace(e.text), ":") {
+			moved = append(moved, e)
+			continue
+		}
+		keep = append(keep, e)
+	}
+	if len(moved) == 0 {
+		return
+	}
+	byKind[sections.Role] = keep
+	byKind[sections.Benefits] = append(byKind[sections.Benefits], moved...) // a closer, after the list (the maintainer, 2026-12-10)
+}
+
+// trainingOffer matches a line that opens with the employer offering
+// training: we, or our team or client, offering, providing or funding
+// it. A line that opens on something else, the role or what's required,
+// stays where it is, though a later sentence offers training.
+var trainingOffer = regexp.MustCompile(`(?i)^\W*(?:in return,? |additionally,? |also,? )?(?:we|we'll|we will|our (?:[\w&]+ ){0,4}(?:team|client|company|business|organisation))\b(?: also)? (?:offer|provide|fund)s?\b[^.]{0,60}\b(?:apprenticeships?|qualifications?|training|courses?)\b`)
+
+// saidOnce leaves out of the embedded chunks a sentence the ad has
+// already said in them, of four words or more, keeping its first, as
+// KINDS.md's boilerplate has "a line the ad says twice" (roadmap
+// 2026-0096): the repeat goes to the boilerplate. The chunks are read in
+// the order they're written, the summary first. A subheading and a line
+// ending in a colon, which heads a list, are kept; a subheading left
+// with nothing under it goes.
+func saidOnce(texts map[sections.Kind][]string) {
+	order := []sections.Kind{sections.Summary, sections.Role, sections.Requirements, sections.Benefits}
+	type at struct {
+		k     sections.Kind
+		i     int  // its line in keep[k]
+		item  bool // a list item
+		whole bool // the whole of its line
+	}
+	seen := map[string]at{}
+	keep := map[sections.Kind][]string{}
+	gone := map[sections.Kind]map[int]bool{}
+	for _, k := range order {
+		for _, l := range texts[k] {
+			if subheadings[l] || strings.HasSuffix(strings.TrimSpace(l), ":") {
+				keep[k] = append(keep[k], l)
+				continue
+			}
+			item := strings.HasPrefix(l, "- ")
+			ss := sentences.Split(strings.TrimPrefix(l, "- "))
+			var kept, dropped []string
+			for _, sn := range ss {
+				key := strings.Join(strings.Fields(strings.ToLower(nonWord.ReplaceAllString(sn, " "))), " ")
+				first, said := seen[key]
+				switch {
+				case len(strings.Fields(key)) < 4 || !said:
+					seen[key] = at{k, len(keep[k]), item, len(ss) == 1}
+					kept = append(kept, sn)
+				case item && len(ss) == 1 && !first.item && first.whole && first.k == k:
+					// A list item among list items says it again: the item
+					// is kept, and the line before it goes (the maintainer,
+					// 2026-12-10).
+					if gone[k] == nil {
+						gone[k] = map[int]bool{}
+					}
+					gone[k][first.i] = true
+					texts[chunk.Boilerplate] = append(texts[chunk.Boilerplate], keep[k][first.i])
+					seen[key] = at{k, len(keep[k]), item, true}
+					kept = append(kept, sn)
+				default:
+					dropped = append(dropped, sn)
+				}
+			}
+			if len(dropped) > 0 {
+				texts[chunk.Boilerplate] = append(texts[chunk.Boilerplate], strings.Join(dropped, " "))
+			}
+			if len(kept) == 0 {
+				continue
+			}
+			t := strings.Join(kept, " ")
+			if item {
+				t = "- " + t
+			}
+			keep[k] = append(keep[k], t)
+		}
+	}
+	for _, k := range order {
+		var ls []string
+		for i, l := range keep[k] {
+			if !gone[k][i] {
+				ls = append(ls, l)
+			}
+		}
+		// A subheading with nothing under it, before the next or the end.
+		var out []string
+		for i, l := range ls {
+			if subheadings[l] && (i+1 == len(ls) || subheadings[ls[i+1]]) {
+				continue
+			}
+			out = append(out, l)
+		}
+		if len(out) == 0 {
+			delete(texts, k)
+			continue
+		}
+		texts[k] = out
+	}
+}
+
+var nonWord = regexp.MustCompile(`[^\pL\pN]+`)
+
+// othersFromRole moves out of the role the lines a heading over them
+// left there that are plainly of another kind: what the job requires
+// ("We require a highly organised individual…", "Ideally you will be
+// experienced…") to the end of the requirements, and a line introducing
+// what the job offers ("In return…, you'll get:") with the list it
+// introduces to the end of the benefits (the maintainer, 2026-12-10).
+func othersFromRole(byKind map[sections.Kind][]entry) {
+	othersFrom(byKind, sections.Role, 0)
+	// The summary too, but for its first line, which says what the job
+	// is (roadmap 2026-0099).
+	othersFrom(byKind, sections.Summary, 1)
+}
+
+// othersFrom moves the requirements and a benefits list out of chunk k,
+// from its line from on (see othersFromRole).
+func othersFrom(byKind map[sections.Kind][]entry, k sections.Kind, from int) {
+	es := byKind[k]
+	var keep, reqs, bens []entry
+	for i := 0; i < len(es); i++ {
+		e := es[i]
+		switch {
+		case i < from:
+			keep = append(keep, e)
+		case prose(e) && strings.HasSuffix(strings.TrimSpace(e.text), ":") && offersIntro.MatchString(e.text):
+			bens = append(bens, e)
+			for i+1 < len(es) && es[i+1].item && !es[i+1].heading {
+				i++
+				bens = append(bens, es[i])
+			}
+		case prose(e) && requiresCue.MatchString(e.text):
+			reqs = append(reqs, e)
+		default:
+			keep = append(keep, e)
+		}
+	}
+	if len(reqs) == 0 && len(bens) == 0 {
+		return
+	}
+	byKind[k] = keep
+	if len(reqs) > 0 {
+		// Before the list, its introduction, so "Essential" and
+		// "Desirable" stand; a bare list it lands in front of keeps the
+		// "Essential" it would have had.
+		rs := byKind[sections.Requirements]
+		if listFirst(rs) && !slices.ContainsFunc(rs, func(e entry) bool { return e.text == "Essential" }) {
+			reqs = append(reqs, entry{text: "Essential", heading: true})
+		}
+		byKind[sections.Requirements] = append(reqs, rs...)
+	}
+	byKind[sections.Benefits] = append(byKind[sections.Benefits], bens...)
+}
+
+var (
+	// offersIntro matches a line introducing what the job offers.
+	offersIntro = regexp.MustCompile(`(?i)\bin return\b|\byou(?:'ll| will) (?:get|receive|enjoy|be rewarded)\b|\bwe (?:can |will |'ll )?offer\b|\bbenefits (?:include|are)\b|\bwhat we offer\b`)
+	// requiresCue matches a line opening with what the job requires.
+	requiresCue = regexp.MustCompile(`(?i)^\W*(?:we (?:require|need|seek) (?:a|an|someone)\b|ideally,? you (?:will|'ll|should|would) (?:be|have)\b|you (?:must|should) (?:have|hold|possess)\b|you will (?:need|hold|possess)\b|you will have (?:a |an )?(?:proven|previous|prior|strong|good|excellent|solid|demonstrable|relevant|significant|extensive|experience|knowledge|qualifications?|(?:a )?(?:degree|full|valid|clean))\b|the (?:ideal|successful) (?:[\w-]+ ){0,3}(?:will|must|should) (?:have|possess|hold|be (?:a|an|able|experienced|qualified|someone|confident|comfortable))\b)`)
+)
+
+// advertiserLines moves to the boilerplate a line of the embedded chunks
+// that's a heading naming only the advertiser ("Why [Agency]?"), with the
+// prose after it up to a list or a subheading, and a heading of the
+// employer's vision, mission or values with its line of motto after it
+// (the maintainer, 2026-12-10).
+func advertiserLines(byKind map[sections.Kind][]entry) {
+	for _, k := range []sections.Kind{sections.Summary, sections.Role, sections.Requirements, sections.Benefits} {
+		es := byKind[k]
+		var keep, out []entry
+		for i := 0; i < len(es); i++ {
+			e := es[i]
+			switch {
+			case e.advertiser:
+				// A section's heading naming only the advertiser, left
+				// unsaid: its lines' kinds are their own, but for a
+				// strapline of a few words straight after it ("Making
+				// Recruitment Personal.").
+				out = append(out, e)
+				if k != sections.Benefits && i+1 < len(es) && prose(es[i+1]) && len(strings.Fields(es[i+1].text)) <= 5 && !grammars.Holds(grammars.CueOffered, es[i+1].text) {
+					i++
+					out = append(out, es[i])
+				}
+			case (prose(e) || e.heading) && e.text != "" && len(strings.Fields(e.text)) <= 8 && aboutAdvertiser(e.text):
+				out = append(out, e)
+				// The advertiser's account of itself after it, not what
+				// it offers, which the benefits keep.
+				for k != sections.Benefits && i+1 < len(es) && prose(es[i+1]) && ofItself(es[i+1].text) {
+					i++
+					out = append(out, es[i])
+				}
+			case prose(e) && employersAward.MatchString(e.text) && !awardOfTheJob.MatchString(e.text):
+				// The employer's awards and rankings: its pitch (the
+				// maintainer, 2026-12-10).
+				out = append(out, e)
+			case (prose(e) || e.heading) && motto.MatchString(e.text):
+				out = append(out, e)
+				if i+1 < len(es) && prose(es[i+1]) && (quoted(es[i+1].text) || grammars.Holds(grammars.CuePitch, es[i+1].text)) {
+					i++
+					out = append(out, es[i])
+				}
+			default:
+				keep = append(keep, e)
+			}
+		}
+		if len(out) == 0 {
+			continue
+		}
+		byKind[k] = keep
+		byKind[chunk.Boilerplate] = append(byKind[chunk.Boilerplate], out...)
+	}
+}
+
+var (
+	// employersAward matches an employer's award or ranking: "awarded a
+	// two-star outstanding rating by Best Companies, ranked 11th in the
+	// top 20…", "Recognised as a Top Employer", "named among the Top 100".
+	employersAward = regexp.MustCompile(`(?i)\b(?:awarded|ranked|voted|named|recogni[sz]ed)\b[^.]{0,80}\b(?:best (?:big )?(?:companies|company|places|employers?|workplaces)|top (?:\d+|employers?)\b|great place to work|employer of the year|inspiring workplaces|investors in people|iip\b)`)
+	// awardOfTheJob matches what keeps an award line the job's: it frames
+	// the opportunity, or it's the setting's, a school's rating.
+	awardOfTheJob = regexp.MustCompile(`(?i)\bopportunity\b|\bschool\b|\bofsted\b|\bpupils?\b|\bnursery\b`)
+)
+
+var motto = regexp.MustCompile(`(?i)^\W*(?:our )?(?:vision|mission|values|purpose|ethos)(?: (?:&|and) (?:vision|mission|values|purpose|ethos))*\W*$`)
+
+// quoted reports whether a line is a quotation.
+func quoted(t string) bool {
+	t = strings.TrimSpace(t)
+	return strings.HasPrefix(t, "\"") || strings.HasPrefix(t, "“")
+}
+
+// ofItself reports whether a line after a heading naming the advertiser
+// is its account of itself: its pitch, or the recruiter saying what it
+// is, or a strapline of a few words, and not something offered.
+func ofItself(t string) bool {
+	if grammars.Holds(grammars.CueOffered, t) || offersIntro.MatchString(t) {
+		return false
+	}
+	return len(strings.Fields(t)) <= 5 || grammars.Holds(grammars.CuePitch, t) || grammars.Holds(grammars.CueRecruiterItself, t) || grammars.Holds(grammars.CueSpeaksOfItself, t)
 }

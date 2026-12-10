@@ -55,38 +55,7 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-### 2026-0096. A sentence the ad says twice embedded once
-
-**Serves:** embeddings
-
-**Added:** 2026-12-10; to Now 2026-12-10. **Size:** S (2)
-
-A sentence of four words or more that the ad has already said in its
-embedded chunks goes to the boilerplate the second time, its first
-kept: 1,989 repeats in 1,022 ads, 0.21% of the embedded text. Near
-repeats in other words aren't caught: they'd need a model, for less
-than they'd save. [Record](docs/changes/2026-0096-a-sentence-the-ad-says-twice.md).
-
-### 2026-0103. An agency's own lines in the requirements
-
-**Serves:** embeddings
-
-**Added:** 2026-12-10; to Now 2026-12-10. **Size:** S (2)
-
-A heading that names only the advertiser, "About [Agency]", "Who are
-[Agency]?", "Why work with us?", "Safeguarding Statement", is left
-unsaid in whatever chunk it heads, its lines placed by their own kinds;
-"About the role" and "About you" stay. [Record](docs/changes/2026-0103-an-agencys-own-lines.md).
-
-### 2026-0104. Training the employer offers, in the role
-
-**Serves:** embeddings
-
-**Added:** 2026-12-10; to Now 2026-12-10. **Size:** S (2)
-
-A role line that opens with the employer offering training or
-qualifications goes to the benefits, as a perk; a line ending in a
-colon stays with its list. [Record](docs/changes/2026-0104-training-the-employer-offers.md).
+Nothing.
 
 ## Next
 
@@ -134,11 +103,13 @@ are the role's.
 counted and moved, marked right in the maintainer's before and afters,
 and nothing else moves.
 
+## Later
+
 ### 2026-0097. How often the chunks are wrong, measured
 
 **Serves:** embeddings
 
-**Added:** 2026-12-10; to Later 2026-12-10, the maintainer thinning the backlog first; to Next 2026-12-10, as the stopping rule for polishing before the service; the classifier's second opinion folded in 2026-12-10. **Size:** M (3)
+**Added:** 2026-12-10; to Later 2026-12-10, the maintainer thinning the backlog first; to Next 2026-12-10, as the stopping rule for polishing before the service; to Later 2026-12-10, at the maintainer's word; the classifier's second opinion folded in 2026-12-10. **Size:** M (3)
 
 **What:** a blind random sample of embedded lines, and one of the
 details' facts, about 100 each, judged right or wrong as KINDS.md has
@@ -169,7 +140,7 @@ opinion is judged on its sample, and kept or dropped.
 
 **Serves:** deployment
 
-**Moved:** to Later 2026-12-10, by the maintainer; to Next 2026-12-10, after the error rate, at the maintainer's word. **Size:** L (5)
+**Moved:** to Later 2026-12-10, by the maintainer; to Next 2026-12-10, after the error rate, at the maintainer's word; to Later again 2026-12-10, at the maintainer's word. **Size:** L (5)
 
 **What:** grow 2026-0060's service towards what another system would
 call: an ad in, every element of its representation out, its chunks,
@@ -185,10 +156,6 @@ than a port at the end.
 API's contract and how it's versioned, which elements it returns, how
 boilerplate is judged for an ad never seen, and how it would run beside
 other services.
-
-## Later
-
-Nothing.
 
 ## Ideas
 

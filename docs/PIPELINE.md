@@ -2040,9 +2040,9 @@ heading that only names its chunk's kind, and a title written again,
 no longer embedded. The benefits, embedded the same day (roadmap
 2026-0072), took it to 80.8%.
 By the sieve with the classifier (roadmap 2026-0079, 2026-0040), the
-default since 2026-12-08, on 2026-12-10: **81.1% of an ad's tokens
-embedded, in 202,741 chunks**, with MiniLM-L6 as the classifier
-(roadmap 2026-0086), and 83,515 facts listed, each once in its ad,
+default since 2026-12-08, on 2026-12-10: **80.8% of an ad's tokens
+embedded, in 203,702 chunks**, with MiniLM-L6 as the classifier
+(roadmap 2026-0086), and 83,519 facts listed, each once in its ad,
 no sum that isn't the job's pay among them (roadmap 2026-0090). On 2026-12-08 the sieve
 took the embedded share from the chunker's 77.3% to 82.3%, as the
 classifier places in the job's kinds most of the lines the sieve alone
@@ -2071,6 +2071,7 @@ left out. What each change since moved:
 | 2026-12-10 | the role's prose found in the summary, and the summary in the role (2026-0098, 2026-0100) | 81.3% | 202,846 |
 | 2026-12-10 | an employer's inclusion statement left out, a welcome of experience desirable (2026-0085) | 81.2% | 202,853 |
 | 2026-12-10 | an agency's range of supply and permanent work left out, with its facts (2026-0101) | 81.1% | 202,741 |
+| 2026-12-10 | roles and requirements opening with a list subheaded; repeats, headings naming only the advertiser, mottos and awards left out; training, what's required and benefits lists moved to their chunks (2026-0096, 2026-0103, 2026-0104, part of 2026-0099) | 80.8% | 203,702 |
 
 Boilerplate's thresholds are counts of title groups, which a larger
 sample passes more easily, so boilerplate's share grows with the ads

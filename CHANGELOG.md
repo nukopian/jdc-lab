@@ -12,6 +12,23 @@ has the steps).
 
 ## Unreleased
 
+- Roles and requirements that open with a bare list get "Responsibilities"
+  and "Essential" over it, what follows staying after it as a closer
+  (1,170 roles, 5,074 requirements); a sentence the ad says twice is
+  embedded once (roadmap 2026-0096;
+  [record](docs/changes/2026-0096-a-sentence-the-ad-says-twice.md));
+  headings and lines naming only the advertiser, an employer's mottos,
+  awards and "rewarding place to be" closers are boilerplate (roadmap
+  2026-0103; [record](docs/changes/2026-0103-an-agencys-own-lines.md));
+  training the employer offers, what's required and a benefits list
+  leave the role and the summary for their own chunks (roadmap
+  2026-0104; [record](docs/changes/2026-0104-training-the-employer-offers.md);
+  and the first part of 2026-0099). A line opening by framing the job
+  ("We're looking for…") is no longer a recruiter's notice for the
+  recruiting it names (71 lines), and a role with a list of three tasks
+  gives its framing lines to a missing summary (2026-0100, D2 revised).
+  From the maintainer's before and afters of the 2026-12-01 sample's run. Embedded
+  81.1% to 80.8%, in 203,702 chunks; ads with no summary 2,855 to 2,304.
 - An agency's range naming supply or a term beside permanent work
   ("daily supply, long term and permanent opportunities", "Long-term and
   permanent opportunities") is the agency's, not the job's terms, as a

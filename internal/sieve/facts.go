@@ -68,7 +68,12 @@ func placeByFacts(l *Line, top bool) {
 	if !any {
 		return
 	}
-	notice := slices.ContainsFunc(ss, func(s string) bool { return chunk.AgencyNotice(s) || grammars.Holds(grammars.CueFlexibility, s) })
+	// A line that opens by framing the job ("We're looking for an
+	// ambitious Recruitment Consultant to join our growing Temporary
+	// Staffing Division…") is the job's, whatever recruiting it names in
+	// passing (the maintainer, 2026-12-10).
+	framing := framesTheJob.MatchString(l.Text)
+	notice := !framing && slices.ContainsFunc(ss, func(s string) bool { return chunk.AgencyNotice(s) || grammars.Holds(grammars.CueFlexibility, s) })
 	var all []facts.Fact
 	for i, s := range ss {
 		fs := found[i]
@@ -119,7 +124,7 @@ func placeByFacts(l *Line, top bool) {
 				}
 			case "pattern":
 				switch {
-				case contracts >= 2 && !top:
+				case contracts >= 2 && !top && !framing:
 					recruiter = true
 				case contracts >= 2:
 					rule = ByRangeAtTop
@@ -158,3 +163,7 @@ func placeByFacts(l *Line, top bool) {
 // "daily supply, long term and permanent opportunities", "short-term,
 // long-term and permanent roles" (roadmap 2026-0101).
 var supplyRange = regexp.MustCompile(`(?i)\b(?:supply|day[- ]to[- ]day|short[- ]term|long[- ]term)\b[^.;]{0,60}(?:,|\band\b|\bor\b|/)[^.;]{0,30}\bperm(?:anent)?\b[^.;]{0,20}\b(?:opportunities|roles|positions|posts|vacancies|placements|assignments|jobs|work)\b|\bperm(?:anent)?\b[^.;]{0,30}(?:,|\band\b|\bor\b|/)[^.;]{0,30}\b(?:supply|short[- ]term|long[- ]term)\b[^.;]{0,20}\b(?:opportunities|roles|positions|posts|vacancies|placements|assignments|jobs|work)\b`)
+
+// framesTheJob matches a line that opens by framing the job: "We're
+// looking for…", "We are recruiting…", "We are seeking…".
+var framesTheJob = regexp.MustCompile(`(?i)^\W*we(?:'re| are) (?:looking (?:for|to (?:recruit|connect with|appoint))|recruiting|seeking|hiring)\b`)

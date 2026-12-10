@@ -2,7 +2,7 @@
 
 **Status:** shipped, unreleased
 
-**Decisions:** D1 settled: the framing lines, by a cue, at most two. D2 settled: three prose lines or more, two left. D3 settled: judged as 2026-0098's D6.
+**Decisions:** D1 settled: the framing lines, by a cue, at most two. D2 settled: three prose lines or more, two left, or a list of three tasks (revised 2026-12-10). D3 settled: judged as 2026-0098's D6.
 
 **Origin:** roadmap 2026-0100, the maintainer's on 2026-12-10, on an ad with a role and no summary
 
@@ -54,3 +54,8 @@ about 9 in 10, and no role is left without its account of the work.
   to 2,852.
 - **Outcome:** against Done when: 51 of 56 judged right, none wrong;
   every role keeps two lines of prose or more.
+- **D2 revised by the maintainer, 2026-12-10,** on a role of two framing
+  paragraphs and a list of tasks that kept them: a role with a list of
+  three tasks or more has its account of the work, so its framing lines
+  may go though fewer than two lines of prose are left. Over every ad,
+  with the change it shipped in: 744 lines from the role to the summary.

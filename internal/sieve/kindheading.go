@@ -4,6 +4,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode"
 
 	"github.com/nukopian/jdc-lab/internal/headings"
 	"github.com/nukopian/jdc-lab/internal/sections"
@@ -131,14 +132,9 @@ func nakedEssential(ls []string) []string {
 	if len(ls) == 0 || slices.Contains(ls, "Essential") {
 		return ls
 	}
-	for _, l := range ls {
-		if l == "Desirable" {
-			break
-		}
-		if !strings.HasPrefix(l, "- ") {
-			return ls
-		}
-	}
+	// A list that opens the requirements is their essential, whatever
+	// follows it (the maintainer, 2026-12-10), as a role's opening list
+	// is its responsibilities.
 	if !strings.HasPrefix(ls[0], "- ") {
 		return ls
 	}
@@ -164,3 +160,51 @@ func introducesWelcomed(line string) bool {
 }
 
 var welcomeExperience = regexp.MustCompile(`(?i)^\W*we (?:also |would |'d |will )?(?:(?:particularly|especially|also|warmly) )?welcome (?:applications|applicants|candidates) from (?:[\w\-,]+ ){0,3}(?:with|who have) (?:[\w\-,]+ ){0,2}(?:experience|lived experience|knowledge|a background|backgrounds|degree|qualification|qualifications|skills)\b`)
+
+// aboutAdvertiser reports whether a heading names only the advertiser,
+// an agency or the employer, saying nothing of the job: "About
+// [Agency]", "Who are [Agency]?", "Why work with us?", "[Name]
+// Recruitment", "Safeguarding Statement". It's left unsaid, its lines
+// placed by their own kinds (roadmap 2026-0103). "About the role",
+// "About you" and the like name the job, and stay.
+func aboutAdvertiser(h string) bool {
+	h = strings.TrimSpace(h)
+	if advertiserName.MatchString(h) || safeguardingStatement.MatchString(h) {
+		return true
+	}
+	if m := whyName.FindStringSubmatch(h); m != nil {
+		// "Why [Agency]?", not "Why This Role?", "Why Supply?" or "Why
+		// Join This School?", which speak of the job.
+		w := strings.ToLower(strings.Fields(m[1])[0])
+		switch w {
+		case "this", "the", "you", "your", "consider", "apply", "join", "work", "choose", "supply", "should", "is", "are", "do", "now", "a", "an":
+		default:
+			return true
+		}
+	}
+	m := aboutWho.FindStringSubmatch(h)
+	if m == nil {
+		return false
+	}
+	rest := strings.ToLower(strings.Trim(m[1], " ?:!.-"))
+	if rest == "" {
+		return false
+	}
+	first := strings.TrimFunc(strings.Fields(rest)[0], func(r rune) bool { return !unicode.IsLetter(r) })
+	for _, w := range []string{"the", "you", "this", "role", "job", "candidate", "position", "opportunit", "what", "how", "they", "we"} {
+		// A prefix, as a heading run into its text ("About YouTo be
+		// successful…") or with its comma ("About You, as a…") still
+		// names the job.
+		if strings.HasPrefix(first, w) {
+			return false
+		}
+	}
+	return true
+}
+
+var (
+	aboutWho              = regexp.MustCompile(`(?i)^\W*(?:about|who (?:are|is)|why (?:work|join|choose)(?: (?:with|for|at))?)\s+(.+)$`)
+	advertiserName        = regexp.MustCompile(`^[A-Z][\w&'.]*(?: [A-Z][\w&'.]*){0,3} (?:Recruitment|Education|Staffing|People|Resourcing|Personnel)(?: (?:Ltd|Limited|Group))?\W*$`)
+	whyName               = regexp.MustCompile(`^\W*Why ([A-Za-z0-9][\w&'.-]*(?: [A-Z][\w&'.-]*){0,3})\?$`)
+	safeguardingStatement = regexp.MustCompile(`(?i)^\W*safeguarding statement\W*$`)
+)

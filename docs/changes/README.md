@@ -89,11 +89,11 @@ Why, What's known, Steps, Done when.
 Newest first.
 
 - [A sentence the ad says twice embedded once](2026-0096-a-sentence-the-ad-says-twice.md)
-  (roadmap 2026-0096), in progress
+  (roadmap 2026-0096), shipped, unreleased
 - [An agency's own lines in the requirements](2026-0103-an-agencys-own-lines.md)
-  (roadmap 2026-0103), in progress
+  (roadmap 2026-0103), shipped, unreleased
 - [Training the employer offers, in the role](2026-0104-training-the-employer-offers.md)
-  (roadmap 2026-0104), in progress
+  (roadmap 2026-0104), shipped, unreleased
 - [The agency and referral cues asked of every fact](2026-0101-the-agency-and-referral-cues-asked-of-every-fact.md)
   (roadmap 2026-0101), shipped, unreleased
 - [An employer's inclusion statement, boilerplate](2026-0085-an-employers-inclusion-statement.md)
