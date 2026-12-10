@@ -102,6 +102,6 @@ else moved; and PIPELINE.md says so, its Known gaps row gone.
 - **What's left:** codes and straplines are headings in bold too, about
   450 and 400 ads in the samples, and a strapline with a kind's word in
   it starts that kind's section: idea
-  [42](../../ROADMAP.md#2026-0042-codes-and-straplines-arent-headings), with a
+  [42](2026-0042-codes-and-straplines-arent-headings.md), with a
   row in PIPELINE.md's Known gaps. An italic lead, as a bold lead is
   read, isn't recorded; nothing in the compare asked for one.

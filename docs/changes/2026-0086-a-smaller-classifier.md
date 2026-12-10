@@ -1,6 +1,6 @@
 # 2026-0086. A smaller model for the classifier
 
-**Status:** unreleased
+**Status:** shipped, unreleased
 
 **Decisions:** D1 settled: MiniLM-L6 first, then MiniLM-L3 if L6 holds. D2 settled: if L6 falls short, distil it from bge-small. D3 settled: judge it by where its lines cross embedded and left out.
 
@@ -30,8 +30,8 @@
 
 - [x] **D3.** Is the six-kind score on the 214 hardest lines the right
   test? Not alone, settled with the maintainer on 2026-12-09, after the
-  drop: the lab's chunks serve the vector half of fused search, where
-  what matters most is whether a line is embedded or left out. Over
+  drop: for search by embeddings, what matters most is whether a line
+  is embedded or left out. Over
   every ad, the two models place 9,210 of 759,167 lines differently,
   and only 3,437 cross between embedded and left out. So a blind sample
   of those is judged, embed or leave out, before the item is closed.
@@ -104,15 +104,11 @@ figures in the record.
   71%, against 72% without and 75% for bge-small. No closer, so, by D2,
   bge-small's probabilities aren't tried. The set was built in the
   session's scratch space and isn't kept.
-- **Outcome:** against Done when, dropped: no smaller model holds the
-  test lines' 80%. MiniLM-L6 is 1.76 times faster but 4 points worse in
-  the sieve, and neither more epochs nor bge-small's labels help, as a
-  colleague trying MiniLM-L6 for other classification also found. The
-  three MiniLM-L6 models stay in `models/`, unused, should the lines left
-  to the classifier change enough to retry one.
-- **What's left:** the classifier's time, 378 s of a run, is cut by
-  sending it fewer lines: 2026-0089 and the heading fixes settle more by
-  rule.
+- **First outcome, 2026-12-09, since reopened (below):** against the
+  first Done when, dropped: no smaller model held the test lines' 80%.
+  MiniLM-L6 is 1.76 times faster but 4 points worse in the sieve, and
+  neither more epochs nor bge-small's labels helped. The three MiniLM-L6
+  models stayed in `models/`, unused.
 - **Reopened** the same evening, at the maintainer's word, by D3. The
   full runs compared (`lines -sieve` with each model, the same code,
   2026-12-09): 60,706 lines placed by a classifier, 9,210 placed
@@ -146,5 +142,5 @@ figures in the record.
   2026-12-09; a run 215 s against 378 s. bge-small's folder stays in
   `models/`, unused.
 - **What's left:** D1's MiniLM-L3, to try if L6 held, isn't tried here:
-  L6 held only by D3's judging, which L3 would need too, so it's left
-  to an item of its own, if the maintainer wants it.
+  L6 held only by D3's judging, which L3 would need too, so it's roadmap
+  idea 2026-0094.

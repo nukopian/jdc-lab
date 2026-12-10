@@ -34,7 +34,8 @@ has the steps).
   right to work, a requirement (roadmap 2026-0042; [record](docs/changes/2026-0042-codes-and-straplines-arent-headings.md)).
 - "Essential" heads the essential requirements wherever the desirable
   follow them, and any essential heading without a closing colon, as
-  the maintainer refined 2026-0080 ("Essential Experience & Skills").
+  the maintainer refined 2026-0080 ("Essential Experience & Skills")
+  (roadmap 2026-0080; [record](docs/changes/2026-0080-role-and-requirements-subheaded.md)).
 - The sieve's role and requirements chunks keep their pairs apart by
   their shape: "Responsibilities" over the responsibilities after the
   role's prose, in 8,038 role chunks; "Desirable" over the desirable
@@ -52,7 +53,8 @@ has the steps).
   2026-0027; [record](docs/changes/2026-0027-what-label-emoji-mean.md)).
 - " / " splits a strapline too where it comes twice or more
   ("Manufacturing Engineer / Darwen / £40,000 to £50,000 Per Annum /
-  Permanent"), as the maintainer extended 2026-0089's D1; 18 ads.
+  Permanent"), as the maintainer extended 2026-0089's D1; 18 ads
+  (roadmap 2026-0089; [record](docs/changes/2026-0089-straplines-split-into-their-pieces.md)).
 - A warning of recruitment fraud ("If you receive suspicious outreach
   claiming to be from us…") is the recruiter's notice, boilerplate, not
   the benefit or requirement its heading made it: 74 embedded before,

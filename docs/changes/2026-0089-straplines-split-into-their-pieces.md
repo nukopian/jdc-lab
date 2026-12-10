@@ -2,7 +2,7 @@
 
 **Status:** shipped, unreleased
 
-**Decisions:** D1 settled: " | ", " + ", " - " (and a cleaned " -- "), not a pay range's dash. D2 settled: title left out, place and terms the details, pay and perks the benefits, the rest the summary.
+**Decisions:** D1 settled: " | ", " + ", " - " (and a cleaned " -- "), not a pay range's dash; " / " where it comes twice or more, extended by the maintainer. D2 settled: title left out, place and terms the details, pay and perks the benefits, the rest the summary.
 
 **Origin:** roadmap 2026-0089, from the maintainer's reading of ad 225682457 on 2026-12-09
 

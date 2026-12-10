@@ -404,7 +404,7 @@ chunker's default, or this record says why not.
   is a work pattern only where it's said of the job ("a contract role",
   "6 month contract"), the grammar reading "contract documentation" and
   "a Contracts Manager" as one, and "permanent contract" as two, a
-  range ([roadmap 2026-0082](../../ROADMAP.md#2026-0082-contract-read-as-a-work-pattern-only-where-its-one)).
+  range (roadmap 2026-0082, dropped on 2026-12-09).
   A cue for ranges said in the plural near the top was tried and
   dropped: it left out as many lines of ads for several jobs as
   recruiters' lines it caught. Scored again on the same sample:

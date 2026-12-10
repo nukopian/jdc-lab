@@ -55,7 +55,7 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-Nothing, since 2026-0027 and 2026-0080 shipped: 2026-0069 is first in Next.
+Nothing: 2026-0069 is first in Next.
 
 ## Next
 
@@ -167,9 +167,9 @@ settings and pitches judged so far.
 
 **Added:** 2026-12-01; to Later 2026-12-04. **Size:** S (2)
 
-1,459 chunks of the latest run's 29,240 ads, 990 of them the role's, are
-a heading and nothing else, as its lines all went to the details or the
-boilerplate, or never came, and are marked to embed. Whether a bare
+On 2026-12-01, by the chunker, 1,459 chunks of 29,240 ads, 990 of them
+the role's, were a heading and nothing else, as its lines all went to
+the details or the boilerplate, or never came, and were marked to embed. Whether a bare
 heading is worth embedding, or is to be left out, or is a title that
 says what the job is, judged on a sample.
 
@@ -264,4 +264,9 @@ measured first. Found judging 2026-0086's sample.
 2026-0086's D1 planned paraphrase-MiniLM-L3-v2, three layers, if
 MiniLM-L6 held: perhaps twice as fast again. Trained and exported as L6
 was, and judged as 2026-0086 judged L6, on a blind sample of the lines
-it and L6 place on opposite sides of embedded and left out.
+it and L6 place on opposite sides of embedded and left out. Trained on
+2026-12-10 (`models/classifier-minilm-l3-six`, unused): val 93.2%
+against L6's 94.9%, and on the 214 hardest test lines, the classifier
+alone, 66% against L6's 72% and bge-small's 75%, the loss mostly on
+lines under no known heading (70% against 78%): weaker, so judging it
+can wait.

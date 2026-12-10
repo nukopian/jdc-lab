@@ -721,8 +721,8 @@ as it repeats the chunks.
 Given many ads, `chunk` and `shape` find them all in one reading of the
 run's ads, so a few thousand cost little more than one: 500 ads spread
 through the samples took 111 s when each was looked for on its own, and
-take 3 s. Chunking every ad of the samples, all 29,239, takes about
-28 s, about 1,050 ads a second. It took 17 s on 2026-11-03 (26 s
+take 3 s. Chunking every ad of the samples by the chunker, all 29,239
+on 2026-12-04, took about 28 s, about 1,050 ads a second. It took 17 s on 2026-11-03 (26 s
 before), once roadmap 2026-0043 read facts only in lines that can hold
 them, grammar v0.4.3 and v0.5.2 matched them faster, with fewer
 allocations (see [Facts](#facts)), and keys and cleaned text were made
@@ -1369,29 +1369,22 @@ in 8,038 role chunks, "Desirable" in 5,364 requirements chunks and
 "Essential" in 641. The normalised description shows them, as it takes
 the chunks' text.
 
-On 2026-0040's 214 test lines in six kinds, the sieve with bge-small,
-retrained in six kinds (`train_classifier.py --kinds 6`), on the lines
-it leaves places 81% of the flagged lines rightly, above Qwen3.5 4B's
-79%, against the rules' 59%; the header's lines 66%, the line of the
-title again left out, as its own chunk embeds it. (82% and 73% were
-given here first, scored with the classifier's label for the title
-again too, which it never reads.) On the
+The classifier is MiniLM-L6, retrained in six kinds
+(`train_classifier.py --kinds 6`), since 2026-12-10 (roadmap 2026-0086).
+On 2026-0040's 214 test lines in six kinds, the sieve with it places 76%
+of the flagged lines rightly, against the rules' 59%, and runs every ad
+in 215 s; the sieve alone takes about 40 s, the chunker 28 s. With
+bge-small, twice as deep, it placed 80%, above Qwen3.5 4B's 79%, in
+378 s: the loss is on the lines under no known heading (82% to 75%).
+But over every ad the two place 10,809 of 766,196 lines differently,
+and only 4,667 of them cross between embedded and left out; on a blind
+sample of 100 of those, judged embed or leave out, bge-small was right
+on 49 and MiniLM-L6 on 51, and on 30 of them judged by the maintainer,
+16 and 14. So where an ad's embedded kinds make one text, the speed
+costs nothing in what's embedded; were chunks embedded on their own,
+the lines moved between embedded kinds would need judging too. On the
 maintainer's 91 judged lines where the sieve and the chunker differ,
-the sieve is right on 63 and the chunker on 20. Over every ad, the
-sieve alone takes about 40 s, the chunker 28 s; with the classifier,
-5 m 7 s (with the learned headings below).
-
-The classifier is MiniLM-L6 since 2026-12-10 (roadmap 2026-0086): the
-sieve with it places 76% of the test lines in six kinds, against 80%
-with bge-small, the loss on the lines under no known heading (82% to
-75%), and runs every ad in 215 s against 378 s. Over every ad the two
-place 10,809 of 766,196 lines differently, and 4,667 of them cross
-between embedded and left out. On a blind sample of 100 of those,
-judged embed or leave out, bge-small was right on 49 and MiniLM-L6 on
-51; on 30 of them judged by the maintainer, 16 and 14. So for one
-embedded text an ad, the speed comes at no cost in what's embedded;
-were chunks embedded on their own, the lines moved between embedded
-kinds would need judging too.
+the sieve was right on 63 and the chunker on 20, with bge-small.
 
 Judged where the sieve and the chunker differ, 600 lines in three
 samples of 200, 40 of each of the five commonest differences at the
@@ -1412,9 +1405,10 @@ its next likeliest kind; of 11,097 such lines it called 1,491
 boilerplate, mostly a large employer's own pay and hours, repeated
 across its ads. Without the classifier, the job's lines without a kind
 are the summary, the ad's account of the job, where it puts 87% of
-them; it does better on the test lines, 81% to 79% of all six kinds,
-as it finds a line of pay terms the details. On the test lines it gives Python's kinds but for that
-rule, on one line; 81% in six kinds. `lines -sieve` and `chunk` place
+them; with bge-small, it did better on the test lines, 81% to 79% of
+all six kinds, as it finds a line of pay terms the details. On the test
+lines it gives Python's kinds but for that rule, on one line.
+`lines -sieve` and `chunk` place
 ads 2,000 at a time, so that the classifier is asked of all their
 lines left at once, sorted by length into small batches: asked an ad
 at a time, a run's lines took 9 m 43 s.
@@ -1437,9 +1431,9 @@ lines, and kept 177, 54 of them in another kind than the classifier's
 are placed by them, 1,664 of them in another kind than the
 classifier gave. It isn't for speed: the classifier is asked of 60,300
 lines, not 66,441, but runs each repeat once already, so a run is 4%
-quicker. On the test lines, 80% in six kinds, a line lower than without
-them, where the maintainer's judgement of the line and of its heading
-differ.
+quicker. On the test lines, with bge-small, 80% in six kinds, a line
+lower than without them, where the maintainer's judgement of the line
+and of its heading differ.
 
 Proposing reads a run placed without the learned headings, whose lines
 the classifier never sees, and `-keep` adds to the headings kept
@@ -1738,8 +1732,8 @@ token on every one of the 55,978 pairs it would read, and
 on every test line, the logits within 1.0e-5. The pairs run shortest
 first, in batches of 8, so a batch is padded little: the 55,678 lines
 the sieve leaves take 5 m 50 s on the CPU, against 15 m 30 s in
-Python's order and batches. It's not yet in the sieve: that's
-2026-0040's step 7.
+Python's order and batches, with bge-small; the sieve asks it of what
+it leaves (2026-0040's step 7), MiniLM-L6 since roadmap 2026-0086.
 
 ## Improving it
 
@@ -2020,27 +2014,30 @@ On 2026-12-04, over the four samples, the first review round's fixes
 heading that only names its chunk's kind, and a title written again,
 no longer embedded. The benefits, embedded the same day (roadmap
 2026-0072), took it to 80.8%.
-On 2026-12-08, the sieve with the classifier placing the lines
-(roadmap 2026-0079, 2026-0040): 82.3% embedded, against the chunker's
-77.3%, as the classifier places in the job's kinds most of the lines
-the sieve alone left out; 196,293 chunks, against 178,846. A heading
-only naming its chunk's kind left out of the sieve's chunks, the same
-day: 81.4%; and with the headings learned from the classifier's labels
-(roadmap 2026-0081), 81.3%, 196,315 chunks; and with pay described as
-a perk in the benefits on 2026-12-09 (roadmap 2026-0087), 81.5%; and
-with a recruiter saying what it is boilerplate, the same day, 81.4%;
-and with each heading in its lines' chunk, not left uncategorised, after
-the wash-up, 81.6%, the uncategorised 39% smaller; and with every line
-of pay in the benefits (roadmap 2026-0088), 82.0%, 197,915 chunks; and
-with every field of pay there too, 82.5%, 200,569 chunks; and with the
-prose past a heading's list no longer its heading's, 81.6%, 201,195
-chunks, the recruiter's sign-offs left out; with straplines split, 81.5%;
-and with the role and the requirements subheaded, their headings
-replaced, 81.4%, 201,635 chunks; and with codes and bold straplines no
-headings (roadmap 2026-0042), 81.5%, 202,117 chunks; and with
-MiniLM-L6 as the classifier on 2026-12-10 (roadmap 2026-0086), 81.5%,
-202,081 chunks.
-Facts are read in 35% of ads.
+By the sieve with the classifier (roadmap 2026-0079, 2026-0040), the
+default since 2026-12-08, on 2026-12-10: **81.5% of an ad's tokens
+embedded, in 202,073 chunks**, with MiniLM-L6 as the classifier
+(roadmap 2026-0086), and 98,244 facts read. On 2026-12-08 the sieve
+took the embedded share from the chunker's 77.3% to 82.3%, as the
+classifier places in the job's kinds most of the lines the sieve alone
+left out. What each change since moved:
+
+| Date | Change | Embedded | Chunks |
+|---|---|---:|---:|
+| 2026-12-08 | the sieve and classifier the default | 82.3% | 196,293 |
+| 2026-12-08 | a heading only naming its chunk's kind left out | 81.4% | |
+| 2026-12-08 | headings learned from the classifier's labels (2026-0081) | 81.3% | 196,315 |
+| 2026-12-09 | pay described as a perk in the benefits (2026-0087) | 81.5% | |
+| 2026-12-09 | a recruiter saying what it is, boilerplate | 81.4% | |
+| 2026-12-09 | each heading in its lines' chunk (uncategorised 39% smaller) | 81.6% | |
+| 2026-12-09 | every line of pay in the benefits (2026-0088) | 82.0% | 197,915 |
+| 2026-12-09 | every field of pay there too | 82.5% | 200,569 |
+| 2026-12-09 | prose past a heading's list no longer its heading's | 81.6% | 201,195 |
+| 2026-12-09 | straplines split (2026-0089) | 81.5% | |
+| 2026-12-09 | the role and requirements subheaded (2026-0080) | 81.4% | 201,635 |
+| 2026-12-09 | codes and bold straplines no headings (2026-0042) | 81.5% | 202,117 |
+| 2026-12-10 | MiniLM-L6 the classifier (2026-0086) | 81.5% | 202,081 |
+| 2026-12-10 | the wash-up's fixes: a strapline's place, the desirable's verdicts | 81.5% | 202,073 |
 
 Boilerplate's thresholds are counts of title groups, which a larger
 sample passes more easily, so boilerplate's share grows with the ads
@@ -2083,6 +2080,11 @@ and the figures in [What it measured](#what-it-measured) are updated.
 | Gap | Effect | Likely fix |
 |---|---|---|
 | [A setting told by what it does](../ROADMAP.md#2026-0084-an-employers-setting-told-by-what-it-does) | An employer's account of what it provides ("we provide specialist education for learners who need …"), rather than what it is, is left out of search from the company's section | A cue for a setting told by its service, or the classifier asked of the company heading's lines |
+| [Pay's basis and ranges](../ROADMAP.md#2026-0069-pays-basis-and-ranges-read-more-closely) | Earning potential read as the total, on-target pay read as base, and a range with its thousands on its top figure ("£42-48,000") read as from £42, in 88 ads | Read in grammar's Pay, with the cases 2026-0066's checks found as tests |
+| [Headings of their kind's words](../ROADMAP.md#2026-0091-headings-of-their-kinds-words-alone-left-out) | "Pay & Benefits", "Our benefits", "The package" stay in their chunks as lines, embedded, in about 300 ads | A heading made only of its kind's words and a few fillers left out too, as its record's D1 settles |
+| [An inclusion statement](../ROADMAP.md#2026-0085-an-employers-inclusion-statement-boilerplate) | An employer's inclusion statement in other words than "equal opportunities" goes to the classifier, which calls it the summary | Phrases added to the policy cue, judged first; one naming whom it welcomes kept as the desirable |
+| [A bare heading](../ROADMAP.md#2026-0064-a-heading-with-nothing-under-it-left-out-of-the-embeddings) | A chunk that is a heading and nothing else is embedded | Judged on a sample: left out, or kept where it says what the job is |
+| [An agency's range and a referral reward](../ROADMAP.md#2026-0063-an-agencys-range-and-a-referral-reward-kept-out-of-every-fact) | A work pattern in an agency's range of contracts, or pay that's a referral reward, is read as the job's fact outside boilerplate too, in about 9% of work patterns | The same cues asked of every fact |
 
 ## Words used here
 

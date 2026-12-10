@@ -63,8 +63,8 @@ embeddings, and a large language model only where those fall short.
   chunks, saying what to embed, what becomes metadata, and what placed
   each, as text, data, or web pages of ads before and after, each ad as
   written or as the normalised job description its chunks make, for any
-  number of ads, every ad of the samples in about 3½ minutes, or half
-  a minute without the classifier; and each
+  number of ads, every ad of the samples in about 3½ minutes, or about
+  40 s without the classifier; and each
   run shows 20 ads in their chunks, the same in every run, to read by
   eye. `chunkd` serves the chunks on this machine: a page to find
   any ad, or paste one, and see it beside its chunks, and a JSON API
@@ -104,8 +104,8 @@ embeddings, and a large language model only where those fall short.
   are rules of the sieve's own, correcting 1,664 of its lines.
   It runs from Go, its tokenizer matching Python's token for token,
   with no language model and no Python at run time: a few milliseconds
-  an ad, but about 3½ minutes of a run of every ad, against 28 s for
-  the rules alone.
+  an ad, but about 3½ minutes of a run of every ad, against about 40 s
+  for the sieve's rules alone.
 - **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,
   and why: next, reading pay's basis and ranges more closely, then
   growing the chunking service towards a proof of concept another

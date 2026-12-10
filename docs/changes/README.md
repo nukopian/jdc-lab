@@ -99,7 +99,7 @@ Newest first.
 - [Straplines atop an ad split into their pieces](2026-0089-straplines-split-into-their-pieces.md)
   (roadmap 2026-0089), shipped, unreleased
 - [A smaller model for the classifier](2026-0086-a-smaller-classifier.md)
-  (roadmap 2026-0086), open, reopened
+  (roadmap 2026-0086), shipped, unreleased
 - [Keywords and titles read as fields](2026-0029-keywords-and-titles-read-as-fields.md)
   (roadmap 2026-0029), shipped, unreleased
 - [All pay in the benefits](2026-0088-all-pay-in-the-benefits.md)
