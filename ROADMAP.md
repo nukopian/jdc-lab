@@ -280,8 +280,12 @@ it and L6 place on opposite sides of embedded and left out. Trained on
 2026-12-10 (`models/classifier-minilm-l3-six`, unused): val 93.2%
 against L6's 94.9%, and on the 214 hardest test lines, the classifier
 alone, 66% against L6's 72% and bge-small's 75%, the loss mostly on
-lines under no known heading (70% against 78%): weaker, so judging it
-can wait.
+lines under no known heading (70% against 78%). But over every ad
+(2026-12-10), it places 4,989 of 766,196 lines on the other side of
+embedded and left out from L6, about as many as L6 against bge-small
+(4,667), and L6 tied once judged: so it may hold, and only judging can
+tell. The gain is small (a run from about 215 s to perhaps 120 s), so
+judging waits until speed matters, as in the service (2026-0061).
 
 ### 2026-0095. A heading that leads the responsibilities made "Responsibilities"
 
