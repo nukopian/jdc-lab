@@ -160,27 +160,6 @@ filter on pay is only as good as the pay it reads.
 **Done when** none of those is the job's pay or hours, checked on ads
 not yet judged, the job's own pay unchanged.
 
-### 2026-0061. The service grown into a proof of concept
-
-**Serves:** deployment
-
-**Size:** L (5)
-
-**What:** grow 2026-0060's service towards what another system would
-call: an ad in, every element of its representation out, its chunks,
-what to embed, its facts as metadata, and later its taxonomy links and
-vectors, behind an API that stays the same while what's behind it
-changes, rules now and perhaps a model later (2026-0040).
-
-**Why:** if the lab's representation of an ad ends behind a service,
-starting from one keeps each step a working proof of concept, rather
-than a port at the end.
-
-**Done when** its questions are settled and planned in a record: the
-API's contract and how it's versioned, which elements it returns, how
-boilerplate is judged for an ad never seen, and how it would run beside
-other services.
-
 ### 2026-0091. A heading that only names its kind replaced by the kind
 
 **Serves:** structure
@@ -203,9 +182,9 @@ requirements and 12,629 ads' benefits, though many of those say more
 than their kind and stay ("Safeguarding and DBS Compliance", "Where
 you'll work", "The role is ideal if you want:", a brand's strapline).
 Its [record](docs/changes/2026-0091-a-heading-that-only-names-its-kind.md)
-reopens D1 (a heading ending with a colon is left out too) and has D2
-(what counts as only naming the kind) and D3 (the kind's name in the
-normalised text) open.
+settles D1 (a heading ending with a colon is left out too) and D3 (the
+kind's name in the embedded text too), and has D2 (what counts as only
+naming the kind) open, to settle when work starts.
 
 **Why:** a heading that only names its section adds nothing an
 embedding needs, and its wording varies by ad; a chunk's kind, said
@@ -262,6 +241,27 @@ A statement that goes on to name the people it would welcome ("… from
 people with lived experience and/or knowledge of disability or social
 exclusion") says who'd suit the job, and is desirable, not boilerplate
 (the maintainer, 2026-12-10, judging 2026-0086's sample).
+
+### 2026-0061. The service grown into a proof of concept
+
+**Serves:** deployment
+
+**Moved:** to Later 2026-12-10, by the maintainer. **Size:** L (5)
+
+**What:** grow 2026-0060's service towards what another system would
+call: an ad in, every element of its representation out, its chunks,
+what to embed, its facts as metadata, and later its taxonomy links and
+vectors, behind an API that stays the same while what's behind it
+changes, rules now and perhaps a model later (2026-0040).
+
+**Why:** if the lab's representation of an ad ends behind a service,
+starting from one keeps each step a working proof of concept, rather
+than a port at the end.
+
+**Done when** its questions are settled and planned in a record: the
+API's contract and how it's versioned, which elements it returns, how
+boilerplate is judged for an ad never seen, and how it would run beside
+other services.
 
 ## Ideas
 
