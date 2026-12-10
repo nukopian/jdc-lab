@@ -1059,3 +1059,31 @@ func TestAStraplinesPlaceIsntTheTitle(t *testing.T) {
 		t.Error("no line \"Leeds\": the strapline wasn't split")
 	}
 }
+
+// A line is the desirable when it says so of itself, "an asset", "a plus"
+// or "an advantage" as a verdict on what it names, not where the words
+// only come up (the wash-up of 2026-12-10).
+func TestDesirableIsAVerdict(t *testing.T) {
+	for line, want := range map[string]bool{
+		"Forklift licence would be an asset":                                       true,
+		"Experience of Sage is a plus.":                                            true,
+		"Knowledge of Xero (an advantage)":                                         true,
+		"CSCS card an advantage":                                                   true,
+		"Driving licence desirable":                                                true,
+		"Able to maintain an asset register":                                       false,
+		"Experience working in an asset-intensive environment.":                    false,
+		"Keep a plus attitude":                                                     false,
+		"AAT qualified":                                                            false,
+		"7 years' experience required (Inventor an advantage)":                     false,
+		"Retail experience is a plus but not essential":                            true,
+		"A relevant degree would be an advantage, but none is essential.":          true,
+		"CRM experience would be an advantage, but isn't essential.":               true,
+		"Scanners and Computers experience an advantage but training can be given": true,
+		"MOT Licence is also an advantage but not necessary.":                      true,
+		"Forklift licence would be an advantage, but is not essential":             true,
+	} {
+		if got := desirable(line); got != want {
+			t.Errorf("desirable(%q) = %v, want %v", line, got, want)
+		}
+	}
+}

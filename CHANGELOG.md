@@ -12,6 +12,12 @@ has the steps).
 
 ## Unreleased
 
+- "An asset", "a plus" and "an advantage" mark a requirement as
+  desirable only as a verdict on it ("is a big plus", "would be an
+  advantage, but none is essential"), not wherever the words come up
+  ("maintain an asset register"), nor in a line that says it's
+  required: 5 ads' "Desirable" subheading moves, 4 of them gained
+  (found in the wash-up).
 - A place at the head of a strapline whose words are also the title's
   ("📍 Leeds | 💰 £25,000" under "Warehouse Operative Leeds") is the
   job's place, not the title in short, left out: 11 ads lost their

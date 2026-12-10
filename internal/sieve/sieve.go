@@ -35,6 +35,7 @@ package sieve
 
 import (
 	"fmt"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -693,8 +694,36 @@ func subheaded(es []entry, head string, worded bool) []string {
 // desirable reports whether a line says it's desirable, by the desirable
 // phrases of the sections' headings ("would be an advantage", "ideally").
 func desirable(line string) bool {
-	return line != "" && slices.Contains(sections.All(headings.Key(line)), sections.Desirable)
+	if line == "" {
+		return false
+	}
+	if slices.Contains(sections.All(headings.Key(bareVerdict.ReplaceAllString(line, " "))), sections.Desirable) {
+		return true
+	}
+	return desirableVerdict.MatchString(line) && !needed.MatchString(notNeeded.ReplaceAllString(line, " "))
 }
+
+// notNeeded finds a need denied, which makes a line no requirement:
+// "Retail experience is a plus but not essential".
+var notNeeded = regexp.MustCompile(`(?i)\b(?:not|isn't|aren't|none\s+(?:is|are))\s+(?:essential|required|a\s+must|necessary)\b`)
+
+// bareVerdict finds the phrases of the desirable that headings.txt has
+// for a heading, which ends with them ("Familiarisation of the following
+// systems an advantage:"), and that a line has as a verdict only where
+// desirableVerdict finds it.
+var bareVerdict = regexp.MustCompile(`(?i)\b(?:an\s+asset|a\s+plus|an\s+advantage)\b`)
+
+// needed finds a line marked as needed, a requirement whatever aside it
+// has: "7 years' experience required (Inventor an advantage)".
+var needed = regexp.MustCompile(`(?i)\b(?:required|essential|must)\b`)
+
+// desirableVerdict finds "an asset", "a plus" or "an advantage" said of
+// what a line names, as a verdict, after "is", "would be" or "as",
+// closing the line, or before a "but": "Forklift licence an advantage",
+// "Xero (a plus)", "CAD an advantage but training provided". Not
+// where the words only come up: "maintain an asset register", "a plus
+// attitude" (the wash-up of 2026-12-10).
+var desirableVerdict = regexp.MustCompile(`(?i)\b(?:(?:is|are|be|as)\s+(?:also\s+|definitely\s+|always\s+)?(?:a\s+(?:real\s+|big\s+|huge\s+)?plus|an\s+(?:real\s+|added\s+)?(?:asset|advantage))\b|(?:a\s+plus|an\s+(?:asset|advantage))(?:\s*\)?\s*[.!]?\s*$|\s*[,;]?\s+(?:but|though|although)\b))`)
 
 // essential returns the requirements' entries with each heading of the
 // desirable said "Desirable" only ("Desirable Experience"), boundary or

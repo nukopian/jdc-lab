@@ -1357,8 +1357,11 @@ The sieve's chunks keep the eight kinds' pairs apart by their shape
 (roadmap 2026-0080): where the role's prose gives way to its
 responsibilities, headed or listed after it, "Responsibilities" goes
 over them, in place of their heading; the desirable at the end of the
-requirements, headed or saying so ("would be an advantage"), go under
-"Desirable", and a heading of the desirable anywhere is said so; where
+requirements, headed or saying so ("would be an advantage", "is a plus
+but not essential"; "an asset", "a plus" and "an advantage" only as a
+verdict on what the line names, not in "maintain an asset register",
+and never in a line that says it's required), go under "Desirable",
+and a heading of the desirable anywhere is said so; where
 the requirements open with prose and the ad heads the essential, that
 heading is "Essential"; and the right to work and safeguarding are the
 requirements' last paragraph, prose. On 2026-12-09, "Responsibilities"
