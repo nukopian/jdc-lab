@@ -2,7 +2,7 @@
 
 ## Move the lab to Go 1.26.12
 
-**From:** jdc-lab's session, 2026-12-10 (jdc-lab df035760, the wash-up before v0.12.0)
+**From:** jdc-lab's session, 2026-12-10 (jdc-lab df0357664dc67f779e6f7cd03f4b15a727b4b6ee, the wash-up before v0.12.0)
 **Waiting on:** nothing
 
 **What:** CI's govulncheck fails on two `net/http` vulnerabilities in Go
@@ -26,4 +26,4 @@ GO-2026-7052's module side.
    clean.
 
 **Done when** CI is green on the commit, then release v0.12.0 (the
-wash-up is done: df035760 and this).
+wash-up is done: df0357664dc67f779e6f7cd03f4b15a727b4b6ee and 4ccae2e).
