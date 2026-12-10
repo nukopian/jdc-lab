@@ -1413,3 +1413,23 @@ func TestTheBeforeAndAftersOf20261210(t *testing.T) {
 		t.Errorf("summary: %q", got[sections.Summary])
 	}
 }
+
+// The walk back from the summary's end steps past the paragraphs that
+// close it, the job's terms or who'd suit, which stay (roadmap 2026-0098,
+// D2 as revised).
+func TestTheWalkStepsPastAClosingParagraph(t *testing.T) {
+	h := `<p>We are recruiting a Stores Coordinator for a specialist manufacturer in Leeds.</p>` +
+		`<p>In this role you will receipt incoming deliveries into the ERP system.</p>` +
+		`<p>This role would suit someone with stores experience.</p>` +
+		`<p><b>Key Responsibilities</b></p><ul><li>Goods-in receiving</li><li>Stock control</li></ul>`
+	got := map[sections.Kind]string{}
+	for _, c := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Stores Coordinator", HTML: h}), "Stores Coordinator") {
+		got[c.Kind] = c.Text
+	}
+	if want := "We are recruiting a Stores Coordinator for a specialist manufacturer in Leeds.\nThis role would suit someone with stores experience."; got[sections.Summary] != want {
+		t.Errorf("summary:\n got %q\nwant %q", got[sections.Summary], want)
+	}
+	if want := "In this role you will receipt incoming deliveries into the ERP system.\n\nResponsibilities\n\n- Goods-in receiving\n- Stock control"; got[sections.Role] != want {
+		t.Errorf("role:\n got %q\nwant %q", got[sections.Role], want)
+	}
+}

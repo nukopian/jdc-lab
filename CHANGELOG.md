@@ -21,7 +21,11 @@ has the steps).
   3,522 to 2,852; roadmap 2026-0100; [record](docs/changes/2026-0100-the-summary-found-in-the-role.md)).
   A summary line labelled "Benefits:" goes to the benefits, and a role
   line ending with a colon heads its list in place of
-  "Responsibilities". Judged blind, 88 of 100 moved lines right, none
+  "Responsibilities". The walk back from the summary's end steps past
+  a closing paragraph, the job's terms, who'd suit or a pitch, and a
+  line introducing the role's list moves with the task's paragraphs
+  (160 more in 145 ads, the maintainer's 10 before and afters all
+  right). Judged blind, 88 of 100 moved lines right, none
   of the summary's wrong; the maintainer's reading of 12 ads, 10 right
   and the other 2 now fixed. Embedded 81.3%, in 202,846 chunks.
 - A heading that only names its chunk's kind, however it's worded

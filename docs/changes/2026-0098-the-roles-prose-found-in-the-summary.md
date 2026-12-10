@@ -22,7 +22,7 @@ role of a list alone gained "Responsibilities"
   asked role or summary, for what the cue leaves, measured on its own.
   Settled by the maintainer on 2026-12-10: rules first, as the lab
   prefers, a model only where they fall short.
-- [x] **D2.** Which paragraphs may move? From the summary's end,
+- [x] **D2.** Which paragraphs may move? (Revised the same day: see What happened.) From the summary's end,
   working back, the unbroken run of paragraphs about the task, past a
   call to apply already left out, stopping at the first that isn't
   one, and never the summary's first, which says what the job is.
@@ -101,6 +101,17 @@ didn't have.
 - **With the classifier,** as the lab runs: embedded 81.3%, as before,
   in 202,846 chunks, 680 more, all summaries; ads with no summary 3,522
   to 2,852.
+- **D2, revised** by the maintainer the same day, shown 1,100 task
+  paragraphs left behind: the walk back from the summary's end steps
+  past the paragraphs that close it, the job's terms ("This vacancy is
+  for a full-time position, based at our Northampton office."), who'd
+  suit, the client's or the opportunity's pitch, which stay at the
+  summary's end; and a line introducing the role's list ("As the
+  Construction Manager your responsibilities will include but are not
+  limited to:") moves with the task's paragraphs and heads the list.
+  160 more paragraphs in 145 ads; the maintainer read 10 ads' before and
+  afters, all right. A summary's stranded list of duties is still left,
+  2026-0099's.
 - **Outcome:** against Done when: 88 of the 100 judged right outright,
   the misses since fixed, and the maintainer's reading right but for
   the one now fixed; no text written or lost but the subheading.

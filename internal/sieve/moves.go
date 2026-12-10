@@ -41,11 +41,31 @@ var (
 // prose reports whether an entry is a line of prose, said.
 func prose(e entry) bool { return !e.heading && !e.item && e.text != "" }
 
+// closer marks a paragraph that closes a summary, which a walk back over
+// it steps past and leaves: the job's terms ("This vacancy is for a
+// full-time position, based at our Northampton office."), who'd suit
+// ("This role would suit someone with stores experience…"), the client's
+// pitch ("In return, my client offers…"), an opportunity's pitch (the
+// maintainer, 2026-12-10, revising D2).
+var closer = regexp.MustCompile(`(?i)\b(?:would suit|will suit|ideal (?:for|opportunity|candidate|role)|this (?:vacancy|role|position|job) is (?:for |a |an )?(?:full|part)[- ]time|(?:full|part)[- ]time (?:position|role|job|post)|permanent (?:position|role|contract)|based (?:at|in|from|out of)|in return|(?:excellent|fantastic|great|exciting|rare|ideal) opportunity|my client|our client|apply (?:now|today)|interested\?)`)
+
+// intro matches a line that introduces the role's list: "As the
+// Construction Manager your responsibilities will include but are not
+// limited to:", which moves with the task's paragraphs and heads the list.
+var intro = regexp.MustCompile(`(?i)(?:responsibilit|duties|dut(?:y|ies)|will include|will involve|tasks|you will|you'll)[^.]*:\s*$`)
+
+// task reports whether a summary paragraph is about the task, by the cue.
+func task(e entry) bool {
+	return prose(e) && taskCue.MatchString(e.text) && !notTask.MatchString(e.text) && !clientCue.MatchString(e.text)
+}
+
 // rolesProseFromSummary moves to the head of a role that is a list alone
-// the summary's last paragraphs about the task, working back from its
-// end, the unbroken run of them, never its first paragraph, which says
-// what the job is, nor one about the client (roadmap 2026-0098, D1, D2,
-// D4, D5).
+// the summary's last paragraphs about the task: working back from its
+// end, past the paragraphs that close it (closer), the unbroken run of
+// paragraphs about the task, and a line introducing the role's list
+// among them (intro), never the summary's first paragraph, which says
+// what the job is, nor one about the client (roadmap 2026-0098, D1, D2 as
+// revised, D4, D5). The closers stay, at the summary's end.
 func rolesProseFromSummary(byKind map[sections.Kind][]entry) {
 	role, sum := byKind[sections.Role], byKind[sections.Summary]
 	if !listOnly(role) {
@@ -55,22 +75,25 @@ func rolesProseFromSummary(byKind map[sections.Kind][]entry) {
 	if first < 0 {
 		return
 	}
-	from := len(sum)
-	for i := len(sum) - 1; i > first; i-- {
-		e := sum[i]
-		if !prose(e) || !taskCue.MatchString(e.text) || notTask.MatchString(e.text) || clientCue.MatchString(e.text) {
+	end := len(sum) // the run ends before end
+	for end-1 > first && prose(sum[end-1]) && closer.MatchString(sum[end-1].text) && !task(sum[end-1]) && !intro.MatchString(sum[end-1].text) {
+		end--
+	}
+	from := end
+	for i := end - 1; i > first; i-- {
+		if !task(sum[i]) && !(prose(sum[i]) && intro.MatchString(sum[i].text)) {
 			break
 		}
 		from = i
 	}
-	if from == len(sum) {
+	if from == end || !slices.ContainsFunc(sum[from:end], task) {
 		return
 	}
-	moved := slices.Clone(sum[from:])
+	moved := slices.Clone(sum[from:end])
 	for i := range moved {
 		moved[i].sub = false
 	}
-	byKind[sections.Summary] = sum[:from]
+	byKind[sections.Summary] = append(slices.Clone(sum[:from]), sum[end:]...)
 	byKind[sections.Role] = append(moved, role...)
 }
 

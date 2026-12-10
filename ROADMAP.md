@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0101.
+commits is 2026-0007. Last id: 2026-0102.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -242,3 +242,16 @@ will have a proven track record…"), who'd suit ("Are you a qualified
 and passionate Nursery Nurse…?"), headings ("Working hours per
 week:"). Counted first, then each moved to its chunk where a rule can
 tell it. Split from 2026-0098's D3.
+
+### 2026-0102. A trace of how an ad became its chunks
+
+**Added:** 2026-12-10. **Size:** M (3)
+
+A flag on `chunk`, and the service, that writes per ad each step in
+order, blocks, sections, each line's placement with the rule and code
+that placed it, each move (2026-0098, 2026-0100, headings left out,
+subheadings given) and the chunks, each step as a diff from the last,
+with the commit and the run. So that a change asked for a year on can
+be traced to the code and rules that made what's there. `cmd/lines
+-sieve` names each line's rule already, and each chunk its `placed_by`.
+
