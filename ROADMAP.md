@@ -226,27 +226,6 @@ no known kind over one line, as its label isn't a known field's: some of
 1,195 lone labels with a colon, and of the terms in 2026-0028's runs.
 "Please note:", 185 of them, isn't one. Found by 2026-0028.
 
-### 2026-0075. Lone lines that are headings no rule knows
-
-**Added:** 2026-12-04. **Size:** S (2)
-
-1,879 ads open their summary with a lone short line that isn't a place:
-many are headings no phrase names ("Company Description", "Job
-Introduction", "Vacancy Specification", "About Nurseplus"), others the
-title in other words ("Teaching Assistant"). Add the commonest as
-phrases, and leave out a lone line that names the job as the title does,
-judged on a sample. Found in roadmap 2026-0071's first round.
-
-### 2026-0076. Lines in capitals over a list read as headings
-
-**Added:** 2026-12-04. **Size:** S (2)
-
-A line in capitals over a list, with no other mark of a heading, is a
-line of the summary, though it heads what follows: "WHY WORK WITH
-TEACHERACTIVE?" over perks, "NQT SPECIAL SUPPORT". 144 such lines in
-summaries, mixed with list items set in capitals ("- ADHD"), so a rule
-needs judging. Found in roadmap 2026-0071's first round.
-
 ### 2026-0090. What the pay grammar reads as pay that isn't
 
 **Added:** 2026-12-09. **Size:** S (2)
