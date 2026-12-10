@@ -104,7 +104,7 @@ settled: bare pay is the details.
   Since 2026-12-04: 2026-0050 has shipped and 2026-0051 was dropped,
   and 2026-0071's first round made the employer's prose boilerplate, but
   for its setting, which takes an account of what the employer does
-  ("Nurseplus Care at Home provides … care to individuals in their own
+  ("[Employer] provides … care to individuals in their own
   homes") with its pitch, as 2026-0053's rules couldn't tell them apart
   (22 of 40). Recommended now: the employer's prose in scope, a pitch
   or an account of what it does, as one of the questions the model

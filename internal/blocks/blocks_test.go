@@ -295,10 +295,10 @@ You'll drive.`,
 		{
 			"in HTML, a newline after a word that can't end a line is wrapping, before a capital too",
 			`<p><strong>A Different Kind of Role: Welcome to
-Northern Repairs</strong></p>Days: Weekdays and
+Example Repairs</strong></p>Days: Weekdays and
 Saturdays, Sales &
 Marketing`,
-			[]string{`paragraph "A Different Kind of Role: Welcome to Northern Repairs" bold`,
+			[]string{`paragraph "A Different Kind of Role: Welcome to Example Repairs" bold`,
 				`paragraph "Days: Weekdays and Saturdays, Sales & Marketing"`},
 		},
 		{

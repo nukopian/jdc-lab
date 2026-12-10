@@ -389,8 +389,8 @@ func TestReadTitleRunOn(t *testing.T) {
 		{`<p>General Foreman, we need you to run our sites</p>`,
 			[]string{`text "General Foreman, we need you to run our sites"`}},
 		// A bold line too long for a heading stays text, though the rest is short enough.
-		{`<p><b>General Foreman Opportunity with the Civil Works Alliance, Supporting the Project</b></p>`,
-			[]string{`text "General Foreman Opportunity with the Civil Works Alliance, Supporting the Project"`}},
+		{`<p><b>General Foreman Opportunity with the Example Works Alliance, Supporting the Project</b></p>`,
+			[]string{`text "General Foreman Opportunity with the Example Works Alliance, Supporting the Project"`}},
 		// A bold title as the lead of a sentence stays the lead.
 		{`<p><b>General Foreman</b> required for a busy firm in Leeds.</p>`,
 			[]string{`heading "General Foreman" key="general foreman"`, `text "required for a busy firm in Leeds."`}},

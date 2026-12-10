@@ -693,7 +693,7 @@ func TestFactsOfThisJobInBoilerplate(t *testing.T) {
 	texts := []string{
 		"You will work Monday to Friday, 8am to 5pm, out of our busy depot in town.",
 		"Salary ranging from £35,000 to £40,000, dependent on experience.",
-		"Fortus Staffing acts as an employment business for the supply of temporary workers. This advert is for a permanent position.",
+		"Example Staffing acts as an employment business for the supply of temporary workers. This advert is for a permanent position.",
 		"We offer £250 for every candidate you refer to us once they are placed with a client.",
 		"Founded in 1921, with a turnover of £500m, we employ staff nationwide.",
 		"Acme acts as an employment agency for permanent recruitment and an employment business for temporary workers.",

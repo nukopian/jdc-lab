@@ -406,7 +406,7 @@ ad, was unmapped too. A label after the title, ending in a colon
 
 **Sentences with bold openings.** A line whose bold opening, of no
 known kind, runs on into its sentence, in lower case or after a comma or
-semicolon ("**Build Recruitment** are working with …"), is one line of
+semicolon ("**[Agency]** are working with …"), is one line of
 text where it is, not a heading over the rest (`sentences`); an opening
 going on with a capital ("**Ready to join us?** Apply online") or a
 bracket, or of a known kind ("**Apply now** with your CV"), is a heading

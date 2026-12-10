@@ -280,7 +280,7 @@ func TestNearDuplicates(t *testing.T) {
 	short := "Assist with goods in and goods out activities each and every day."
 	variants := []struct{ long, short string }{
 		{long, short},
-		{strings.Replace(long, "Our agency", "Protocol Education", 1), strings.Replace(short, "Assist", "Assisting", 1)},
+		{strings.Replace(long, "Our agency", "Example Education", 1), strings.Replace(short, "Assist", "Assisting", 1)},
 		{strings.Replace(long, "two references", "three references", 1), strings.Replace(short, "activities", "processes", 1)},
 	}
 	jobs := []string{"Chef", "Crane Operator", "Teaching Assistant"}

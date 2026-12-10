@@ -62,7 +62,7 @@ func TestCues(t *testing.T) {
 		{CueJobRef, "Vacancy Reference: 62471 AB", true},
 		{CueJobRef, "Job ID: 36982", true},
 		{CueJobRef, "Manage the job costing and referencing", false},
-		{CueQuoteRef, "please contact Cian at Auto Skills UK, quoting job reference number 54183.", true},
+		{CueQuoteRef, "please contact Sam at Example Skills UK, quoting job reference number 54183.", true},
 		{CueRecruiterItself, "Acme Sourcing is a specialist recruiter for Engineering, IT, and Science roles ranging from mid to senior-level positions.", true},
 		{CueRecruiterItself, "We're an award-winning recruitment agency covering the South West.", true},
 		{CueRecruiterItself, "Experience in a recruitment agency is essential.", false},

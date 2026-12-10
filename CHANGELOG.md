@@ -358,8 +358,8 @@ A sieve places each line of an ad by default, its rules first and a small classi
   for, mostly requirements with the summary; of 20 left as details, all
   20 are rightly so (roadmap 2026-0070;
   [record](docs/changes/2026-0070-prose-under-a-details-heading.md)).
-- A line whose bold opening runs on into its sentence, "**Build
-  Recruitment** are working with …", in lower case or after a comma, is
+- A line whose bold opening runs on into its sentence, "**[Agency]**
+  are working with …", in lower case or after a comma, is
   one line of text where it is, not a heading of no known kind over the
   rest, guessed at alone: 733 lines in 694 ads, 338 headings of no known
   kind fewer, and 398 more ads with every heading known. Of 40 judged,

@@ -107,7 +107,7 @@ re-measured on what's left.
   1,000 ads, mostly layout. So a newline before a lower-case letter
   stays a space. Two refinements came from the runs:
   - **Wrapping before a capital.** The first run cut a heading in 28
-    ads at a wrap before a capital ("Welcome to" / "Northern Repairs", a team named in a heading), so a newline
+    ads at a wrap before a capital ("Welcome to" / "Example Repairs", a team named in a heading), so a newline
     after a comma, "&" or a word a line can't end with ("to", "and",
     "of", "the" and the like) stays a space too.
   - **A tag to a line.** The second run split "**Location:** Hampshire"

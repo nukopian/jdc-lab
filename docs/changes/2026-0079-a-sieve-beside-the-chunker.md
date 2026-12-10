@@ -222,9 +222,9 @@ test lines of 2026-0040, with a scratch program, not shipped.
 - [x] **D14.** Should a line be placed sentence by sentence? Raised by
   the maintainer on 2026-12-08, judging where the sieve and the chunker
   differ: a paragraph is often several kinds, "This is a permanent role.
-  You must have current UK right to work to be considered. HRGO are a
+  You must have current UK right to work to be considered. [Agency] are a
   recruitment agency…", a term, a requirement and boilerplate; "Then get
-  in touch! Kingston Barnes is currently recruiting for a QHSE Manager…",
+  in touch! [Agency] is currently recruiting for a QHSE Manager…",
   applying and then the role. The walls stage splits only long walls of
   text into sentences; a paragraph of two or three stays one line, and
   takes one kind. Four of his nine can't-tells were such paragraphs.
@@ -804,9 +804,9 @@ chunker's default, or this record says why not.
   Technical Operator…" summary then requirements, as his note had it;
   "Our clients are seeking an experienced Property Valuer…" summary,
   requirements, summary, boilerplate, his "mix of summary and desirable
-  requirements". Split, the cues' gaps show sentence by sentence: "HRGO
+  requirements". Split, the cues' gaps show sentence by sentence: "[Agency]
   are a recruitment agency…" isn't the notice cue's, and a heading's kind
-  still takes a sentence of another ("Then get in touch! Kingston Barnes
+  still takes a sentence of another ("Then get in touch! [Agency]
   is currently recruiting…" under a benefits heading). His verdicts are
   of paragraphs, so they can't say whether a sentence is placed rightly;
   a sample of sentences, judged, would.

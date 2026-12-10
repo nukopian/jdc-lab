@@ -145,7 +145,7 @@ planning.
     places being those the run's ads give as their locations, less work
     patterns ("Hybrid"): 473 ads. Counted first as 1,385 ads with a lone
     place as the summary's first line; most of those weren't atop it.
-  - 6: an employer's pitch under "Why Join Nurseplus …?", in 2 ads, so
+  - 6: an employer's pitch under "Why Join [Employer] …?", in 2 ads, so
     not boilerplate by repetition. The maintainer chose to make the
     employer's account of itself boilerplate: a company section's lines
     but for its setting (2026-0053), and prose under a "Why …" heading
@@ -186,7 +186,7 @@ planning.
 
   Left: 9, lines in capitals over a list, as idea 2026-0076; 13, the
   advertiser's name atop the ad, in idea 2026-0075; and 14, an
-  employer's account of what it does ("Nurseplus Care at Home provides
+  employer's account of what it does ("[Employer] provides
   high-quality, person-centred care …"), which (b) now takes, and which
   2026-0053's rules couldn't tell from a pitch: a classifier's job
   (2026-0040). The embedded share went from 76.8% to 77.3%.

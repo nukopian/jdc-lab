@@ -110,7 +110,7 @@ func TestRunIn(t *testing.T) {
 		// The capital goes on with the phrase.
 		"Privacy Shield.":                      "",
 		"The Team Leader will act as a guide.": "",
-		"Why Join Trade Mastermind?":           "",
+		"Why Join Example Trades?":             "",
 		// The phrase opens a sentence.
 		"You will have CSA accreditations in hand.": "",
 		"In return, Acme offers a pension.":         "",

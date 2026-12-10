@@ -334,7 +334,7 @@ func TestDescribedPayIsABenefit(t *testing.T) {
 func TestARecruiterSayingWhatItIs(t *testing.T) {
 	h := `<p><b>The Candidate:</b></p><ul><li>Full clean driving licence</li>` +
 		`<li>Acme Sourcing is a specialist recruiter for Engineering, IT, and Science roles ranging from mid to senior-level positions.</li></ul>` +
-		`<p><b>About Us</b></p><p>Smile Education is an award-winning recruitment business looking for ambitious graduates to join our Birmingham team.</p>`
+		`<p><b>About Us</b></p><p>Example Education is an award-winning recruitment business looking for ambitious graduates to join our Birmingham team.</p>`
 	got := map[string]string{}
 	for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Project Engineer", HTML: h}), "Project Engineer") {
 		got[l.Text] = string(l.Kind)
@@ -342,7 +342,7 @@ func TestARecruiterSayingWhatItIs(t *testing.T) {
 	if k := got["Acme Sourcing is a specialist recruiter for Engineering, IT, and Science roles ranging from mid to senior-level positions."]; k != "boilerplate" {
 		t.Errorf("the recruiter saying what it is: %s, want boilerplate", k)
 	}
-	if k := got["Smile Education is an award-winning recruitment business looking for ambitious graduates to join our Birmingham team."]; k == "boilerplate" {
+	if k := got["Example Education is an award-winning recruitment business looking for ambitious graduates to join our Birmingham team."]; k == "boilerplate" {
 		t.Error("an agency saying who it seeks for itself taken for its notice")
 	}
 }

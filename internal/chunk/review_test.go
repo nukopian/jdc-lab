@@ -164,7 +164,7 @@ func TestBenefitsMisses(t *testing.T) {
 		{Kind: sections.Benefits, Heading: "Why This Role Stands Out", Parts: []headings.Part{
 			{Role: headings.Field, Text: "Ref: GC93845", Key: "ref", Value: "GC93845"},
 			{Role: headings.Text, Text: "Company pension", Item: true},
-			text("H&H Recruitment Solutions is acting as an employment business in relation to this vacancy."),
+			text("A&B Recruitment Solutions is acting as an employment business in relation to this vacancy."),
 			text("If you're an experienced Paint Prepper, we'd love to hear from you. Apply today or contact us for more."),
 			text("Call James to discuss the role and apply."),
 			{Role: headings.Text, Text: "Opportunity to act as a mentor to apprentices", Item: true},
@@ -174,7 +174,7 @@ func TestBenefitsMisses(t *testing.T) {
 	if got, want := kind(cs, sections.Benefits).Text, "- Company pension\n- Opportunity to act as a mentor to apprentices"; got != want {
 		t.Errorf("benefits:\n got %q\nwant %q", got, want)
 	}
-	want := "legal: H&H Recruitment Solutions is acting as an employment business in relation to this vacancy.\n" +
+	want := "legal: A&B Recruitment Solutions is acting as an employment business in relation to this vacancy.\n" +
 		"apply: If you're an experienced Paint Prepper, we'd love to hear from you. Apply today or contact us for more.\n" +
 		"apply: Call James to discuss the role and apply."
 	if got := kind(cs, Boilerplate).Text; got != want {
@@ -191,14 +191,14 @@ func TestBenefitsMisses(t *testing.T) {
 // and prose under a "Why …" heading of the benefits that speaks as the
 // employer, but for a perk said so. A list's perks stay.
 func TestEmployerIsBoilerplate(t *testing.T) {
-	pitch := "At Nurseplus Care at Home, we are committed to delivering outstanding care and supporting our teams."
+	pitch := "At Example Care at Home, we are committed to delivering outstanding care and supporting our teams."
 	ss := []sections.Section{
 		{Kind: sections.Summary, Parts: []headings.Part{text("We're hiring a care coordinator in Leeds.")}},
 		{Kind: sections.Company, Heading: "About Acme", Parts: []headings.Part{
 			text("Acme has grown for forty years and our people are at the heart of everything we do."),
 			text("We are a primary school for pupils aged 3 to 11."),
 		}},
-		{Kind: sections.Benefits, Heading: "Why Join Nurseplus Care at Home?", Parts: []headings.Part{
+		{Kind: sections.Benefits, Heading: "Why Join Example Care at Home?", Parts: []headings.Part{
 			{Role: headings.Text, Text: "Competitive salary", Item: true},
 			text(pitch),
 			text("You'll get 25 days holiday plus bank holidays and a company pension."),
