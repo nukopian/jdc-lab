@@ -113,7 +113,7 @@ and the README say how to use it.
   "hgv+driver", which finds nothing; a test with a search of two words
   caught it before the fix, and holds it.
 - **After it shipped,** from Iain trying it, on the same day: a search
-  for an employer ("Barchester") found nothing, as the ads have no
+  for an employer by name found nothing, as the ads have no
   employer's field and the search read only titles and places. It
   reads their text too now, after titles and places, in about 10 ms
   over every ad; loading the run takes about a second. And the service

@@ -854,8 +854,8 @@ chunker's default, or this record says why not.
   the benefits; kept in the data store, `judgements/2026-0079-takenout.jsonl`.
   Rightly taken out: 13 of 14 from the requirements, 13 from the
   benefits, but 2 from the summary, where the 12 others were the
-  employer's or the agency's pitch ("Barchester is one of the UK's
-  leading healthcare providers…", "TeacherActive is proud to be working
+  employer's or the agency's pitch ("[Employer] is one of the UK's
+  leading healthcare providers…", "[Agency] is proud to be working
   with a specialist academy…"), which the maintainer judged the summary:
   "the pitch sentences in the summary provide context", as KINDS.md has
   the employer's setting and what it does. So a summary's pitch
