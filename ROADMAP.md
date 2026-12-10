@@ -151,24 +151,6 @@ everyone" under "To be eligible for the course, you must:". Such a line
 belongs at the front of the summary, so the embedded text doesn't read
 as a job. Found judging 2026-0086's sample.
 
-### 2026-0094. A three-layer classifier, MiniLM-L3
-
-**Added:** 2026-12-10. **Size:** S (2)
-
-2026-0086's D1 planned paraphrase-MiniLM-L3-v2, three layers, if
-MiniLM-L6 held: perhaps twice as fast again. Trained and exported as L6
-was, and judged as 2026-0086 judged L6, on a blind sample of the lines
-it and L6 place on opposite sides of embedded and left out. Trained on
-2026-12-10 (`models/classifier-minilm-l3-six`, unused): val 93.2%
-against L6's 94.9%, and on the 214 hardest test lines, the classifier
-alone, 66% against L6's 72% and bge-small's 75%, the loss mostly on
-lines under no known heading (70% against 78%). But over every ad
-(2026-12-10), it places 4,989 of 766,196 lines on the other side of
-embedded and left out from L6, about as many as L6 against bge-small
-(4,667), and L6 tied once judged: so it may hold, and only judging can
-tell. The gain is small (a run from about 215 s to perhaps 120 s), so
-judging waits until speed matters, as in the service (2026-0061).
-
 ### 2026-0096. A sentence the ad says twice embedded once
 
 **Added:** 2026-12-10. **Size:** S (2)
