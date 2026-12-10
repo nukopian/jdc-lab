@@ -379,8 +379,10 @@ func labelled(text string) bool {
 // maintainer's word), or an "IND…" code ("INDPSAL", "IND-TEACH")
 // (roadmap 2026-0042, D2); not capitals and figures alone, as "HS2" is a
 // railway and "M25" a road, nor a number that opens prose ("#1 rated
-// estate agent", the wash-up of 2026-12-10).
-var jobCode = regexp.MustCompile(`^(?:#[A-Za-z][\w-]*(?:\s.*)?|#[0-9][\w-]*|IND-?[A-Z]{2,})$`)
+// estate agent", the wash-up of 2026-12-10); and four figures or more
+// alone, without the hashtag ("0854"), as the maintainer found closing
+// the benefits, but not fewer, a field's value ("Salary Scale Point: 15").
+var jobCode = regexp.MustCompile(`^(?:#[A-Za-z][\w-]*(?:\s.*)?|#?[0-9]{4,}|#[0-9][\w-]*|IND-?[A-Z]{2,})$`)
 
 // notJobCodes are English words an "IND…" code's shape would take.
 var notJobCodes = map[string]bool{

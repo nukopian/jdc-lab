@@ -31,6 +31,11 @@ apply now, apply today, apply online, apply here, apply directly,
 applying ~ :i << click ' ' [ 'on ' ]? <[ \' \" ‘ “ ]>? apply >>
 applying ~ :i << [ send | forward | submit | email ] ' ' [ 'us ' ]? [ your | an ' ' up <[\-\ ]> to <[\-\ ]> date | 'a copy of your' ] ' ' [ cv | 'c.v.' | resume | application ] >>
 applying ~ :i << for ' ' [ more | further ] ' ' [ information | details ] >> . ** 0..40 << [ contact | call | email ] >>
+# An employer's closing invitation, the same in every one of its ads but
+# for the skills it names: "If you'd like to use your people skills in an
+# organisation that provides…, this is a rewarding place to be" (the
+# wash-up of 2026-12-10).
+applying ~ :i << 'this is a rewarding place to ' [ be | work ] >>
 
 # A notice to applicants: the recruiter's of itself, of privacy, of how
 # applications are handled, of a referral scheme.
@@ -60,6 +65,11 @@ employment agency, employment business, conduct of employment agencies,
 	recruitment fraud, recruitment scam, recruitment scams, job scam,
 	job scams, jobsaware, never charge candidates, never ask for payment => notice
 notice ~ :i ^ \W* 'thank you' \W* $
+# "Terms & Conditions Apply" alone (not "Childcare Discount - T&Cs
+# apply", a perk with its terms), and a bank role's clause of what cover
+# is, the same in every such ad (the wash-up of 2026-12-10).
+notice ~ :i ^ \W* [ terms ' ' [ and | '&' ] ' ' conditions | 't&cs' | 't&c' | 'ts&cs' | 't & cs' ] ' ' apply \W* $
+notice ~ :i << bank ' ' [ position | role ] ' ' to ' ' provide ' ' cover >>
 
 # A job's reference, its number with the recruiter: the recruiter's
 # notice, in a short line or one asking for it to be quoted (see the

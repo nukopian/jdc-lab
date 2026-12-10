@@ -1278,7 +1278,9 @@ wash-up of 2026-12-10, in 11 ads.
    the recruiter's. 51,223 lines, 7%: 20,907 details and 30,316 the
    job's; 4,480 left as the recruiter's. On 40 lines of each rule,
    judged, pay, schedules, hours and postcodes were all right, work
-   patterns 34 and a range near the top 37.
+   patterns 34 and a range near the top 37. The details list a fact
+   once however often its ad says it ("Monday to Friday" atop it and
+   under "Hours"): 11,352 repeats in 6,886 ads gone on 2026-12-10.
 2. **The header block** (D7): of the lines atop the ad, before its first
    sentence, a line only of places' names is the job's location, as the
    chunker finds places; and the title again, in other words or with up
@@ -1296,7 +1298,13 @@ wash-up of 2026-12-10, in 11 ads.
    and in prose its statements of equal opportunities and diversity;
    and the client's, its pitch, in prose, the employer speaking of
    itself in words of pride, awards, history or standing, but not its
-   setting nor who's sought. All are boilerplate, wherever they are. An
+   setting nor who's sought; and a job board's code alone, a hashtag
+   ("#LI-KC1", "#2003") or four figures or more as a paragraph ("0854",
+   but not "2391" in a list, a qualification), "Terms & Conditions Apply"
+   alone, a bank role's clause of what cover is, and an employer's
+   closing invitation ("…, this is a rewarding place to be"), the last
+   four found reading Mark's run on 2026-12-10: 541 lines left out of
+   the embedded text. All are boilerplate, wherever they are. An
    ad's footer sits under its last heading, so this comes before the
    headings. But a line that opens by saying who'd suit and then calls
    them to apply ("If you're an experienced SEN Teaching Assistant…, we'd
@@ -2015,9 +2023,9 @@ heading that only names its chunk's kind, and a title written again,
 no longer embedded. The benefits, embedded the same day (roadmap
 2026-0072), took it to 80.8%.
 By the sieve with the classifier (roadmap 2026-0079, 2026-0040), the
-default since 2026-12-08, on 2026-12-10: **81.5% of an ad's tokens
-embedded, in 202,073 chunks**, with MiniLM-L6 as the classifier
-(roadmap 2026-0086), and 98,244 facts read. On 2026-12-08 the sieve
+default since 2026-12-08, on 2026-12-10: **81.4% of an ad's tokens
+embedded, in 202,168 chunks**, with MiniLM-L6 as the classifier
+(roadmap 2026-0086), and 86,892 facts listed, each once in its ad. On 2026-12-08 the sieve
 took the embedded share from the chunker's 77.3% to 82.3%, as the
 classifier places in the job's kinds most of the lines the sieve alone
 left out. What each change since moved:
@@ -2038,6 +2046,7 @@ left out. What each change since moved:
 | 2026-12-09 | codes and bold straplines no headings (2026-0042) | 81.5% | 202,117 |
 | 2026-12-10 | MiniLM-L6 the classifier (2026-0086) | 81.5% | 202,081 |
 | 2026-12-10 | the wash-up's fixes: a strapline's place, the desirable's verdicts | 81.5% | 202,073 |
+| 2026-12-10 | the reading of Mark's run: closings, codes, cover, T&Cs boilerplate; facts once | 81.4% | 202,168 |
 
 Boilerplate's thresholds are counts of title groups, which a larger
 sample passes more easily, so boilerplate's share grows with the ads
@@ -2081,6 +2090,7 @@ and the figures in [What it measured](#what-it-measured) are updated.
 |---|---|---|
 | [A setting told by what it does](../ROADMAP.md#2026-0084-an-employers-setting-told-by-what-it-does) | An employer's account of what it provides ("we provide specialist education for learners who need …"), rather than what it is, is left out of search from the company's section | A cue for a setting told by its service, or the classifier asked of the company heading's lines |
 | [Pay's basis and ranges](../ROADMAP.md#2026-0069-pays-basis-and-ranges-read-more-closely) | Earning potential read as the total, on-target pay read as base, and a range with its thousands on its top figure ("£42-48,000") read as from £42, in 88 ads | Read in grammar's Pay, with the cases 2026-0066's checks found as tests |
+| [Pay that isn't the job's pay](../ROADMAP.md#2026-0090-pay-that-isnt-the-jobs-pay-kept-out-of-its-facts) | A joining bonus, a relocation sum or a bonus on top is listed as the job's pay, and "2 hours away" as its hours | A basis for a one-off sum and a bonus in grammar's Pay, or cues here as for a referral reward |
 | [Headings of their kind's words](../ROADMAP.md#2026-0091-headings-of-their-kinds-words-alone-left-out) | "Pay & Benefits", "Our benefits", "The package" stay in their chunks as lines, embedded, in about 300 ads | A heading made only of its kind's words and a few fillers left out too, as its record's D1 settles |
 | [An inclusion statement](../ROADMAP.md#2026-0085-an-employers-inclusion-statement-boilerplate) | An employer's inclusion statement in other words than "equal opportunities" goes to the classifier, which calls it the summary | Phrases added to the policy cue, judged first; one naming whom it welcomes kept as the desirable |
 | [A bare heading](../ROADMAP.md#2026-0064-a-heading-with-nothing-under-it-left-out-of-the-embeddings) | A chunk that is a heading and nothing else is embedded | Judged on a sample: left out, or kept where it says what the job is |

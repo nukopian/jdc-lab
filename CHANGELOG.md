@@ -12,6 +12,16 @@ has the steps).
 
 ## Unreleased
 
+- What the maintainer found reading a round of Mark's chunks is
+  boilerplate, wherever it is: an employer's closing invitation ("…,
+  this is a rewarding place to be", 244 lines), a bank role's clause of
+  what cover is (142), a code of four figures or more as a paragraph
+  ("0854", 127, but not "2391" in a list, a qualification), and "Terms &
+  Conditions Apply" alone; "Package Description" is a heading of the
+  benefits, left out. 541 lines leave the embedded text, now 81.4% of
+  an ad's tokens (found in the wash-up).
+- The details list each fact once, however often its ad says it:
+  11,352 repeats in 6,886 ads gone, 86,892 facts.
 - "An asset", "a plus" and "an advantage" mark a requirement as
   desirable only as a verdict on it ("is a big plus", "would be an
   advantage, but none is essential"), not wherever the words come up

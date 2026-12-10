@@ -1,6 +1,7 @@
 package sieve
 
 import (
+	"regexp"
 	"strings"
 
 	bp "github.com/nukopian/jdc-lab/internal/boilerplate"
@@ -51,7 +52,9 @@ func placeBySubject(l *Line, title string) {
 		l.Kind, l.By = chunk.Boilerplate, ByJobRef
 		return
 	}
-	if l.Kind == Uncategorised && l.By == "" && clean.JobCode(l.Text) {
+	// Figures alone in a list are an item of it ("2391", a qualification),
+	// a code only as a paragraph of their own (the wash-up of 2026-12-10).
+	if l.Kind == Uncategorised && l.By == "" && clean.JobCode(l.Text) && !(l.item && figures.MatchString(l.Text)) {
 		l.Kind, l.By = chunk.Boilerplate, ByJobCode
 		return
 	}
@@ -94,6 +97,9 @@ func placeBySubject(l *Line, title string) {
 	}
 	l.Kind, l.By, l.Facts = chunk.Boilerplate, by, nil
 }
+
+// figures matches a line of figures alone.
+var figures = regexp.MustCompile(`^[0-9]+$`)
 
 // employersPitch reports whether a line of prose is the client's account
 // of itself (D12): speaking of itself, in words of pride, awards,

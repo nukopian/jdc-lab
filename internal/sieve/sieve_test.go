@@ -640,7 +640,7 @@ func TestAFieldOfPayIsABenefit(t *testing.T) {
 // A heading only naming the benefits in other words, "REWARDS PACKAGE",
 // is left out of the chunk, as "Benefits" is.
 func TestARewardsPackageHeadingIsLeftOut(t *testing.T) {
-	for _, heading := range []string{"REWARDS PACKAGE", "Benefits Package"} {
+	for _, heading := range []string{"REWARDS PACKAGE", "Benefits Package", "Package Description:"} {
 		h := `<p>We are hiring a care assistant to join our friendly team at the home.</p><p><b>` + heading + `</b></p><ul><li>Free meals on shift</li><li>Company pension</li></ul>`
 		benefits := false
 		for _, c := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Care Assistant", HTML: h}), "Care Assistant") {
@@ -1103,4 +1103,78 @@ func TestDesirableIsAVerdict(t *testing.T) {
 			t.Errorf("desirable(%q) = %v, want %v", line, got, want)
 		}
 	}
+}
+
+// What the maintainer's reading of Mark's run found in the wash-up of
+// 2026-12-10: under the benefits, an employer's closing pitch, a code of
+// figures alone, a bank role's clause of cover and "Terms & Conditions
+// Apply" are boilerplate; a perk with its terms, a value under a field's
+// label, and a perk are not.
+func TestMarksRunReadingRound(t *testing.T) {
+	h := `<p>We are looking for a care assistant to join our friendly team at the home in Leeds.</p>` +
+		`<p><b>REWARDS PACKAGE</b></p><ul><li>Free training and development for all roles</li><li>80% Childcare Discount - T&amp;Cs apply</li></ul>` +
+		`<p>As this is a Bank position to provide cover as and when we need it, such as for annual leave or sick leave, the hours and days you work will vary.</p>` +
+		`<p>If you'd like to use your people skills in an organisation that provides the quality care you'd expect for your loved ones, this is a rewarding place to be.</p>` +
+		`<p>Terms &amp; Conditions Apply</p>` +
+		`<p>0854</p>`
+	got := map[string]sections.Kind{}
+	for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Care Assistant", HTML: h}), "Care Assistant") {
+		got[l.Text] = l.Kind
+	}
+	for text, want := range map[string]sections.Kind{
+		"Free training and development for all roles": sections.Benefits,
+		"80% Childcare Discount - T&Cs apply":         sections.Benefits,
+		"As this is a Bank position to provide cover as and when we need it, such as for annual leave or sick leave, the hours and days you work will vary.":           chunk.Boilerplate,
+		"If you'd like to use your people skills in an organisation that provides the quality care you'd expect for your loved ones, this is a rewarding place to be.": chunk.Boilerplate,
+		"Terms & Conditions Apply": chunk.Boilerplate,
+		"0854":                     chunk.Boilerplate,
+	} {
+		k, ok := got[text]
+		if !ok {
+			t.Errorf("no line %q; lines: %v", text, got)
+			continue
+		}
+		if k != want {
+			t.Errorf("%q: %s, want %s", text, k, want)
+		}
+	}
+}
+
+// The details list a fact once, however often the ad says it (the
+// maintainer, reading Mark's run in the wash-up of 2026-12-10).
+func TestAFactIsListedOnce(t *testing.T) {
+	h := `<p>We are looking for a warehouse operative to join our busy team in Leeds.</p>` +
+		`<p>Monday to Friday</p><p><b>Requirements</b></p><ul><li>Forklift licence</li></ul>` +
+		`<p><b>Hours</b></p><p>Monday to Friday</p>`
+	for _, c := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Warehouse Operative", HTML: h}), "Warehouse Operative") {
+		if c.Kind != sections.Details {
+			continue
+		}
+		seen := map[string]int{}
+		for _, f := range c.Facts {
+			seen[string(f.Kind)+"\t"+f.Text]++
+		}
+		if seen["schedule\tMonday to Friday"] != 1 {
+			t.Errorf("facts %v, want Monday to Friday once", seen)
+		}
+		return
+	}
+	t.Error("no details chunk")
+}
+
+// Figures alone in a list are an item of it, as a qualification's number
+// ("2391", City & Guilds' inspection and testing), not a code, which
+// stands as a paragraph (the wash-up of 2026-12-10).
+func TestFiguresInAListArentACode(t *testing.T) {
+	h := `<p>We are looking for an electrician to join our busy team in Leeds.</p>` +
+		`<p><b>Qualifications Required:</b></p><ul><li>18th Edition</li><li>2391</li></ul>`
+	for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Electrician", HTML: h}), "Electrician") {
+		if l.Text == "2391" {
+			if l.Kind != sections.Requirements {
+				t.Errorf("%q: %s by %q, want requirements", l.Text, l.Kind, l.By)
+			}
+			return
+		}
+	}
+	t.Error("no line \"2391\"")
 }
