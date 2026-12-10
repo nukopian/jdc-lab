@@ -1,6 +1,6 @@
 # 2026-0042. Codes and straplines aren't headings
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.11.0
 
 **Decisions:** D1 settled: a bold line of three or more terms between bars is a strapline, split. D2 settled: a bold job board's code is text, the recruiter's.
 

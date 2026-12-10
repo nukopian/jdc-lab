@@ -1,6 +1,6 @@
 # 2026-0086. A smaller model for the classifier
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.11.0
 
 **Decisions:** D1 settled: MiniLM-L6 first, then MiniLM-L3 if L6 holds. D2 settled: if L6 falls short, distil it from bge-small. D3 settled: judge it by where its lines cross embedded and left out.
 

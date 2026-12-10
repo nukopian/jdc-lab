@@ -1,6 +1,6 @@
 # 2026-0027. Keep what label emoji mean, wherever they are
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.11.0
 
 **Decisions:** D1 settled: a line with " | " and a label emoji is a strapline, its emoji gone. D2 settled: every clock face is Hours. D3 settled: 📞 is no label.
 

@@ -1,6 +1,6 @@
 # 2026-0080. Role and requirements split by their shape
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.11.0
 
 **Decisions:** D1 settled: the role's responsibilities under "Responsibilities", in the role chunk. D2 settled: the desirable under "Desirable", in the requirements chunk. D3 settled: the right to work the requirements' last paragraph, prose. D4 settled: the subheadings shown in the normalised view. D5 settled: "Essential" over the essential, only after prose.
 

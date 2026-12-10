@@ -1,6 +1,6 @@
 # 2026-0029. Keywords and titles read as fields
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.11.0
 
 **Decisions:** D1 settled: a closing string of six or more bar-separated items is a `keywords` field, metadata, not embedded.
 

@@ -1,6 +1,6 @@
 # 2026-0089. Straplines atop an ad split into their pieces
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.11.0
 
 **Decisions:** D1 settled: " | ", " + ", " - " (and a cleaned " -- "), not a pay range's dash; " / " where it comes twice or more, extended by the maintainer. D2 settled: title left out, place and terms the details, pay and perks the benefits, the rest the summary.
 

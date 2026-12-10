@@ -1,6 +1,6 @@
 # 2026-0088. All pay in the benefits
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.11.0
 
 **Decisions:** D1 settled: every line of pay is the benefits, embedded, its figures still facts in the details.
 
