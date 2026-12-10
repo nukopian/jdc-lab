@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0099.
+commits is 2026-0007. Last id: 2026-0100.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -88,6 +88,33 @@ role of tasks with no account of the job.
 
 **Done when** the paragraphs moved are judged right on a blind sample,
 about 9 in 10, and none that says what the job is at a glance moves.
+
+### 2026-0100. The summary found in the role
+
+**Serves:** structure
+
+**Size:** S (2)
+
+**What:** the mirror of 2026-0098. Where an ad has no summary and
+plenty of role prose, the role's opening lines that frame the job
+("This is a casual, part-time role…", "As a Care Assistant at one of
+our care homes, you'll help residents…") become its summary, up
+to the first line about the work ("You'll assist with daily
+living…"). "You'll" alone can't tell them apart: the framing "As a
+[title] at [employer]" can. At most two lines move, never the whole
+role, and only where the move is clearly right (the maintainer,
+2026-12-10). Checked once the chunks are built, as only then is it
+known that the ad has no summary: the same pass as 2026-0098, and its
+cue turned round. 3,330 of 29,239 ads have a role and no summary,
+3,179 of them with three role lines or more. To settle: how many lines
+may move, what counts as a line about the work, and how long a role
+must be.
+
+**Why:** the summary says what the job is at a glance; an ad without
+one leaves the normalised description opening on duties.
+
+**Done when** the lines moved are judged right on a blind sample,
+about 9 in 10, and no role is left without its account of the work.
 
 ### 2026-0090. Pay that isn't the job's pay kept out of its facts
 
@@ -304,7 +331,9 @@ where the standard subheading would do. Found reading the 2026-12-01 sample's ru
 of the same paragraph that already says so, is embedded twice: a
 repeat within an ad, left out the second time, as KINDS.md's
 boilerplate has "a line the ad says twice". 10 ads with the visa
-sentence alone; other repeats not yet counted. Found reading the 2026-12-01 sample's run.
+sentence alone; other repeats not yet counted. Found reading the 2026-12-01 sample's run. Near repeats too: an ad's framing line said again later in other
+words ("As a Bank Care Assistant, you could be doing…"), found
+adding 2026-0100.
 
 ### 2026-0099. Lines of other kinds stranded in the summary
 

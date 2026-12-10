@@ -108,7 +108,8 @@ embeddings, and a large language model only where those fall short.
   for the sieve's rules alone.
 - **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,
   and why: next, moving the role's prose from the summary where the
-  role is a list alone, then keeping pay that isn't the job's (a
+  role is a list alone, and the summary from the role where an ad has
+  none, then keeping pay that isn't the job's (a
   joining bonus, a relocation sum, a misread range) out of its facts,
   growing the chunking service towards a proof of concept another
   system could call, and leaving out headings made only of their kind's
