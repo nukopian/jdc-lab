@@ -12,6 +12,11 @@ has the steps).
 
 ## Unreleased
 
+- The classifier is MiniLM-L6, half bge-small's depth: a run of every
+  ad takes 215 s rather than 378 s. It places 76% of the hardest test
+  lines against 80%, but where the two differ on whether a line is
+  embedded, a blind sample judged them about as often right, 51 and 49
+  of 100. 81.5% of the text is embedded, as before (roadmap 2026-0086; [record](docs/changes/2026-0086-a-smaller-classifier.md)).
 - A job board's code on a line of its own ("INDPSAL", "#LI-KC1", a line
   opening with one) is the recruiter's, boilerplate, not a heading, in
   1,831 ads; a bold line of terms between bars is a strapline, split,

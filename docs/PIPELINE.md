@@ -730,10 +730,12 @@ faster. The facts and boilerplate rules added from 2026-12-01 to
 2026-12-04 took it to 28 s, timed at each commit on the same ads.
 Winning that back was dropped on 2026-12-09, as the sieve, not the
 chunker, is now the default, and the classifier takes most of its time:
-378 s over every ad on 2026-12-09. A model half as deep, MiniLM-L6, ran
-in 215 s but placed 4 points fewer of the test lines, and neither more
-training nor bge-small's labels closed the gap, so it was dropped
-(roadmap 2026-0086, [record](changes/2026-0086-a-smaller-classifier.md)):
+378 s over every ad on 2026-12-09 with bge-small. A model half as deep,
+MiniLM-L6, runs in 215 s, and took its place on 2026-12-10 (roadmap
+2026-0086, [record](changes/2026-0086-a-smaller-classifier.md)): it
+places 4 points fewer of the test lines, but where the two differ on
+whether a line is embedded, a blind sample judged them about as often
+right:
 
 ```
 xargs go run ./cmd/chunk -json < ids.txt > chunks.jsonl
@@ -1368,6 +1370,18 @@ maintainer's 91 judged lines where the sieve and the chunker differ,
 the sieve is right on 63 and the chunker on 20. Over every ad, the
 sieve alone takes about 40 s, the chunker 28 s; with the classifier,
 5 m 7 s (with the learned headings below).
+
+The classifier is MiniLM-L6 since 2026-12-10 (roadmap 2026-0086): the
+sieve with it places 76% of the test lines in six kinds, against 80%
+with bge-small, the loss on the lines under no known heading (82% to
+75%), and runs every ad in 215 s against 378 s. Over every ad the two
+place 10,809 of 766,196 lines differently, and 4,667 of them cross
+between embedded and left out. On a blind sample of 100 of those,
+judged embed or leave out, bge-small was right on 49 and MiniLM-L6 on
+51; on 30 of them judged by the maintainer, 16 and 14. So for one
+embedded text an ad, the speed comes at no cost in what's embedded;
+were chunks embedded on their own, the lines moved between embedded
+kinds would need judging too.
 
 Judged where the sieve and the chunker differ, 600 lines in three
 samples of 200, 40 of each of the five commonest differences at the
@@ -2013,7 +2027,9 @@ prose past a heading's list no longer its heading's, 81.6%, 201,195
 chunks, the recruiter's sign-offs left out; with straplines split, 81.5%;
 and with the role and the requirements subheaded, their headings
 replaced, 81.4%, 201,635 chunks; and with codes and bold straplines no
-headings (roadmap 2026-0042), 81.5%, 202,117 chunks.
+headings (roadmap 2026-0042), 81.5%, 202,117 chunks; and with
+MiniLM-L6 as the classifier on 2026-12-10 (roadmap 2026-0086), 81.5%,
+202,081 chunks.
 Facts are read in 35% of ads.
 
 Boilerplate's thresholds are counts of title groups, which a larger

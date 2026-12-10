@@ -11,7 +11,7 @@ import (
 
 // vocab is the classifier's vocabulary, which export_classifier.py writes
 // beside the model, in the lab's models/ (git-ignored).
-var vocab = filepath.Join("..", "..", "models", "classifier-bge-small-six", "vocab.txt")
+var vocab = filepath.Join("..", "..", "models", "classifier-minilm-l6-six", "vocab.txt")
 
 // load loads the classifier's vocabulary, or skips the test, saying how to
 // make it, if it isn't there.
@@ -87,13 +87,13 @@ func TestPairMatchesPython(t *testing.T) {
 // TestPairsOfTheRun holds Pair to Python's encodings of every pair the
 // classifier reads in a run, when they've been written (D2):
 //
-//	python python/bin/export_classifier.py models/classifier-bge-small-six \
-//	    --pairs data/runs/claude/sieve-left.jsonl models/classifier-bge-small-six/pairs-check.jsonl
+//	python python/bin/export_classifier.py models/classifier-minilm-l6-six \
+//	    --pairs data/runs/claude/sieve-left.jsonl models/classifier-minilm-l6-six/pairs-check.jsonl
 //
 // The pairs are job ads' lines, so the files stay in data/ and models/.
 func TestPairsOfTheRun(t *testing.T) {
 	tok := load(t)
-	dir := filepath.Join("..", "..", "models", "classifier-bge-small-six")
+	dir := filepath.Join("..", "..", "models", "classifier-minilm-l6-six")
 	in := os.Getenv("WORDPIECE_PAIRS")
 	if in == "" {
 		t.Skip("WORDPIECE_PAIRS names no file of pairs (see the comment)")

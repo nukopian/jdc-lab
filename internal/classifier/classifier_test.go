@@ -58,9 +58,9 @@ func readJSONL[T any](t testing.TB, path string) []T {
 // and kinds for them, which export_classifier.py --pairs --logits and
 // train_classifier.py --test wrote:
 //
-//	python python/bin/export_classifier.py models/classifier-bge-small-six \
+//	python python/bin/export_classifier.py models/classifier-minilm-l6-six \
 //	    --pairs data/judgements/2026-0040-test-lines.jsonl \
-//	    models/classifier-bge-small-six/test-check.jsonl --logits
+//	    models/classifier-minilm-l6-six/test-check.jsonl --logits
 func testPairs(t *testing.T) (ps []Pair, logits [][]float32, kinds []string) {
 	t.Helper()
 	type line struct {

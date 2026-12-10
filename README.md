@@ -63,7 +63,7 @@ embeddings, and a large language model only where those fall short.
   chunks, saying what to embed, what becomes metadata, and what placed
   each, as text, data, or web pages of ads before and after, each ad as
   written or as the normalised job description its chunks make, for any
-  number of ads, every ad of the samples in about five minutes, or half
+  number of ads, every ad of the samples in about 3½ minutes, or half
   a minute without the classifier; and each
   run shows 20 ads in their chunks, the same in every run, to read by
   eye. `chunkd` serves the chunks on this machine: a page to find
@@ -96,19 +96,21 @@ embeddings, and a large language model only where those fall short.
   rules' confident lines, a small classifier, bge-small, places 65%,
   all of its gain on text under no known heading. In six kinds, with
   the responsibilities in the role and the desirable in the
-  requirements, the sieve with it places 80%, against the rules' 59%;
-  headings its labels place one way, reviewed by hand, are rules of
-  the sieve's own, correcting 1,664 of its lines.
+  requirements, the sieve with it places 80%, against the rules' 59%.
+  A model half as deep, MiniLM-L6, has taken its place: it places 76%,
+  but where the two differ on whether a line is embedded, it's right
+  about as often, judged blind, and it's 1.76 times faster. The
+  headings the classifier's labels place one way, reviewed by hand,
+  are rules of the sieve's own, correcting 1,664 of its lines.
   It runs from Go, its tokenizer matching Python's token for token,
   with no language model and no Python at run time: a few milliseconds
-  an ad, but about 5 minutes of a run of every ad, against 28 s for
+  an ad, but about 3½ minutes of a run of every ad, against 28 s for
   the rules alone.
 - **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,
-  and why: next, a smaller model, to bring a run's five minutes down;
-  then the role and the requirements split again by their shape,
-  reading pay and hours more closely, and testing them as filters in
-  retrieval, then growing the chunking service towards a proof of
-  concept another system could call.
+  and why: next, reading pay's basis and ranges more closely, then
+  growing the chunking service towards a proof of concept another
+  system could call, and leaving out headings made only of their
+  kind's words.
 - **Retrieval** has had a first test: with job titles as queries, an
   ad without its boilerplate is found as well as the whole ad, for 16%
   fewer tokens, and the summary alone nearly as well, for a quarter of

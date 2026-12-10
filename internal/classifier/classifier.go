@@ -1,6 +1,8 @@
 // Package classifier places a line in one of the sieve's six kinds with the
-// lab's fine-tuned bge-small, run from Go with ONNX Runtime (roadmap
-// 2026-0036, for 2026-0040's step 7).
+// lab's fine-tuned MiniLM-L6, run from Go with ONNX Runtime (roadmap
+// 2026-0036, for 2026-0040's step 7). It took bge-small's place in
+// roadmap 2026-0086: 1.76 times faster, and judged about as often right
+// where the two differ on whether a line is embedded.
 //
 // The model is the folder python/bin/train_classifier.py trained and
 // python/bin/export_classifier.py exported: model.onnx, vocab.txt and
@@ -27,7 +29,7 @@ import (
 )
 
 // Dir is where the six-kind classifier is, from the lab's folder.
-var Dir = filepath.Join("models", "classifier-bge-small-six")
+var Dir = filepath.Join("models", "classifier-minilm-l6-six")
 
 // BatchSize is how many pairs are run at once unless a Classifier says
 // otherwise: with the pairs sorted by length, 8 was the quickest of 8 to

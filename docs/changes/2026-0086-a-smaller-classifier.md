@@ -1,6 +1,6 @@
 # 2026-0086. A smaller model for the classifier
 
-**Status:** open, reopened 2026-12-09
+**Status:** unreleased
 
 **Decisions:** D1 settled: MiniLM-L6 first, then MiniLM-L3 if L6 holds. D2 settled: if L6 falls short, distil it from bge-small. D3 settled: judge it by where its lines cross embedded and left out.
 
@@ -8,7 +8,7 @@
 
 **Started:** 2026-12-09
 
-**Finished:** 2026-12-09
+**Finished:** 2026-12-10
 
 ## Decisions
 
@@ -122,4 +122,29 @@ figures in the record.
   kept if, on a blind sample of 100 of the crossing lines, judged embed
   or leave out, it's right about as often as bge-small; otherwise the
   drop stands, with those figures.
-
+- **Judged where it matters** (2026-12-10). Both full runs again, on
+  the day's code (2026-0042 since): 766,196 lines, 10,809 placed
+  differently, 4,667 crossing between embedded and left out, more than
+  the 3,437 of 2026-12-09 as 2026-0042 changed what reaches the
+  classifier. 100 of the crossing lines, drawn with a fixed seed and
+  shown blind (title, heading and line only), were judged embed or
+  leave out by a model with a written rubric, KINDS.md cut to that
+  choice: **bge-small right on 49, MiniLM-L6 on 51.** The maintainer
+  judged 30 of them, drawn at random, blind: **bge-small 16, MiniLM-L6
+  14**, agreeing with the model judge on 23. Both are a tie, well within
+  noise. The maintainer's notes gave roadmap ideas 2026-0092 and
+  2026-0093 and refined 2026-0085.
+- **For one embedded text an ad.** The 6,142 lines moved between
+  embedded kinds weren't judged: where an ad's embedded kinds are
+  joined into one text, such a line only moves within it. Were chunks
+  embedded on their own, those moves would need judging too.
+- **Outcome:** shipped, by the new Done when. `classifier.Dir` names
+  `models/classifier-minilm-l6-six`; the wordpiece tests read its
+  folder, the vocabulary the same as bge-small's, and match Python on
+  every pair of a run. Over every ad: 81.5% embedded, 202,081 chunks,
+  both as with bge-small; the test lines 76% against 80%, as on
+  2026-12-09; a run 215 s against 378 s. bge-small's folder stays in
+  `models/`, unused.
+- **What's left:** D1's MiniLM-L3, to try if L6 held, isn't tried here:
+  L6 held only by D3's judging, which L3 would need too, so it's left
+  to an item of its own, if the maintainer wants it.

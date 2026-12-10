@@ -59,23 +59,6 @@ Nothing, since 2026-0027 and 2026-0080 shipped: 2026-0069 is first in Next.
 
 ## Next
 
-### 2026-0086. A smaller model for the classifier
-
-**Serves:** deployment
-
-**Added:** 2026-12-08; dropped and reopened 2026-12-09. **Size:** S (2)
-
-**What:** MiniLM-L6, trained and exported, runs a full chunk run in 215
-s against bge-small's 378 s, but places 76% of the 214 hardest test
-lines against 80%. Over every ad, though, the two place only 3,437
-lines differently across embedded and left out, the decision that
-matters most to the vector side of search. Judge a blind sample of
-those before deciding.
-
-**Done when** MiniLM-L6 is kept if it's right about as often as
-bge-small on that sample, or the drop stands with the figures, as its
-[record](docs/changes/2026-0086-a-smaller-classifier.md) says.
-
 ### 2026-0069. Pay's basis and ranges read more closely
 
 **Serves:** metadata

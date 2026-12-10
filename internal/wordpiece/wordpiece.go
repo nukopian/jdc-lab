@@ -1,5 +1,5 @@
 // Package wordpiece tokenizes text as BERT's uncased tokenizer does, the one
-// bge-small and the lab's classifier read with (roadmap 2026-0036).
+// the lab's classifiers, bge-small and MiniLM-L6, read with (roadmap 2026-0036).
 //
 // It does what Hugging Face's tokenizers library does for a BERT model, step
 // by step, and is held to it token for token by the tests, against
