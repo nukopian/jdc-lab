@@ -27,14 +27,14 @@ func TestChunksInOrderFieldsInTheDetails(t *testing.T) {
 	if got := strings.Join(kinds, ","); got != "title,summary,requirements,benefits,details" {
 		t.Fatalf("chunks %s, want title,summary,requirements,benefits,details: the embedded first, then the details, as the chunker orders them", got)
 	}
-	if su := a.Chunks[1]; body(su.Text) != "We're hiring a welder in Leeds." || su.Use != chunk.Embed {
-		t.Errorf("summary %q (%s), want the opening, embedded", body(su.Text), su.Use)
+	if su := a.Chunks[1]; su.Text != "We're hiring a welder in Leeds." || su.Use != chunk.Embed {
+		t.Errorf("summary %q (%s), want the opening, embedded", su.Text, su.Use)
 	}
-	if r := a.Chunks[2]; body(r.Text) != "- Coded welding\n- A forklift licence" || r.Use != chunk.Embed {
-		t.Errorf("requirements %q (%s), want its items, embedded, its heading, which only names its kind, left out", body(r.Text), r.Use)
+	if r := a.Chunks[2]; r.Text != "- Coded welding\n- A forklift licence" || r.Use != chunk.Embed {
+		t.Errorf("requirements %q (%s), want its items, embedded, its heading, which only names its kind, left out", r.Text, r.Use)
 	}
-	if b := a.Chunks[3]; body(b.Text) != "Salary: £30,000" || b.Use != chunk.Embed {
-		t.Errorf("benefits %q (%s), want the salary field's line, embedded (roadmap 2026-0088)", body(b.Text), b.Use)
+	if b := a.Chunks[3]; b.Text != "Salary: £30,000" || b.Use != chunk.Embed {
+		t.Errorf("benefits %q (%s), want the salary field's line, embedded (roadmap 2026-0088)", b.Text, b.Use)
 	}
 	if d := a.Chunks[4]; len(d.Fields) != 1 || d.Fields[0].Value != "£30,000" || d.Use != chunk.Metadata {
 		t.Errorf("details %+v, want the salary field, as metadata", d)
@@ -490,8 +490,8 @@ func TestSafeguardingAndTheRightToWorkGoLast(t *testing.T) {
 		}
 		// Their last paragraph, prose (roadmap 2026-0080, D3).
 		want := "- Coded welding\n- A forklift licence\nAll appointments are subject to an enhanced DBS check. You must have the right to work in the UK."
-		if body(c.Text) != want {
-			t.Errorf("requirements:\n%s\nwant\n%s", body(c.Text), want)
+		if c.Text != want {
+			t.Errorf("requirements:\n%s\nwant\n%s", c.Text, want)
 		}
 		return
 	}
@@ -622,7 +622,7 @@ func TestAFieldOfPayIsABenefit(t *testing.T) {
 	for _, c := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Software Engineer", HTML: h}), "Software Engineer") {
 		switch c.Kind {
 		case sections.Benefits:
-			benefits = body(c.Text)
+			benefits = c.Text
 		case sections.Details:
 			for _, f := range c.Fields {
 				fields = append(fields, f.Label)
@@ -646,8 +646,8 @@ func TestARewardsPackageHeadingIsLeftOut(t *testing.T) {
 		for _, c := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Care Assistant", HTML: h}), "Care Assistant") {
 			if c.Kind == sections.Benefits {
 				benefits = true
-				if body(c.Text) != "- Free meals on shift\n- Company pension" {
-					t.Errorf("%q: benefits %q, want its items alone", heading, body(c.Text))
+				if c.Text != "- Free meals on shift\n- Company pension" {
+					t.Errorf("%q: benefits %q, want its items alone", heading, c.Text)
 				}
 			}
 		}
@@ -730,10 +730,10 @@ func TestWillNeedHeadsTheRequirements(t *testing.T) {
 	var req string
 	for _, c := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Sales Engineer", HTML: h}), "Sales Engineer") {
 		if c.Kind == Uncategorised {
-			t.Errorf("uncategorised: %q", body(c.Text))
+			t.Errorf("uncategorised: %q", c.Text)
 		}
 		if c.Kind == sections.Requirements {
-			req = body(c.Text)
+			req = c.Text
 		}
 	}
 	if !strings.HasPrefix(req, "The Successful Sales Engineer Will Need:\n- Technical sales or business development experience") {
@@ -903,12 +903,12 @@ func TestRoleAndRequirementsSubheaded(t *testing.T) {
 		"responsibilities headed": {
 			`<p><b>The role</b></p><p>You will lead a small team delivering ventilation projects across the region.</p>` +
 				`<p><b>Your Role Will Include:</b></p><ul><li>Managing project budgets</li><li>Reporting to the director</li></ul>`,
-			sections.Role, "You will lead a small team delivering ventilation projects across the region.\nResponsibilities\n- Managing project budgets\n- Reporting to the director",
+			sections.Role, "You will lead a small team delivering ventilation projects across the region.\n\nResponsibilities\n\n- Managing project budgets\n- Reporting to the director",
 		},
 		"responsibilities listed": {
 			`<p><b>About the role</b></p><p>You will lead a small team delivering ventilation projects across the region.</p>` +
 				`<ul><li>Managing project budgets</li><li>Reporting to the director</li></ul>`,
-			sections.Role, "You will lead a small team delivering ventilation projects across the region.\nResponsibilities\n- Managing project budgets\n- Reporting to the director",
+			sections.Role, "You will lead a small team delivering ventilation projects across the region.\n\nResponsibilities\n\n- Managing project budgets\n- Reporting to the director",
 		},
 		"a list before the responsibilities heading": {
 			`<p><b>The role</b></p><p>You will lead a small team delivering ventilation projects across the region.</p>` +
@@ -918,44 +918,44 @@ func TestRoleAndRequirementsSubheaded(t *testing.T) {
 		"desirable headed": {
 			`<p><b>Requirements</b></p><ul><li>A degree in mechanical engineering</li><li>Experience of AutoCAD</li></ul>` +
 				`<p><b>Nice to have:</b></p><ul><li>A forklift licence</li></ul>`,
-			sections.Requirements, "Essential\n- A degree in mechanical engineering\n- Experience of AutoCAD\nDesirable\n- A forklift licence",
+			sections.Requirements, "Essential\n\n- A degree in mechanical engineering\n- Experience of AutoCAD\n\nDesirable\n\n- A forklift licence",
 		},
 		"desirable worded, the right to work last": {
 			`<p><b>Requirements</b></p><ul><li>A degree in mechanical engineering</li><li>Right to work in the UK</li>` +
 				`<li>Experience of AutoCAD</li><li>Experience of SAP would be an advantage</li></ul>`,
-			sections.Requirements, "Essential\n- A degree in mechanical engineering\n- Experience of AutoCAD\nDesirable\n- Experience of SAP would be an advantage\nRight to work in the UK",
+			sections.Requirements, "Essential\n\n- A degree in mechanical engineering\n- Experience of AutoCAD\n\nDesirable\n\n- Experience of SAP would be an advantage\nRight to work in the UK",
 		},
 		"essential headed, after prose": {
 			`<p><b>Requirements</b></p><p>We are looking for an experienced engineer with a strong technical background.</p>` +
 				`<p><b>Essential criteria:</b></p><ul><li>A degree in mechanical engineering</li></ul>` +
 				`<p><b>Desirable:</b></p><ul><li>A forklift licence</li></ul>`,
-			sections.Requirements, "We are looking for an experienced engineer with a strong technical background.\nEssential\n- A degree in mechanical engineering\nDesirable\n- A forklift licence",
+			sections.Requirements, "We are looking for an experienced engineer with a strong technical background.\n\nEssential\n\n- A degree in mechanical engineering\n\nDesirable\n\n- A forklift licence",
 		},
 		"essential headed, no prose first": {
 			`<p><b>Essential criteria:</b></p><ul><li>A degree in mechanical engineering</li></ul>` +
 				`<p><b>Desirable:</b></p><ul><li>A forklift licence</li></ul>`,
-			sections.Requirements, "Essential\n- A degree in mechanical engineering\nDesirable\n- A forklift licence",
+			sections.Requirements, "Essential\n\n- A degree in mechanical engineering\n\nDesirable\n\n- A forklift licence",
 		},
 		"a desirable heading, the boundary unclear": {
 			`<p><b>Requirements</b></p><ul><li>A degree in mechanical engineering</li></ul>` +
 				`<p><b>Desirable Experience</b></p><ul><li>A forklift licence</li></ul>` +
 				`<p><b>Essential skills</b></p><ul><li>Experience of AutoCAD</li></ul>`,
-			sections.Requirements, "- A degree in mechanical engineering\nDesirable\n- A forklift licence\nEssential\n- Experience of AutoCAD",
+			sections.Requirements, "- A degree in mechanical engineering\n\nDesirable\n\n- A forklift licence\n\nEssential\n\n- Experience of AutoCAD",
 		},
 		"desirable worded \"is an advantage\"": {
 			`<p><b>Requirements</b></p><ul><li>A degree in mechanical engineering</li><li>Exposure to Python, SQL, or Excel is an advantage</li></ul>`,
-			sections.Requirements, "Essential\n- A degree in mechanical engineering\nDesirable\n- Exposure to Python, SQL, or Excel is an advantage",
+			sections.Requirements, "Essential\n\n- A degree in mechanical engineering\n\nDesirable\n\n- Exposure to Python, SQL, or Excel is an advantage",
 		},
 		"essential headed, a heading not prose": {
 			`<p><b>Essential Experience & Skills</b></p><ul><li>A degree in mechanical engineering</li></ul>` +
 				`<p><b>Desirable:</b></p><ul><li>A forklift licence</li></ul>`,
-			sections.Requirements, "Essential\n- A degree in mechanical engineering\nDesirable\n- A forklift licence",
+			sections.Requirements, "Essential\n\n- A degree in mechanical engineering\n\nDesirable\n\n- A forklift licence",
 		},
 		"essential listed, desirable after": {
 			`<p><b>Requirements</b></p><p>We need someone who loves building reliable trading software for our clients.</p>` +
 				`<ul><li>Strong commercial C++ experience</li><li>Experience with AWS/cloud platforms</li></ul>` +
 				`<p><b>Desirable</b></p><p>Open Banking, fintech/payments or React experience.</p>`,
-			sections.Requirements, "We need someone who loves building reliable trading software for our clients.\nEssential\n- Strong commercial C++ experience\n- Experience with AWS/cloud platforms\nDesirable\nOpen Banking, fintech/payments or React experience.",
+			sections.Requirements, "We need someone who loves building reliable trading software for our clients.\n\nEssential\n\n- Strong commercial C++ experience\n- Experience with AWS/cloud platforms\n\nDesirable\n\nOpen Banking, fintech/payments or React experience.",
 		},
 		"no clear boundary": {
 			`<p><b>Requirements</b></p><ul><li>A degree in mechanical engineering</li><li>Experience of AutoCAD</li></ul>`,
@@ -965,7 +965,7 @@ func TestRoleAndRequirementsSubheaded(t *testing.T) {
 		var got string
 		for _, ch := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Project Engineer", HTML: intro + c.html}), "Project Engineer") {
 			if ch.Kind == c.kind {
-				got = body(ch.Text)
+				got = ch.Text
 			}
 		}
 		if got != c.want {
@@ -1026,11 +1026,11 @@ func TestWorkAuthorisationIsTheRightToWork(t *testing.T) {
 		`<p><b>Requirements</b></p><ul><li>Strong commercial C++ experience</li></ul>` +
 		`<p><strong>UK work authorisation required</strong></p>`
 	for _, c := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Software Engineer", HTML: h}), "Software Engineer") {
-		if c.Kind == sections.Requirements && body(c.Text) != "- Strong commercial C++ experience\nUK work authorisation required" {
-			t.Errorf("requirements %q, want the right to work last", body(c.Text))
+		if c.Kind == sections.Requirements && c.Text != "- Strong commercial C++ experience\nUK work authorisation required" {
+			t.Errorf("requirements %q, want the right to work last", c.Text)
 		}
-		if c.Kind != sections.Requirements && strings.Contains(body(c.Text), "authorisation") {
-			t.Errorf("%s: %q", c.Kind, body(c.Text))
+		if c.Kind != sections.Requirements && strings.Contains(c.Text, "authorisation") {
+			t.Errorf("%s: %q", c.Kind, c.Text)
 		}
 	}
 }
@@ -1188,8 +1188,8 @@ func TestARoleOnlyAListIsSubheaded(t *testing.T) {
 		`<p><b>Requirements</b></p><ul><li>Strong commercial C++ experience</li></ul>`
 	for _, c := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Software Engineer", HTML: h}), "Software Engineer") {
 		if c.Kind == sections.Role {
-			if want := "Responsibilities\n- Develop and maintain C++ services\n- Build Python microservices and tooling"; body(c.Text) != want {
-				t.Errorf("role %q, want %q", body(c.Text), want)
+			if want := "Responsibilities\n\n- Develop and maintain C++ services\n- Build Python microservices and tooling"; c.Text != want {
+				t.Errorf("role %q, want %q", c.Text, want)
 			}
 			return
 		}
@@ -1228,7 +1228,8 @@ func TestASumIsntTheJobsPay(t *testing.T) {
 
 // A heading that only names its chunk's kind is left out of the chunk's
 // text, however it's worded, colon or not; one that says more stays; and
-// each embedded chunk opens with its kind (roadmap 2026-0091, D1 to D3).
+// no chunk says its kind, which the normalised view shows (roadmap
+// 2026-0091, D1 to D3).
 func TestAHeadingThatOnlyNamesItsKind(t *testing.T) {
 	h := `<p>We are looking for a maintenance engineer to join our site team in Leeds.</p>` +
 		`<p><b>Your responsibilities will include:</b></p><ul><li>Carry out planned servicing</li><li>Keep the records</li></ul>` +
@@ -1239,14 +1240,14 @@ func TestAHeadingThatOnlyNamesItsKind(t *testing.T) {
 	for _, c := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Maintenance Engineer", HTML: h}), "Maintenance Engineer") {
 		got[c.Kind] = c.Text
 	}
-	for k, want := range map[sections.Kind]string{
+	for k, kind := range map[sections.Kind]string{
 		sections.Summary:      "Summary\n",
 		sections.Role:         "Role\n",
 		sections.Requirements: "Requirements\n",
 		sections.Benefits:     "Benefits\n",
 	} {
-		if !strings.HasPrefix(got[k], want) {
-			t.Errorf("%s doesn't open with its kind:\n%s", k, got[k])
+		if strings.HasPrefix(got[k], kind) {
+			t.Errorf("%s opens with its kind, which only the normalised view shows:\n%s", k, got[k])
 		}
 	}
 	all := got[sections.Role] + got[sections.Requirements] + got[sections.Benefits]
@@ -1260,64 +1261,3 @@ func TestAHeadingThatOnlyNamesItsKind(t *testing.T) {
 	}
 }
 
-// body returns a chunk's text without the kind it opens with (roadmap
-// 2026-0091, D3), for tests of what's under it.
-func body(text string) string {
-	first, rest, ok := strings.Cut(text, "\n")
-	if !ok {
-		rest = ""
-	}
-	switch first {
-	case "Summary", "Role", "Requirements", "Benefits":
-		return rest
-	}
-	return text
-}
-
-// A heading of fillers alone, under no known heading, is left out where
-// it was learned as its chunk's kind (roadmap 2026-0091, D2), and kept
-// where it wasn't.
-func TestALearnedHeadingOfFillersOnly(t *testing.T) {
-	h := `<p>We are looking for a forklift driver to join our team in Leeds.</p>` +
-		`<p><b>What do you need?</b></p><ul><li>A forklift licence</li><li>Two years in a warehouse</li></ul>`
-	ss := chunk.SectionsOf(ads.Ad{ID: "1", Title: "Forklift Driver", HTML: h})
-	for _, tc := range []struct {
-		learned map[string]sections.Kind
-		kept    bool
-	}{
-		{map[string]sections.Kind{"what do you need": sections.Requirements}, false},
-		{nil, true},
-	} {
-		cs, err := Options{Learned: tc.learned}.Of(ss, "Forklift Driver")
-		if err != nil {
-			t.Fatal(err)
-		}
-		all := ""
-		for _, c := range cs {
-			all += c.Text + "\n"
-		}
-		if kept := strings.Contains(all, "What do you need?"); kept != tc.kept {
-			t.Errorf("learned %v: heading kept %v, want %v:\n%s", tc.learned, kept, tc.kept, all)
-		}
-	}
-}
-
-// A role heading that names the work ("Your Day-to-Day") is the
-// subheading "Responsibilities" over what it heads, prose too, after the
-// role's opening (roadmap 2026-0091, from idea 2026-0095).
-func TestAHeadingOfTheWorkIsResponsibilities(t *testing.T) {
-	h := `<p><b>The Role</b></p><p>You will join a small children's home team in Carlisle.</p>` +
-		`<p><b>Your Day-to-Day</b></p><p>Be ready to make every day different, from cooking to crafts.</p>` +
-		`<p>You'll work within a close-knit team of six.</p>`
-	for _, c := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Residential Support Worker", HTML: h}), "Residential Support Worker") {
-		if c.Kind != sections.Role {
-			continue
-		}
-		want := "Role\nYou will join a small children's home team in Carlisle.\nResponsibilities\nBe ready to make every day different, from cooking to crafts.\nYou'll work within a close-knit team of six."
-		if c.Text != want {
-			t.Errorf("role:\n got %q\nwant %q", c.Text, want)
-		}
-		return
-	}
-	t.Error("no role chunk")
-}

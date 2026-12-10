@@ -192,9 +192,15 @@ func Posted(src string) template.HTML {
 
 // A line is a line of a chunk's text: a list's item, or not, and for the
 // boilerplate chunk, where it came from.
+// subheading are the standard subheadings a chunk's text may hold.
+var subheading = map[string]bool{"Responsibilities": true, "Essential": true, "Desirable": true}
+
 type line struct {
 	Text, From string
 	Item       bool
+	// Sub is a standard subheading, "Responsibilities", "Essential" or
+	// "Desirable", set apart by blank lines (roadmap 2026-0091).
+	Sub bool
 }
 
 // lines returns a chunk's lines to show, its heading, shown above them,
@@ -205,8 +211,12 @@ func lines(ch chunk.Chunk) []line {
 		ls = ls[1:]
 	}
 	var out []line
-	for _, l := range ls {
+	for i, l := range ls {
 		if l == "" {
+			continue
+		}
+		if subheading[l] && (i == 0 || ls[i-1] == "") && (i == len(ls)-1 || ls[i+1] == "") {
+			out = append(out, line{Text: l, Sub: true})
 			continue
 		}
 		if ch.Kind == chunk.Boilerplate {

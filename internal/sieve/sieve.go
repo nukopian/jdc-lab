@@ -453,7 +453,7 @@ func chunksOf(ss []sections.Section, ls []Line, learned map[string]sections.Kind
 	var cs []chunk.Chunk
 	for _, k := range []sections.Kind{sections.Summary, sections.Role, sections.Requirements, sections.Benefits} {
 		if ls := texts[k]; len(ls) > 0 {
-			ls = append([]string{kindTitle(k)}, ls...)
+			ls = spaced(ls)
 			cs = append(cs, made(k, chunk.Embed, "the sieve, each line by its step's rule (cmd/lines -sieve gives them)", ls, nil))
 		}
 	}

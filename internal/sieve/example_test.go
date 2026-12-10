@@ -14,6 +14,5 @@ func ExampleOfAd() {
 	}
 	// Output:
 	// title (embed): Welder
-	// summary (embed): Summary
-	// We're hiring a welder in Leeds.
+	// summary (embed): We're hiring a welder in Leeds.
 }

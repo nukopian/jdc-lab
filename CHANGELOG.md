@@ -12,13 +12,15 @@ has the steps).
 
 ## Unreleased
 
-- Each embedded chunk opens with its kind, "Summary", "Role",
-  "Requirements" or "Benefits", and a heading that only names its kind,
-  however it's worded ("Duties will include:", "Skills & Experience",
-  "In return for the above you can expect to receive:"), is left out for
-  it: 7,688 heading lines; one that names the work ("Your Day-to-Day")
-  is "Responsibilities" over what it heads, prose or list. Embedded
-  82.1%, in 202,166 chunks (roadmap 2026-0091, idea 2026-0095;
+- A heading that only names its chunk's kind, however it's worded
+  ("Duties will include:", "Skills & Experience", "In return for the
+  above you can expect to receive:"), is left out of the chunk: 7,688
+  heading lines; the normalised view heads each part with its kind. One
+  that names the work ("Your Day-to-Day") is "Responsibilities" over
+  what it heads, prose or list. "Responsibilities", "Essential" and
+  "Desirable" stand apart in a chunk, a blank line before and after,
+  and are subheadings in the normalised view. Embedded 81.2%, in 202,166
+  chunks (roadmap 2026-0091, idea 2026-0095;
   [record](docs/changes/2026-0091-a-heading-that-only-names-its-kind.md)).
 - A sum that isn't the job's pay is no fact of the details: a golden
   hello, a joining or sign-on bonus, a relocation sum, a bonus or

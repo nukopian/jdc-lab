@@ -2,7 +2,7 @@
 
 **Status:** shipped, unreleased
 
-**Decisions:** D1 settled: any heading that only names its kind is left out, colon or not; D2 settled: a rule of fillers and known phrases, then the learned headings for a heading of fillers alone; D3 settled: each chunk opens with its kind in title case, in the embedded text too.
+**Decisions:** D1 settled: any heading that only names its kind is left out, colon or not; D2 settled: a rule of fillers and known phrases, then the learned headings for a heading of fillers alone; D3 settled, then revised: the kind's name only in the normalised view, as a heading, the subheadings set apart by blank lines.
 
 **Origin:** roadmap 2026-0091, from the maintainer's question on 2026-12-09 about "Your Role as a Sales Engineer Will Include:"; idea 2026-0095 taken in on 2026-12-10
 
@@ -97,8 +97,15 @@ and the test lines are measured.
   ("Your Day-to-Day", "Duties will include:", "What you'll be doing"),
   left out by the rule, is the subheading "Responsibilities" over what
   it heads, prose or list, as the ad marks the boundary itself.
-- **The kind's title** opens each embedded chunk: "Summary", "Role",
-  "Requirements", "Benefits" (D3).
+- **D3, revised** by the maintainer the same day, after the first
+  commit put the kind's name atop each chunk: the kind's name ("Role",
+  "Requirements", "Benefits") is not in a chunk at all, only in the
+  normalised view, as a heading under the title, which the lab's page
+  already gave; "Responsibilities", "Essential" and "Desirable" may be in
+  a chunk, set apart by a blank line before (but at its start) and
+  after, and the normalised view, the lab's page and the 2026-12-01
+  sample's, shows them as subheadings, a rank below the kind's. The
+  sample's page heads the role after a summary, as the lab's does.
 - **Measured** over every ad, without the classifier, against the run
   after 2026-0090: 7,688 heading lines out of the embedded text, every
   sampled one a wording of its chunk's kind ("In return for the above
@@ -106,13 +113,11 @@ and the test lines are measured.
   168, "Your responsibilities will include:" 163, "Skills & Experience"
   150); "Responsibilities" over 1,318 more roles, nearly all a list
   whose heading went, and 30 more over prose under a heading of the
-  work. With the classifier and the learned headings, as the lab runs: 82.1%
-  of an ad's tokens embedded, in 202,166 chunks, the share up from
-  81.5% as each embedded chunk's kind adds a word or so, more than the
-  headings left out take away. The test lines can't move: the kind of
+  work. With the classifier and the learned headings, as the lab runs: 81.2%
+  of an ad's tokens embedded, in 202,166 chunks, against 81.5% before. The test lines can't move: the kind of
   each line is placed before the chunks are written, which this
   doesn't touch.
 - **Outcome:** against Done when: headings that only name their kind
   are left out over every ad, every one sampled right, those that say
-  more kept; each embedded chunk opens with its kind; the share and
-  chunks measured. Idea 2026-0095 closed with it.
+  more kept; the kind is the normalised view's heading, the
+  subheadings set apart; the share and chunks measured. Idea 2026-0095 closed with it.

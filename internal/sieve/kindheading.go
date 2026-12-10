@@ -17,6 +17,9 @@ import (
 // doesn't; "Safeguarding and DBS Compliance" and "Where you'll work" do,
 // and stay.
 
+// The chunk's kind is said by the normalised view, as its heading, not
+// in the chunk's text (D3, as revised).
+
 // fillers are the words a heading that only names its kind may have
 // beside its kind's phrases: determiners, pronouns, and the verbs that
 // introduce a list (D2's rule).
@@ -88,12 +91,27 @@ func onlyNamesKind(s sections.Section, k sections.Kind, learned map[string]secti
 	return mine
 }
 
-// kindTitle is the title an embedded chunk opens with: its kind, in
-// title case (D3), in the embedded text too, so that it and the
-// normalised text are one.
-func kindTitle(k sections.Kind) string {
-	s := string(k)
-	return strings.ToUpper(s[:1]) + s[1:]
+// subheadings are the standard subheadings a chunk's text may hold.
+var subheadings = map[string]bool{"Responsibilities": true, "Essential": true, "Desirable": true}
+
+// spaced returns a chunk's lines with a blank line before each standard
+// subheading, but at the chunk's start, and after it, so that it stands
+// apart from the text it heads. The chunk's kind isn't in its text: the
+// normalised view shows it as a heading, the subheadings under it (the
+// maintainer, 2026-12-10, revising D3).
+func spaced(ls []string) []string {
+	var out []string
+	for i, l := range ls {
+		if !subheadings[l] {
+			out = append(out, l)
+			continue
+		}
+		if i > 0 && out[len(out)-1] != "" {
+			out = append(out, "")
+		}
+		out = append(out, l, "")
+	}
+	return out
 }
 
 // work matches a heading's key that names the job's work.

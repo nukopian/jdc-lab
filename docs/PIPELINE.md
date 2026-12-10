@@ -1376,8 +1376,9 @@ the requirements open with prose and the ad heads the essential, that
 heading is "Essential"; and the right to work and safeguarding are the
 requirements' last paragraph, prose. On 2026-12-09, "Responsibilities"
 in 8,038 role chunks, "Desirable" in 5,364 requirements chunks and
-"Essential" in 641. Each embedded chunk opens with its kind, "Summary",
-"Role", "Requirements" or "Benefits", and a heading that only names its
+"Essential" in 641. Those three stand apart in a chunk's text, a blank
+line before and after, and the normalised view shows them as
+subheadings under its kind's heading; a heading that only names its
 kind, however it's worded ("Duties will include:", "Skills &
 Experience", "In return for the above you can expect to receive:"), is
 left out for it: 7,688 such heading lines on 2026-12-10 (roadmap
@@ -2030,9 +2031,8 @@ heading that only names its chunk's kind, and a title written again,
 no longer embedded. The benefits, embedded the same day (roadmap
 2026-0072), took it to 80.8%.
 By the sieve with the classifier (roadmap 2026-0079, 2026-0040), the
-default since 2026-12-08, on 2026-12-10: **82.1% of an ad's tokens
-embedded, in 202,166 chunks**, each embedded chunk opening with its
-kind (roadmap 2026-0091), with MiniLM-L6 as the classifier
+default since 2026-12-08, on 2026-12-10: **81.2% of an ad's tokens
+embedded, in 202,166 chunks**, with MiniLM-L6 as the classifier
 (roadmap 2026-0086), and 84,026 facts listed, each once in its ad,
 no sum that isn't the job's pay among them (roadmap 2026-0090). On 2026-12-08 the sieve
 took the embedded share from the chunker's 77.3% to 82.3%, as the
@@ -2058,7 +2058,7 @@ left out. What each change since moved:
 | 2026-12-10 | the reading of the 2026-12-01 sample's run: closings, codes, cover, T&Cs boilerplate; facts once | 81.4% | 202,168 |
 | 2026-12-10 | "Responsibilities" over a role that is only a list | 81.5% | 202,168 |
 | 2026-12-10 | sums that aren't the job's pay out of the facts; hours and postcodes no longer pay (2026-0090) | | |
-| 2026-12-10 | a heading that only names its kind left out, each chunk opening with its kind (2026-0091) | 82.1% | 202,166 |
+| 2026-12-10 | a heading that only names its kind left out (2026-0091) | 81.2% | 202,166 |
 
 Boilerplate's thresholds are counts of title groups, which a larger
 sample passes more easily, so boilerplate's share grows with the ads
