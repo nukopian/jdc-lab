@@ -1,0 +1,61 @@
+package facts
+
+import (
+	"regexp"
+	"strings"
+)
+
+// Sums that aren't the job's pay (roadmap 2026-0090): a one-off, such as
+// a golden hello or a relocation sum, a bonus or an allowance on top, or
+// a project's value. Their lines are still the benefits' (or the
+// summary's), embedded; only the sum isn't the job's pay, so it's no fact
+// of the details (D1, D2).
+var (
+	// sumWords names a sum just before its figure, within its own term
+	// (fill): "Sign-on bonus of £1,500", "Attendance allowance up to
+	// £1,400", "project values typically £25,000". Not "worth" or
+	// "receive", which say the job's pay too.
+	sumWords = regexp.MustCompile(`(?i)\b(bonus(es)?|commission|allowance|overtime|voucher|incentive|reward|profit share|budget|turnover|revenue|pension|discount|golden hello|relocation|joining|project values?|contract values?)\b` + fill + `{0,25}$`)
+	// sumNamed names a sum just after its figure: "£4,500 Golden Hello",
+	// "£1000 Welcome Bonus", "£5m", "£5,000 relocation package".
+	// jobsPay names the job's pay. In a line that doesn't, a sum's first
+	// figure makes the rest the sum's too: "£1,500 joining bonus, paid in
+	// two instalments (£750 at 6 months, £750 at 12 months)".
+	jobsPay = regexp.MustCompile(`(?i)\b(salary|salaries|basic|base|pay rates?|rates? of pay|per annum|wages?|hourly rates?|ote|on[- ]target)\b`)
+	// including names a figure that has the sum in it, so is the pay:
+	// "Pay rates including shift allowance £16.64 - £19.61 per hour".
+	including = regexp.MustCompile(`(?i)\b(including|inc\.?|incl\.?|inclusive of|with)\s+(\w+\s+){0,2}(bonus(es)?|allowances?|overtime|commission)\b`)
+	// sumAny names a sum anywhere before a line's first pay.
+	sumAny   = regexp.MustCompile(`(?i)\b(bonus(es)?|allowance|golden hello|relocation|joining|sign[- ]?on)\b`)
+	sumNamed = regexp.MustCompile(`(?i)^(m\b|mil|bn\b|\s*(m\b|million\b|billion\b)|\s*((annual|monthly|yearly|joining|welcome|sign|signing|on|up|retention|performance|referral|quarterly|car|travel|meal|tool|van|vehicle|shift|start|guaranteed|attendance|loyalty|regional|london|location|relocation|golden)[ -]){0,4}(bonus(es)?|allowance|commission|referral|voucher|incentive|profit share|hello|relocation|weighting)\b)`)
+)
+
+// NotTheJobs reports whether a pay fact is a sum that isn't the job's pay.
+func NotTheJobs(f Fact) bool { return f.Values["sum"] != "" }
+
+// markSums marks each pay fact of line that a sum's words name, before it
+// or after.
+func markSums(line string, fs []Fact) {
+	all, first := false, true
+	noPay := !jobsPay.MatchString(line)
+	prev := 0 // where the fact before ends, in bytes
+	for i := range fs {
+		f := &fs[i]
+		at := byteAt(line, f.From)
+		if j := strings.Index(line[at:], f.Text); j >= 0 {
+			at += j
+		}
+		end := min(at+len(f.Text), len(line))
+		before, after := line[min(prev, at):at], line[end:]
+		prev = end
+		if f.Kind != "pay" || f.Values["basis"] != "" {
+			// What's earned on target, or a base, is said of the job's pay.
+			continue
+		}
+		if all || first && noPay && sumAny.MatchString(before) || sumNamed.MatchString(after) || sumWords.MatchString(before) && !basicsBefore.MatchString(before) && !including.MatchString(before) {
+			f.Values["sum"] = "yes"
+			all = all || first && noPay
+		}
+		first = false
+	}
+}

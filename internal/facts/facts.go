@@ -50,6 +50,7 @@ func Find(line string) []Fact {
 		}
 	}
 	payBasis(line, fs) // only pay so far
+	markSums(line, fs)
 	for _, m := range all(grammars.Hours, line) {
 		n := number(m.At("num.~").Str())
 		v := map[string]string{"hours": n} // with no period, just hours

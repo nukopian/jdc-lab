@@ -451,7 +451,7 @@ func chunksOf(ss []sections.Section, ls []Line) []chunk.Chunk {
 	}
 	if d := texts[sections.Details]; len(d) > 0 || len(fields) > 0 || len(fs) > 0 {
 		cs = append(cs, made(sections.Details, chunk.Metadata, "the sieve: lines only of the job's facts (D4)", d, func(c *chunk.Chunk) {
-			c.Fields, c.Facts = fields, once(fs)
+			c.Fields, c.Facts = fields, jobsFacts(fs)
 		}))
 	}
 	if b := texts[chunk.Boilerplate]; len(b) > 0 {
@@ -749,14 +749,19 @@ var needed = regexp.MustCompile(`(?i)\b(?:required|essential|must)\b`)
 // attitude" (the wash-up of 2026-12-10).
 var desirableVerdict = regexp.MustCompile(`(?i)\b(?:(?:is|are|be|as)\s+(?:also\s+|definitely\s+|always\s+)?(?:a\s+(?:real\s+|big\s+|huge\s+)?plus|an\s+(?:real\s+|added\s+)?(?:asset|advantage))\b|(?:a\s+plus|an\s+(?:asset|advantage))(?:\s*\)?\s*[.!]?\s*$|\s*[,;]?\s+(?:but|though|although)\b))`)
 
-// once returns fs with each fact listed once, the first time it comes:
+// jobsFacts returns fs with each fact listed once, the first time it comes:
 // the same kind and text said twice in an ad ("Monday to Friday" atop it
 // and under "Hours") is one fact of the job (the wash-up of 2026-12-10).
-func once(fs []facts.Fact) []facts.Fact {
+// A sum that isn't the job's pay, a golden hello or a bonus on top, isn't
+// one at all (roadmap 2026-0090).
+func jobsFacts(fs []facts.Fact) []facts.Fact {
 	seen := map[string]bool{}
 	var out []facts.Fact
 	for _, f := range fs {
 		key := string(f.Kind) + "\x00" + f.Text
+		if facts.NotTheJobs(f) {
+			continue
+		}
 		if !seen[key] {
 			seen[key] = true
 			out = append(out, f)

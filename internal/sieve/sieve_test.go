@@ -1196,3 +1196,32 @@ func TestARoleOnlyAListIsSubheaded(t *testing.T) {
 	}
 	t.Error("no role chunk")
 }
+
+// A sum that isn't the job's pay, a golden hello here, is no fact of the
+// details; its line is still embedded in the benefits, and the job's
+// salary is still a fact (roadmap 2026-0090, D1).
+func TestASumIsntTheJobsPay(t *testing.T) {
+	h := `<p>We are looking for a care assistant to join our home in Leeds.</p>` +
+		`<p><b>Benefits</b></p><ul><li>£24,000 per annum</li><li>A £750 Golden Hello when you join</li></ul>`
+	var pays []string
+	embedded := false
+	for _, c := range Of(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Care Assistant", HTML: h}), "Care Assistant") {
+		if c.Kind == sections.Benefits && strings.Contains(c.Text, "Golden Hello") {
+			embedded = true
+		}
+		if c.Kind != sections.Details {
+			continue
+		}
+		for _, f := range c.Facts {
+			if f.Kind == "pay" {
+				pays = append(pays, f.Text)
+			}
+		}
+	}
+	if !slices.Equal(pays, []string{"£24,000 per annum"}) {
+		t.Errorf("pay facts %q, want only the salary", pays)
+	}
+	if !embedded {
+		t.Error("the golden hello's line isn't in the benefits")
+	}
+}

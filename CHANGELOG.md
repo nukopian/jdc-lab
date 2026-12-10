@@ -12,6 +12,12 @@ has the steps).
 
 ## Unreleased
 
+- A sum that isn't the job's pay is no fact of the details: a golden
+  hello, a joining or sign-on bonus, a relocation sum, a bonus or
+  allowance on top, an overtime rate, a project's value or a turnover
+  ("project values around £5m" was pay of £5). 2,195 pay facts out,
+  facts from 86,892 to 84,697; the lines stay embedded (roadmap
+  2026-0090; [record](docs/changes/2026-0090-pay-that-isnt-the-jobs-pay.md)).
 - A role that is only a list, its responsibilities alone, is under the
   subheading "Responsibilities" too, as the role's list after its prose
   is: 6,955 ads (the maintainer, on ad 225682393; roadmap 2026-0080).

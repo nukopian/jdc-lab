@@ -2026,7 +2026,8 @@ no longer embedded. The benefits, embedded the same day (roadmap
 By the sieve with the classifier (roadmap 2026-0079, 2026-0040), the
 default since 2026-12-08, on 2026-12-10: **81.5% of an ad's tokens
 embedded, in 202,168 chunks**, with MiniLM-L6 as the classifier
-(roadmap 2026-0086), and 86,892 facts listed, each once in its ad. On 2026-12-08 the sieve
+(roadmap 2026-0086), and 84,697 facts listed, each once in its ad,
+no sum that isn't the job's pay among them (roadmap 2026-0090). On 2026-12-08 the sieve
 took the embedded share from the chunker's 77.3% to 82.3%, as the
 classifier places in the job's kinds most of the lines the sieve alone
 left out. What each change since moved:
@@ -2090,7 +2091,7 @@ and the figures in [What it measured](#what-it-measured) are updated.
 
 | Gap | Effect | Likely fix |
 |---|---|---|
-| [Pay that isn't the job's pay](../ROADMAP.md#2026-0090-pay-that-isnt-the-jobs-pay-kept-out-of-its-facts) | A joining bonus, a relocation sum or a bonus on top is listed as the job's pay, and "2 hours away" as its hours; earning potential, on-target pay and a range like "£42-48,000" misread; an agency's range of contracts or a referral reward read as this job's outside boilerplate | A basis for a one-off sum and a bonus in grammar's Pay, its ranges read whole, and the cues for an agency's range and a referral reward asked of every fact, judged first |
+| [Pay that isn't the job's pay](../ROADMAP.md#2026-0090-pay-that-isnt-the-jobs-pay-kept-out-of-its-facts) | (Sums that aren't the job's pay are out, 2026-12-10.) "2 hours away" read as hours; earning potential, on-target pay and a range like "£42-48,000" misread; an agency's range of contracts or a referral reward read as this job's outside boilerplate | A basis for a one-off sum and a bonus in grammar's Pay, its ranges read whole, and the cues for an agency's range and a referral reward asked of every fact, judged first |
 | [A heading that only names its kind](../ROADMAP.md#2026-0091-a-heading-that-only-names-its-kind-replaced-by-the-kind) | Only a heading that is exactly a known phrase is left out; "Duties will include:", "You will ideally have:", "Pay & Benefits" stay in their chunks as lines, embedded | Any heading that only names its kind left out, and each chunk given its kind in title case |
 | [An inclusion statement](../ROADMAP.md#2026-0085-an-employers-inclusion-statement-boilerplate) | An employer's inclusion statement in other words than "equal opportunities" goes to the classifier, which calls it the summary | Phrases added to the policy cue, judged first; one naming whom it welcomes kept as the desirable |
 
