@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0097.
+commits is 2026-0007. Last id: 2026-0098.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -78,6 +78,36 @@ in the 2026-12-01 sample's run, four of them in the facts.
 **Done when** the share of embedded lines and of facts placed wrongly
 is given with its margin in PIPELINE's What it measured, and a reading
 round's finds can be weighed against it.
+
+### 2026-0098. The role's prose found in the summary
+
+**Serves:** structure
+
+**Size:** M (3)
+
+**What:** where an ad's role is a list alone, its prose is often in
+the summary: the summary's penultimate paragraphs, those focused on
+the task rather than the client ("You will supervise a multi-skilled
+maintenance team and service partners…"), moved to the head of the
+role, before its "Responsibilities". A paragraph about the client or
+the employer stays in the summary, though it opens the same way
+("You'll be working for an innovative fintech start-up…"), as does the
+first, which says what the job is (the maintainer, 2026-12-10). 1,781
+of the 6,966 ads whose role is only a list have a later paragraph
+opening "You'll", "You will", "In this role" or "As a", by those
+openings alone. Questions to settle before work starts: how to tell a
+paragraph about the task from one about the client (its subject, the
+work or the employer; a cue, or the classifier); how far back from the
+summary's end, the last paragraph being often a call to apply; not
+"This role would suit…", which says who'd suit, desirable; and a
+paragraph that is half client, half task.
+
+**Why:** the summary says what the job is at a glance, the role what
+it's like; the role's prose in the summary blurs both, and leaves a
+role of tasks with no account of the job.
+
+**Done when** the paragraphs moved are judged right on a blind sample,
+about 9 in 10, and none that says what the job is at a glance moves.
 
 ### 2026-0069. Pay's basis and ranges read more closely
 
