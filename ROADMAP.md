@@ -55,29 +55,9 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-Nothing: 2026-0097 is first in Next.
+Nothing: 2026-0098 is first in Next.
 
 ## Next
-
-### 2026-0097. How often the chunks are wrong, measured
-
-**Serves:** embeddings
-
-**Size:** S (2)
-
-**What:** a blind random sample of embedded lines, and one of the
-details' facts, about 100 each, judged right or wrong as KINDS.md has
-them, a model judging first and the maintainer settling.
-
-**Why:** every reading of chunks so far has been by example, and each
-finds a new template misplaced, a few hundred lines; without a rate,
-no one can say whether that's a long tail or a crack, nor when reading
-more stops paying. The wash-up of 2026-12-10 found eleven such things
-in the 2026-12-01 sample's run, four of them in the facts.
-
-**Done when** the share of embedded lines and of facts placed wrongly
-is given with its margin in PIPELINE's What it measured, and a reading
-round's finds can be weighed against it.
 
 ### 2026-0098. The role's prose found in the summary
 
@@ -109,31 +89,11 @@ role of tasks with no account of the job.
 **Done when** the paragraphs moved are judged right on a blind sample,
 about 9 in 10, and none that says what the job is at a glance moves.
 
-### 2026-0069. Pay's basis and ranges read more closely
-
-**Serves:** metadata
-
-**Size:** S (2)
-
-**What:** what 2026-0066's checks found and left: an extra called
-earning potential read as the total ("by up to a further £8,000");
-"Earn £35,517 annually, with the opportunity to boost …" read as on
-target, not base; "£90k-120k uncapped OTE", "estimated earnings" and
-"basic annual earning potential" missed; and a range with its thousands
-on its top figure alone ("£42-48,000", read as from £42), in 88 ads.
-
-**Why:** pay as metadata is only as good as the pay it reads: a range
-read as from £42 would drop its ad from a filter of "over £30,000".
-
-**Done when** each is read as its ad means, checked on ads not yet
-judged, of which few with an on-target figure are left in the held
-half.
-
 ### 2026-0090. Pay that isn't the job's pay kept out of its facts
 
 **Serves:** metadata
 
-**Added:** 2026-12-09; to Next 2026-12-10. **Size:** M (3)
+**Added:** 2026-12-09; to Next 2026-12-10, taking in 2026-0069 and 2026-0063 the same day. **Size:** L (5)
 
 **What:** sums the pay grammar reads as the job's pay that aren't: a
 joining bonus or golden hello ("A £500 Golden Hello", 105 ads), a
@@ -145,7 +105,27 @@ job's ("Hours: 40 Per week" read twice; "Moving from more than 2 hours
 away"), and a postcode's "0PA" read as per annum, about 150 lines. The
 lines stay embedded in the benefits; their sums aren't the job's pay. A
 basis for a one-off sum and a bonus in grammar's Pay, with a task
-there, or cues here, as 2026-0063 keeps a referral reward out.
+there, or cues here, as a referral reward is kept out of boilerplate's
+facts.
+
+Taken in from 2026-0069, pay's basis and ranges: an extra called
+earning potential read as the total ("by up to a further £8,000");
+"Earn £35,517 annually, with the opportunity to boost …" read as on
+target, not base; "£90k-120k uncapped OTE", "estimated earnings" and
+"basic annual earning potential" missed; and a range with its thousands
+on its top figure alone ("£42-48,000", read as from £42), in 88 ads.
+
+Taken in from 2026-0063, a fact that isn't this job's: the cues that
+keep an agency's range of contracts and a referral reward out of
+boilerplate's facts fire on facts read elsewhere too, on 1,367 of
+15,682 work patterns (8.7%) and 164 of 8,279 pay facts (2026-12-01), to
+be judged before they're applied to every fact, by how many ads each
+sentence is in; an agency's range naming one kind of contract ("daily
+supply, long term and permanent opportunities", about 240 ads) is
+missed; and the cues aren't asked of what 2026-0070 takes out of a
+details section, where asking would drop 180 facts in 132 ads, the work
+patterns and pay rightly but 37 hours wrongly, as the cues keep no
+hours from boilerplate.
 
 **Why:** a golden hello listed as pay looks like a second salary, and a
 filter on pay is only as good as the pay it reads.
@@ -197,6 +177,26 @@ kept, and the share embedded and the test lines measured.
 
 ## Later
 
+### 2026-0097. How often the chunks are wrong, measured
+
+**Serves:** embeddings
+
+**Added:** 2026-12-10; to Later 2026-12-10, the maintainer thinning the backlog first. **Size:** S (2)
+
+**What:** a blind random sample of embedded lines, and one of the
+details' facts, about 100 each, judged right or wrong as KINDS.md has
+them, a model judging first and the maintainer settling.
+
+**Why:** every reading of chunks so far has been by example, and each
+finds a new template misplaced, a few hundred lines; without a rate,
+no one can say whether that's a long tail or a crack, nor when reading
+more stops paying. The wash-up of 2026-12-10 found eleven such things
+in the 2026-12-01 sample's run, four of them in the facts.
+
+**Done when** the share of embedded lines and of facts placed wrongly
+is given with its margin in PIPELINE's What it measured, and a reading
+round's finds can be weighed against it.
+
 ### 2026-0085. An employer's inclusion statement, boilerplate
 
 **Serves:** structure
@@ -220,59 +220,6 @@ A statement that goes on to name the people it would welcome ("… from
 people with lived experience and/or knowledge of disability or social
 exclusion") says who'd suit the job, and is desirable, not boilerplate
 (the maintainer, 2026-12-10, judging 2026-0086's sample).
-
-### 2026-0084. An employer's setting told by what it does
-
-**Serves:** structure
-
-**Added:** 2026-12-08; to Later 2026-12-09. **Size:** S (2)
-
-Under an "About Us" or "About the School" heading, a line telling the
-setting by what it provides ("we provide specialist education for
-learners who need …"), rather than by what it is, is the employer's
-own text to the sieve, boilerplate, and left out of search: 38 lines of
-one wording alone. A cue for a setting told by its service, or the
-classifier asked of the company heading's lines, measured on the
-settings and pitches judged so far.
-
-### 2026-0064. A heading with nothing under it left out of the embeddings
-
-**Serves:** embeddings
-
-**Added:** 2026-12-01; to Later 2026-12-04. **Size:** S (2)
-
-On 2026-12-01, by the chunker, 1,459 chunks of 29,240 ads, 990 of them
-the role's, were a heading and nothing else, as its lines all went to
-the details or the boilerplate, or never came, and were marked to embed. Whether a bare
-heading is worth embedding, or is to be left out, or is a title that
-says what the job is, judged on a sample.
-
-### 2026-0063. An agency's range and a referral reward kept out of every fact
-
-**Serves:** metadata
-
-**Added:** 2026-11-30; to Later 2026-12-01. **Size:** S (2)
-
-Roadmap 2026-0052 reads the facts of boilerplate sentences only where
-they're likely the job's: not a work pattern in an agency's notice or
-its range of contracts, nor pay that's a referral reward or turnover.
-The same cues fire on facts read outside boilerplate too, on 1,367 of
-15,682 work patterns (8.7%) and 164 of 8,279 pay facts in the latest
-run: whether to apply them to every fact read, judged on a sample, and
-by how many ads each sentence is in, not by sentence alone, as one
-sentence can be in hundreds. An agency's range is missed, too, where it
-names one kind of contract ("daily supply, long term and permanent
-opportunities across all age groups", in about 240 ads), and a permanent
-job only offered is turned down in boilerplate alone.
-
-Nor are the cues asked of the boilerplate sentences that roadmap
-2026-0070 takes out of a details section: all their facts are listed,
-as when they were details. Asked, 132 ads would lose 180 facts on the latest
-run: 138 work patterns, mostly agencies' notices of their contracts,
-rightly, and 5 pay, referral rewards, rightly too, but 37 hours, mostly
-the job's ("guaranteed 42.5 hours per week"), as the cues keep no hours
-from boilerplate. Measured at the wash-up of
-2026-12-04 and left for this item.
 
 ## Ideas
 

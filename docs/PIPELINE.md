@@ -2090,13 +2090,9 @@ and the figures in [What it measured](#what-it-measured) are updated.
 
 | Gap | Effect | Likely fix |
 |---|---|---|
-| [A setting told by what it does](../ROADMAP.md#2026-0084-an-employers-setting-told-by-what-it-does) | An employer's account of what it provides ("we provide specialist education for learners who need …"), rather than what it is, is left out of search from the company's section | A cue for a setting told by its service, or the classifier asked of the company heading's lines |
-| [Pay's basis and ranges](../ROADMAP.md#2026-0069-pays-basis-and-ranges-read-more-closely) | Earning potential read as the total, on-target pay read as base, and a range with its thousands on its top figure ("£42-48,000") read as from £42, in 88 ads | Read in grammar's Pay, with the cases 2026-0066's checks found as tests |
-| [Pay that isn't the job's pay](../ROADMAP.md#2026-0090-pay-that-isnt-the-jobs-pay-kept-out-of-its-facts) | A joining bonus, a relocation sum or a bonus on top is listed as the job's pay, and "2 hours away" as its hours | A basis for a one-off sum and a bonus in grammar's Pay, or cues here as for a referral reward |
+| [Pay that isn't the job's pay](../ROADMAP.md#2026-0090-pay-that-isnt-the-jobs-pay-kept-out-of-its-facts) | A joining bonus, a relocation sum or a bonus on top is listed as the job's pay, and "2 hours away" as its hours; earning potential, on-target pay and a range like "£42-48,000" misread; an agency's range of contracts or a referral reward read as this job's outside boilerplate | A basis for a one-off sum and a bonus in grammar's Pay, its ranges read whole, and the cues for an agency's range and a referral reward asked of every fact, judged first |
 | [Headings of their kind's words](../ROADMAP.md#2026-0091-headings-of-their-kinds-words-alone-left-out) | "Pay & Benefits", "Our benefits", "The package" stay in their chunks as lines, embedded, in about 300 ads | A heading made only of its kind's words and a few fillers left out too, as its record's D1 settles |
 | [An inclusion statement](../ROADMAP.md#2026-0085-an-employers-inclusion-statement-boilerplate) | An employer's inclusion statement in other words than "equal opportunities" goes to the classifier, which calls it the summary | Phrases added to the policy cue, judged first; one naming whom it welcomes kept as the desirable |
-| [A bare heading](../ROADMAP.md#2026-0064-a-heading-with-nothing-under-it-left-out-of-the-embeddings) | A chunk that is a heading and nothing else is embedded | Judged on a sample: left out, or kept where it says what the job is |
-| [An agency's range and a referral reward](../ROADMAP.md#2026-0063-an-agencys-range-and-a-referral-reward-kept-out-of-every-fact) | A work pattern in an agency's range of contracts, or pay that's a referral reward, is read as the job's fact outside boilerplate too, in about 9% of work patterns | The same cues asked of every fact |
 
 ## Words used here
 

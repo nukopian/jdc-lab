@@ -107,13 +107,12 @@ embeddings, and a large language model only where those fall short.
   an ad, but about 3½ minutes of a run of every ad, against about 40 s
   for the sieve's rules alone.
 - **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,
-  and why: next, measuring how often the chunks and facts are wrong,
-  then moving the role's prose from the summary where the role is a
-  list alone, reading pay's basis and ranges more closely and keeping pay
-  that isn't the job's (a joining bonus, a relocation sum) out of its
-  facts, growing the chunking service towards a proof of concept
-  another system could call, and leaving out headings made only of
-  their kind's words.
+  and why: next, moving the role's prose from the summary where the
+  role is a list alone, then keeping pay that isn't the job's (a
+  joining bonus, a relocation sum, a misread range) out of its facts,
+  growing the chunking service towards a proof of concept another
+  system could call, and leaving out headings made only of their kind's
+  words.
 - **Retrieval** has had a first test: with job titles as queries, an
   ad without its boilerplate is found as well as the whole ad, for 16%
   fewer tokens, and the summary alone nearly as well, for a quarter of
