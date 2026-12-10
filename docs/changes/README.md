@@ -99,7 +99,7 @@ Newest first.
 - [Keep what label emoji mean, wherever they are](2026-0027-what-label-emoji-mean.md)
   (roadmap 2026-0027), shipped in v0.11.0
 - [A heading that only names its kind replaced by the kind](2026-0091-a-heading-that-only-names-its-kind.md)
-  (roadmap 2026-0091), open
+  (roadmap 2026-0091), shipped, unreleased
 - [Straplines atop an ad split into their pieces](2026-0089-straplines-split-into-their-pieces.md)
   (roadmap 2026-0089), shipped in v0.11.0
 - [A smaller model for the classifier](2026-0086-a-smaller-classifier.md)

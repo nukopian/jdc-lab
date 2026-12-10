@@ -1,0 +1,106 @@
+package sieve
+
+import (
+	"regexp"
+	"slices"
+	"strings"
+
+	"github.com/nukopian/jdc-lab/internal/headings"
+	"github.com/nukopian/jdc-lab/internal/sections"
+)
+
+// Headings that only name their chunk's kind (roadmap 2026-0091): left
+// out of the chunk's text, however they're worded, as the chunk opens
+// with its kind instead (kindTitle). "Your responsibilities will
+// include:", "Skills & Experience", "In return for the above you can
+// expect to receive:" say nothing "Role", "Requirements" or "Benefits"
+// doesn't; "Safeguarding and DBS Compliance" and "Where you'll work" do,
+// and stay.
+
+// fillers are the words a heading that only names its kind may have
+// beside its kind's phrases: determiners, pronouns, and the verbs that
+// introduce a list (D2's rule).
+var fillers = map[string]bool{}
+
+func init() {
+	for _, w := range strings.Fields(`a an the our your their my this these
+		key main core primary principal general typical day to day
+		and & / of for in on with as at by from
+		you you'll youll you're we we're we'll we've i i'm it it's
+		will would may might can could should shall must
+		is are be being been have has having get gets getting
+		include includes including involve involves involving
+		cover covers covering consist consists
+		need needs needed require requires required
+		expect expecting receive receiving offer offering offered
+		bring bringing do doing be looking look seek seeking want wanting
+		ideally also typically usually provide providing
+		what who whom which that someone candidate person individual
+		return above below following list`) {
+		fillers[w] = true
+	}
+}
+
+// chunkKinds are the kinds of section whose phrases name each embedded
+// chunk.
+var chunkKinds = map[sections.Kind][]sections.Kind{
+	sections.Summary:      {sections.Summary},
+	sections.Role:         {sections.Role, sections.Responsibilities},
+	sections.Requirements: {sections.Requirements},
+	sections.Benefits:     {sections.Benefits},
+}
+
+// onlyNamesKind reports whether a section's heading only names the kind
+// k of the chunk it's in: its key, once its fillers are gone, is nothing,
+// in a section of that kind or a heading learned as that kind ("what do
+// you need", "you should also have": learned, D2's model), or is made of phrases of known kinds, one of
+// them k's ("skills experience", "pay benefits"). A heading of the
+// desirable marks where the desirable begin, so stays to subheaded, as
+// do the essential's; and a details heading, which may be a field's
+// label, is the chunker's.
+func onlyNamesKind(s sections.Section, k sections.Kind, learned map[string]sections.Kind) bool {
+	own := chunkKinds[k]
+	key := headings.Key(s.Heading)
+	if own == nil || key == "" || s.Kind == sections.Desirable || strings.HasPrefix(key, "essential") || strings.HasPrefix(key, "desirable") {
+		return false
+	}
+	var rest []string
+	for _, w := range strings.Fields(key) {
+		if !fillers[w] {
+			rest = append(rest, w)
+		}
+	}
+	if len(rest) == 0 {
+		return slices.Contains(own, s.Kind) || slices.Contains(own, learned[key])
+	}
+	named := func(phrase string) (sections.Kind, bool) { return sections.Named(phrase) }
+	if kind, ok := named(strings.Join(rest, " ")); ok {
+		return slices.Contains(own, kind)
+	}
+	mine := false
+	for _, w := range rest {
+		kind, ok := named(w)
+		if !ok || kind == sections.Desirable {
+			return false
+		}
+		mine = mine || slices.Contains(own, kind)
+	}
+	return mine
+}
+
+// kindTitle is the title an embedded chunk opens with: its kind, in
+// title case (D3), in the embedded text too, so that it and the
+// normalised text are one.
+func kindTitle(k sections.Kind) string {
+	s := string(k)
+	return strings.ToUpper(s[:1]) + s[1:]
+}
+
+// work matches a heading's key that names the job's work.
+var work = regexp.MustCompile(`\b(day to day|be doing|you'll do|you will do|typical day|a day in the life)\b`)
+
+// namesWork reports whether a role section's heading names the work it
+// heads, the responsibilities: "Your Day-to-Day", "Duties will include:".
+func namesWork(s sections.Section) bool {
+	return s.Kind == sections.Responsibilities || work.MatchString(headings.Key(s.Heading))
+}

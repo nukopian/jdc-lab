@@ -323,7 +323,7 @@ func (o Options) Of(ss []sections.Section, title string) ([]chunk.Chunk, error) 
 	if err != nil {
 		return nil, err
 	}
-	return chunksOf(ss, ls), nil
+	return chunksOf(ss, ls, o.Learned), nil
 }
 
 // ManyAds returns many ads' chunks, each with its title first and its
@@ -336,20 +336,21 @@ func (o Options) ManyAds(ids []string, as []Sectioned) ([]chunk.Ad, error) {
 	}
 	out := make([]chunk.Ad, len(as))
 	for i, a := range as {
-		out[i] = chunk.Titled(ids[i], a.Title, a.Sections, chunksOf(a.Sections, lss[i]))
+		out[i] = chunk.Titled(ids[i], a.Title, a.Sections, chunksOf(a.Sections, lss[i], o.Learned))
 	}
 	return out, nil
 }
 
 // chunksOf places an ad's sections' lines, ls as Lines gives them, in
 // chunks (see Of).
-func chunksOf(ss []sections.Section, ls []Line) []chunk.Chunk {
+func chunksOf(ss []sections.Section, ls []Line, learned map[string]sections.Kind) []chunk.Chunk {
 	byKind := map[sections.Kind][]entry{}
 	last := map[sections.Kind][]entry{} // what goes after the rest of its kind (see goesLast)
 	var fs []facts.Fact
 	var fields []chunk.Field
 	at := 0 // the first of ls not yet taken
 	for si, s := range ss {
+		work := false // the section's heading names the work, its role lines the responsibilities
 		if s.Heading != "" {
 			// A heading goes over its lines, in the chunk its kind gave
 			// them (see headingKind); or, if none took it, with the
@@ -361,8 +362,14 @@ func chunksOf(ss []sections.Section, ls []Line) []chunk.Chunk {
 			// unsaid, as it marks where the responsibilities or the
 			// desirable begin (see subheaded).
 			e := entry{text: s.Heading, heading: true, sub: subKind(k, s.Kind)}
-			if k != Uncategorised && chunk.Standard(s) {
+			if k != Uncategorised && (chunk.Standard(s) || onlyNamesKind(s, k, learned)) {
 				e.text = ""
+				// One that names the work ("Your Day-to-Day", "Duties
+				// will include:") heads the responsibilities, prose or
+				// list (roadmap 2026-0091, from idea 2026-0095).
+				if k == sections.Role && namesWork(s) {
+					work, e.sub = true, true
+				}
 			}
 			byKind[k] = append(byKind[k], e)
 		}
@@ -400,7 +407,7 @@ func chunksOf(ss []sections.Section, ls []Line) []chunk.Chunk {
 						n := len(to[l.Kind]) - 1
 						to[l.Kind][n].text += " " + l.Text
 					default:
-						to[l.Kind] = append(to[l.Kind], entry{text: text(l), line: l.Text, item: l.item, sub: subKind(l.Kind, l.Section)})
+						to[l.Kind] = append(to[l.Kind], entry{text: text(l), line: l.Text, item: l.item, sub: subKind(l.Kind, l.Section) || work && l.Kind == sections.Role})
 					}
 					fs = append(fs, l.Facts...)
 					prev, prevLast = l.Kind, goesLast(l)
@@ -446,6 +453,7 @@ func chunksOf(ss []sections.Section, ls []Line) []chunk.Chunk {
 	var cs []chunk.Chunk
 	for _, k := range []sections.Kind{sections.Summary, sections.Role, sections.Requirements, sections.Benefits} {
 		if ls := texts[k]; len(ls) > 0 {
+			ls = append([]string{kindTitle(k)}, ls...)
 			cs = append(cs, made(k, chunk.Embed, "the sieve, each line by its step's rule (cmd/lines -sieve gives them)", ls, nil))
 		}
 	}
@@ -692,8 +700,11 @@ func subheaded(es []entry, head string, worded bool) []string {
 	if !slices.ContainsFunc(before, func(e entry) bool { return !e.heading && e.text != "" }) {
 		return plain(es)
 	}
+	// A heading of the part itself heads all after it, prose too; its
+	// boundary is the ad's, not a guess (roadmap 2026-0091).
+	headed := es[b].heading && es[b].sub && !worded
 	for _, e := range after {
-		if !e.heading && !e.sub && !(e.item && !worded) && !(worded && desirable(e.line)) {
+		if !headed && !e.heading && !e.sub && !(e.item && !worded) && !(worded && desirable(e.line)) {
 			return plain(es) // the part isn't all after the rest
 		}
 	}

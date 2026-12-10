@@ -172,7 +172,12 @@ of the requirements, headed or worded so, under "Desirable" (and a
 role that is only a list under "Responsibilities" too), the
 essential under "Essential" where the requirements open with prose and
 the ad heads them so. The right to work and safeguarding close the
-requirements as a paragraph of prose. The chunker keeps the eight.
+requirements as a paragraph of prose. Each chunk opens with its kind,
+"Summary", "Role", "Requirements" or "Benefits", and a heading that only
+names its kind, however it's worded ("Duties will include:", "Skills &
+Experience"), is left out for it; one that names the work ("Your
+Day-to-Day") is "Responsibilities" over what it heads (roadmap
+2026-0091). The chunker keeps the eight.
 
 | Eight kinds | Six kinds |
 |---|---|

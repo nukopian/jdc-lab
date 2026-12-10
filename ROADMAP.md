@@ -116,42 +116,6 @@ one leaves the normalised description opening on duties.
 **Done when** the lines moved are judged right on a blind sample,
 about 9 in 10, and no role is left without its account of the work.
 
-### 2026-0091. A heading that only names its kind replaced by the kind
-
-**Serves:** structure
-
-**Added:** 2026-12-09; to Next 2026-12-09; reframed 2026-12-10.
-**Size:** M (3)
-
-**What:** any heading that only says what its chunk is, however it's
-worded, is left out of the chunk's text, and the normalised text gives
-each chunk its kind instead, in title case ("Summary", "Role",
-"Requirements", "Benefits"), its subheadings ("Responsibilities",
-"Essential", "Desirable") kept within (the maintainer, 2026-12-10).
-Today only a heading that is exactly one of headings.txt's phrases is
-left out; the rest stay as embedded lines: "Your responsibilities will
-include:" (632 ads), "You will ideally have:" (348), "Duties will
-include:" (144), "In return for the above you can expect to receive:"
-(300), "Pay & Benefits" (71). Over every ad, headings that aren't a
-known phrase head embedded lines in 17,992 ads' roles, 21,525 ads'
-requirements and 12,629 ads' benefits, though many of those say more
-than their kind and stay ("Safeguarding and DBS Compliance", "Where
-you'll work", "The role is ideal if you want:", a brand's strapline).
-Its [record](docs/changes/2026-0091-a-heading-that-only-names-its-kind.md)
-settles D1 (a heading ending with a colon is left out too) and D3 (the
-kind's name in the embedded text too), and has D2 (what counts as only
-naming the kind) open, to settle when work starts.
-
-**Why:** a heading that only names its section adds nothing an
-embedding needs, and its wording varies by ad; a chunk's kind, said
-the same way in every ad, gives the normalised description a fixed,
-predictable shape.
-
-**Done when** headings that only name their kind are left out over
-every ad, judged right on a blind sample of those left out and those
-kept, each chunk opens with its kind in title case, and the share
-embedded and the test lines are measured.
-
 ## Later
 
 ### 2026-0097. How often the chunks are wrong, measured
@@ -309,15 +273,6 @@ embedded and left out from L6, about as many as L6 against bge-small
 (4,667), and L6 tied once judged: so it may hold, and only judging can
 tell. The gain is small (a run from about 215 s to perhaps 120 s), so
 judging waits until speed matters, as in the service (2026-0061).
-
-### 2026-0095. A heading that leads the responsibilities made "Responsibilities"
-
-**Added:** 2026-12-10. **Size:** S (2)
-
-2026-0080 puts "Responsibilities" where the role's prose gives way to
-its list, but a heading of the list itself, "Your Day-to-Day" or "Your
-Role and Responsibilities", stays as the ad wrote it, in about 300 ads,
-where the standard subheading would do. Found reading the 2026-12-01 sample's run.
 
 ### 2026-0096. A sentence the ad says twice embedded once
 

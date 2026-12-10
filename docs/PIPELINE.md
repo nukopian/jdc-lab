@@ -1365,7 +1365,8 @@ The sieve's chunks keep the eight kinds' pairs apart by their shape
 (roadmap 2026-0080): where the role's prose gives way to its
 responsibilities, headed or listed after it, "Responsibilities" goes
 over them, in place of their heading, and over a role that is only a
-list too, in 6,955 ads on 2026-12-10; the desirable at the end of the
+list too, in 6,955 ads on 2026-12-10, and over what a heading of the
+work heads ("Your Day-to-Day"), prose or list (roadmap 2026-0091); the desirable at the end of the
 requirements, headed or saying so ("would be an advantage", "is a plus
 but not essential"; "an asset", "a plus" and "an advantage" only as a
 verdict on what the line names, not in "maintain an asset register",
@@ -1375,8 +1376,13 @@ the requirements open with prose and the ad heads the essential, that
 heading is "Essential"; and the right to work and safeguarding are the
 requirements' last paragraph, prose. On 2026-12-09, "Responsibilities"
 in 8,038 role chunks, "Desirable" in 5,364 requirements chunks and
-"Essential" in 641. The normalised description shows them, as it takes
-the chunks' text.
+"Essential" in 641. Each embedded chunk opens with its kind, "Summary",
+"Role", "Requirements" or "Benefits", and a heading that only names its
+kind, however it's worded ("Duties will include:", "Skills &
+Experience", "In return for the above you can expect to receive:"), is
+left out for it: 7,688 such heading lines on 2026-12-10 (roadmap
+2026-0091). The normalised description shows them, as it takes the
+chunks' text.
 
 The classifier is MiniLM-L6, retrained in six kinds
 (`train_classifier.py --kinds 6`), since 2026-12-10 (roadmap 2026-0086).
@@ -2024,8 +2030,9 @@ heading that only names its chunk's kind, and a title written again,
 no longer embedded. The benefits, embedded the same day (roadmap
 2026-0072), took it to 80.8%.
 By the sieve with the classifier (roadmap 2026-0079, 2026-0040), the
-default since 2026-12-08, on 2026-12-10: **81.5% of an ad's tokens
-embedded, in 202,168 chunks**, with MiniLM-L6 as the classifier
+default since 2026-12-08, on 2026-12-10: **82.1% of an ad's tokens
+embedded, in 202,166 chunks**, each embedded chunk opening with its
+kind (roadmap 2026-0091), with MiniLM-L6 as the classifier
 (roadmap 2026-0086), and 84,026 facts listed, each once in its ad,
 no sum that isn't the job's pay among them (roadmap 2026-0090). On 2026-12-08 the sieve
 took the embedded share from the chunker's 77.3% to 82.3%, as the
@@ -2050,6 +2057,8 @@ left out. What each change since moved:
 | 2026-12-10 | the wash-up's fixes: a strapline's place, the desirable's verdicts | 81.5% | 202,073 |
 | 2026-12-10 | the reading of the 2026-12-01 sample's run: closings, codes, cover, T&Cs boilerplate; facts once | 81.4% | 202,168 |
 | 2026-12-10 | "Responsibilities" over a role that is only a list | 81.5% | 202,168 |
+| 2026-12-10 | sums that aren't the job's pay out of the facts; hours and postcodes no longer pay (2026-0090) | | |
+| 2026-12-10 | a heading that only names its kind left out, each chunk opening with its kind (2026-0091) | 82.1% | 202,166 |
 
 Boilerplate's thresholds are counts of title groups, which a larger
 sample passes more easily, so boilerplate's share grows with the ads
@@ -2092,7 +2101,6 @@ and the figures in [What it measured](#what-it-measured) are updated.
 | Gap | Effect | Likely fix |
 |---|---|---|
 | [The agency and referral cues on every fact](../ROADMAP.md#2026-0101-the-agency-and-referral-cues-asked-of-every-fact) | An agency's range of contracts or a referral reward read as this job's outside boilerplate | The cues for an agency's range and a referral reward asked of every fact, judged first |
-| [A heading that only names its kind](../ROADMAP.md#2026-0091-a-heading-that-only-names-its-kind-replaced-by-the-kind) | Only a heading that is exactly a known phrase is left out; "Duties will include:", "You will ideally have:", "Pay & Benefits" stay in their chunks as lines, embedded | Any heading that only names its kind left out, and each chunk given its kind in title case |
 | [An inclusion statement](../ROADMAP.md#2026-0085-an-employers-inclusion-statement-boilerplate) | An employer's inclusion statement in other words than "equal opportunities" goes to the classifier, which calls it the summary | Phrases added to the policy cue, judged first; one naming whom it welcomes kept as the desirable |
 
 ## Words used here
