@@ -426,8 +426,9 @@ known kind amid such a run is one of its lines. Over the samples, 80 runs,
 346 lines in 70 ads; of 37 judged, 35 are right, the 2 wrong after a
 sentence ending in a colon, which is text, so the list joins the section
 before it ([record](changes/2026-0028-bold-labels-on-benefit-lines.md)).
-A lone label is a heading still: idea
-[2026-0068](../ROADMAP.md#2026-0068-bold-labels-of-terms-read-as-fields).
+A lone label is a heading still; the sieve reads most such terms as
+fields, and the 76 left in the chunks (2026-12-10) weren't worth a rule
+(idea 2026-0068, dropped).
 
 A heading only italic set apart (see [Headings](#4-headings-what-each-block-is)),
 of no known kind and over no list, is text too, and not counted as a
