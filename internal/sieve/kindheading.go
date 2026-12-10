@@ -104,6 +104,11 @@ func spaced(ls []string) []string {
 	var out []string
 	for i, l := range ls {
 		if !subheadings[l] {
+			// A list ended, and another starts after what follows it:
+			// one blank line between them (the maintainer, 2026-12-10).
+			if i > 0 && !strings.HasPrefix(l, "- ") && strings.HasPrefix(ls[i-1], "- ") && laterList(ls[i+1:]) && out[len(out)-1] != "" {
+				out = append(out, "")
+			}
 			out = append(out, l)
 			continue
 		}
@@ -208,3 +213,17 @@ var (
 	whyName               = regexp.MustCompile(`^\W*Why ([A-Za-z0-9][\w&'.-]*(?: [A-Z][\w&'.-]*){0,3})\?$`)
 	safeguardingStatement = regexp.MustCompile(`(?i)^\W*safeguarding statement\W*$`)
 )
+
+// laterList reports whether a list starts in ls before a subheading,
+// which sets itself apart.
+func laterList(ls []string) bool {
+	for _, l := range ls {
+		if subheadings[l] {
+			return false
+		}
+		if strings.HasPrefix(l, "- ") {
+			return true
+		}
+	}
+	return false
+}

@@ -88,6 +88,8 @@ Why, What's known, Steps, Done when.
 
 Newest first.
 
+- [Lines of other kinds stranded in the summary](2026-0099-lines-stranded-in-the-summary.md)
+  (roadmap 2026-0099), shipped, unreleased
 - [A sentence the ad says twice embedded once](2026-0096-a-sentence-the-ad-says-twice.md)
   (roadmap 2026-0096), shipped, unreleased
 - [An agency's own lines in the requirements](2026-0103-an-agencys-own-lines.md)

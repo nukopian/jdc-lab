@@ -12,6 +12,19 @@ has the steps).
 
 ## Unreleased
 
+- A line introducing a list in the summary takes its list to the chunk
+  it names: the duties to the role (669 lines), an offer to the benefits
+  (434), what's required to the requirements (235) (roadmap 2026-0099;
+  [record](docs/changes/2026-0099-lines-stranded-in-the-summary.md)). An
+  empty summary takes the role's first line of prose, and a line framing
+  the job in a later sentence counts: ads with no summary 2,304 to 1,571
+  (roadmap 2026-0100). From the maintainer's spot checks: a short line
+  of pay is the benefits whatever its heading; a line only naming the
+  role, and a bare label over the requirements, are left out; "What
+  you'll need to succeed:" is "Essential"; a lone pay line a listed item
+  repeats is left out; a lettered list under a list item is a list of its
+  own; and one blank line sets two lists apart, on the page too.
+  Embedded 80.8% to 80.7%, in 205,032 chunks.
 - Roles and requirements that open with a bare list get "Responsibilities"
   and "Essential" over it, what follows staying after it as a closer
   (1,170 roles, 5,074 requirements); a sentence the ad says twice is

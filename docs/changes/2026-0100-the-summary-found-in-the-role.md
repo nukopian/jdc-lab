@@ -59,3 +59,14 @@ about 9 in 10, and no role is left without its account of the work.
   three tasks or more has its account of the work, so its framing lines
   may go though fewer than two lines of prose are left. Over every ad,
   with the change it shipped in: 744 lines from the role to the summary.
+- **Framing missed, 2026-12-10,** on the maintainer's spot check of a
+  Venue Cleaner ad: a line framing the job in a later sentence ("At
+  [Employer], we pride ourselves… To help us…, we're looking for…") and
+  "As a [title], you'll…" with no employer named now count. Ads with no
+  summary 2,304 to 2,141.
+- **An empty summary takes the role's first line of prose,** by its
+  place, when no line frames the job by its words, at the maintainer's
+  word: not a task ("You'll help pupils…"), what's required, a closer,
+  the employer's pitch, or a line ending in a colon. 558 more ads get a
+  summary; the maintainer spot-checked 10.
+

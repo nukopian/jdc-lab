@@ -37,7 +37,7 @@
       {{$parts := .Chunks.Normalised}}{{range $parts}}{{if eq .Kind "title"}}
       <h3 class="title">{{.Text}}</h3>{{else}}
       {{$headed := titled $parts .}}{{if $headed}}<h4><span class="kind">{{.Kind}}</span></h4>{{end}}
-      <div class="text">{{range partLines .}}{{if .Sub}}{{if $headed}}<h5>{{.Text}}</h5>{{else}}<h4>{{.Text}}</h4>{{end}}{{else if .Item}}<p class="item">{{.Text}}</p>{{else}}<p>{{.Text}}</p>{{end}}{{end}}</div>{{end}}
+      <div class="text">{{range partLines .}}{{if .Gap}}<p class="gap"></p>{{else if .Sub}}{{if $headed}}<h5>{{.Text}}</h5>{{else}}<h4>{{.Text}}</h4>{{end}}{{else if .Item}}<p class="item">{{.Text}}</p>{{else}}<p>{{.Text}}</p>{{end}}{{end}}</div>{{end}}
       {{else}}<p class="empty">(nothing to show)</p>{{end}}
     </div>
     {{end}}
@@ -53,7 +53,7 @@
       <p class="use">{{.Use}} · about {{.Tokens}} tokens</p>
       <p class="placed">placed by {{.PlacedBy}}</p>
       <div class="text">
-        {{range lines .}}{{if .Item}}<p class="item">{{with .From}}<span class="from">{{.}}</span> {{end}}{{.Text}}</p>{{else}}<p>{{.Text}}</p>{{end}}{{else}}{{if not .Fields}}<p class="empty">(nothing under it)</p>{{end}}{{end}}
+        {{range lines .}}{{if .Gap}}<p class="gap"></p>{{else if .Item}}<p class="item">{{with .From}}<span class="from">{{.}}</span> {{end}}{{.Text}}</p>{{else}}<p>{{.Text}}</p>{{end}}{{else}}{{if not .Fields}}<p class="empty">(nothing under it)</p>{{end}}{{end}}
       </div>
       {{with .Fields}}
       <table class="fields"><caption>fields</caption>
@@ -149,6 +149,7 @@ input.switch { position: absolute; opacity: 0; pointer-events: none; }
 .chunk.boilerplate .use { color: var(--boilerplate); }
 .placed { font-size: 13px; }
 .text p { margin: 6px 0; }
+.text p.gap { height: 12px; margin: 0; }
 .text p.item { padding-left: 16px; text-indent: -12px; }
 .text p.item::before { content: "– "; color: var(--muted); }
 .text p.empty, section p.empty { color: var(--muted); font-style: italic; }

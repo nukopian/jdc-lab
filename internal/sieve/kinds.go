@@ -22,6 +22,10 @@ const (
 	// ByPerkSum is a line whose only sums are a one-off or a bonus, a
 	// golden hello or a joining bonus: a benefit, whatever its heading.
 	ByPerkSum = "a one-off or bonus, a benefit (roadmap 2026-0090)"
+	// ByPayLine is a short line of the job's pay, named as pay ("Basic
+	// Salary = £48000 + Overtime = £50000 plus."), whatever its heading
+	// (the maintainer, 2026-12-10).
+	ByPayLine = "a line of pay, a benefit, whatever its heading"
 	ByBarePay = "pay alone, a benefit (roadmap 2026-0088)"
 )
 
@@ -57,6 +61,8 @@ func placeByWhatItSays(l *Line, title string) {
 	switch {
 	case perkSum(l):
 		set(l, sections.Benefits, ByPerkSum)
+	case l.Kind == Job && payLine(l):
+		set(l, sections.Benefits, ByPayLine)
 	case !open:
 	case grammars.Holds(grammars.CueSafeguarding, l.Text):
 		set(l, sections.Requirements, BySafeguarding)
@@ -134,3 +140,20 @@ func perkSum(l *Line) bool {
 	}
 	return hasPay(l.Facts) && !slices.ContainsFunc(l.Facts, func(f facts.Fact) bool { return f.Kind == "pay" && !facts.NotTheJobs(f) }) && perkWords.MatchString(l.Text)
 }
+
+// payLine reports whether a line of the job's is a short one of its pay,
+// named as pay: a pay fact that's the job's, and a word of pay, salary,
+// a rate, earnings, a bonus, commission or overtime. A project's value,
+// "packages valued at £2 million", names none, and isn't the job's pay.
+func payLine(l *Line) bool {
+	return len(strings.Fields(l.Text)) <= 25 && payOpens.MatchString(l.Text) &&
+		slices.ContainsFunc(l.Facts, func(f facts.Fact) bool { return f.Kind == "pay" && !facts.NotTheJobs(f) }) &&
+		payWords.MatchString(l.Text)
+}
+
+// payOpens matches a line that opens with its pay, as a label or a
+// figure: "Basic Salary = £48000…", "£93 - £105 per day.", "Up to £14 per
+// hour", not a sentence that names pay among other things.
+var payOpens = regexp.MustCompile(`(?i)^\W*(?:(?:basic|base|starting|annual|hourly|high|competitive|great) )*(?:salary|pay|wage|rates?|earnings?|bonus|ote|commission|overtime|up to|from|circa|c\.)?\s*[:=-]?\s*[£€$]|^\W*(?:(?:basic|base|starting|annual) )*(?:salary|pay|wage|rates? of pay)\b\s*[:=]`)
+
+var payWords = regexp.MustCompile(`(?i)\b(?:salary|salaries|wage|pay|per (?:hour|day|week|month|annum|year)|p\.?a\.?|hourly|day rate|rates? of pay|earn(?:ing|ings)?|bonus|ote|commission|overtime)\b`)

@@ -209,3 +209,18 @@ func TestWriteOnePlacement(t *testing.T) {
 		t.Error("the chunker's placement isn't chosen, so its chunks wouldn't show")
 	}
 }
+
+// A blank line between two lines of text shows as a gap; those around a
+// subheading are its own (the maintainer, 2026-12-10).
+func TestABlankLineShowsAsAGap(t *testing.T) {
+	got := lines(chunk.Chunk{Kind: "role", Text: "Responsibilities\n\n- Stock\n\nUndertake the job as follows:\n- Achieves results"})
+	gaps := 0
+	for _, l := range got {
+		if l.Gap {
+			gaps++
+		}
+	}
+	if gaps != 1 || !got[0].Sub {
+		t.Errorf("got %+v", got)
+	}
+}

@@ -35,7 +35,7 @@ var (
 	// 2026-0100, D1): "This is a casual, part-time role…", "As a Bank Care
 	// Assistant at our care home, you'll…", "We are looking for a…",
 	// "Acme is recruiting a…".
-	framingCue = regexp.MustCompile(`(?i)^(?:this is an? |this (?:role|position|job|post|vacancy) is |as an? [^,.]{2,80}? (?:at|with|for|in|within) [^,.]{2,80}?, you(?:'ll| will) |we are (?:currently )?(?:looking for|seeking|recruiting|hiring)\b|we're (?:currently )?(?:looking for|seeking|recruiting|hiring)\b|we have an? (?:exciting |fantastic |great |new )?(?:opportunity|vacancy|opening)\b|an? (?:exciting |fantastic |great |new )?(?:opportunity|vacancy) (?:has arisen|is available|exists)\b|[A-Z][\w&'.-]*(?: [A-Z][\w&'.-]*){0,5} (?:is|are) (?:currently )?(?:looking for|seeking|recruiting|hiring)\b|(?:the|our) (?:business|company|client|organisation|organization|firm|practice|group|consultancy|school|trust|charity|home|hospital|team) (?:is|are|has|have|delivers|provides|specialises|specializes|operates|offers|was|works|employs)\b)`)
+	framingCue = regexp.MustCompile(`(?i)^(?:this is an? |this (?:role|position|job|post|vacancy) is |as an? [^,.]{2,80}?(?: (?:at|with|for|in|within) [^,.]{2,80}?)?, you(?:'ll| will) |we are (?:currently )?(?:looking for|seeking|recruiting|hiring)\b|we're (?:currently )?(?:looking for|seeking|recruiting|hiring)\b|we have an? (?:exciting |fantastic |great |new )?(?:opportunity|vacancy|opening)\b|an? (?:exciting |fantastic |great |new )?(?:opportunity|vacancy) (?:has arisen|is available|exists)\b|[A-Z][\w&'.-]*(?: [A-Z][\w&'.-]*){0,5} (?:is|are) (?:currently )?(?:looking for|seeking|recruiting|hiring)\b|(?:the|our) (?:business|company|client|organisation|organization|firm|practice|group|consultancy|school|trust|charity|home|hospital|team) (?:is|are|has|have|delivers|provides|specialises|specializes|operates|offers|was|works|employs)\b)`)
 	// benefitsLabel opens a summary line that's the benefits, by its label:
 	// "Benefits: Car allowance & Comprehensive benefits package" (the
 	// maintainer, on the before and afters of 2026-12-10).
@@ -134,10 +134,27 @@ func summaryFromRole(byKind map[sections.Kind][]entry) bool {
 		if e.heading && e.text == "" {
 			continue // a heading left unsaid
 		}
-		if !prose(e) || e.sub || !framingCue.MatchString(e.text) || len(take) == 2 {
+		if !prose(e) || e.sub || !frames(e.text) || len(take) == 2 {
 			break
 		}
 		take = append(take, i)
+	}
+	if len(take) == 0 {
+		// No line frames the job by its words: the summary is still
+		// empty, so the role's first line of prose makes it, by its place
+		// (the maintainer, 2026-12-10), unless it's a task, what's
+		// required, a closer, a line introducing a list, or the
+		// employer's pitch.
+		for i, e := range role {
+			if e.heading && e.text == "" {
+				continue
+			}
+			t := strings.TrimSpace(e.text)
+			if prose(e) && !e.sub && !task(e) && !duty.MatchString(t) && !strings.HasSuffix(t, ":") && !closer.MatchString(t) && !requiresCue.MatchString(t) && !grammars.Holds(grammars.CuePitch, t) {
+				take = []int{i}
+			}
+			break
+		}
 	}
 	if len(take) == 0 || n-len(take) < 2 && items < 3 {
 		return false
@@ -227,6 +244,8 @@ var trainingOffer = regexp.MustCompile(`(?i)^\W*(?:in return,? |additionally,? |
 // ending in a colon, which heads a list, are kept; a subheading left
 // with nothing under it goes.
 func saidOnce(texts map[sections.Kind][]string) {
+	tidy(texts)
+	payOnce(texts)
 	order := []sections.Kind{sections.Summary, sections.Role, sections.Requirements, sections.Benefits}
 	type at struct {
 		k     sections.Kind
@@ -323,25 +342,41 @@ func othersFromRole(byKind map[sections.Kind][]entry) {
 // from its line from on (see othersFromRole).
 func othersFrom(byKind map[sections.Kind][]entry, k sections.Kind, from int) {
 	es := byKind[k]
-	var keep, reqs, bens []entry
+	var keep, reqs, bens, role []entry
 	for i := 0; i < len(es); i++ {
 		e := es[i]
-		switch {
-		case i < from:
+		if i < from {
 			keep = append(keep, e)
-		case prose(e) && strings.HasSuffix(strings.TrimSpace(e.text), ":") && offersIntro.MatchString(e.text):
-			bens = append(bens, e)
-			for i+1 < len(es) && es[i+1].item && !es[i+1].heading {
-				i++
-				bens = append(bens, es[i])
-			}
-		case prose(e) && requiresCue.MatchString(e.text):
-			reqs = append(reqs, e)
-		default:
-			keep = append(keep, e)
+			continue
 		}
+		if prose(e) && strings.HasSuffix(strings.TrimSpace(e.text), ":") && i+1 < len(es) && es[i+1].item {
+			// A line introducing a list, which says what the list is of:
+			// the two move together, or stay (roadmap 2026-0099).
+			to := introKind(e.text, k)
+			if to != "" {
+				block := []entry{e}
+				for i+1 < len(es) && es[i+1].item && !es[i+1].heading {
+					i++
+					block = append(block, es[i])
+				}
+				switch to {
+				case sections.Requirements:
+					reqs = append(reqs, block...)
+				case sections.Benefits:
+					bens = append(bens, block...)
+				case sections.Role:
+					role = append(role, block...)
+				}
+				continue
+			}
+		}
+		if prose(e) && !strings.HasSuffix(strings.TrimSpace(e.text), ":") && requiresCue.MatchString(e.text) {
+			reqs = append(reqs, e)
+			continue
+		}
+		keep = append(keep, e)
 	}
-	if len(reqs) == 0 && len(bens) == 0 {
+	if len(reqs) == 0 && len(bens) == 0 && len(role) == 0 {
 		return
 	}
 	byKind[k] = keep
@@ -356,11 +391,41 @@ func othersFrom(byKind map[sections.Kind][]entry, k sections.Kind, from int) {
 		byKind[sections.Requirements] = append(reqs, rs...)
 	}
 	byKind[sections.Benefits] = append(byKind[sections.Benefits], bens...)
+	byKind[sections.Role] = append(byKind[sections.Role], role...)
+}
+
+// introKind returns the chunk a line introducing a list in chunk k says
+// the list belongs to, or "" if it doesn't say, or says k: what's
+// offered plainly ("In return…"), then what's required ("To be
+// considered…, you will have:"), then a benefits word, then, from the
+// summary, the duties.
+func introKind(t string, k sections.Kind) sections.Kind {
+	var to sections.Kind
+	switch {
+	case offersIntro.MatchString(t):
+		to = sections.Benefits // "In return…, we're offering…" before what's required
+	case reqIntro.MatchString(t):
+		to = sections.Requirements
+	case benefitsIntro.MatchString(t):
+		to = sections.Benefits
+	case k == sections.Summary && dutiesIntro.MatchString(t):
+		to = sections.Role
+	}
+	if to == k {
+		return ""
+	}
+	return to
 }
 
 var (
+	reqIntro      = regexp.MustCompile(`(?i)\bto be considered\b|\byou (?:must|should) (?:have|hold|possess)\b|\byou(?:'ll| will) (?:need|require)\b|\bneed to succeed\b|^\W*(?:(?:key|essential|desirable|required|relevant) )?(?:experience|skills?|qualifications?|requirements?|criteria)\b[^:.]{0,80}:\s*$|\bwe(?:'d| would) prefer candidates\b|\bparticularly interested in\b[^:]{0,60}\bwith\b|\bthe (?:ideal|successful) (?:[\w-]+ ){0,3}(?:will|must|should) (?:have|be)\b`)
+	benefitsIntro = regexp.MustCompile(`(?i)\breward\w* (?:you|your)\b|\bbenefits\b|\bperks\b|\bwhat you(?:'ll| will) get\b`)
+	dutiesIntro   = regexp.MustCompile(`(?i)\b(?:responsibilities|duties|tasks)\b|\bday[- ]to[- ]day\b|\bthe role (?:will )?(?:involves?|includes?)\b|\bwill (?:involve|include)\b|\byou(?:'ll| will) be responsible for\b|\bactivities such as\b`)
+)
+
+var (
 	// offersIntro matches a line introducing what the job offers.
-	offersIntro = regexp.MustCompile(`(?i)\bin return\b|\byou(?:'ll| will) (?:get|receive|enjoy|be rewarded)\b|\bwe (?:can |will |'ll )?offer\b|\bbenefits (?:include|are)\b|\bwhat we offer\b`)
+	offersIntro = regexp.MustCompile(`(?i)\bin return\b|\bwe(?:'re| are) offering\b|\byou(?:'ll| will) (?:get|receive|enjoy|be rewarded)\b|\bwe (?:can |will |'ll )?offer\b|\bbenefits (?:include|are)\b|\bwhat we offer\b`)
 	// requiresCue matches a line opening with what the job requires.
 	requiresCue = regexp.MustCompile(`(?i)^\W*(?:we (?:require|need|seek) (?:a|an|someone)\b|ideally,? you (?:will|'ll|should|would) (?:be|have)\b|you (?:must|should) (?:have|hold|possess)\b|you will (?:need|hold|possess)\b|you will have (?:a |an )?(?:proven|previous|prior|strong|good|excellent|solid|demonstrable|relevant|significant|extensive|experience|knowledge|qualifications?|(?:a )?(?:degree|full|valid|clean))\b|the (?:ideal|successful) (?:[\w-]+ ){0,3}(?:will|must|should) (?:have|possess|hold|be (?:a|an|able|experienced|qualified|someone|confident|comfortable))\b)`)
 )
@@ -399,6 +464,11 @@ func advertiserLines(byKind map[sections.Kind][]entry) {
 				// The employer's awards and rankings: its pitch (the
 				// maintainer, 2026-12-10).
 				out = append(out, e)
+			case (prose(e) || e.heading) && kindLine.MatchString(strings.TrimSpace(e.text)) && !sentence.MatchString(e.text):
+				// "The HGV Technician Role": a heading of the role in a
+				// line of its own, said by the chunk's kind (the
+				// maintainer, 2026-12-10).
+				out = append(out, e)
 			case (prose(e) || e.heading) && motto.MatchString(e.text):
 				out = append(out, e)
 				if i+1 < len(es) && prose(es[i+1]) && (quoted(es[i+1].text) || grammars.Holds(grammars.CuePitch, es[i+1].text)) {
@@ -427,6 +497,14 @@ var (
 	awardOfTheJob = regexp.MustCompile(`(?i)\bopportunity\b|\bschool\b|\bofsted\b|\bpupils?\b|\bnursery\b`)
 )
 
+// kindLine matches a line that only names the job's role: "The HGV
+// Technician Role", "Your Role", "About the Position:".
+var kindLine = regexp.MustCompile(`(?i)^(?:about )?(?:the|your|this|our) (?:[\w&/'.+-]+ ){0,5}(?:role|position|opportunity|vacancy|job)$`) // never a line ending in a colon, which introduces what follows
+
+// sentence matches a line that says something of the role, not only
+// names it: "This is not a standard complaints role".
+var sentence = regexp.MustCompile(`(?i)\b(?:is|are|was|will|would|can|has|have)\b`)
+
 var motto = regexp.MustCompile(`(?i)^\W*(?:our )?(?:vision|mission|values|purpose|ethos)(?: (?:&|and) (?:vision|mission|values|purpose|ethos))*\W*$`)
 
 // quoted reports whether a line is a quotation.
@@ -444,3 +522,113 @@ func ofItself(t string) bool {
 	}
 	return len(strings.Fields(t)) <= 5 || grammars.Holds(grammars.CuePitch, t) || grammars.Holds(grammars.CueRecruiterItself, t) || grammars.Holds(grammars.CueSpeaksOfItself, t)
 }
+
+// frames reports whether a line frames the job in any of its sentences:
+// "At [Employer], we pride ourselves on… To help us…, we're looking for
+// dedicated Venue Cleaners to join our team." (the maintainer, on ad
+// 225682780, 2026-12-10).
+func frames(t string) bool {
+	for _, sn := range sentences.Split(t) {
+		if framingCue.MatchString(strings.TrimSpace(sn)) || framingLater.MatchString(sn) {
+			return true
+		}
+	}
+	return false
+}
+
+// framingLater matches the framing at the end of a sentence's opening
+// clause: "To help us maintain…, we're looking for…".
+var framingLater = regexp.MustCompile(`(?i)^[^.]{0,120}, we(?:'re| are) (?:currently )?(?:looking for|seeking|recruiting|hiring)\b`)
+
+// duty matches a line of the role that's a task, by its opening: "You'll
+// help pupils manage emotions…", "You will set the technical direction…".
+var duty = regexp.MustCompile(`(?i)^\W*(?:you(?:'ll| will)|your (?:role|duties|day|responsibilities))\b`)
+
+// payOnce leaves out of the benefits a lone line of pay ("Salary:
+// £45,000-£50,000 per annum") whose figures a list item there gives too
+// ("- £45,000-£50,000 per annum, depending on experience"), where the
+// benefits are mostly list items: the item is kept (the maintainer,
+// 2026-12-10). The figures stay facts of the details.
+func payOnce(texts map[sections.Kind][]string) {
+	ls := texts[sections.Benefits]
+	items := 0
+	for _, l := range ls {
+		if strings.HasPrefix(l, "- ") {
+			items++
+		}
+	}
+	if items*2 <= len(ls) {
+		return
+	}
+	var keep []string
+	for _, l := range ls {
+		if !strings.HasPrefix(l, "- ") {
+			if fs := money.FindAllString(l, -1); len(fs) > 0 && slices.ContainsFunc(ls, func(o string) bool {
+				return strings.HasPrefix(o, "- ") && hasAll(o, fs)
+			}) {
+				texts[chunk.Boilerplate] = append(texts[chunk.Boilerplate], l)
+				continue
+			}
+		}
+		keep = append(keep, l)
+	}
+	texts[sections.Benefits] = keep
+}
+
+// hasAll reports whether t holds every one of the figures fs.
+func hasAll(t string, fs []string) bool {
+	got := money.FindAllString(t, -1)
+	for _, f := range fs {
+		if !slices.Contains(got, f) {
+			return false
+		}
+	}
+	return true
+}
+
+var money = regexp.MustCompile(`[£€$]\s?\d[\d,.]*k?`)
+
+// tidy writes the maintainer's spot checks of 2026-12-10 into the
+// embedded chunks' text: a line that only introduces the requirements
+// ("What you'll need to succeed:") is their "Essential"; a bare label
+// over more of the requirements' list ("Personal Attributes") is left
+// out; and a list item ending in a colon over a lettered or numbered
+// list ("a) Achieves business results…") is outdented as prose, the
+// lines after it a list of their own.
+func tidy(texts map[sections.Kind][]string) {
+	if rs := texts[sections.Requirements]; len(rs) > 0 && !slices.Contains(rs, "Essential") && reqsOnly.MatchString(rs[0]) {
+		rs[0] = "Essential"
+	}
+	if rs := texts[sections.Requirements]; len(rs) > 0 {
+		var keep []string
+		for i, l := range rs {
+			if i > 0 && i+1 < len(rs) && strings.HasPrefix(rs[i+1], "- ") && reqLabel.MatchString(l) {
+				continue
+			}
+			keep = append(keep, l)
+		}
+		texts[sections.Requirements] = keep
+	}
+	for _, k := range []sections.Kind{sections.Summary, sections.Role, sections.Requirements, sections.Benefits} {
+		ls := texts[k]
+		for i := 0; i+1 < len(ls); i++ {
+			if !strings.HasPrefix(ls[i], "- ") || !strings.HasSuffix(strings.TrimSpace(ls[i]), ":") || !lettered.MatchString(ls[i+1]) {
+				continue
+			}
+			ls[i] = strings.TrimPrefix(ls[i], "- ")
+			for j := i + 1; j < len(ls) && lettered.MatchString(ls[j]); j++ {
+				ls[j] = "- " + lettered.ReplaceAllString(ls[j], "")
+			}
+		}
+	}
+}
+
+var (
+	// reqsOnly matches a line that only introduces the requirements.
+	reqsOnly = regexp.MustCompile(`(?i)^\W*(?:what (?:you(?:'ll| will) need|we(?:'re| are) looking for|we need)(?: (?:to succeed|from you|in you))?|you(?:'ll| will) need|requirements|essential (?:criteria|requirements|skills)|the essentials|about you|who you are|key requirements)\W*$`)
+	// reqLabel matches a bare label of a kind of requirement.
+	reqLabel = regexp.MustCompile(`(?i)^\W*(?:(?:key|personal|essential|technical|core|professional) )?(?:attributes|skills|experience|qualifications|knowledge|competencies|abilities|qualities|requirements|skills (?:&|and) (?:experience|qualifications|knowledge|attributes))\W*$`)
+	// lettered matches a line numbered or lettered as a list: "a) ",
+	// "1. ", "(ii) ".
+	lettered = regexp.MustCompile(`^\(?(?:[a-z]|\d{1,2}|[ivx]{1,4})[).]\s+`)
+)

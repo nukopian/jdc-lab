@@ -201,6 +201,10 @@ type line struct {
 	// Sub is a standard subheading, "Responsibilities", "Essential" or
 	// "Desirable", set apart by blank lines (roadmap 2026-0091).
 	Sub bool
+	// Gap is a blank line between two lines of text, as between two
+	// lists (the maintainer, 2026-12-10); those around a subheading are
+	// its own spacing.
+	Gap bool
 }
 
 // lines returns a chunk's lines to show, its heading, shown above them,
@@ -213,6 +217,9 @@ func lines(ch chunk.Chunk) []line {
 	var out []line
 	for i, l := range ls {
 		if l == "" {
+			if i > 0 && i+1 < len(ls) && ls[i-1] != "" && ls[i+1] != "" && !subheading[ls[i-1]] && !subheading[ls[i+1]] {
+				out = append(out, line{Gap: true})
+			}
 			continue
 		}
 		if subheading[l] && (i == 0 || ls[i-1] == "") && (i == len(ls)-1 || ls[i+1] == "") {

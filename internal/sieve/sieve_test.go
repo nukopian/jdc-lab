@@ -1719,3 +1719,141 @@ func TestAFramingLineIsNoRecruitersNotice(t *testing.T) {
 		t.Errorf("framing filed as %s, by %s", l.Kind, l.By)
 	}
 }
+
+// A line introducing a list in the summary takes it to the chunk it
+// names, and one that names none leaves it (roadmap 2026-0099).
+func TestAnIntroducedListLeavesTheSummary(t *testing.T) {
+	for line, want := range map[string]sections.Kind{
+		"To be considered for the role of Graduate Customer Service you must have:":                                                                          sections.Requirements,
+		"What You'll Need to Succeed, to be considered for this role, you will have:":                                                                        sections.Requirements,
+		"Join Example and Feel Valued, we reward your dedication with:":                                                                                      sections.Benefits,
+		"Key responsibilities of the Production Manager job in Bedford:":                                                                                     sections.Role,
+		"The Post 16 SEN TA will support students with activities such as:":                                                                                  sections.Role,
+		"The school places a strong emphasis on:":                                                                                                            "",
+		"As a Mental Health Assistant, you'll support pupils who may experience:":                                                                            "",
+		"In return for your dedication, knowledge, and commitment, we're offering a competitive salary (dependent on experience) with these great benefits:": sections.Benefits,
+		"Experience required for the Production Manager job in Bedford:":                                                                                     sections.Requirements,
+	} {
+		if got := introKind(line, sections.Summary); got != want {
+			t.Errorf("introKind(%q) = %q, want %q", line, got, want)
+		}
+	}
+	byKind := map[sections.Kind][]entry{sections.Summary: {
+		{text: "We are hiring a Production Manager in Bedford."},
+		{text: "Key responsibilities of the Production Manager:"},
+		{text: "- Lead the shift", item: true},
+		{text: "- Plan production", item: true},
+		{text: "The school places a strong emphasis on:"},
+		{text: "- Wellbeing", item: true},
+	}}
+	othersFromRole(byKind)
+	if got := plain(byKind[sections.Role]); !slices.Equal(got, []string{"Key responsibilities of the Production Manager:", "- Lead the shift", "- Plan production"}) {
+		t.Errorf("role: %q", got)
+	}
+	if got := plain(byKind[sections.Summary]); len(got) != 3 {
+		t.Errorf("summary: %q", got)
+	}
+}
+
+// The summary found in the role from a line framing the job in a later
+// sentence, or "As a [title], you'll…" (the maintainer, 2026-12-10).
+func TestFramingInALaterSentence(t *testing.T) {
+	for line, want := range map[string]bool{
+		"At Example, we pride ourselves on unforgettable experiences. To help us maintain the highest standards, we're looking for dedicated Venue Cleaners to join our team.": true,
+		"As a Venue Cleaner, you'll play a vital role in ensuring our public areas are clean.":                                                                                 true,
+		"- Cleaning main venues and toilets":               false,
+		"You'll be part of a friendly, hard-working team.": false,
+	} {
+		if got := frames(line); got != want {
+			t.Errorf("frames(%q) = %v, want %v", line, got, want)
+		}
+	}
+}
+
+// An empty summary takes the role's first line of prose by its place,
+// when no line frames the job by its words (the maintainer, 2026-12-10).
+func TestAnEmptySummaryTakesTheRolesFirstProse(t *testing.T) {
+	byKind := map[sections.Kind][]entry{sections.Role: {
+		{text: "Our busy depot in Leeds needs an extra pair of hands on the night shift."},
+		{text: "- Loading vans", item: true},
+		{text: "- Picking orders", item: true},
+		{text: "- Checking stock", item: true},
+	}}
+	if !summaryFromRole(byKind) || len(byKind[sections.Summary]) != 1 {
+		t.Errorf("summary: %+v", byKind[sections.Summary])
+	}
+	byKind = map[sections.Kind][]entry{sections.Role: {
+		{text: "Key duties include:"},
+		{text: "- Loading vans", item: true},
+		{text: "- Picking orders", item: true},
+		{text: "- Checking stock", item: true},
+	}}
+	if summaryFromRole(byKind) {
+		t.Errorf("a line introducing a list made the summary: %+v", byKind[sections.Summary])
+	}
+}
+
+// A short line of pay goes to the benefits whatever its heading, and a
+// line only naming the role is left out (the maintainer, 2026-12-10).
+func TestPayAndTheRolesNameInTheRole(t *testing.T) {
+	h := `<p><strong>The Role</strong></p><p>Basic Salary = £48000 + Overtime = £50000 plus.</p><p>The HGV Technician Role</p><ul><li>Complete service and repair documentation</li><li>Overhaul hydraulic systems</li><li>Maintain a high standard of housekeeping</li></ul>`
+	for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "HGV Technician", HTML: h}), "HGV Technician") {
+		if strings.HasPrefix(l.Text, "Basic Salary") && l.Kind != sections.Benefits {
+			t.Errorf("pay is %s, by %s", l.Kind, l.By)
+		}
+	}
+	for line, want := range map[string]bool{"The HGV Technician Role": true, "Your Role": true, "About the Position": true, "This role:": false, "The experience you'll need in this role:": false, "Supporting the role of the manager": false, "This is not a standard complaints role": true, "Lead the team in this role": false} {
+		if got := kindLine.MatchString(line); got != want {
+			t.Errorf("kindLine(%q) = %v, want %v", line, got, want)
+		}
+	}
+}
+
+// A lone pay line whose figures a list item of mostly-listed benefits
+// gives too is left out, the item kept (the maintainer, 2026-12-10).
+func TestPayOnceInAListOfBenefits(t *testing.T) {
+	texts := map[sections.Kind][]string{sections.Benefits: {
+		"Salary: £45,000-£50,000 per annum",
+		"- £45,000-£50,000 per annum, depending on experience",
+		"- 25 days' annual leave",
+		"- Workplace pension",
+	}}
+	saidOnce(texts)
+	if got := texts[sections.Benefits]; !slices.Equal(got, []string{"- £45,000-£50,000 per annum, depending on experience", "- 25 days' annual leave", "- Workplace pension"}) {
+		t.Errorf("benefits: %q", got)
+	}
+}
+
+// The maintainer's spot checks of 2026-12-10, written into the text.
+func TestTidy(t *testing.T) {
+	texts := map[sections.Kind][]string{
+		sections.Requirements: {"What you'll need to succeed:", "To be successful, you will be qualified.", "- HGV Class 1 licence", "Personal Attributes", "- Safety focused"},
+		sections.Role:         {"- Perform duties according to policy.", "- Undertake the job in line with the competencies as follows:", "a) Achieves business results.", "b) Focuses on customers.", "This job description shall not limit your role."},
+	}
+	tidy(texts)
+	if got := texts[sections.Requirements]; !slices.Equal(got, []string{"Essential", "To be successful, you will be qualified.", "- HGV Class 1 licence", "- Safety focused"}) {
+		t.Errorf("requirements: %q", got)
+	}
+	if got := texts[sections.Role]; !slices.Equal(got, []string{"- Perform duties according to policy.", "Undertake the job in line with the competencies as follows:", "- Achieves business results.", "- Focuses on customers.", "This job description shall not limit your role."}) {
+		t.Errorf("role: %q", got)
+	}
+}
+
+// A list, then text, then another list: one blank line where the first
+// list ends (the maintainer, 2026-12-10).
+func TestListsSetApart(t *testing.T) {
+	got := spaced([]string{"Responsibilities", "- Stock", "- Picking", "Undertake the job as follows:", "- Achieves results", "This shall not limit your role.", "Key Performance Indicators:", "- Targets met", "Closing words."})
+	want := []string{"Responsibilities", "", "- Stock", "- Picking", "", "Undertake the job as follows:", "- Achieves results", "", "This shall not limit your role.", "Key Performance Indicators:", "- Targets met", "Closing words."}
+	if !slices.Equal(got, want) {
+		t.Errorf("got  %q\nwant %q", got, want)
+	}
+}
+
+// A sentence about the role isn't a line only naming it (2026-12-10).
+func TestASentenceAboutTheRoleStays(t *testing.T) {
+	byKind := map[sections.Kind][]entry{sections.Requirements: {{text: "This is not a standard complaints role"}, {text: "- A full licence", item: true}}}
+	advertiserLines(byKind)
+	if len(byKind[sections.Requirements]) != 2 {
+		t.Errorf("requirements: %+v", byKind[sections.Requirements])
+	}
+}
