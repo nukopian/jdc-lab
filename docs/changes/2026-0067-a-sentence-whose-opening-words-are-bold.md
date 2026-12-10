@@ -21,7 +21,7 @@ read as a heading and the rest as its text 1,586 times, in 1,400 ads:
 | Opening | Rest goes on | Times | Such as |
 |---|---|---:|---|
 | no known kind | in lower case | 697 | "**Build Recruitment** are working with an established …", "**Care Outlook** is an expanding care provider …" |
-| no known kind | with "," or ";" | 36 | "**TeacherActive**, a trusted supply teaching agency, is looking for …" |
+| no known kind | with "," or ";" | 36 | "**[Agency]**, a trusted supply teaching agency, is looking for …" |
 | no known kind | with a capital or a figure | 130 | "**Ready to join us?** Apply online today", "**Motivated** Driven to continuously improve" |
 | no known kind | with a bracket or other mark | 42 | "**Full Stack Developer** (Python & React)" |
 | a known kind | in lower case | 243 | "**Apply now** with your CV …" (165), "**Training will be provided** for the company's systems …" |

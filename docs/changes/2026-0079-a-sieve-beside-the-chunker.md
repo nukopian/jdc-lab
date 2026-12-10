@@ -543,7 +543,7 @@ chunker's default, or this record says why not.
   to have been recognised as Employer of the Year"); not its setting,
   what it is, whom it serves and its size (`boilerplate.SettingLine`,
   2026-0053), which is the summary; nor a line saying who's sought,
-  however proudly ("TeacherActive is proud to be working with a SEMH
+  however proudly ("[Agency] is proud to be working with a SEMH
   provision… looking to appoint…"), which is the job's, as the
   chunker's `jobSentence` has it; nor a perk offered to the reader. The
   recruiter's statements of policy, equal opportunities, diversity,

@@ -281,10 +281,10 @@ func TestExactRepeats(t *testing.T) {
 // (finding 11, of 2026-0071's first round); a company section's list
 // items stay too, as (b) takes its prose only (finding 12).
 func TestJobSentenceStays(t *testing.T) {
-	opening := "TeacherActive, a trusted supply teaching agency, is looking for passionate Primary Teachers & NQTs to work in schools across Carmarthenshire."
+	opening := "Example Teaching, a trusted supply teaching agency, is looking for passionate Primary Teachers & NQTs to work in schools across Carmarthenshire."
 	ss := []sections.Section{
 		{Kind: sections.Summary, Parts: []headings.Part{text(opening), text("Work that fits around you, every week of the year.")}},
-		{Kind: sections.Company, Heading: "About Nurseplus", Parts: []headings.Part{
+		{Kind: sections.Company, Heading: "About Example Staffing", Parts: []headings.Part{
 			text("We pride ourselves on our values and our people."),
 			text("We are now looking for a dedicated Primary Teacher to join our Hastings team."),
 			{Role: headings.Text, Text: "Season Ticket Loan Scheme", Item: true},

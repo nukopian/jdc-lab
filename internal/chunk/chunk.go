@@ -210,7 +210,7 @@ var referral = regexp.MustCompile(`(?i)\brefer(ring)?\s+(a\s+)?(friend|colleague
 var lookingFor = regexp.MustCompile(`(?i)\b(looking for|recruiting|seeking|hiring|to join (our|the|their|a)|vacancy for|opportunity for (a|an))\b`)
 
 // jobSentence reports whether s says what the job is: who's sought, in a
-// word of the title. "TeacherActive … is looking for passionate Primary
+// word of the title. "[An agency] … is looking for passionate Primary
 // Teachers & NQTs to work in schools across Carmarthenshire", for
 // "Primary Teachers Needed" (finding 11 of roadmap 2026-0071's first
 // round).
