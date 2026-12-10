@@ -2039,8 +2039,8 @@ heading that only names its chunk's kind, and a title written again,
 no longer embedded. The benefits, embedded the same day (roadmap
 2026-0072), took it to 80.8%.
 By the sieve with the classifier (roadmap 2026-0079, 2026-0040), the
-default since 2026-12-08, on 2026-12-10: **81.3% of an ad's tokens
-embedded, in 202,846 chunks**, with MiniLM-L6 as the classifier
+default since 2026-12-08, on 2026-12-10: **81.2% of an ad's tokens
+embedded, in 202,853 chunks**, with MiniLM-L6 as the classifier
 (roadmap 2026-0086), and 84,026 facts listed, each once in its ad,
 no sum that isn't the job's pay among them (roadmap 2026-0090). On 2026-12-08 the sieve
 took the embedded share from the chunker's 77.3% to 82.3%, as the
@@ -2068,6 +2068,7 @@ left out. What each change since moved:
 | 2026-12-10 | sums that aren't the job's pay out of the facts; hours and postcodes no longer pay (2026-0090) | | |
 | 2026-12-10 | a heading that only names its kind left out (2026-0091) | 81.3% | 202,166 |
 | 2026-12-10 | the role's prose found in the summary, and the summary in the role (2026-0098, 2026-0100) | 81.3% | 202,846 |
+| 2026-12-10 | an employer's inclusion statement left out, a welcome of experience desirable (2026-0085) | 81.2% | 202,853 |
 
 Boilerplate's thresholds are counts of title groups, which a larger
 sample passes more easily, so boilerplate's share grows with the ads
@@ -2110,7 +2111,6 @@ and the figures in [What it measured](#what-it-measured) are updated.
 | Gap | Effect | Likely fix |
 |---|---|---|
 | [The agency and referral cues on every fact](../ROADMAP.md#2026-0101-the-agency-and-referral-cues-asked-of-every-fact) | An agency's range of contracts or a referral reward read as this job's outside boilerplate | The cues for an agency's range and a referral reward asked of every fact, judged first |
-| [An inclusion statement](../ROADMAP.md#2026-0085-an-employers-inclusion-statement-boilerplate) | An employer's inclusion statement in other words than "equal opportunities" goes to the classifier, which calls it the summary | Phrases added to the policy cue, judged first; one naming whom it welcomes kept as the desirable |
 
 ## Words used here
 

@@ -16,6 +16,11 @@ func TestCues(t *testing.T) {
 		{CueNotice, "Thank you!", true},
 		{CueNotice, "Thank you for reading about the role and the team.", false}, // not the whole line
 		{CuePolicy, "We are an equal opportunities employer.", true},
+		{CueInclusion, "We want everyone to feel welcome, valued, and supported.", true},
+		{CueInclusion, "We are committed to providing equality of opportunity for all.", true},
+		{CueInclusion, "A diverse range of infrastructure projects.", false},
+		{CueInclusion, "You will deliver projects valued at £4m-£6m.", false},
+		{CueInclusion, "You will help children feel safe, valued and understood.", false},
 		{CuePitch, "We have been family-run since 1987.", true},
 		{CuePitch, "We were established in 1990.", true},
 		{CuePitch, "Maintain the fire safety history log.", true}, // the word alone: the sieve asks for prose speaking of itself too
@@ -95,14 +100,14 @@ func TestCues(t *testing.T) {
 }
 
 func TestEveryCueCompiles(t *testing.T) {
-	for _, cue := range []string{CueApplying, CueNotice, CuePolicy, CuePitch, CueSpeaksOfItself, CueSpeaks, CueSought, CueOffered,
+	for _, cue := range []string{CueApplying, CueNotice, CuePolicy, CueInclusion, CuePitch, CueSpeaksOfItself, CueSpeaks, CueSought, CueOffered,
 		CueFlexibility, CueCompany, CueNotTheJobs, CueLaterPermanent, CueQualified, CueOfTheJob, CueWhoSuits, CueInterested,
 		CueSafeguarding, CueEnhancedPay, CueRightToWork, CueSponsorship, CueDescribedPay, CueRecruiterItself, CueJobRef, CueQuoteRef} {
 		if cues[cue] == nil {
 			t.Errorf("no grammar for %s in cues.txt", cue)
 		}
 	}
-	if len(cues) != 24 {
-		t.Errorf("%d cues in cues.txt, want the 24 named", len(cues))
+	if len(cues) != 25 {
+		t.Errorf("%d cues in cues.txt, want the 25 named", len(cues))
 	}
 }

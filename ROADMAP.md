@@ -83,30 +83,6 @@ in the 2026-12-01 sample's run, four of them in the facts.
 is given with its margin in PIPELINE's What it measured, and a reading
 round's finds can be weighed against it.
 
-### 2026-0085. An employer's inclusion statement, boilerplate
-
-**Serves:** structure
-
-**Added:** 2026-12-08; to Later 2026-12-08. **Size:** S (2)
-
-The sieve's policy cue (2026-0079, D12) knows equal opportunities and
-"diverse and inclusive", but not an employer's inclusion statement in
-other words: "We want everyone at [Employer] to feel welcome, valued, and
-supported. By embracing different backgrounds…" (ad 225682840, under
-"Be Yourself:") goes to the classifier, which calls it the summary.
-Phrases to add, judged before they're kept, as "inclusion" alone is
-often a school's work with its pupils or a requirement ("Commitment to
-inclusion and celebrating all abilities"): among the lines the
-classifier puts in a job's kind, "be themselves" 10, "feel welcome" 12,
-"valued and supported" 15, "different backgrounds" 9, "inclusive
-environment" 32, "inclusion" 66. The same ad's "[Employer] Strava Club:
-employees can take part in fitness challenges…", a perk the classifier
-calls the role, shows its other weak spot, the employer's culture.
-A statement that goes on to name the people it would welcome ("… from
-people with lived experience and/or knowledge of disability or social
-exclusion") says who'd suit the job, and is desirable, not boilerplate
-(the maintainer, 2026-12-10, judging 2026-0086's sample).
-
 ### 2026-0101. The agency and referral cues asked of every fact
 
 **Serves:** metadata

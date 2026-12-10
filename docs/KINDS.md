@@ -104,7 +104,8 @@ another job, or that only the advertiser needs.
 - **Applying:** "Click apply now", "Send your CV to …", "If you're
   interested, get in touch".
 - **Notices:** equal opportunities, data and privacy, safeguarding
-  statements, an agency's notice of what it is ("… acts as an
+  statements, the employer's own inclusion statement in prose ("We
+  celebrate diversity and want everyone to feel welcome"), an agency's notice of what it is ("… acts as an
   employment business").
 - **The employer's pitch about itself:** "We're committed to
   excellence and our people are at the heart of everything we do."
@@ -133,6 +134,7 @@ placed so by the rules where they can.
 | A duty among the benefits, or a requirement in the summary | responsibilities, requirements | a line's kind is its own, not its section's |
 | A task listed under a role heading ("The Role:", then "Carry out routine servicing") | responsibilities | a task is a task, whatever its heading; a reader may file it under the role, so a test scores either as ambiguous, not wrong |
 | Who'd suit, then a call to apply ("If you're an experienced SEN Teaching Assistant looking for a permanent role in Croydon, we'd love to hear from you") | desirable | it says who'd suit the job; the call to act doesn't make it applying. A line that says nothing of who'd suit ("If you're interested, apply today") is applying, boilerplate |
+| A welcome naming people ("We welcome applications from candidates with experience in reception or administration", "We particularly welcome applications from Black, Asian and Minority Ethnic candidates") | desirable, if it names experience; boilerplate, if it names groups | experience says who'd suit the job; groups are the employer's policy. A welcome ending in a colon stays with the list it introduces (roadmap 2026-0085) |
 | An employer's closing invitation naming only generic skills ("If you'd like to use your people skills in an organisation that provides the quality care you'd expect for your loved ones, this is a rewarding place to be") | boilerplate | it reads the same in every one of the employer's ads but for the skill it names, so it says nothing of who'd suit this job; the maintainer, reading the 2026-12-01 sample's run, 2026-12-10 |
 | A statement of safeguarding ("The school is committed to safeguarding and promoting the welfare of children and young people… All appointments are subject to an enhanced DBS check") | requirements | it brings checks the person must pass, whatever the heading over it ("The school offers:"); equal opportunities and diversity statements stay boilerplate (roadmap 2026-0079, D15) |
 | Pay above the job's rate ("Premium overtime rates at an additional £1 per hour", "Enhanced evening and weekend pay") | benefits | a perk of pay, wherever it is; the job's own rate is the details (roadmap 2026-0079, D16) |

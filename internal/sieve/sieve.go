@@ -742,6 +742,9 @@ func subheaded(es []entry, head string, worded bool) []string {
 // desirable reports whether a line says it's desirable, by the desirable
 // phrases of the sections' headings ("would be an advantage", "ideally").
 func desirable(line string) bool {
+	if welcomesExperience(line) {
+		return true // a welcome naming the experience it would welcome (roadmap 2026-0085, D2)
+	}
 	if line == "" {
 		return false
 	}

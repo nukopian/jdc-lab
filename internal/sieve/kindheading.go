@@ -144,3 +144,23 @@ func nakedEssential(ls []string) []string {
 	}
 	return append([]string{"Essential"}, ls...)
 }
+
+// welcomesExperience reports whether a line welcomes applicants by the
+// experience they'd bring: who'd suit, desirable (roadmap 2026-0085, D2),
+// as the grammars' whoSuits cue reads it.
+func welcomesExperience(line string) bool {
+	// A line ending in a colon introduces a list of the experience it
+	// welcomes: moved alone, it would leave the list behind.
+	return welcomeExperience.MatchString(line) && !introducesWelcomed(line)
+}
+
+// introducesWelcomed reports whether a welcome of experience is one
+// sentence ending in a colon, introducing the list of what it welcomes,
+// which it stays with. A colon after a later sentence ("… or Job Coach.
+// Perks and benefits:") introduces something else.
+func introducesWelcomed(line string) bool {
+	t := strings.TrimSpace(line)
+	return welcomeExperience.MatchString(t) && strings.HasSuffix(t, ":") && !strings.Contains(t, ". ")
+}
+
+var welcomeExperience = regexp.MustCompile(`(?i)^\W*we (?:also |would |'d |will )?(?:(?:particularly|especially|also|warmly) )?welcome (?:applications|applicants|candidates) from (?:[\w\-,]+ ){0,3}(?:with|who have) (?:[\w\-,]+ ){0,2}(?:experience|lived experience|knowledge|a background|backgrounds|degree|qualification|qualifications|skills)\b`)

@@ -12,6 +12,16 @@ has the steps).
 
 ## Unreleased
 
+- An employer's inclusion statement in other words than "equal
+  opportunities" ("We embrace diversity and believe that a balanced,
+  inclusive workforce is crucial…") is boilerplate, where the classifier
+  called it the summary; a welcome naming experience ("We welcome
+  applications from teachers with experience across English…") is
+  desirable, and one naming groups stays boilerplate. A candidate's own
+  commitment, a perk of an inclusive culture and a school's inclusive
+  education stay where they were. 97 lines to the boilerplate and 5 to
+  the requirements; embedded 81.3% to 81.2% (roadmap 2026-0085;
+  [record](docs/changes/2026-0085-an-employers-inclusion-statement.md)).
 - A line whose only sums are a one-off or a bonus, a golden hello, a
   joining or sign-on bonus, a relocation package, is the benefits,
   whatever its heading: "A £500 Golden Hello is just one of the ways

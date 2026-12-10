@@ -88,6 +88,8 @@ Why, What's known, Steps, Done when.
 
 Newest first.
 
+- [An employer's inclusion statement, boilerplate](2026-0085-an-employers-inclusion-statement.md)
+  (roadmap 2026-0085), shipped, unreleased
 - [Pay that isn't the job's pay kept out of its facts](2026-0090-pay-that-isnt-the-jobs-pay.md)
   (roadmap 2026-0090), shipped, unreleased
 - [The summary found in the role](2026-0100-the-summary-found-in-the-role.md)

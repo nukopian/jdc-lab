@@ -1455,3 +1455,78 @@ func TestAGoldenHelloUnderTheRoleIsABenefit(t *testing.T) {
 		t.Errorf("summary:\n got %q\nwant %q", got[sections.Summary], want)
 	}
 }
+
+// An employer's inclusion statement in prose is boilerplate, and a
+// welcome naming groups too; a welcome naming experience is desirable;
+// who's sought, a setting's inclusiveness and list items stay (roadmap
+// 2026-0085, D1, D2).
+func TestAnInclusionStatement(t *testing.T) {
+	for line, want := range map[string]sections.Kind{
+		"We are committed to providing equality of opportunity for all employees and applicants.":                                                  chunk.Boilerplate,
+		"It is important to us that we run an inclusive and accessible recruitment process to support candidates of all backgrounds to apply.":     chunk.Boilerplate,
+		"We want everyone to feel welcome, valued, and supported, and by embracing different backgrounds we grow together.":                        chunk.Boilerplate,
+		"We particularly welcome applications from Black, Asian and Minority Ethnic candidates, who are under-represented in our workforce.":       chunk.Boilerplate,
+		"We welcome applications from candidates with experience in reception, administration or customer service roles.":                          sections.Requirements,
+		"We would particularly welcome applications from recent graduates with an engineering degree.":                                             sections.Requirements,
+		"Commitment to and knowledge of advancing equality, diversity and inclusion is expected of every manager here.":                            sections.Summary,
+		"Previous warehouse experience is beneficial but not essential. We welcome applicants from all backgrounds, as full training is provided.": sections.Summary,
+		"At this school, we are committed to fostering an inclusive and supportive learning environment where students thrive.":                    sections.Summary,
+		"We are looking for people of all backgrounds to join our food production team in Glasgow.":                                                sections.Summary,
+		"The school is deeply committed to inclusive education, ensuring that every child is fully integrated into the school community.":          sections.Summary,
+	} {
+		h := `<p>We are recruiting a Receptionist for a busy office in Leeds.</p><p>` + line + `</p>` +
+			`<p><b>Requirements</b></p><ul><li>Commitment to equality, diversity and inclusion.</li></ul>` +
+			`<p><b>Benefits</b></p><ul><li>An inclusive culture where you can be yourself</li></ul>`
+		ls := Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Receptionist", HTML: h}), "Receptionist")
+		for _, l := range ls {
+			switch l.Text {
+			case line:
+				if l.Kind != want {
+					t.Errorf("%q: %s by %q, want %s", line, l.Kind, l.By, want)
+				}
+			case "Commitment to equality, diversity and inclusion.":
+				if l.Kind != sections.Requirements {
+					t.Errorf("%q: %s, want requirements", l.Text, l.Kind)
+				}
+			case "An inclusive culture where you can be yourself":
+				if l.Kind != sections.Benefits {
+					t.Errorf("%q: %s, want benefits", l.Text, l.Kind)
+				}
+			}
+		}
+	}
+}
+
+// A welcome naming experience, among the requirements, is under
+// "Desirable" (roadmap 2026-0085, D2).
+func TestAWelcomeOfExperienceIsDesirable(t *testing.T) {
+	es := []entry{
+		{text: "- A forklift licence", line: "A forklift licence", item: true},
+		{text: "We welcome applications from candidates with experience in warehousing or logistics.", line: "We welcome applications from candidates with experience in warehousing or logistics."},
+	}
+	got := strings.Join(subheaded(essential(es), "Desirable", true), "\n")
+	if !strings.Contains(got, "Desirable\nWe welcome") && !strings.Contains(got, "Desirable\n\nWe welcome") {
+		t.Errorf("got %q", got)
+	}
+}
+
+// A welcome of experience ending in a colon introduces its list, so it
+// stays with it rather than moving alone to the requirements (roadmap
+// 2026-0085, from the maintainer's before and afters).
+func TestAWelcomeIntroducingItsListStays(t *testing.T) {
+	if welcomesExperience("We welcome applications from candidates with experience in roles such as:") {
+		t.Error("a welcome ending in a colon was taken as desirable on its own")
+	}
+	ls := Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Teaching Assistant", HTML: `<p><strong>Ideal Backgrounds</strong></p><p>We welcome applications from candidates with experience in roles such as:</p><ul><li>Sports Coaches</li><li>Youth Workers</li></ul>`}), "Teaching Assistant")
+	for _, l := range ls {
+		if strings.HasSuffix(l.Text, "such as:") && l.Kind == sections.Requirements {
+			t.Errorf("the welcome left its list: %+v", l)
+		}
+	}
+	if !welcomesExperience("We welcome applications from candidates with experience such as Recruiter or Job Coach. Perks and benefits:") {
+		t.Error("a welcome followed by another sentence's colon wasn't taken as desirable")
+	}
+	if !welcomesExperience("We welcome applications from candidates with experience in reception or administration.") {
+		t.Error("a welcome naming its experience wasn't taken as desirable")
+	}
+}

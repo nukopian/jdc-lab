@@ -15,6 +15,7 @@ const (
 	CueApplying        = "applying"        // a call to apply or to get in touch
 	CueNotice          = "notice"          // a notice to applicants
 	CuePolicy          = "policy"          // a statement of policy: equal opportunities, diversity
+	CueInclusion       = "inclusion"       // an employer's inclusion statement in other words (2026-0085)
 	CuePitch           = "pitch"           // the employer's account of itself
 	CueSpeaksOfItself  = "speaksOfItself"  // an employer speaking of itself
 	CueSpeaks          = "speaks"          // someone speaking, to the reader or for the employer

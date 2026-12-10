@@ -93,7 +93,26 @@ equal opportunity, equal opportunities, protected characteristic,
 	committed to equality, committed to diversity,
 	committed to creating an inclusive, encourage applications from,
 	encourages applications from, equality in employment,
-	equality and diversity, we value diversity => policy
+	equality and diversity, we value diversity,
+	welcome applications from people of all,
+	under-represented in our, underrepresented in our => policy
+
+# An employer's inclusion statement in other words (roadmap 2026-0085):
+# boilerplate in prose, unless the line says who's sought too ("We are
+# looking for people of all backgrounds to join our team"). A comma ends
+# a phrase, so none here has one: "valued" alone is in hundreds of the
+# job's lines ("projects valued at £4m").
+equality of opportunity, diversity and inclusion, diversity & inclusion,
+	inclusive and accessible recruitment,
+	from different backgrounds, from all backgrounds, of all backgrounds,
+	from diverse backgrounds, embracing different backgrounds,
+	we celebrate diversity, we embrace diversity, we value individuality,
+	values and respects differences, value and respect difference,
+	want everyone to feel welcome, want everyone to feel, be themselves at work,
+	be yourself at work, committed to inclusion,
+	committed to building an inclusive, committed to fostering an inclusive,
+	committed to creating a diverse, committed to promoting diversity,
+	committed to promoting equality => inclusion
 
 # The employer's account of itself: pride, awards, history, values,
 # standing.
@@ -183,6 +202,9 @@ ofTheJob ~ :i << this ' ' [ 'is a' | 'is an' | 'role is a' ] >> . ** 0..20 << co
 # A line opening by saying who'd suit the job, and one saying only that
 # the reader is interested.
 whoSuits ~ :i ^ \W* if ' ' you [ <[ \' ’ ]> re | ' are' | ' have' | ' possess' | ' hold' | ' feel you' | ' think you' | ' believe you' ] >>
+# A welcome naming the experience it would welcome: who'd suit, desirable
+# (the maintainer, 2026-12-10, roadmap 2026-0085, D2).
+whoSuits ~ :i ^ \W* [ we | 'we also' | 'we would' | 'we\'d' | 'we will' ] ' ' [ [ particularly | especially | also | warmly ] ' ' ]? welcome ' ' [ applications | applicants | candidates ] ' ' from ' ' [ <[ \w \- , ]>+ ' ' ] ** 0..3 [ with | who ' ' have ] ' ' [ <[ \w \- , ]>+ ' ' ] ** 0..2 [ experience | 'lived experience' | knowledge | a ' ' background | backgrounds | degree | qualification | qualifications | skills ] >>
 interested ~ :i ^ \W* if ' ' you [ <[ \' ’ ]> re | ' are' | ' feel' | ' would be' ]? ' '? [ interested | keen | 'happy to apply' | 'ready to apply' ] >>
 interested ~ :i ^ \W* if ' ' you [ <[ \' ’ ]> re | ' are' ]? ' '? [ considering | 'thinking about' | 'thinking of' ] >>
 interested ~ :i ^ \W* if ' ' you [ <[ \' ’ ]> d | ' would' ] ' like to' >>

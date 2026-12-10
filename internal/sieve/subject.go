@@ -61,7 +61,7 @@ func placeBySubject(l *Line, title string) {
 	if !(l.Kind == Uncategorised && l.By == "" || l.Kind == Job) {
 		return
 	}
-	if l.Section != sections.Apply && grammars.Holds(grammars.CueWhoSuits, l.Text) && !grammars.Holds(grammars.CueInterested, l.Text) {
+	if l.Section != sections.Apply && grammars.Holds(grammars.CueWhoSuits, l.Text) && !grammars.Holds(grammars.CueInterested, l.Text) && !introducesWelcomed(l.Text) {
 		l.Kind = sections.Requirements // its facts kept: "a permanent role in Croydon"
 		if l.By == "" {
 			l.By = ByWhoSuits
@@ -86,6 +86,7 @@ func placeBySubject(l *Line, title string) {
 		by = ByApplying
 	case grammars.Holds(grammars.CueNotice, l.Text),
 		prose && grammars.Holds(grammars.CuePolicy, l.Text),
+		prose && grammars.Holds(grammars.CueInclusion, l.Text) && employerSpeaks(l.Text) && !grammars.Holds(grammars.CueSought, l.Text) && !desirable(l.Text) && !setting.MatchString(l.Text),
 		grammars.Holds(grammars.CueRecruiterItself, l.Text) && !grammars.Holds(grammars.CueSought, l.Text):
 		// A recruiter saying what it is, unless the line says who's
 		// sought too: an agency's own job, or the job's summary.
@@ -131,3 +132,18 @@ func jobRef(l *Line) bool {
 	}
 	return len(strings.Fields(l.Text)) <= jobRefWords || grammars.Holds(grammars.CueQuoteRef, l.Text)
 }
+
+// employerSpeaks reports whether the employer speaks of itself in a line,
+// so that an inclusion statement is its own, not a requirement of the
+// candidate's ("Commitment to and knowledge of advancing equality,
+// diversity and inclusion") nor a task (roadmap 2026-0085, D1).
+func employerSpeaks(line string) bool {
+	return grammars.Holds(grammars.CueSpeaksOfItself, line) || employerCommitted.MatchString(line)
+}
+
+// setting marks a line about those the job serves, a school's pupils, a
+// home's residents: an inclusive learning environment is the setting,
+// not the employer's inclusion statement (roadmap 2026-0085, D1).
+var setting = regexp.MustCompile(`(?i)\b(?:pupils?|students?|children|learners?|learning|education|classrooms?|residents|patients|young people|service users)\b`)
+
+var employerCommitted = regexp.MustCompile(`(?i)\b(?:is|are) (?:actively |deeply |fully )?committed to\b|\b(?:is|are) central to\b`)
