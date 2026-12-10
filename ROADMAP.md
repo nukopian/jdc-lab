@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0093.
+commits is 2026-0007. Last id: 2026-0094.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -277,3 +277,12 @@ a thriving and highly regarded nursery in Fulham…". The pitch is left
 out today; where nothing else says what and where the job is, it could
 stand as the summary. A rule over the whole ad, not one line, so to be
 measured first. Found judging 2026-0086's sample.
+
+### 2026-0094. A three-layer classifier, MiniLM-L3
+
+**Added:** 2026-12-10. **Size:** S (2)
+
+2026-0086's D1 planned paraphrase-MiniLM-L3-v2, three layers, if
+MiniLM-L6 held: perhaps twice as fast again. Trained and exported as L6
+was, and judged as 2026-0086 judged L6, on a blind sample of the lines
+it and L6 place on opposite sides of embedded and left out.
