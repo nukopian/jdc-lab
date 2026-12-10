@@ -36,8 +36,8 @@
     {{range .Placements}}<div class="ad normalised by-{{.ID}}">
       {{$parts := .Chunks.Normalised}}{{range $parts}}{{if eq .Kind "title"}}
       <h3 class="title">{{.Text}}</h3>{{else}}
-      {{if titled $parts .}}<h4><span class="kind">{{.Kind}}</span></h4>{{end}}
-      <div class="text">{{range partLines .}}{{if .Sub}}<h5>{{.Text}}</h5>{{else if .Item}}<p class="item">{{.Text}}</p>{{else}}<p>{{.Text}}</p>{{end}}{{end}}</div>{{end}}
+      {{$headed := titled $parts .}}{{if $headed}}<h4><span class="kind">{{.Kind}}</span></h4>{{end}}
+      <div class="text">{{range partLines .}}{{if .Sub}}{{if $headed}}<h5>{{.Text}}</h5>{{else}}<h4>{{.Text}}</h4>{{end}}{{else if .Item}}<p class="item">{{.Text}}</p>{{else}}<p>{{.Text}}</p>{{end}}{{end}}</div>{{end}}
       {{else}}<p class="empty">(nothing to show)</p>{{end}}
     </div>
     {{end}}
@@ -135,7 +135,7 @@ input.switch { position: absolute; opacity: 0; pointer-events: none; }
 #by-chunker:checked ~ #normalised:checked ~ main .ad.normalised.by-chunker { display: block; }
 .ad.normalised h3.title { margin: 0 0 4px; font-size: 18px; }
 .ad.normalised h4 { margin: 16px 0 4px; font-size: 15px; }
-.ad.normalised h5 { margin: 12px 0 4px; font-size: 14px; font-style: italic; }
+.ad.normalised h5 { margin: 12px 0 4px; font-size: 14px; }
 .ad.normalised .kind { text-transform: capitalize; }
 .chunk { background: var(--card); border: 1px solid var(--line); border-left: 5px solid; border-radius: 8px; padding: 12px 16px; margin-bottom: 14px; overflow-wrap: anywhere; }
 .chunk.embed { border-left-color: var(--embed); }

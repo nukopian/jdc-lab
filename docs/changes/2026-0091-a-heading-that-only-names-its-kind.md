@@ -104,8 +104,11 @@ and the test lines are measured.
   already gave; "Responsibilities", "Essential" and "Desirable" may be in
   a chunk, set apart by a blank line before (but at its start) and
   after, and the normalised view, the lab's page and the 2026-12-01
-  sample's, shows them as subheadings, a rank below the kind's. The
-  sample's page heads the role after a summary, as the lab's does.
+  sample's, shows them as subheadings, a rank below the kind's, in
+  plain bold; under a role shown with no heading (an ad with no
+  summary), "Responsibilities" takes the rank the role's heading would
+  have had. The sample's page heads the role after a summary, as the
+  lab's does.
 - **Measured** over every ad, without the classifier, against the run
   after 2026-0090: 7,688 heading lines out of the embedded text, every
   sampled one a wording of its chunk's kind ("In return for the above

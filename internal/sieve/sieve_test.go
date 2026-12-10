@@ -1260,4 +1260,3 @@ func TestAHeadingThatOnlyNamesItsKind(t *testing.T) {
 		t.Errorf("a heading that says more than its kind went:\n%s", all)
 	}
 }
-
