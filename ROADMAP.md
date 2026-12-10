@@ -59,28 +59,6 @@ Nothing.
 
 ## Next
 
-### 2026-0093. The employer's pitch as the summary when there's none
-
-**Serves:** structure
-
-**Added:** 2026-12-10; to Next 2026-12-10, at the maintainer's word. **Size:** M (3)
-
-**What:** an ad with no summary of its own sometimes has only the
-employer's pitch to say what and where the job is: "This is a fantastic
-opportunity to join a thriving and highly regarded nursery in
-Fulham…". The pitch is left out today; where nothing else says what
-and where the job is, it could stand as the summary. A rule over the
-whole ad, not one line, checked once the chunks are built, beside
-2026-0100's pass.
-
-**Why:** an ad with no summary has no account of what the job is and
-where, which the normalised description should open with.
-
-**Done when** the pitch lines moved are marked right by the maintainer
-in before and afters, a line ending in a colon moves with its list or
-not at all, and nothing else moves.
-
-
 ### 2026-0099. Lines of other kinds stranded in the summary
 
 **Serves:** structure
