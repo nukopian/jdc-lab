@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0102.
+commits is 2026-0007. Last id: 2026-0103.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -205,4 +205,14 @@ subheadings given) and the chunks, each step as a diff from the last,
 with the commit and the run. So that a change asked for a year on can
 be traced to the code and rules that made what's there. `cmd/lines
 -sieve` names each line's rule already, and each chunk its `placed_by`.
+
+### 2026-0103. An agency's own lines in the requirements
+
+**Added:** 2026-12-10. **Size:** S (2)
+
+An agency's headings and lines about itself sit in the requirements
+chunk, embedded: "Who are [Agency]?", "Why Work with [Agency]?", the
+agency's name alone, "Safeguarding Statement". About 199 ads have one,
+found while giving a requirements chunk that opens with a list its
+"Essential". They're the agency's pitch or notices, so boilerplate.
 
