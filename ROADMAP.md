@@ -140,16 +140,6 @@ requirements under "Responsibilities:", embedded as duties. The
 openings that already place a line's wording as duties or requirements
 could split such a list off, as a section of its own.
 
-### 2026-0068. Bold labels of terms read as fields
-
-**Added:** 2026-12-01. **Size:** S (2)
-
-A lone line with a bold label that's a term of the job ("**IR35
-Status:** Inside", "**Start time:** …", "**Grade:** …") is a heading of
-no known kind over one line, as its label isn't a known field's: some of
-1,195 lone labels with a colon, and of the terms in 2026-0028's runs.
-"Please note:", 185 of them, isn't one. Found by 2026-0028.
-
 ### 2026-0092. Courses that read as jobs said so in the summary
 
 **Added:** 2026-12-10. **Size:** S (2)
