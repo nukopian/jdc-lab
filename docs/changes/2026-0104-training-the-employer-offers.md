@@ -1,6 +1,6 @@
 # 2026-0104. Training the employer offers, in the role
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.12.0
 
 **Decisions:** none open: a small fix, at the maintainer's word to fix rather than add ideas.
 

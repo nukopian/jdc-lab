@@ -1,6 +1,6 @@
 # 2026-0101. The agency and referral cues asked of every fact
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.12.0
 
 **Decisions:** D1 settled: fields left alone. D2 settled: a range naming supply or a term beside permanent work is an agency's. D3 settled: the maintainer's before and afters.
 

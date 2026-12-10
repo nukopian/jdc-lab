@@ -27,7 +27,7 @@ having. Small fixes don't need one.
   `RUN` stands for a run's name.
 - **What happened is added as the work goes,** and finished when the
   change ships or is dropped, in the same commit. When it ships, the
-  status says "shipped, unreleased", and the release names its version.
+  status says "shipped in v0.12.0", and the release names its version.
 - **It's named for its id, then the change,** such as
   `2026-0002-stop-shift-times-passing-as-headings.md` for roadmap
   2026-0002. A roadmap item's id is its own, kept as its name in commits
@@ -51,7 +51,7 @@ having. Small fixes don't need one.
 ```markdown
 # 2026-0007. Title
 
-**Status:** open | in progress | shipped, unreleased | shipped in v0.3.4 | dropped
+**Status:** open | in progress | shipped in v0.12.0 | shipped in v0.3.4 | dropped
 
 **Decisions:** D1 settled: the answer, in a few words. D2 open: the question, in a few words. | None.
 
@@ -89,25 +89,25 @@ Why, What's known, Steps, Done when.
 Newest first.
 
 - [Lines of other kinds stranded in the summary](2026-0099-lines-stranded-in-the-summary.md)
-  (roadmap 2026-0099), shipped, unreleased
+  (roadmap 2026-0099), shipped in v0.12.0
 - [A sentence the ad says twice embedded once](2026-0096-a-sentence-the-ad-says-twice.md)
-  (roadmap 2026-0096), shipped, unreleased
+  (roadmap 2026-0096), shipped in v0.12.0
 - [An agency's own lines in the requirements](2026-0103-an-agencys-own-lines.md)
-  (roadmap 2026-0103), shipped, unreleased
+  (roadmap 2026-0103), shipped in v0.12.0
 - [Training the employer offers, in the role](2026-0104-training-the-employer-offers.md)
-  (roadmap 2026-0104), shipped, unreleased
+  (roadmap 2026-0104), shipped in v0.12.0
 - [The agency and referral cues asked of every fact](2026-0101-the-agency-and-referral-cues-asked-of-every-fact.md)
-  (roadmap 2026-0101), shipped, unreleased
+  (roadmap 2026-0101), shipped in v0.12.0
 - [An employer's inclusion statement, boilerplate](2026-0085-an-employers-inclusion-statement.md)
-  (roadmap 2026-0085), shipped, unreleased
+  (roadmap 2026-0085), shipped in v0.12.0
 - [Pay that isn't the job's pay kept out of its facts](2026-0090-pay-that-isnt-the-jobs-pay.md)
-  (roadmap 2026-0090), shipped, unreleased
+  (roadmap 2026-0090), shipped in v0.12.0
 - [The summary found in the role](2026-0100-the-summary-found-in-the-role.md)
-  (roadmap 2026-0100), shipped, unreleased
+  (roadmap 2026-0100), shipped in v0.12.0
 - [The role's prose found in the summary](2026-0098-the-roles-prose-found-in-the-summary.md)
-  (roadmap 2026-0098), shipped, unreleased
+  (roadmap 2026-0098), shipped in v0.12.0
 - [A heading that only names its kind replaced by the kind](2026-0091-a-heading-that-only-names-its-kind.md)
-  (roadmap 2026-0091), shipped, unreleased
+  (roadmap 2026-0091), shipped in v0.12.0
 - [Codes and straplines aren't headings](2026-0042-codes-and-straplines-arent-headings.md)
   (roadmap 2026-0042), shipped in v0.11.0
 - [Role and requirements split by their shape](2026-0080-role-and-requirements-subheaded.md)

@@ -1,6 +1,6 @@
 # 2026-0103. An agency's own lines in the requirements
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.12.0
 
 **Decisions:** none open: a small fix, at the maintainer's word to fix rather than add ideas.
 

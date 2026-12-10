@@ -1,6 +1,6 @@
 # 2026-0100. The summary found in the role
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.12.0
 
 **Decisions:** D1 settled: the framing lines, by a cue, at most two. D2 settled: three prose lines or more, two left, or a list of three tasks (revised 2026-12-10). D3 settled: judged as 2026-0098's D6.
 

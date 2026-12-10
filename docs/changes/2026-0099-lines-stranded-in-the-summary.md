@@ -1,6 +1,6 @@
 # 2026-0099. Lines of other kinds stranded in the summary
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.12.0
 
 **Decisions:** none open: the maintainer asked for it to be done, and its spot checks settled the details.
 

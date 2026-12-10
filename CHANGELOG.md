@@ -12,6 +12,12 @@ has the steps).
 
 ## Unreleased
 
+Nothing yet.
+
+## v0.12.0 (2026-12-10)
+
+The backlog closed: pay that isn't the job's out of the facts, a heading that only names its kind left out, the summary and the role sorted between them, the advertiser's own lines, repeats and an employer's inclusion statement out of the embedded text, and a line ending in a colon kept with its list in every move; a wash-up's fixes, and Go 1.26.12 for two net/http advisories
+
 - The wash-up before v0.12.0 found six places where a move between
   chunks could break the rule that a line ending in a colon keeps its
   list: a framing line, a "Rewards:" label, an advertiser's heading or a

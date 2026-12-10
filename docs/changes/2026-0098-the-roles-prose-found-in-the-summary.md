@@ -1,6 +1,6 @@
 # 2026-0098. The role's prose found in the summary
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.12.0
 
 **Decisions:** D1 settled: a cue first, the classifier after. D2 settled: the run of task paragraphs back from the summary's end, never the first. D3 settled: the role's prose only; stranded tasks and requirements are idea 2026-0099. D4 settled: only where the role is a list alone. D5 settled: a paragraph half client, half task stays. D6 settled: judged right about 9 in 10 on a blind sample, those left spot-checked.
 

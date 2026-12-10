@@ -1,6 +1,6 @@
 # 2026-0090. Pay that isn't the job's pay kept out of its facts
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.12.0
 
 **Decisions:** D1 settled: a one-off sum is no pay fact. D2 settled: a bonus on top is no pay fact. D3 settled: the cues over every fact split out to 2026-0101. D4 settled: a blind sample, and no base pay moved but as meant.
 

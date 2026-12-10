@@ -1,6 +1,6 @@
 # 2026-0091. A heading that only names its kind replaced by the kind
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.12.0
 
 **Decisions:** D1 settled: any heading that only names its kind is left out, colon or not; D2 settled: a rule of fillers and known phrases, then the learned headings for a heading of fillers alone; D3 settled, then revised: the kind's name only in the normalised view, as a heading, the subheadings set apart by blank lines.
 

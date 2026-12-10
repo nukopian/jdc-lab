@@ -1,6 +1,6 @@
 # 2026-0085. An employer's inclusion statement, boilerplate
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.12.0
 
 **Decisions:** D1 settled: the employer's own statement in prose. D2 settled: a welcome naming experience is desirable, one naming groups boilerplate. D3 settled: the maintainer's before and afters.
 
