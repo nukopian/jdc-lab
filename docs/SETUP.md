@@ -19,7 +19,7 @@ step changes, the change and the guide go in the same commit.
 | Python | 3.12.12 | experiments, ONNX export | see [Python](#python) |
 | ONNX Runtime | 1.31.0 | running ONNX models from Go | `brew install onnxruntime` |
 | gvm | any recent | Go versions, side by side | see [Go](#go) |
-| Go | 1.26.11 or newer | running models | `gvm install go1.26.11 -B` |
+| Go | 1.26.12 or newer | running models | `gvm install go1.26.12 -B` |
 | perlbrew | any recent | optional: Perl versions and module libraries | see [Perl](#perl) |
 | Perl | 5.36.3 | optional: working through text | see [Perl](#perl) |
 | gitleaks | 8.30.1 | scanning history for secrets | `brew install gitleaks` |
@@ -249,8 +249,8 @@ published binary. Without `-B`, gvm builds Go from source, which needs
 an older Go to build it.
 
 ```
-gvm install go1.26.11 -B
-gvm use go1.26.11 --default
+gvm install go1.26.12 -B
+gvm use go1.26.12 --default
 go version
 ```
 

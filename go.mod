@@ -1,6 +1,6 @@
 module github.com/nukopian/jdc-lab
 
-go 1.26.11
+go 1.26.12
 
 require (
 	github.com/nukopian/grammar v0.5.5
