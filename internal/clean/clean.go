@@ -369,18 +369,19 @@ func labelled(text string) bool {
 }
 
 // jobCode matches a job board's code on a line of its own: a hashtag
-// ("#LI-KC1", "#BB1"), or a line opening with one, whatever follows
-// ("#LI-Hybrid #LI-DNI", at the maintainer's word), or an "IND…" code
-// ("INDPSAL", "IND-TEACH") (roadmap 2026-0042, D2); not capitals and
-// figures alone, as "HS2" is a railway and "M25" a road.
-var jobCode = regexp.MustCompile(`^(?:#[A-Za-z0-9][\w-]*(?:\s.*)?|IND-?[A-Z]{2,})$`)
+// ("#LI-KC1", "#BB1", "#2003"), or a line opening with one that opens
+// with a letter, whatever follows ("#LI-Hybrid #LI-DNI", at the
+// maintainer's word), or an "IND…" code ("INDPSAL", "IND-TEACH")
+// (roadmap 2026-0042, D2); not capitals and figures alone, as "HS2" is a
+// railway and "M25" a road, nor a number that opens prose ("#1 rated
+// estate agent", the wash-up of 2026-12-10).
+var jobCode = regexp.MustCompile(`^(?:#[A-Za-z][\w-]*(?:\s.*)?|#[0-9][\w-]*|IND-?[A-Z]{2,})$`)
 
-// notJobCodes are words a code's shape would take: capitals that are
-// English, and IR35, a contract's status.
+// notJobCodes are English words an "IND…" code's shape would take.
 var notJobCodes = map[string]bool{
-	"industry": true, "industrial": true, "india": true, "indian": true, "index": true, "indoor": true,
-	"indoors": true, "indeed": true, "indigo": true, "independent": true, "individual": true,
-	"individuals": true, "induction": true, "indirect": true, "ir35": true,
+	"industry": true, "industries": true, "industrial": true, "india": true, "indian": true, "index": true,
+	"indoor": true, "indoors": true, "indeed": true, "indigo": true, "independent": true, "individual": true,
+	"individuals": true, "induction": true, "indirect": true,
 }
 
 // JobCode reports whether s is only a job board's code, one token, not a
