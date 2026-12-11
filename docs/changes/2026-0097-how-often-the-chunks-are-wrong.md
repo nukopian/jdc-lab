@@ -224,3 +224,13 @@ or dropped.
 - **Step 4, the rates in PIPELINE,** the same day: What it measured
   gives both pools and the facts with their margins, and Known gaps
   keeps the row for the classifier's second opinion alone.
+- **Step 6, what it turned up, in Next,** on 2026-12-11, at the
+  maintainer's word: 2026-0105, who'd suit the job under an applying
+  heading; 2026-0106, the employer's setting under its "About" heading;
+  2026-0107, notices of what the candidate must have or pass, as
+  requirements; 2026-0108, the facts the grammars misread; and
+  2026-0109, lines of other kinds under a benefits heading, after step
+  5. Dropped: the two perks the classifier called boilerplate ("Blue
+  Light Card", "Discounted gym membership"), 2 of the 19 left out
+  wrongly, too few to act on alone; a later draw can raise them again.
+  Step 5, the classifier's second opinion, is still to do.

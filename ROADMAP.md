@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0104.
+commits is 2026-0007. Last id: 2026-0109.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -72,7 +72,101 @@ decisions, are in its
 
 ## Next
 
-Nothing.
+### 2026-0105. Who'd suit the job, kept under an applying heading
+
+**Serves:** structure
+
+**Added:** 2026-12-11, from 2026-0097's sample. **Size:** S (2)
+
+**What:** a line under an applying heading ("Apply Today",
+"Interested?", "Still interested…?") that says who'd suit the job ("If
+you're an experienced HGV Technician… looking for…") is desirable, and
+one that says what's required a requirement, as KINDS.md has them (D13),
+not boilerplate by its heading (D8); a call to apply that says nothing
+of who'd suit stays boilerplate.
+
+**Why:** 6 of the 19 lines in 2026-0097's sample left out wrongly
+([record](docs/changes/2026-0097-how-often-the-chunks-are-wrong.md)), the commonest cause of the job's text lost, which
+is 19% of what's left out.
+
+**Done when** such lines are placed by what they say, the lines moved
+are judged on a sample, and the left-out rate's cause is gone from a
+fresh draw's misses.
+
+### 2026-0106. The employer's setting kept under its "About" heading
+
+**Serves:** structure
+
+**Added:** 2026-12-11, from 2026-0097's sample. **Size:** S (2)
+
+**What:** under "About the School", "About Us" and the like, a line
+saying what the employer is and whom it serves ("Our school supports
+pupils with SEMH needs", "Our staff work across 4 main campuses…") is
+the summary, as KINDS.md has the setting (2026-0053), not boilerplate;
+its pitch about itself stays boilerplate.
+
+**Why:** 4 of the 19 lines left out wrongly in 2026-0097's sample.
+
+**Done when** the setting under such headings is the summary, the pitch
+still boilerplate, judged on a sample of the lines moved.
+
+### 2026-0107. Notices of what the candidate must have or pass, requirements
+
+**Serves:** structure
+
+**Added:** 2026-12-11, from 2026-0097's sample. **Size:** S (2)
+
+**What:** a notice that the candidate must pass a check or have a
+standing, no criminal record, the Rehabilitation of Offenders Act
+exemption, drug and alcohol testing, a code of conduct on safeguarding,
+is a requirement, as D15 has safeguarding and D17 the right to work,
+not the recruiter's notice; equal opportunities stays boilerplate.
+
+**Why:** 5 of the 19 lines left out wrongly in 2026-0097's sample.
+
+**Done when** such notices are requirements at the requirements' end, as
+safeguarding is, judged on a sample of the lines moved.
+
+### 2026-0108. Facts the grammars misread
+
+**Serves:** metadata
+
+**Added:** 2026-12-11, from 2026-0097's sample. **Size:** M (3)
+
+**What:** pay's period read where it follows the figure ("£12.71 per
+hour", "basic salary per year", "Day Rate: £320-345"); a range read
+whole ("between £170 and £280 a day", "between £50,000 and £60,000");
+hours per week or per day kept; and sums that aren't the job's pay kept
+out (overtime earnings, an overtime rate, a later rise, a holiday-pay
+uplift, a project's value, "realistic earnings with overtime" as
+on-target), and "permanent" said only after a fixed term.
+
+**Why:** the maintainer judged 5% of the facts wrong, and the Claude
+judge 16%, 11 of its extra misses wrong by the values read: the
+filters these facts feed would miss or mismatch jobs.
+
+**Done when** each case reads rightly in the fact grammars' tests, and a
+fresh draw of facts, judged, has none of them.
+
+### 2026-0109. Lines of other kinds under a benefits heading
+
+**Serves:** structure
+
+**Added:** 2026-12-11, from 2026-0097's sample. **Size:** M (3)
+
+**Depends on:** 2026-0097, whose second opinion from the classifier
+may place the pitch first.
+
+**What:** under a benefits heading, the employer's pitch or a call to
+apply ("Ready to Join Us?", "Join one of the UK's most established…")
+is boilerplate, and a duty or a requirement goes to its own kind, as a
+line's kind is its own; what's left once the second opinion is judged.
+
+**Why:** 6 of the 10 lines embedded wrongly in 2026-0097's sample, and
+5 of the 15 rightly embedded in the wrong kind.
+
+**Done when** such lines leave the benefits, judged on a sample, and
+what the second opinion already moves isn't done twice.
 
 ## Later
 
@@ -82,7 +176,7 @@ Nothing.
 
 **Moved:** to Later 2026-12-10, by the maintainer; to Next 2026-12-10, after the error rate, at the maintainer's word; to Later again 2026-12-10, at the maintainer's word. **Size:** L (5)
 
-**Depends on:** 2026-0097, and every item in Next that it gives rise to, each done or dropped first (the maintainer, 2026-12-11).
+**Depends on:** 2026-0097, 2026-0105, 2026-0106, 2026-0107, 2026-0108 and 2026-0109, the items it gave rise to, each done or dropped first (the maintainer, 2026-12-11).
 
 **What:** grow 2026-0060's service towards what another system would
 call: an ad in, every element of its representation out, its chunks,
