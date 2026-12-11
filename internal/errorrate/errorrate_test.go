@@ -8,6 +8,7 @@ import (
 
 	"github.com/nukopian/jdc-lab/internal/chunk"
 	"github.com/nukopian/jdc-lab/internal/facts"
+	"github.com/nukopian/jdc-lab/internal/judgepage"
 )
 
 func seeded() *rand.Rand { return rand.New(rand.NewPCG(1, 1)) }
@@ -186,5 +187,41 @@ func TestSpreadAndAbove(t *testing.T) {
 	}
 	if got := len(Above(os, 0.9)); got != 2 {
 		t.Errorf("Above 0.9: %d, want 2", got)
+	}
+}
+
+func TestEmbeds(t *testing.T) {
+	for _, c := range []struct {
+		v            Verdict
+		embeds, told bool
+	}{
+		{Verdict{Kind: "benefits"}, true, true},
+		{Verdict{Kind: "desirable"}, true, true},
+		{Verdict{Kind: "boilerplate"}, false, true},
+		{Verdict{Kind: "details"}, false, true},
+		{Verdict{Kind: "summary", Note: "Title restated"}, false, true},
+		{Verdict{Kind: "cant_tell"}, false, false},
+	} {
+		if e, told := c.v.Embeds(); e != c.embeds || told != c.told {
+			t.Errorf("%+v: Embeds %v, %v; want %v, %v", c.v, e, told, c.embeds, c.told)
+		}
+	}
+}
+
+func TestDisagreementsShowBothVerdicts(t *testing.T) {
+	page := []judgepage.Line{
+		{ID: "1:1", Text: "Refer a friend for £250", Context: ">> Refer a friend for £250"},
+		{ID: "1:2", Text: "25 days' holiday"},
+		{ID: "1:3", Text: "Overtime"},
+	}
+	mine := map[string]Verdict{"1:1": {ID: "1:1", Kind: "benefits"}, "1:2": {ID: "1:2", Kind: "benefits"}, "1:3": {ID: "1:3", Kind: "role"}}
+	theirs := map[string]Verdict{"1:1": {ID: "1:1", Kind: "boilerplate", Note: "a referral"}, "1:2": {ID: "1:2", Kind: "benefits"}, "1:3": {ID: "1:3", Kind: "benefits"}}
+	got := Disagreements(page, mine, theirs)
+	if len(got) != 1 || got[0].ID != "1:1" {
+		t.Fatalf("Disagreements = %+v, want 1:1 alone (1:3 differs only in kind)", got)
+	}
+	want := "Your verdict: benefits. The Claude judge's: boilerplate (a referral).\n\n>> Refer a friend for £250"
+	if got[0].Context != want || got[0].Label != "Judged before" {
+		t.Errorf("context %q, label %q; want %q", got[0].Context, got[0].Label, want)
 	}
 }

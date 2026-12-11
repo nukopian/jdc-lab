@@ -1585,6 +1585,14 @@ the three lines before and after it in its ad. On 2026-12-11, of
 go run ./cmd/errorrate -second -cut 0.6 data/runs/claude/2026-0097/sieve-lines.jsonl data/judgements
 ```
 
+No judge is taken as right, the maintainer included: with `-review`, it
+writes a page of the lines the maintainer and the Claude judge judged
+differently, embedded or not, each with both verdicts, to judge again:
+
+```
+go run ./cmd/errorrate -review -name 2026-0097-second data/judgements/2026-0097-second-lines.jsonl data/judgements/2026-0097-second-judged.jsonl data/runs/claude/2026-0097/judge-out-second.jsonl data/judgements
+```
+
 ## Testing retrieval
 
 **Package** `internal/retrieval`, **programs** `cmd/retrieval-set`,

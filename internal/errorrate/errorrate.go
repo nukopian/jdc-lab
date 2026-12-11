@@ -276,3 +276,61 @@ func Above(os []Opinion, cut float64) []Opinion {
 	}
 	return out
 }
+
+// A Verdict is a judgement downloaded from a judging page, or the
+// Claude judge's: a line's id, the kind or choice picked, and a note.
+type Verdict struct {
+	ID   string `json:"id"`
+	Kind string `json:"kind"`
+	Note string `json:"note,omitempty"`
+}
+
+// Embeds reports whether a verdict on a line says it should be embedded,
+// and false for its second result if it can't tell. A note naming the
+// title marks the title said again, left out, whatever kind was picked.
+func (v Verdict) Embeds() (embeds, told bool) {
+	if v.Kind == "cant_tell" {
+		return false, false
+	}
+	if strings.Contains(strings.ToLower(v.Note), "title") {
+		return false, true
+	}
+	return PoolOf(v.Kind) == Embedded, true
+}
+
+// Disagreements returns the lines of a page on which two judges differ
+// over whether to embed them, each to judge again with both verdicts
+// shown above its context: the maintainer's and the Claude judge's, so
+// that neither is taken as right (roadmap 2026-0097).
+func Disagreements(page []judgepage.Line, mine, theirs map[string]Verdict) []judgepage.Line {
+	var out []judgepage.Line
+	for _, l := range page {
+		m, ok1 := mine[l.ID]
+		t, ok2 := theirs[l.ID]
+		if !ok1 || !ok2 {
+			continue
+		}
+		me, toldMe := m.Embeds()
+		th, toldThem := t.Embeds()
+		if me == th && toldMe == toldThem {
+			continue
+		}
+		r := l
+		r.Context = fmt.Sprintf("Your verdict: %s. The Claude judge's: %s.", said(m), said(t))
+		if l.Context != "" {
+			r.Context += "\n\n" + l.Context
+		}
+		r.Label = "Judged before"
+		out = append(out, r)
+	}
+	return out
+}
+
+// said writes a verdict for the page: its kind, and its note in brackets.
+func said(v Verdict) string {
+	k := strings.ReplaceAll(v.Kind, "_", " ")
+	if v.Note != "" {
+		return k + " (" + v.Note + ")"
+	}
+	return k
+}

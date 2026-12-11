@@ -42,6 +42,14 @@
 // NAME-second-lines.jsonl, what it shows, and NAME-second-key.jsonl;
 // the page shows each line among the three before and after it in its
 // ad.
+//
+// With -review, it takes a page's lines as it showed them, the
+// maintainer's judgements and the Claude judge's, and writes
+// OUTDIR/NAME-review.html, the lines on which the two differ over
+// whether to embed them, each with both verdicts, to judge again, as
+// neither judge is taken as right:
+//
+//	errorrate -review [-name NAME] PAGE MINE THEIRS OUTDIR
 package main
 
 import (
@@ -67,7 +75,15 @@ func main() {
 	name := flag.String("name", "2026-0097", "the name the files written start with")
 	second := flag.Bool("second", false, "ask the classifier's second opinion of lines a known heading placed (step 5)")
 	cut := flag.Float64("cut", 0, "with -second, draw n of the lines it finds this likely boilerplate or more")
+	review := flag.Bool("review", false, "write a page of the lines two judges differ on, to judge again")
 	flag.Parse()
+	if *review {
+		if flag.NArg() != 4 {
+			log.Fatal("usage: errorrate -review [-name NAME] PAGE MINE THEIRS OUTDIR")
+		}
+		reviewPage(flag.Arg(0), flag.Arg(1), flag.Arg(2), flag.Arg(3), *name)
+		return
+	}
 	if *second {
 		if flag.NArg() != 2 {
 			log.Fatal("usage: errorrate -second [-cut P] [-n N] [-seed N] [-name NAME] LINES OUTDIR")
@@ -204,4 +220,28 @@ func argmax(ps []float64) int {
 		}
 	}
 	return best
+}
+
+// reviewPage writes the page of lines two judges differ on.
+func reviewPage(pagePath, minePath, theirsPath, outDir, name string) {
+	page, err := jsonl.Read[judgepage.Line](pagePath)
+	if err != nil {
+		log.Fatal(err)
+	}
+	byID := func(path string) map[string]errorrate.Verdict {
+		vs, err := jsonl.Read[errorrate.Verdict](path)
+		if err != nil {
+			log.Fatal(err)
+		}
+		m := make(map[string]errorrate.Verdict, len(vs))
+		for _, v := range vs {
+			m[v.ID] = v
+		}
+		return m
+	}
+	again := errorrate.Disagreements(page, byID(minePath), byID(theirsPath))
+	out := filepath.Join(outDir, name+"-review.html")
+	must(judgepage.Write(out, "Judging again where two judges differ (roadmap 2026-0097)",
+		name+"-review", name+"-review-judged.jsonl", again))
+	fmt.Printf("%d of %d lines judged differently, embedded or not; to %s\n", len(again), len(page), out)
 }
