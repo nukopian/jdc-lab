@@ -1554,6 +1554,25 @@ the stages' summaries, which don't depend on the chunks, so comparing
 the two ways needs a comparison of their kinds, line by line, which
 is the item's last step.
 
+`cmd/errorrate` draws the blind random samples that say how often the
+chunks are wrong ([roadmap
+2026-0097](changes/2026-0097-how-often-the-chunks-are-wrong.md),
+`internal/errorrate`): from a run's lines as the sieve places them, 100
+it embeds and 100 it leaves out, mixed on one page to judge by kind, so
+the page shows nothing of which pool a line came from; and from the
+same run's chunks, 100 of the facts the details list, each with the
+line or field it was read from, on a page of its own, judged right, not
+the job's, or misread. Each draw is uniform over every line or fact
+there is, the ads the samples share counted once, and seeded, so the
+same run draws the same samples. Beside each page it writes what the
+page shows, for the Claude judge, and a key of what the sieve did, to
+score both against:
+
+```
+jq -r .id data/runs/claude/2026-0097/ads.jsonl | sort -u | xargs go run ./cmd/chunk -json -run data/runs/claude/2026-0097 > data/runs/claude/2026-0097/chunks.jsonl
+go run ./cmd/errorrate data/runs/claude/2026-0097/sieve-lines.jsonl data/runs/claude/2026-0097/chunks.jsonl data/judgements
+```
+
 ## Testing retrieval
 
 **Package** `internal/retrieval`, **programs** `cmd/retrieval-set`,

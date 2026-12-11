@@ -17,17 +17,18 @@ main{max-width:860px;margin:0 auto}h1{font-size:20px;margin:0 0 4px}.muted{color
 .row button{font:inherit;padding:6px 12px;cursor:pointer}
 </style></head><body><main>
 <h1>@@TITLE@@</h1>
-<p class="muted">One kind for each line, as <code>docs/KINDS.md</code> defines them. Keys: 1–8 a kind, 9 can't tell, ← → to move. Your judgements are kept in this browser as you go; download them when you're done.</p>
+<p class="muted">@@HELP@@ Keys: a choice's number, ← → to move. Your judgements are kept in this browser as you go; download them when you're done.</p>
 <div class="row"><span id="count"></span><span class="muted" id="where"></span></div>
 <div class="bar"><span id="done"></span></div>
 <div class="card"><div class="title" id="adtitle"></div><div class="heading" id="heading"></div><div class="text" id="text"></div><div class="context" id="context"></div></div>
 <div class="kinds" id="kinds"></div>
 <div class="row"><input type="text" id="note" placeholder="A note, if any (Enter to keep it)"><button id="prev">← Previous</button><button id="next">Next →</button><button id="first">First not judged</button><button id="save">Download judgements</button></div>
 </main>
+<script id="choices" type="application/json">@@CHOICES@@</script>
 <script id="data" type="application/json">@@DATA@@</script>
 <script>
 const lines=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i);
-const kinds=[['summary','What the job is, at a glance?'],['role','Describes the job, in prose?'],['responsibilities','Something the person will do?'],['requirements','Something the person must have or be?'],['desirable','Would help, but isn\'t needed?'],['benefits','Something the job offers?'],['details','A term of the job, to filter on?'],['boilerplate','Would read the same for another job?'],['cant_tell','Can\'t tell']];
+const kinds=JSON.parse(document.getElementById('choices').textContent);
 const key='@@KEY@@';let got={};try{got=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
 const keep=()=>{try{localStorage.setItem(key,JSON.stringify(got))}catch(e){}};
 let at=0;
@@ -44,7 +45,7 @@ $('prev').onclick=()=>{if(at>0)at--;show()};$('next').onclick=()=>{if(at<lines.l
 $('first').onclick=()=>{const i=lines.findIndex(l=>!(got[l.id]&&got[l.id].kind));if(i>=0)at=i;show()};
 $('save').onclick=()=>{const out=lines.filter(l=>got[l.id]&&got[l.id].kind).map(l=>JSON.stringify({id:l.id,kind:got[l.id].kind,...(got[l.id].note?{note:got[l.id].note}:{}),date:got[l.id].date})).join('\n')+'\n';
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'application/x-ndjson'}));a.download='@@FILE@@';document.body.append(a);a.click();a.remove()};
-document.onkeydown=e=>{if(e.target.tagName==='INPUT')return;const n=parseInt(e.key,10);if(n>=1&&n<=9){pick(kinds[n-1][0]);return}
+document.onkeydown=e=>{if(e.target.tagName==='INPUT')return;const n=parseInt(e.key,10);if(n>=1&&n<=kinds.length){pick(kinds[n-1][0]);return}
  if(e.key==='ArrowRight'){$('next').onclick()}else if(e.key==='ArrowLeft'){$('prev').onclick()}};
 show();
 </script></body></html>

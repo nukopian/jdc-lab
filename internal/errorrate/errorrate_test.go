@@ -1,0 +1,129 @@
+package errorrate
+
+import (
+	"math/rand/v2"
+	"slices"
+	"testing"
+
+	"github.com/nukopian/jdc-lab/internal/chunk"
+	"github.com/nukopian/jdc-lab/internal/facts"
+)
+
+func seeded() *rand.Rand { return rand.New(rand.NewPCG(1, 1)) }
+
+func TestDrawTakesEachItemOnce(t *testing.T) {
+	items := []int{0, 1, 2, 3, 4, 5, 6, 7, 8, 9}
+	got := Draw(items, 6, seeded())
+	if len(got) != 6 {
+		t.Fatalf("drew %d, want 6", len(got))
+	}
+	seen := map[int]bool{}
+	for _, v := range got {
+		if seen[v] {
+			t.Errorf("drew %d twice", v)
+		}
+		seen[v] = true
+	}
+	if !slices.Equal(Draw(items, 6, seeded()), got) {
+		t.Error("the same seed drew differently")
+	}
+	if len(Draw(items, 50, seeded())) != 10 {
+		t.Error("drew more than there are")
+	}
+	if !slices.Equal(items, []int{0, 1, 2, 3, 4, 5, 6, 7, 8, 9}) {
+		t.Error("Draw changed the items")
+	}
+}
+
+func TestDrawIsUniform(t *testing.T) {
+	// Each of 10 items is drawn 3 times in 10 on average; over 20,000
+	// draws of 3, each count is near 6,000.
+	r := seeded()
+	counts := make([]int, 10)
+	for range 20000 {
+		for _, v := range Draw([]int{0, 1, 2, 3, 4, 5, 6, 7, 8, 9}, 3, r) {
+			counts[v]++
+		}
+	}
+	for v, c := range counts {
+		if c < 5700 || c > 6300 {
+			t.Errorf("item %d drawn %d times, want about 6,000", v, c)
+		}
+	}
+}
+
+func TestDrawLinesTakesEachPoolAndLeavesTheDetails(t *testing.T) {
+	var lines []Line
+	for _, k := range []string{"role", "summary", "benefits", "boilerplate", "title again", "details"} {
+		for i := range 5 {
+			lines = append(lines, Line{ID: k + string(rune('a'+i)), Kind: k})
+		}
+	}
+	got := DrawLines(lines, 4, seeded())
+	pools := map[string]int{}
+	for _, d := range got {
+		if d.Kind == "details" {
+			t.Errorf("drew a details line, %s", d.ID)
+		}
+		if d.Pool != PoolOf(d.Kind) {
+			t.Errorf("%s in pool %q, its kind's is %q", d.ID, d.Pool, PoolOf(d.Kind))
+		}
+		pools[d.Pool]++
+	}
+	if pools[Embedded] != 4 || pools[LeftOut] != 4 {
+		t.Errorf("pools %v, want 4 of each", pools)
+	}
+	// Mixed, not all of one pool and then the other.
+	first := got[0].Pool
+	if !slices.ContainsFunc(got[:4], func(d Drawn) bool { return d.Pool != first }) {
+		t.Errorf("the first four are all %s: the pools aren't mixed", first)
+	}
+}
+
+func TestFactsOfNumbersEachAdsFactsAndFindsItsLine(t *testing.T) {
+	pay := facts.Fact{Kind: "pay", Text: "£28,000", Values: map[string]string{"min": "28000", "period": "year"}}
+	hours := facts.Fact{Kind: "hours", Text: "37.5 hours", Values: map[string]string{"per_week": "37.5"}}
+	ads := []chunk.Ad{
+		{ID: "1", Title: "Chef", Chunks: []chunk.Chunk{{Kind: "details", Facts: []facts.Fact{pay, hours}}}},
+		{ID: "2", Title: "Cook", Chunks: []chunk.Chunk{{Kind: "details", Facts: []facts.Fact{hours}}}},
+	}
+	lines := []Line{{Ad: "1", Text: "Salary: £28,000 a year"}, {Ad: "1", Text: "37.5 hours a week"}}
+	got := FactsOf(ads, lines)
+	want := []struct{ id, line string }{{"1:f1", "Salary: £28,000 a year"}, {"1:f2", "37.5 hours a week"}, {"2:f1", ""}}
+	if len(got) != len(want) {
+		t.Fatalf("%d facts, want %d", len(got), len(want))
+	}
+	for i, w := range want {
+		if got[i].ID != w.id || got[i].Line != w.line {
+			t.Errorf("fact %d: %s in %q, want %s in %q", i, got[i].ID, got[i].Line, w.id, w.line)
+		}
+	}
+}
+
+func TestFactsOfFindsAFieldsFact(t *testing.T) {
+	pay := facts.Fact{Kind: "pay", Text: "£33,155.89", Values: map[string]string{"min": "33155.89"}}
+	ads := []chunk.Ad{{ID: "1", Chunks: []chunk.Chunk{{
+		Kind:   "details",
+		Fields: []chunk.Field{{Label: "hours", Value: "44 per week"}, {Label: "salary", Value: "£33,155.89 basic salary per year"}},
+		Facts:  []facts.Fact{pay},
+	}}}}
+	got := FactsOf(ads, nil)
+	if len(got) != 1 || got[0].Line != "salary: £33,155.89 basic salary per year" {
+		t.Errorf("FactsOf = %+v, want the salary field as its line", got)
+	}
+}
+
+func TestValuesInTheirNamesOrder(t *testing.T) {
+	f := facts.Fact{Values: map[string]string{"period": "year", "min": "28000", "ote": ""}}
+	if got, want := Values(f), "min 28000, ote, period year"; got != want {
+		t.Errorf("Values = %q, want %q", got, want)
+	}
+}
+
+func TestFactPageLineShowsWhatWasRead(t *testing.T) {
+	f := Fact{ID: "1:f1", Title: "Chef", Line: "Salary: £28,000", Fact: facts.Fact{Kind: "pay", Text: "£28,000", Values: map[string]string{"min": "28000"}}}
+	p := f.PageLine()
+	if p.Heading != "pay" || p.Text != `"£28,000" read as min 28000` || p.Context != "Salary: £28,000" {
+		t.Errorf("PageLine = %+v", p)
+	}
+}

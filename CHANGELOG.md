@@ -12,7 +12,13 @@ has the steps).
 
 ## Unreleased
 
-Nothing yet.
+- `cmd/errorrate` draws the blind random samples to measure how often
+  the chunks are wrong: 100 lines the sieve embeds and 100 it leaves
+  out, mixed on one judging page, and 100 of the facts the details
+  list, each with the line it was read from, on another. The judging
+  page (`internal/judgepage`) now takes choices other than the kinds, so
+  a fact can be judged right, not the job's, or misread (roadmap
+  2026-0097; [record](docs/changes/2026-0097-how-often-the-chunks-are-wrong.md)).
 
 ## v0.12.0 (2026-12-10)
 

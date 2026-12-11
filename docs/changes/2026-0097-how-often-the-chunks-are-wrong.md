@@ -130,3 +130,30 @@ or dropped.
   sample for D2's lines left out is the boilerplate and the title
   again, 71,150 lines. The facts aren't lines of their own here: step
   2 takes them from the chunks' details.
+- **Step 2, the samples drawn,** on 2026-12-11, by a new program,
+  `cmd/errorrate` (`internal/errorrate`), seed 20260097. Every ad
+  chunked with `chunk -json` from the saved run, each ad once: 29,240
+  ads, 80.7% embedded, 202,589 chunks, 82,506 facts and 1,574 ads with
+  no summary. Those are v0.12.0's 205,055, 83,519 and 1,595 less the
+  357 ads two samples share, which the release's figures counted twice
+  (2,466 chunks, 1,013 facts, 21 ads), so the run is v0.12.0's to the
+  unit; the samples count each ad once.
+  - **Lines:** 100 of the 674,644 embedded (role 39, requirements 27,
+    benefits 23, summary 11) and 100 of the 71,150 left out
+    (boilerplate 96, the title again 4), mixed on one page, judged by
+    kind, so that the page says nothing of the pool. The details' 20,402
+    lines are in neither pool: their facts are drawn instead. One kind
+    picked gives both of D1's verdicts, as KINDS.md says which kinds are
+    embedded; a line that only says the title again, embedded or not, is
+    noted as such when judged.
+  - **Facts:** 100 of the 82,506 (pattern 39, pay 36, schedule 20,
+    hours 4, location 1), each shown with the line it was read from,
+    judged right, not the job's, or misread. On the first draw 22 had
+    no line found: they were read from a field of the details, not a
+    line, so the field ("salary: £33,155.89 basic salary per year") is
+    shown instead, and every fact now has one.
+  - **The pages:** `internal/judgepage` took only the kinds as choices;
+    it now takes any, up to nine, its kinds page unchanged. Beside each
+    page, what it shows, for the Claude judge, and a key of what the
+    sieve did: `data/judgements/2026-0097-lines.html`, `-lines.jsonl`,
+    `-lines-key.jsonl`, and the same for `-facts`.
