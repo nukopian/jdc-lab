@@ -92,3 +92,33 @@ func TestWashUp0130OnEveryAd(t *testing.T) {
 		}
 	}
 }
+
+// A line saying who's sought isn't the pitch, though it speaks with pride
+// ("…is proud to be partnering with [Employer] to recruit an experienced
+// Site Manager"); the TODO of 2026-12-11, step 1, narrowed.
+func TestToRecruitIsWhosSought(t *testing.T) {
+	text := "Example Recruitment is proud to be partnering with Northern Builders to recruit an experienced and commercially minded Site Manager."
+	if l := lineOf(t, text, true); l.Kind == chunk.Boilerplate {
+		t.Errorf("%q: %s by %q, want not the pitch", text, l.Kind, l.By)
+	}
+}
+
+// A work pattern's word that isn't the job's: an agency's name, a career
+// or training it qualifies, permanence only perhaps on offer (roadmap
+// 2026-0110).
+func TestPatternsThatArentTheJobs0110(t *testing.T) {
+	for text, want := range map[string]bool{
+		"Kings Permanent Recruitment for Estate Agents are hiring a lettings negotiator in Leeds.":                    false,
+		"This role suits someone looking to take their first step into an office-based career.":                       false,
+		"You'll have access to hybrid training plus the ATA and MOT Tester qualifications.":                           false,
+		"Supply work in local schools. Longer-term and permanent opportunities may also be available where suitable.": false,
+		"This is a permanent, office-based role in our Leeds branch.":                                                 true,
+		"We're hiring a permanent Recruitment Consultant for our Leeds office.":                                       true,
+	} {
+		l := lineOf(t, text, false)
+		has := slices.ContainsFunc(l.Facts, func(f facts.Fact) bool { return f.Kind == "pattern" })
+		if has != want {
+			t.Errorf("%q: a pattern %v, want %v; facts %+v", text, has, want, l.Facts)
+		}
+	}
+}

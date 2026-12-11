@@ -26,7 +26,7 @@ grammar Pay {
                    [ <.sep> <cur>? \s? <max=amount> ]? [ <salary> <period> | <period> ]? <?{ pay($/) }> <!before <.bonus>> }
     # "basic salary" or "pay" between a figure and its period: "£33,155.89
     # basic salary per year" (roadmap 2026-0108).
-    token salary { \s+ :i [ [ basic | base ] \s+ ]? [ salary | pay | rate ] >> }
+    token salary { \s+ :i [ [ [ basic | base ] \s+ ]? [ salary | pay | rate ] | gross | net ] >> }
     # A bonus isn't pay: "£30 bonus for cover", "£1,500 joining bonus";
     # but pay "plus bonus" or "with bonus" is pay, with a bonus besides.
     token bonus  { \s+ [ :i bonus >>
@@ -38,6 +38,7 @@ grammar Pay {
     token sep    { \s* [ '-' | :i to ] \s* }
     # The dotted forms end in a point, not a letter, so >> isn't for them.
     token period { \s* :i [ 'p.a.' | 'p.h.' | 'p.w.'
+                          | '/' \s+ [ hour | hr | day | week | annum | year ] >>
                           | [ 'p/a' | pa | per \s+ annum | per \s+ year | a \s+ year | annually
                             | per \s+ hour | per \s+ hr | an \s+ hour | 'p/hr' | 'p/h' | '/hr' | '/hour' | phr | ph | hourly
                             | per \s+ day | a \s+ day | daily

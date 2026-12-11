@@ -148,6 +148,7 @@ we, we're, we've, you, you're, your, our, us, i, i'm => speaks
 
 # Who's sought: the job's, however it's said.
 looking for, looking to appoint, looking to recruit, looking to hire,
+	to recruit an, to recruit a,
 	looking to employ, recruiting, seeking, hiring, on the lookout,
 	to appoint, to join our, to join the, to join their, to join a,
 	vacancy for, opportunity for a, opportunity for an => sought
@@ -188,6 +189,7 @@ laterPermanent ~ :i << [ opportunity | chance | option | possibility ] >> . ** 0
 laterPermanent ~ :i << offer [ ing | ed ]? >> . ** 0..20 << permanent ' ' [ position | contract | role | post | job ] >>
 # A fixed term, and then permanence: "till July 2027 and then moving onto
 # a permanent contract" (roadmap 2026-0108).
+laterPermanent ~ :i << permanent >> . ** 0..30 << may ' ' [ also ' ' ]? be ' ' [ available | offered | possible ] >>
 laterPermanent ~ :i << then >> . ** 0..15 << [ move | moving | moves | go | going | convert | converting | transfer | transferring ] >> . ** 0..20 << permanent ' ' [ contract | position | role | post | job | basis ] >>
 
 # The words that make "contract" part of another work pattern's phrase,

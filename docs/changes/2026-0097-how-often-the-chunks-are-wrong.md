@@ -298,4 +298,11 @@ or dropped.
 - **What's left:** 2026-0105 to 2026-0109 in Next, each done or dropped
   before 2026-0061; a fresh draw after them, with a new seed, to
   measure again.
+- **Measured again at v0.13.0,** after its release, on a fresh draw
+  (seed 2026121102), each line among the lines around it: 13.5% of lines
+  on the wrong side (7.4% to 19.5%), no measurable change from 10.9%;
+  facts 6% by the maintainer, about 16% by their lines. The maintainer
+  kept his own verdict on 24 of the 41 lines the Claude judge differed
+  on, so on lines its verdicts are a prompt, not a measure. See
+  PIPELINE's What it measured, and roadmap 2026-0110 for the facts.
 

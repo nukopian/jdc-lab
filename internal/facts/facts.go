@@ -60,6 +60,7 @@ func Find(line string) []Fact {
 		}
 	}
 	fs = mergeBetween(line, fs)
+	fs = mergeDashed(line, fs)
 	labelPeriod(line, fs)
 	payBasis(line, fs) // only pay so far
 	markSums(line, fs)
@@ -338,4 +339,32 @@ func labelPeriod(line string, fs []Fact) {
 			f.Values["period"] = map[string]string{"day": "day", "daily": "day", "hourly": "hour", "annual": "year"}[strings.ToLower(m[1])]
 		}
 	}
+}
+
+// dashed is the dash between two figures of pay that each have their
+// period: "£16.50p/hr-£17.50 p/hr" (roadmap 2026-0110).
+var dashed = regexp.MustCompile(`^\s*(-|–|to)\s*$`)
+
+// mergeDashed makes one range of two figures of pay of the same period
+// with only a dash between them, which the grammar reads apart as the
+// first has its period before the dash.
+func mergeDashed(line string, fs []Fact) []Fact {
+	var out []Fact
+	for i := 0; i < len(fs); i++ {
+		f := fs[i]
+		if i+1 < len(fs) && f.Kind == "pay" && fs[i+1].Kind == "pay" && f.Values["max"] == "" && fs[i+1].Values["max"] == "" &&
+			f.Values["period"] != "" && f.Values["period"] == fs[i+1].Values["period"] && f.Values["min"] != "" {
+			g := fs[i+1]
+			at, gat := textAt(line, f), textAt(line, g)
+			if end := at + len(f.Text); end <= gat && dashed.MatchString(line[end:gat]) {
+				v := maps.Clone(g.Values)
+				v["min"], v["max"] = f.Values["min"], g.Values["min"]
+				out = append(out, Fact{Kind: "pay", Text: line[at : gat+len(g.Text)], Values: v, From: f.From})
+				i++
+				continue
+			}
+		}
+		out = append(out, f)
+	}
+	return out
 }

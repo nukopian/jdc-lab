@@ -90,15 +90,4 @@ An idea is a heading with its id, the date it was added, its size, and
 a line or two on what and why. Each wash-up prunes them: each is kept,
 promoted to Later or Next with its id, or dropped.
 
-### 2026-0110. Facts still misread at v0.13.0
-
-**Added:** 2026-12-11, from the fresh draw of 2026-0097's facts at v0.13.0. **Size:** S (2)
-
-A period after a space or a word ("£12.25 - £14.75 / hour", "£720.00
-gross per week"), a range written "£16.50p/hr-£17.50 p/hr", one day's
-hours read where the line gives the week's ("Monday to Thursday: 7:00am
-- 4:00pm | Friday: 7:00am - 12:00pm"), "site-based" read as office
-based, and a pattern's word that isn't the job's ("Kings Permanent
-Recruitment", "an office-based career", "hybrid training", "permanent
-opportunities may also be available"): about 10 of 100 facts, which
-the maintainer's 6% doesn't count.
+None now.

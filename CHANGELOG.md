@@ -12,6 +12,21 @@ has the steps).
 
 ## Unreleased
 
+- Measured again at v0.13.0, on a fresh draw: 13.5% of lines on the
+  wrong side of what's embedded (7.4% to 19.5%), against v0.12.0's
+  10.9%, no measurable change; facts 6% wrong by the maintainer, about
+  16% by their lines, checked. On lines, the maintainer kept his own
+  verdict on 24 of the 41 the Claude judge differed on, so its verdicts
+  are a prompt for a second look, not a measure.
+- Facts still misread at v0.13.0, read rightly: a period after a space
+  or a word ("/ hour", "gross per week"), a range whose figures each have
+  their period ("£16.50p/hr-£17.50 p/hr"), and a pattern's word that
+  isn't the job's, qualifying a career or training ("hybrid training"),
+  in an agency's name, or of permanence only perhaps on offer. Facts
+  82,643 to 82,489, most of the change ranges made one (roadmap
+  2026-0110).
+- An agency's line saying it's working with an employer "to recruit a…"
+  role says who's sought, the summary, not the pitch: 24 lines.
 - `cmd/errorrate`'s page of lines shows each among the three lines
   before and after it in its ad, as a line alone can be too little to
   judge by (roadmap 2026-0097's draw, again, at v0.13.0).

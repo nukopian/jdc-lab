@@ -1302,7 +1302,13 @@ wash-up of 2026-12-10, in 11 ads.
    week", sums on top ("£3,000 more per year", "increasing to £28,000
    after 12 months", "£2.21 holiday pay", a project's value) not the
    job's pay, and a pattern naming an agency's kind ("a temp education
-   agency") or permanence after a fixed term not the job's.
+   agency") or permanence after a fixed term not the job's. Since the
+   draw at v0.13.0 (roadmap 2026-0110): a period after a space or a word
+   ("/ hour", "gross per week"), a range each of whose figures has its
+   period ("£16.50p/hr-£17.50 p/hr"), and a pattern's word qualifying a
+   career or training ("hybrid training"), in an agency's name ("Kings
+   Permanent Recruitment for…") or of permanence only perhaps on offer,
+   not the job's.
 2. **The header block** (D7): of the lines atop the ad, before its first
    sentence, a line only of places' names is the job's location, as the
    chunker finds places; and the title again, in other words or with up
@@ -2139,8 +2145,8 @@ no longer embedded. The benefits, embedded the same day (roadmap
 2026-0072), took it to 80.8%.
 By the sieve with the classifier (roadmap 2026-0079, 2026-0040), the
 default since 2026-12-08, on 2026-12-11: **81.3% of an ad's tokens
-embedded, in 205,386 chunks**, with MiniLM-L6 as the classifier
-(roadmap 2026-0086), and 82,643 facts listed, each once in its ad,
+embedded, in 205,380 chunks**, with MiniLM-L6 as the classifier
+(roadmap 2026-0086), and 82,489 facts listed, each once in its ad,
 no sum that isn't the job's pay among them (roadmap 2026-0090, 2026-0108); 1,553
 ads have no summary. On 2026-12-08 the sieve
 took the embedded share from the chunker's 77.3% to 82.3%, as the
@@ -2175,6 +2181,7 @@ left out. What each change since moved:
 | 2026-12-10 | the wash-up: a line ending in a colon and its list move together or not at all; nothing tidied away vanishes | 80.7% | 205,055 |
 | 2026-12-11 | what 2026-0097's samples turned up: who'd suit under an applying heading, the employer's setting, checks to pass, facts misread, other kinds under a benefits heading (2026-0105 to 2026-0109) | 81.3% | 205,360 |
 | 2026-12-11 | the wash-up before v0.13.0: a fact's own place, checks offered or put to the candidate, a label after pay, "projects" narrowed, ranges of one period, offers told from duties under a benefits heading by the word after the first | 81.3% | 205,386 |
+| 2026-12-11 | after v0.13.0: "to recruit a…" who's sought, not the pitch; facts still misread (2026-0110) | 81.3% | 205,380 |
 
 **How often the chunks are wrong**, judged blind by the maintainer on
 2026-12-11 ([roadmap 2026-0097](changes/2026-0097-how-often-the-chunks-are-wrong.md)),
@@ -2204,6 +2211,20 @@ classifier, asked of the lines a known heading embedded, which it never
 sees, calls 4,130 of 487,164 boilerplate with a probability of 0.6 or
 more, but is right on only 26 of 100 of them, judged, so it doesn't
 overrule a heading.
+
+Measured again at v0.13.0, a fresh draw with a new seed (2026-12-11),
+each line shown among the lines around it: 13% of the embedded lines
+shouldn't be (7.8% to 21.0%), 18% of those left out are the job's
+(11.7% to 26.7%), **13.5% of every line on the wrong side (7.4% to
+19.5%)**, against v0.12.0's 10.9%. That's no measurable change: v0.13.0's
+fixes moved about half a percent of lines, which samples of 100 can't
+see. The facts: 6 of 100 wrong by the maintainer (2.8% to 12.5%); about
+10 more are wrong by their line itself, checked, so about 16%, misreads
+fixed since (roadmap 2026-0110). The maintainer and the Claude judge
+differed on 41 of the 200 lines, and judging again with both verdicts
+shown the maintainer kept his own on 24: on lines, the judge is a prompt
+for a second look, not a measure, so the counts of 20 moved lines it
+judged for 2026-0105 to 2026-0109, in their records, are its alone.
 
 Boilerplate's thresholds are counts of title groups, which a larger
 sample passes more easily, so boilerplate's share grows with the ads
