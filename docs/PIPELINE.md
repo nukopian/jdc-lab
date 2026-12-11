@@ -1306,7 +1306,7 @@ wash-up of 2026-12-10, in 11 ads.
    draw at v0.13.0 (roadmap 2026-0110): a period after a space or a word
    ("/ hour", "gross per week"), a range each of whose figures has its
    period ("£16.50p/hr-£17.50 p/hr"), and a pattern's word qualifying a
-   career or training ("hybrid training"), in an agency's name ("Kings
+   career or training ("hybrid training"), in an agency's name ("[Agency]
    Permanent Recruitment for…") or of permanence only perhaps on offer,
    not the job's.
 2. **The header block** (D7): of the lines atop the ad, before its first

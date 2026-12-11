@@ -108,7 +108,7 @@ func TestToRecruitIsWhosSought(t *testing.T) {
 // 2026-0110).
 func TestPatternsThatArentTheJobs0110(t *testing.T) {
 	for text, want := range map[string]bool{
-		"Kings Permanent Recruitment for Estate Agents are hiring a lettings negotiator in Leeds.":                    false,
+		"Example Permanent Recruitment for Estate Agents are hiring a lettings negotiator in Leeds.":                    false,
 		"This role suits someone looking to take their first step into an office-based career.":                       false,
 		"You'll have access to hybrid training plus the ATA and MOT Tester qualifications.":                           false,
 		"Supply work in local schools. Longer-term and permanent opportunities may also be available where suitable.": false,

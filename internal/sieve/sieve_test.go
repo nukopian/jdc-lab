@@ -2121,7 +2121,7 @@ func TestABenefitsHeadingKeepsOnlyWhatsOffered(t *testing.T) {
 // permanence after a fixed term is only later (roadmap 2026-0108).
 func TestPatternsThatArentTheJobs(t *testing.T) {
 	for text, want := range map[string]bool{
-		"You'll be working in schools across Crawley, representing Academics (a temp education agency) on an ad-hoc basis.":             false,
+		"You'll be working in schools across Crawley, representing Example Education (a temp education agency) on an ad-hoc basis.":             false,
 		"This role is being offered on a long term contract till July 2027 and then moving onto a permanent contract from August 2027.": false,
 		"This is a temporary role covering maternity leave in our Crawley office.":                                                      true,
 	} {
@@ -2150,7 +2150,7 @@ func TestTheFixesDontOverreach(t *testing.T) {
 		`<li>Support from an education-led consultant with a personal approach</li>` +
 		`<li>Developing our people is important to us - we support and encourage development by offering ongoing professional training</li>` +
 		`<li>25 days' holiday plus bank holidays</li>` +
-		`</ul><p>Stark is a Ban the Box employer and will consider the suitability of applicants with criminal records.</p>`
+		`</ul><p>Example is a Ban the Box employer and will consider the suitability of applicants with criminal records.</p>`
 	got := map[string]Line{}
 	for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Teaching Assistant", HTML: h}), "Teaching Assistant") {
 		got[l.Text] = l
@@ -2168,7 +2168,7 @@ func TestTheFixesDontOverreach(t *testing.T) {
 	for _, text := range []string{
 		"This Senior Policy Manager role will be based in the Policy Team in London.",
 		"Some roles may require male or female employees only, where this is a genuine occupational requirement.",
-		"Stark is a Ban the Box employer and will consider the suitability of applicants with criminal records.",
+		"Example is a Ban the Box employer and will consider the suitability of applicants with criminal records.",
 	} {
 		if l := got[text]; l.Kind == sections.Summary || strings.Contains(l.By, ByChecks) {
 			t.Errorf("%q: %s by %q, want neither the setting nor a check", text, l.Kind, l.By)
@@ -2207,7 +2207,7 @@ func TestTheJudgedMovesRefined(t *testing.T) {
 	h := `<p>We're hiring an electrician.</p>` +
 		`<p><b>About Us</b></p>` +
 		`<p>We are a friendly, knowledgeable and supportive team that values collaboration and innovation.</p>` +
-		`<p>Howdens Joinery is a highly successful FTSE 100 business, with more than 900 depots nationwide.</p>` +
+		`<p>Example Joinery is a highly successful FTSE 100 business, with more than 900 depots nationwide.</p>` +
 		`<p><b>The Role</b></p><ul><li>Follow the school's safeguarding policies and procedures.</li><li>Wire new circuits</li></ul>` +
 		`<p><b>What We Offer</b></p><ul>` +
 		`<li>Flexible working - Work-life balance and flexibility are key for our success. We empower our people to work flexibly.</li>` +
@@ -2235,7 +2235,7 @@ func TestTheJudgedMovesRefined(t *testing.T) {
 			t.Errorf("%q: %s by %q (section %s), want %s", text, l.Kind, l.By, l.Section, want)
 		}
 	}
-	if l := got["Howdens Joinery is a highly successful FTSE 100 business, with more than 900 depots nationwide."]; l.Kind == sections.Summary {
+	if l := got["Example Joinery is a highly successful FTSE 100 business, with more than 900 depots nationwide."]; l.Kind == sections.Summary {
 		t.Errorf("the employer's standing: %s by %q, want not the setting", l.Kind, l.By)
 	}
 	if l := got["Minimum 6-month assignment with potential for extension"]; l.Kind == sections.Requirements {

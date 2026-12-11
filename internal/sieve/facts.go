@@ -89,7 +89,7 @@ func placeByFacts(l *Line, top bool) {
 		}
 		// A pattern's word qualifying a career, training or a course, not
 		// the job ("an office-based career", "hybrid training"), or naming
-		// an agency ("Kings Permanent Recruitment for…") (2026-0110).
+		// an agency ("Example Permanent Recruitment for…") (2026-0110).
 		fs = slices.DeleteFunc(fs, func(f facts.Fact) bool {
 			if f.Kind != "pattern" {
 				return false
@@ -223,6 +223,6 @@ var notThePattern = regexp.MustCompile(`(?i)^[\s-]*(career|careers|training|lear
 var titleAfter = regexp.MustCompile(`(?i)^[\s-]*\w+\s+(role|post|position|job|vacancy|coordinator|co-ordinator|assistant|tutor|leader|lead|officer|manager|administrator|instructor|advisor|adviser|consultant|specialist|support|assessor|developer|designer|partner|lecturer|teacher|facilitator|director|executive)s?\b`)
 
 // agencyNamed is a pattern's word in an agency's name, a capital each:
-// "Kings Permanent Recruitment for Estate Agents", not "a permanent
+// "Example Permanent Recruitment for Estate Agents", not "a permanent
 // Recruitment Consultant" (roadmap 2026-0110).
 var agencyNamed = regexp.MustCompile(`^(Permanent|Temporary|Temp|Contract|Interim)\s+(Recruitment|Staffing|Resourcing|Personnel|Appointments)\b\s+(Ltd|Limited|Group|Agency|Solutions|Services|for)\b`)
