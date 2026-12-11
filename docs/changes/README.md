@@ -88,6 +88,8 @@ Why, What's known, Steps, Done when.
 
 Newest first.
 
+- [How often the chunks are wrong, measured](2026-0097-how-often-the-chunks-are-wrong.md)
+  (roadmap 2026-0097), in progress
 - [Lines of other kinds stranded in the summary](2026-0099-lines-stranded-in-the-summary.md)
   (roadmap 2026-0099), shipped in v0.12.0
 - [A sentence the ad says twice embedded once](2026-0096-a-sentence-the-ad-says-twice.md)

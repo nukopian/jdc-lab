@@ -109,10 +109,11 @@ embeddings, and a large language model only where those fall short.
   an ad, but about 3½ minutes of a run of every ad, against about 40 s
   for the sieve's rules alone.
 - **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,
-  and why: nothing is in Next; later,
-  measuring how often the chunks are wrong, the classifier's second
-  opinion on lines a heading placed, and growing the chunking service
-  towards a proof of concept another system could call.
+  and why: now, measuring how often the chunks are wrong, from blind
+  samples judged by hand, and the classifier's second opinion on lines
+  a heading placed; later, once what that turns up is dealt with,
+  growing the chunking service towards a proof of concept another
+  system could call.
 - **Retrieval** has had a first test: with job titles as queries, an
   ad without its boilerplate is found as well as the whole ad, for 16%
   fewer tokens, and the summary alone nearly as well, for a quarter of

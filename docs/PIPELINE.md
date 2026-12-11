@@ -2155,7 +2155,7 @@ and the figures in [What it measured](#what-it-measured) are updated.
 
 | Gap | Effect | Likely fix |
 |---|---|---|
-| [No error rate](../ROADMAP.md#2026-0097-how-often-the-chunks-are-wrong-measured) | Each reading of chunks finds misplaced lines by example, with no rate to weigh them against; the employer's pitch under a job heading never reaches the classifier | A blind sample of embedded lines and facts judged, and the classifier's second opinion on lines a heading placed |
+| [No error rate](../ROADMAP.md#2026-0097-how-often-the-chunks-are-wrong-measured) | Each reading of chunks finds misplaced lines by example, with no rate to weigh them against; the employer's pitch under a job heading never reaches the classifier | Blind samples of embedded lines, lines left out and facts, judged, and the classifier's second opinion on lines a heading placed, in progress ([record](changes/2026-0097-how-often-the-chunks-are-wrong.md)) |
 
 ## Words used here
 

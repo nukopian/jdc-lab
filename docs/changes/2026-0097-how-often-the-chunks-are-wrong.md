@@ -1,0 +1,119 @@
+# 2026-0097. How often the chunks are wrong, measured
+
+**Status:** in progress
+
+**Decisions:** D1 settled: both verdicts, embedding the headline. D2
+settled: left-out lines sampled too. D3 settled: the maintainer judges
+blind, the Claude judge beside. D4 settled: the classifier's cut picked
+from the spread. D5 settled: one fixed run, at v0.12.0's code. D6
+settled: what arises goes to Next, done or dropped before 2026-0061.
+
+**Origin:** roadmap 2026-0097
+
+**Started:** 2026-12-11
+
+## Decisions
+
+- [x] **D1.** What counts as a line placed wrongly? Both verdicts, on
+  2026-12-11: each sampled line is judged once for whether it should be
+  embedded at all, and once for its kind, as
+  [KINDS.md](../KINDS.md#six-kinds-for-the-sieve) has the six. Both
+  rates are given; embedding is the headline, as an ad's embedded kinds
+  make one text, so a line in the wrong embedded kind costs little
+  today, but would if chunks were embedded on their own.
+- [x] **D2.** Is what's left out sampled too? Yes, on 2026-12-11: about
+  100 lines left out, boilerplate and uncategorised, beside the 100
+  embedded, so the rate covers job text lost as well as text embedded
+  that shouldn't be. The item's size stays M.
+- [x] **D3.** Who judges? The maintainer, blind, on a judging page, as
+  the item has it, on 2026-12-11; the Claude judge judges the same
+  lines by the same rubric, so its agreement with the maintainer is
+  known, for later rounds. The maintainer's verdicts are the rates.
+- [x] **D4.** What is the classifier's "high confidence"? Picked from
+  the spread, on 2026-12-11: it's asked of every prose line a heading
+  placed in an embedded chunk first, the cut on its probability of
+  boilerplate set where the count of lines above it levels off, and
+  about 100 lines above the cut sampled blind for the maintainer. A
+  fixed 0.9, or its likeliest kind alone, would be set before seeing
+  what the model does.
+- [x] **D5.** Which state is measured? One run at v0.12.0's code over
+  the four samples, saved as `claude/2026-0097`, so every rate is of
+  the same chunks, and a fix made during the item is measured against
+  it, not mixed into it; on 2026-12-11, as rates of a moving target
+  can't be weighed against a reading round's finds.
+- [x] **D6.** What happens to what the rates turn up? Each fix or
+  question the item gives rise to becomes an item in Next, and each is
+  done or dropped before 2026-0061 starts; on 2026-12-11, at the
+  maintainer's word, so the service is grown on chunks whose error is
+  known and whose findings are cleared. 2026-0061 says so in a
+  **Depends on:** line.
+
+## The plan
+
+**Serves:** embeddings
+
+**What:** blind random samples of the chunks' lines and facts, judged
+right or wrong as KINDS.md has them, the maintainer judging, so that
+the share placed wrongly is known with its margin; then the
+classifier's second opinion on the lines a heading placed, which it
+never sees today.
+
+**Why:** every reading of chunks so far has been by example, and each
+finds a new template misplaced, a few hundred lines; without a rate,
+no one can say whether that's a long tail or a crack, nor when reading
+more stops paying. The wash-up of 2026-12-10 found eleven such things
+in the 2026-12-01 sample's run, four of them in the facts. And the
+employer's pitch under a job heading is a judgement of meaning, not a
+shape: "At [Employer], we're looking for…" frames the job, "At
+[Employer], we're committed to…" is the pitch, and each rule widened
+for a new wording risks the job too; a few wordings alone cover some
+600 embedded lines (2026-12-10).
+
+**What's known:**
+
+- At v0.12.0, over the four samples' 29,597 ads: 766,196 lines, 80.7%
+  of tokens embedded in 205,055 chunks, and 83,519 facts listed.
+- `cmd/lines -sieve` writes every line as the sieve places it, with its
+  kind and the rule that placed it; `internal/judgepage` writes a page
+  to judge lines blind, as `cmd/sievecheck` and the test set use; the
+  Claude judge labels a batch of lines by a written rubric.
+- The classifier is asked only of lines no rule placed, and job's lines
+  with no kind; `classifier.Logits` gives every kind's logit, so a
+  probability of boilerplate can be had for any line and its heading.
+- The margin of 100 judged lines is wide: at 10% wrong, the 95% Wilson
+  interval is about 5.5% to 17.4%. It says whether the error is a few
+  percent or a fifth, which is what decides whether reading more pays.
+
+**Steps:**
+
+1. Save the run, at v0.12.0's code (D5): `go run ./cmd/pipeline run
+   claude/2026-0097`, and its lines with `go run ./cmd/lines -sieve
+   data/runs/claude/2026-0097/sieve-lines.jsonl`.
+2. Draw three seeded random samples from it: about 100 embedded lines,
+   100 lines left out (D2), and 100 facts, each fact with its line, its
+   field and its value. A program draws them and writes a judging page
+   for each, blind to the kind given, with `internal/judgepage`; a fact
+   is judged right if it's the job's and its value is read rightly.
+3. The maintainer judges each page (D3), each line for embedding and
+   for kind (D1); the Claude judge judges the same lines from a rubric
+   drawn from KINDS.md, and its agreement is counted.
+4. The rates, each with its 95% interval, go into PIPELINE's What it
+   measured, and the error-rate row of its Known gaps goes.
+5. The classifier's second opinion (D4): asked of every prose line a
+   heading placed in an embedded chunk; the spread of its probability
+   of boilerplate; the cut; about 100 lines above it sampled blind, and
+   judged as in step 3. If it's right, it overrules the heading for
+   prose lines above the cut, and pitch rules stop being added; if not,
+   it's retrained with the corrections first, or dropped.
+6. Each fix or question that steps 3 and 5 turn up becomes an item in
+   Next (D6).
+
+**Done when** the share of embedded lines, of lines left out and of
+facts placed wrongly is given with its margin in PIPELINE's What it
+measured, so that a reading round's finds can be weighed against it;
+and the classifier's second opinion is judged on its sample, and kept
+or dropped.
+
+## What happened
+
+Nothing yet.
