@@ -30,6 +30,8 @@ const (
 	CueWhoSuits        = "whoSuits"        // a line opening by saying who'd suit
 	CueInterested      = "interested"      // a line opening by saying the reader is interested
 	CueSafeguarding    = "safeguarding"    // a statement of safeguarding, and its checks
+	CueChecks          = "checks"          // a check the candidate must pass (2026-0107)
+	CueItIsOrDoes      = "itIsOrDoes"      // what an employer is, does, serves, or where (2026-0106)
 	CueEnhancedPay     = "enhancedPay"     // pay above the job's rate
 	CueRightToWork     = "rightToWork"     // the right to work needed, or sponsorship not offered
 	CueSponsorship     = "sponsorship"     // visa sponsorship, offered unless rightToWork says not

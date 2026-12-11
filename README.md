@@ -81,7 +81,7 @@ embeddings, and a large language model only where those fall short.
   probably needn't be embedded: a first answer to whether search can
   improve while embedding less. A third of ads state a working
   pattern, such as "Monday to Friday, 9am–5pm": a fact for metadata,
-  not embedding. Chunked, an ad's embedded text is 80.7% of its tokens,
+  not embedding. Chunked, an ad's embedded text is 81.3% of its tokens,
   its title and benefits included: the rest is facts, and boilerplate,
   applying, legal text and the employer's account of itself among it;
   the lines the classifier places, which the rules alone left out, add
@@ -112,12 +112,8 @@ embeddings, and a large language model only where those fall short.
   to 16.4% at 95%): 10% of the embedded lines shouldn't be, and 19% of
   those left out are the job's; 5% of the facts listed are wrong.
 - **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,
-  and why: next, the five fixes that measuring how often the chunks
-  are wrong turned up, the job's lines left out under applying and
-  "About" headings and in notices, facts misread, and other kinds under
-  a benefits heading; later, once those are done or dropped, growing
-  the chunking service towards a proof of concept another system could
-  call.
+  and why: nothing is in Now or Next; later, growing the chunking
+  service towards a proof of concept another system could call.
 - **Retrieval** has had a first test: with job titles as queries, an
   ad without its boilerplate is found as well as the whole ad, for 16%
   fewer tokens, and the summary alone nearly as well, for a quarter of

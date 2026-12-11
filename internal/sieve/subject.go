@@ -3,6 +3,7 @@ package sieve
 import (
 	"regexp"
 	"strings"
+	"unicode"
 
 	bp "github.com/nukopian/jdc-lab/internal/boilerplate"
 	"github.com/nukopian/jdc-lab/internal/chunk"
@@ -29,8 +30,8 @@ const (
 )
 
 // placeBySubject places a line opening by saying who'd suit the job, a
-// call to apply after it or not, in the requirements (D13), but under an
-// applying heading, where it's applying; and leaves a
+// call to apply after it or not, in the requirements (D13), under an
+// applying heading too (roadmap 2026-0105); and leaves a
 // line that's the recruiter's or the client's, not the job's (D12): applying, by its opening (internal/wording) or a
 // call to apply within it, though it says who's sought first ("If
 // you're an experienced welder…, please apply"); a notice, by its opening,
@@ -61,7 +62,8 @@ func placeBySubject(l *Line, title string) {
 	if !(l.Kind == Uncategorised && l.By == "" || l.Kind == Job) {
 		return
 	}
-	if l.Section != sections.Apply && grammars.Holds(grammars.CueWhoSuits, l.Text) && !grammars.Holds(grammars.CueInterested, l.Text) && !introducesWelcomed(l.Text) && !rewardingPlace.MatchString(l.Text) {
+	if grammars.Holds(grammars.CueWhoSuits, l.Text) && !grammars.Holds(grammars.CueInterested, l.Text) && !introducesWelcomed(l.Text) && !rewardingPlace.MatchString(l.Text) &&
+		(l.Section != sections.Apply || specificSuit(l.Text, title)) {
 		l.Kind = sections.Requirements // its facts kept: "a permanent role in Croydon"
 		if l.By == "" {
 			l.By = ByWhoSuits
@@ -153,3 +155,25 @@ var employerCommitted = regexp.MustCompile(`(?i)\b(?:is|are) (?:actively |deeply
 // the quality of care…, [Employer] is a rewarding and empowering place to
 // be" is its pitch, not who'd suit the job (the maintainer, 2026-12-10).
 var rewardingPlace = regexp.MustCompile(`(?i)\bis a rewarding(?: and \w+)? place to (?:be|work)\b`)
+
+// specific names what would suit the job: experience, a qualification, a
+// licence or years of work.
+var specific = regexp.MustCompile(`(?i)\b(experienced|qualified|experience\s+(in|of|with|as)|background\s+in|licen[cs]e[ds]?|degree|certified|accredited|chartered|registered|\d+\+?\s+years?)\b`)
+
+// specificSuit reports whether a line saying who'd suit names something
+// specific, or the job's title: under an applying heading, "If you're
+// passionate about making a difference…, we'd love to hear from you"
+// is a call to apply, "If you are a qualified electrician looking for…"
+// who'd suit (the maintainer, 2026-12-11, roadmap 2026-0105, D3).
+func specificSuit(text, title string) bool {
+	if specific.MatchString(text) {
+		return true
+	}
+	lower := strings.ToLower(text)
+	for _, w := range strings.FieldsFunc(strings.ToLower(title), func(r rune) bool { return !unicode.IsLetter(r) }) {
+		if len(w) > 3 && regexp.MustCompile(`\b`+regexp.QuoteMeta(w)+`\b`).MatchString(lower) {
+			return true
+		}
+	}
+	return false
+}

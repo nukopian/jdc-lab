@@ -1,8 +1,12 @@
 package sieve
 
 import (
+	"regexp"
+	"strings"
+
 	"github.com/nukopian/jdc-lab/internal/chunk"
 	"github.com/nukopian/jdc-lab/internal/facts"
+	"github.com/nukopian/jdc-lab/internal/grammars"
 	"github.com/nukopian/jdc-lab/internal/headings"
 	"github.com/nukopian/jdc-lab/internal/score"
 	"github.com/nukopian/jdc-lab/internal/sections"
@@ -17,8 +21,15 @@ var headsTheRole = map[string]bool{"the opportunity": true}
 
 // The rules of the headings step.
 const (
-	ByHeading     = "its heading"
-	ByRoleHeading = "its heading, which heads the role"
+	ByHeading = "its heading"
+	// ByNotOffered leaves out a line under a benefits heading that offers
+	// nothing: a call to apply, or the employer's pitch about itself
+	// (roadmap 2026-0109).
+	ByNotOffered = "under a benefits heading, a call to apply or the pitch (2026-0109)"
+	// ByBenefitsWording places a line under a benefits heading worded as
+	// a duty or a requirement by its wording (roadmap 2026-0109).
+	ByBenefitsWording = "under a benefits heading, by its wording (2026-0109)"
+	ByRoleHeading     = "its heading, which heads the role"
 	// ByWording places a line under a summary heading, or an item under
 	// a role heading, by how it opens (internal/wording).
 	ByWording = "its heading, then its wording"
@@ -61,6 +72,16 @@ func placeByHeading(l *Line, headed bool) {
 				kind, rule = k, ByWording
 			}
 		}
+		// Under a benefits heading, what offers nothing leaves, and a duty
+		// or a requirement takes its kind (roadmap 2026-0109).
+		if l.Section == sections.Benefits {
+			if notOffered(l.Text) {
+				kind, rule = chunk.Boilerplate, ByNotOffered
+			} else if k, phrase, ok := wording.Of(l.Text); ok && (k == sections.Requirements && !strings.EqualFold(phrase, "minimum") || k == sections.Desirable ||
+				k == sections.Responsibilities && !offerOpening[strings.ToLower(phrase)] && !yours.MatchString(l.Text)) {
+				kind, rule = k, ByBenefitsWording
+			}
+		}
 		l.Kind = sections.Kind(score.Six(string(kind)))
 		if l.By == "" {
 			l.By = rule
@@ -69,3 +90,48 @@ func placeByHeading(l *Line, headed bool) {
 		}
 	}
 }
+
+// joinOpening is a line opening by asking the reader to join the
+// employer: its pitch, when the pitch cue is in it too.
+var joinOpening = regexp.MustCompile(`(?i)^\W*(join|be part of|become part of)\b`)
+
+// notOffered reports whether a line under a benefits heading offers
+// nothing: a call to apply ("Ready to Join Us?", "Apply now"), or the
+// employer's pitch about itself, speaking of itself or asking the reader
+// to join it ("Join one of the UK's most established…"), with nothing
+// offered in it; "Award-winning training programme" is an offer (the
+// maintainer, 2026-12-11, roadmap 2026-0109).
+func notOffered(line string) bool {
+	if k, _, ok := wording.Of(line); ok && k == sections.Apply || readyToJoin.MatchString(line) || grammars.Holds(grammars.CueApplying, line) {
+		return true
+	}
+	return grammars.Holds(grammars.CuePitch, line) && !grammars.Holds(grammars.CueOffered, line) && !offerWords.MatchString(line) && !labelledPerk.MatchString(line) &&
+		(joinOpening.MatchString(line) || grammars.Holds(grammars.CueSpeaksOfItself, line))
+}
+
+// offerOpening are a duty's openings that open an offer as often, under
+// a benefits heading: "Support from an education-led consultant",
+// "Development opportunities" (2026-0109).
+var offerOpening = map[string]bool{
+	"support": true, "supporting": true, "provide": true, "providing": true,
+	"develop": true, "developing": true, "deliver": true, "delivering": true,
+	"lead": true, "plan": true, "planning": true, "review": true, "reviewing": true,
+}
+
+// offerWords are an offer's, which keep a line that speaks of the
+// employer among the benefits: "we support and encourage development by
+// offering ongoing professional training".
+var offerWords = regexp.MustCompile(`(?i)\b(offer|offers|offering|offered|training|development|progression|opportunit(y|ies)|discounts?|pension|holiday|leave|bonus|wellbeing|flexib\w*|work-life)\b`)
+
+// labelledPerk is a perk named before its description, the name at most
+// five words: "A true team culture - A collaborative…", "Lively culture:
+// We believe work should be exciting…" (2026-0109).
+var labelledPerk = regexp.MustCompile(`^\W*(\S+\s+){0,4}\S+\s*(-|–|—|:)\s+\S`)
+
+// yours is the reader's own, which makes a duty's wording an offer under
+// a benefits heading: "Manage your shifts and timesheets on the go".
+var yours = regexp.MustCompile(`(?i)\byour\b`)
+
+// readyToJoin is a closing question asking the reader to join: a call to
+// apply.
+var readyToJoin = regexp.MustCompile(`(?i)^\W*(are you )?(ready|want|keen|interested) to join (us|our team|the team)\W*$`)

@@ -159,7 +159,7 @@ func payBasis(line string, fs []Fact) {
 			!earningsWords.MatchString(line) && !plus.MatchString(a) && !others.MatchString(line) && yearly(fs[i].Values):
 			basis[i] = onTarget
 		}
-		if basis[i] == onTarget && (referring.MatchString(line) || alone.MatchString(b) || asBonus.MatchString(a)) {
+		if basis[i] == onTarget && (referring.MatchString(line) || alone.MatchString(b) || asBonus.MatchString(a) || withOvertime.MatchString(b)) {
 			basis[i] = ""
 		}
 	}
@@ -235,6 +235,11 @@ func most(v map[string]string) float64 {
 
 // bareTarget matches an on-target figure with no currency sign, its words
 // before it or after: "OTE circa 44,000", "40K OTE".
+// withOvertime names earnings with overtime, which aren't on target
+// earnings, a reward for meeting a target ("Realistic earnings with
+// overtime: about £40,000-£44,000", roadmap 2026-0108).
+var withOvertime = regexp.MustCompile(`(?i)\b(earnings?|income|earn)\s+(\w+\s+){0,2}(with|including|inc\.?|incl\.?)\s+overtime\b`)
+
 var bareTarget = regexp.MustCompile(`(?i)\b(?:OTE|on[- ]target earnings)\b(?:[\s:=(-]|of|up to|is|will be|circa|c\.|around|approx\.?|approximately)*?\b(\d{2,3}(?:,\d{3}|\s?k\b))(?:\s*-\s*(\d{2,3}(?:,\d{3}|\s?k\b)))?(\+)?|(?:^|[\s|,(/-])(\d{2,3}(?:,\d{3}|\s?k))(\+)?\s+OTE\b`)
 
 // BareOnTarget returns the on-target pay a line gives with no currency

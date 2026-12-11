@@ -524,12 +524,13 @@ func headingKind(s sections.Section, sec []Line) sections.Kind {
 }
 
 // goesLast reports whether a line goes at the end of its kind's chunk:
-// a statement of safeguarding (D15) or of the right to work (D17), which
+// a statement of safeguarding (D15), a check to pass (roadmap 2026-0107)
+// or the right to work (D17), which
 // a search should find but which says less of the job than the rest of
 // its section, so it weighs least in the chunk's vector (the
 // maintainer's choice, on 2026-12-08).
 func goesLast(l Line) bool {
-	return strings.Contains(l.By, BySafeguarding) || strings.Contains(l.By, ByRightToWork)
+	return strings.Contains(l.By, BySafeguarding) || strings.Contains(l.By, ByChecks) || strings.Contains(l.By, ByRightToWork)
 }
 
 // made returns a chunk of kind, its lines joined, and set as more says.

@@ -14,6 +14,7 @@ package facts
 
 import (
 	"cmp"
+	"maps"
 	"regexp"
 	"slices"
 	"strconv"
@@ -58,6 +59,8 @@ func Find(line string) []Fact {
 			fs = append(fs, f)
 		}
 	}
+	fs = mergeBetween(line, fs)
+	labelPeriod(line, fs)
 	payBasis(line, fs) // only pay so far
 	markSums(line, fs)
 	for _, m := range all(grammars.Hours, line) {
@@ -161,10 +164,14 @@ func payOf(m *scalar.SV) Fact {
 		delete(v, "min")
 	}
 	if cur {
-		v["currency"] = map[string]string{"£": "GBP", "$": "USD", "€": "EUR"}[curs[0].At("~").Str()]
+		sign, _ := utf8.DecodeRuneInString(curs[0].At("~").Str()) // "££" is "£"
+		v["currency"] = map[rune]string{'£': "GBP", '$': "USD", '€': "EUR"}[sign]
 	}
 	if period {
 		v["period"] = periodOf(m.At("period.~").Str())
+	}
+	if s := strings.ToLower(m.At("salary.~").Str()); strings.Contains(s, "basic") || strings.Contains(s, "base") {
+		v["basis"] = "base" // "£33,155.89 basic salary per year"
 	}
 	return fact("pay", m, v)
 }
@@ -266,4 +273,68 @@ func scheduleOf(m *scalar.SV) map[string]string {
 		}
 	}
 	return v
+}
+
+// between names a range's opening, just before its first figure, and and
+// its middle: "between £170 and £280 a day" (roadmap 2026-0108).
+var (
+	between    = regexp.MustCompile(`(?i)\bbetween\s+$`)
+	betweenAnd = regexp.MustCompile(`(?i)^\s+(and|&)\s+$`)
+)
+
+// mergeBetween makes one range of two figures of pay said "between" one
+// "and" the other, the period either has: "between £50,000 and £60,000"
+// is from £50,000 to £60,000, not two salaries.
+func mergeBetween(line string, fs []Fact) []Fact {
+	var out []Fact
+	for i := 0; i < len(fs); i++ {
+		f := fs[i]
+		if i+1 < len(fs) && f.Kind == "pay" && fs[i+1].Kind == "pay" && f.Values["max"] == "" && fs[i+1].Values["max"] == "" && f.Values["min"] != "" {
+			g := fs[i+1]
+			at, gat := textAt(line, f), textAt(line, g)
+			if end := at + len(f.Text); end <= gat && between.MatchString(line[:at]) && betweenAnd.MatchString(line[end:gat]) {
+				open := between.FindStringIndex(line[:at])[0]
+				v := maps.Clone(g.Values)
+				v["min"], v["max"] = f.Values["min"], g.Values["min"]
+				if v["period"] == "" && f.Values["period"] != "" {
+					v["period"] = f.Values["period"]
+				}
+				if v["currency"] == "" {
+					v["currency"] = f.Values["currency"]
+				}
+				out = append(out, Fact{Kind: "pay", Text: line[open : gat+len(g.Text)], Values: v, From: utf8.RuneCountInString(line[:open])})
+				i++
+				continue
+			}
+		}
+		out = append(out, f)
+	}
+	return out
+}
+
+// textAt returns where a fact's text starts in line, in bytes.
+func textAt(line string, f Fact) int {
+	at := byteAt(line, f.From)
+	if j := strings.Index(line[at:], f.Text); j >= 0 {
+		at += j
+	}
+	return at
+}
+
+// rateLabel names a period in the label before a figure of pay: "Day
+// Rate: £320-345", "Hourly rate £14" (roadmap 2026-0108).
+var rateLabel = regexp.MustCompile(`(?i)\b(day|daily|hourly|annual)\s+(rates?|salary|pay)\b[^£$€\d]{0,12}$`)
+
+// labelPeriod gives a figure of pay with no period the one its label
+// names.
+func labelPeriod(line string, fs []Fact) {
+	for i := range fs {
+		f := &fs[i]
+		if f.Kind != "pay" || f.Values["period"] != "" {
+			continue
+		}
+		if m := rateLabel.FindStringSubmatch(line[:textAt(line, *f)]); m != nil {
+			f.Values["period"] = map[string]string{"day": "day", "daily": "day", "hourly": "hour", "annual": "year"}[strings.ToLower(m[1])]
+		}
+	}
 }

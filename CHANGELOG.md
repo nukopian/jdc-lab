@@ -12,6 +12,28 @@ has the steps).
 
 ## Unreleased
 
+- What 2026-0097's samples turned up, fixed: embedded 81.3% (80.7%), in
+  205,360 chunks; facts 82,635; ads with no summary 1,555.
+  - Who'd suit the job under an applying heading is the requirements
+    (D13), when it names experience, a qualification or the title, and
+    a line worded as what's required there takes its kind:
+    1,612 lines no longer left out (roadmap 2026-0105;
+    [record](docs/changes/2026-0105-whod-suit-under-an-applying-heading.md)).
+  - What the employer is, does, serves and where it is, under its own
+    heading, is the summary, its pitch still left out: 647 lines
+    (roadmap 2026-0106; [record](docs/changes/2026-0106-the-employers-setting-under-its-about-heading.md)).
+  - A check the candidate must pass, of a criminal record, drugs,
+    health, background or credit, is a requirement, as safeguarding is:
+    255 lines (roadmap 2026-0107; [record](docs/changes/2026-0107-checks-the-candidate-must-pass.md)).
+  - Facts read rightly: pay's period after "basic salary" or in a rate's
+    label, "between" ranges, a doubled pound sign, hours of "work a
+    week", sums on top not the job's pay, and patterns naming an agency
+    or permanence after a fixed term not the job's (roadmap 2026-0108;
+    [record](docs/changes/2026-0108-facts-the-grammars-misread.md)).
+  - Under a benefits heading, a call to apply and the employer's pitch
+    are left out, and what's required or a duty takes its kind:
+    632 lines (roadmap 2026-0109;
+    [record](docs/changes/2026-0109-other-kinds-under-a-benefits-heading.md)).
 - How often the chunks are wrong, measured for the first time, judged
   blind on random samples of every ad: 10.9% of lines are on the wrong
   side of what's embedded (5.5% to 16.4% at 95%), 10% of the embedded

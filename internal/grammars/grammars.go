@@ -23,12 +23,16 @@ import (
 var Pay = grammar.MustCompile(`
 grammar Pay {
     token TOP    { [ $<upto>=[ :i up \s+ to ] \s+ ]? <cur>? \s? <min=amount>
-                   [ <.sep> <cur>? \s? <max=amount> ]? <period>? <?{ pay($/) }> <!before <.bonus>> }
+                   [ <.sep> <cur>? \s? <max=amount> ]? [ <salary> <period> | <period> ]? <?{ pay($/) }> <!before <.bonus>> }
+    # "basic salary" or "pay" between a figure and its period: "£33,155.89
+    # basic salary per year" (roadmap 2026-0108).
+    token salary { \s+ :i [ [ basic | base ] \s+ ]? [ salary | pay | rate ] >> }
     # A bonus isn't pay: "£30 bonus for cover", "£1,500 joining bonus";
     # but pay "plus bonus" or "with bonus" is pay, with a bonus besides.
     token bonus  { \s+ [ :i bonus >>
                        | <!before :i [ plus | with | and | or | including | incl | inc ] >> > <[a..zA..Z-]>+ \s+ :i bonus >> ] }
-    token cur    { '£' | '$' | '€' }
+    # A sign typed twice is one: "££19.07" (roadmap 2026-0108).
+    token cur    { '£' '£'? | '$' | '€' }
     token amount { <num> [ $<k>=[ :i k ] >> ]? }
     token num    { \d+ [ ',' \d ** 3 ]* [ '.' \d+ ]? }
     token sep    { \s* [ '-' | :i to ] \s* }
@@ -56,7 +60,7 @@ var pay = grammar.Assertion("pay", func(m *scalar.SV) bool {
 // "a 40-hour week", as "48-hours notice" isn't.
 var Hours = grammar.MustCompile(`
 grammar Hours {
-    token TOP  { <!after <[\d.]>> <num> :i [ \s* [ hours | hrs | hr ] >> [ \s* <per> ]? | [ '-' | \s* ] [ hours | hour | hrs | hr | h ] >> \s* <per> ] <!{ implausible($/) }> }
+    token TOP  { <!after <[\d.]>> <num> :i [ \s* [ hours | hrs | hr ] >> [ [ \s+ [ of \s+ ]? work >> ]? \s* <per> ]? | [ '-' | \s* ] [ hours | hour | hrs | hr | h ] >> \s* <per> ] <!{ implausible($/) }> }
     token num  { \d+ [ '.' \d+ ]? }
     token per  { <week> | <day> }
     token week { :i [ per \s+ week | pw | 'p/w' | a \s+ week | weekly | [ working \s+ ]? week ] >> }

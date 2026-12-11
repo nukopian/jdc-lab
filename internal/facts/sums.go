@@ -16,7 +16,14 @@ var (
 	// (fill): "Sign-on bonus of £1,500", "Attendance allowance up to
 	// £1,400", "project values typically £25,000". Not "worth" or
 	// "receive", which say the job's pay too.
-	sumWords = regexp.MustCompile(`(?i)\b(bonus(es)?|commission|allowance|overtime|voucher|incentive|reward|profit share|budget|turnover|revenue|pension|discount|golden hello|relocation|joining|project values?|contract values?)\b` + fill + `{0,25}$`)
+	sumWords = regexp.MustCompile(`(?i)\b(bonus(es)?|commission|allowance|overtime|voucher|incentive|reward|profit share|budget|turnover|revenue|pension|discount|golden hello|relocation|joining|project values?|contract values?|projects)\b` + fill + `{0,25}$`)
+	// laterRise names a rise to come, just before its figure: "increasing
+	// to £28,000 after 12 months", the job's pay later, not now (roadmap
+	// 2026-0108).
+	laterRise = regexp.MustCompile(`(?i)\b(increasing|rising|rises|increases|going up|moving|progressing)\s+to\s+(up\s+to\s+)?$`)
+	// moreAfter names a sum earned on top, just after its figure: "could
+	// earn you £3,000 more per year" (roadmap 2026-0108).
+	moreAfter = regexp.MustCompile(`(?i)^\s*(more|extra|additional|on top)\b`)
 	// further names a sum earned on top, just before its figure: "earning
 	// potential by up to a further £8,000".
 	further = regexp.MustCompile(`(?i)\b(a\s+)?(further|additional|extra)\s+(up\s+to\s+)?$`)
@@ -31,7 +38,7 @@ var (
 	sumAny = regexp.MustCompile(`(?i)\b(bonus(es)?|allowance|golden hello|relocation|joining|sign[- ]?on)\b`)
 	// sumNamed names a sum just after its figure: "£4,500 Golden Hello",
 	// "£1000 Welcome Bonus", "£5m", "£5,000 relocation package".
-	sumNamed = regexp.MustCompile(`(?i)^(m\b|mil|bn\b|\s*(m\b|million\b|billion\b)|\s*((annual|monthly|yearly|joining|welcome|sign|signing|on|up|retention|performance|referral|quarterly|car|travel|meal|tool|van|vehicle|shift|start|guaranteed|attendance|loyalty|regional|london|location|relocation|golden)[ -]){0,4}(bonus(es)?|allowance|commission|referral|voucher|incentive|profit share|hello|relocation|weighting)\b)`)
+	sumNamed = regexp.MustCompile(`(?i)^(m\b|mil|bn\b|\s*(m\b|million\b|billion\b)|\s*((annual|monthly|yearly|joining|welcome|sign|signing|on|up|retention|performance|referral|quarterly|car|travel|meal|tool|van|vehicle|shift|start|guaranteed|attendance|loyalty|regional|london|location|relocation|golden)[ -]){0,4}(bonus(es)?|allowance|commission|referral|voucher|incentive|profit share|hello|relocation|weighting|holiday pay)\b)`)
 )
 
 // NotTheJobs reports whether a pay fact is a sum that isn't the job's pay.
@@ -55,7 +62,7 @@ func markSums(line string, fs []Fact) {
 		end := min(at+len(f.Text), len(line))
 		before, after := line[min(prev, at):at], line[end:]
 		prev = end
-		if f.Kind == "pay" && further.MatchString(before) {
+		if f.Kind == "pay" && (further.MatchString(before) || laterRise.MatchString(before) || moreAfter.MatchString(after)) {
 			delete(f.Values, "basis")
 			f.Values["sum"] = "yes"
 			continue

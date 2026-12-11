@@ -88,6 +88,16 @@ Why, What's known, Steps, Done when.
 
 Newest first.
 
+- [Lines of other kinds under a benefits heading](2026-0109-other-kinds-under-a-benefits-heading.md)
+  (roadmap 2026-0109), unreleased
+- [Facts the grammars misread](2026-0108-facts-the-grammars-misread.md)
+  (roadmap 2026-0108), unreleased
+- [Checks the candidate must pass, requirements](2026-0107-checks-the-candidate-must-pass.md)
+  (roadmap 2026-0107), unreleased
+- [The employer's setting kept under its "About" heading](2026-0106-the-employers-setting-under-its-about-heading.md)
+  (roadmap 2026-0106), unreleased
+- [Who'd suit the job, kept under an applying heading](2026-0105-whod-suit-under-an-applying-heading.md)
+  (roadmap 2026-0105), unreleased
 - [How often the chunks are wrong, measured](2026-0097-how-often-the-chunks-are-wrong.md)
   (roadmap 2026-0097), unreleased
 - [Lines of other kinds stranded in the summary](2026-0099-lines-stranded-in-the-summary.md)

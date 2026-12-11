@@ -86,6 +86,17 @@ func placeByFacts(l *Line, top bool) {
 			// "permanent" or "full" is the right's, not the job's (D17).
 			fs = slices.DeleteFunc(fs, func(f facts.Fact) bool { return f.Kind == "pattern" })
 		}
+		if spans := agencyKind.FindAllStringIndex(s, -1); spans != nil {
+			// "a temp education agency": the pattern names the agency's
+			// kind, not the job's (roadmap 2026-0108).
+			fs = slices.DeleteFunc(fs, func(f facts.Fact) bool {
+				if f.Kind != "pattern" {
+					return false
+				}
+				at := strings.Index(s, f.Text)
+				return slices.ContainsFunc(spans, func(sp []int) bool { return at >= sp[0] && at < sp[1] })
+			})
+		}
 		if grammars.Holds(grammars.CueLaterPermanent, s) {
 			fs = slices.DeleteFunc(fs, func(f facts.Fact) bool {
 				return f.Kind == "pattern" && strings.EqualFold(f.Values["value"], "permanent")
@@ -167,3 +178,9 @@ var supplyRange = regexp.MustCompile(`(?i)\b(?:supply|day[- ]to[- ]day|short[- ]
 // framesTheJob matches a line that opens by framing the job: "We're
 // looking for…", "We are recruiting…", "We are seeking…".
 var framesTheJob = regexp.MustCompile(`(?i)^\W*we(?:'re| are) (?:looking (?:for|to (?:recruit|connect with|appoint))|recruiting|seeking|hiring)\b`)
+
+// agencyKind is a work pattern's word naming the kind of an agency or a
+// recruiter, not the job: "a temp education agency", "permanent
+// recruitment specialists"; but "a permanent Recruitment Consultant" is
+// the job's (roadmap 2026-0108).
+var agencyKind = regexp.MustCompile(`(?i)\b(temp|temporary|permanent|perm|contract|interim)\s+([\w&-]+\s+){0,2}(agency|agencies|employment business|(recruitment|staffing)\s+(agency|agencies|specialists?|business|company|firm))\b`)

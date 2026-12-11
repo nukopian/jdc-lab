@@ -8,6 +8,7 @@ import (
 
 	"github.com/nukopian/jdc-lab/internal/ads"
 	"github.com/nukopian/jdc-lab/internal/chunk"
+	"github.com/nukopian/jdc-lab/internal/facts"
 	"github.com/nukopian/jdc-lab/internal/sections"
 )
 
@@ -57,7 +58,7 @@ func TestHeadingsGiveSixKinds(t *testing.T) {
 		"Weld frames":        "role",         // the responsibilities, in six kinds
 		"A forklift licence": "requirements", // the desirable
 		"We're hiring.":      "summary",      // the opening
-		"We make frames for vans and lorries across the north.": "boilerplate", // the employer's own text, not its setting (D8)
+		"We make frames for vans and lorries across the north.": "summary", // what the employer does, its setting (roadmap 2026-0106)
 		"Full time": "details", // a term under a details heading
 		"You will be working on a range of exciting projects for our clients.": "summary", // prose under one: the summary, as the chunker has it
 	} {
@@ -2006,5 +2007,238 @@ func TestItemTellsAListsItemsFromProse(t *testing.T) {
 		if v, ok := got[text]; !ok || v != want {
 			t.Errorf("%q: Item %v (found %v), want %v; lines %v", text, v, ok, want, got)
 		}
+	}
+}
+
+// Under an applying heading, who'd suit the job is the requirements
+// (D13), and a line worded as a job's kind takes it; a bare call to apply
+// is boilerplate still (roadmap 2026-0105).
+func TestAnApplyingHeadingKeepsTheJobsLines(t *testing.T) {
+	h := `<p>We're hiring a technician for our Leeds workshop.</p>` +
+		`<p><b>Apply Today</b></p>` +
+		`<p>If you're an experienced HGV Technician looking for a long-term role with weekly pay, we'd love to hear from you.</p>` +
+		`<p>If you're interested, apply today and we will be in touch.</p>` +
+		`<p><b>Still interested, does this sound like you?</b></p>` +
+		`<ul><li>Working knowledge of MS Office, and a general competence with systems</li><li>Click apply to send us your CV</li></ul>`
+	got := map[string]Line{}
+	for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "HGV Technician", HTML: h}), "HGV Technician") {
+		got[l.Text] = l
+	}
+	for text, want := range map[string]sections.Kind{
+		"If you're an experienced HGV Technician looking for a long-term role with weekly pay, we'd love to hear from you.": sections.Requirements,
+		"If you're interested, apply today and we will be in touch.":                                                        chunk.Boilerplate,
+		"Working knowledge of MS Office, and a general competence with systems":                                             sections.Requirements,
+		"Click apply to send us your CV":                                                                                    chunk.Boilerplate,
+	} {
+		if l := got[text]; l.Kind != want {
+			t.Errorf("%q: %s by %q (section %s), want %s", text, l.Kind, l.By, l.Section, want)
+		}
+	}
+}
+
+// Under the employer's own heading, what it is, does, serves and where it
+// is are the summary; its pitch is boilerplate still (roadmap 2026-0106).
+func TestTheEmployersSettingUnderItsHeading(t *testing.T) {
+	h := `<p>We're hiring a teaching assistant.</p>` +
+		`<p><b>About the School</b></p>` +
+		`<p>Our school supports pupils with Social, Emotional and Mental Health needs, alongside a range of diagnoses.</p>` +
+		`<p>We provide high-quality education, adopting a thoughtful and informed approach tailored to the individual needs of each pupil.</p>` +
+		`<p>Our staff work across 4 main campuses at Langley, Windsor and Maidenhead.</p>` +
+		`<p>We are a supply chain performance improvement partner.</p>` +
+		`<p>We pride ourselves on providing an excellent service to both our schools and candidates.</p>` +
+		`<p>We are committed to protecting your privacy and we want everyone to feel welcome.</p>` +
+		`<p>Grow with us, and together we'll create a greener future for all.</p>`
+	got := map[string]Line{}
+	for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Teaching Assistant", HTML: h}), "Teaching Assistant") {
+		got[l.Text] = l
+	}
+	for text, want := range map[string]sections.Kind{
+		"Our school supports pupils with Social, Emotional and Mental Health needs, alongside a range of diagnoses.":                     sections.Summary,
+		"We provide high-quality education, adopting a thoughtful and informed approach tailored to the individual needs of each pupil.": sections.Summary,
+		"Our staff work across 4 main campuses at Langley, Windsor and Maidenhead.":                                                      sections.Summary,
+		"We are a supply chain performance improvement partner.":                                                                         sections.Summary,
+		"We pride ourselves on providing an excellent service to both our schools and candidates.":                                       chunk.Boilerplate,
+		"We are committed to protecting your privacy and we want everyone to feel welcome.":                                              chunk.Boilerplate,
+		"Grow with us, and together we'll create a greener future for all.":                                                              chunk.Boilerplate,
+	} {
+		if l := got[text]; l.Kind != want {
+			t.Errorf("%q: %s by %q (section %s), want %s", text, l.Kind, l.By, l.Section, want)
+		}
+	}
+}
+
+// A notice of a check the candidate must pass is a requirement, wherever
+// it is, as safeguarding is (D15); equal opportunities and privacy stay
+// boilerplate (roadmap 2026-0107).
+func TestChecksToPassAreRequirements(t *testing.T) {
+	for text, want := range map[string]sections.Kind{
+		"By applying to this job you are confirming that you do not hold a criminal record and that you know of no legal reason why you cannot work with children.": sections.Requirements,
+		"Please note that successful applicants will be required to undergo drug and alcohol testing, in line with our commitment to safety.":                       sections.Requirements,
+		"The College is exempt from the Rehabilitation of Offenders Act 1974 and therefore all convictions, cautions and reprimands must be declared.":              sections.Requirements,
+		"All offers are subject to a satisfactory background check and an occupational health assessment.":                                                          sections.Requirements,
+		"We are an equal opportunities employer and welcome applications from all sections of the community.":                                                       chunk.Boilerplate,
+		"We will process your personal data in line with our privacy notice.":                                                                                       chunk.Boilerplate,
+	} {
+		if l := lineOf(t, text, false); l.Kind != want {
+			t.Errorf("%q: %s by %q, want %s", text, l.Kind, l.By, want)
+		}
+	}
+}
+
+// Under a benefits heading, a call to apply and the employer's pitch are
+// boilerplate, and a duty or requirement worded so takes its kind; what
+// the job offers stays (roadmap 2026-0109).
+func TestABenefitsHeadingKeepsOnlyWhatsOffered(t *testing.T) {
+	h := `<p>We're hiring a service advisor for our Leeds dealership.</p>` +
+		`<p><b>What We Offer</b></p><ul>` +
+		`<li>25 days' holiday plus bank holidays</li>` +
+		`<li>Planned appointments instead of emergency responses</li>` +
+		`<li>Award-winning training programme</li>` +
+		`<li>Join one of the UK's most established logistics organisations</li>` +
+		`<li>Assist in other areas of the workshop when required</li>` +
+		`<li>Experience of working in a car dealership</li>` +
+		`</ul><p>Ready to Join Us?</p>`
+	got := map[string]Line{}
+	for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Service Advisor", HTML: h}), "Service Advisor") {
+		got[l.Text] = l
+	}
+	for text, want := range map[string]sections.Kind{
+		"25 days' holiday plus bank holidays":                           sections.Benefits,
+		"Planned appointments instead of emergency responses":           sections.Benefits,
+		"Award-winning training programme":                              sections.Benefits,
+		"Join one of the UK's most established logistics organisations": chunk.Boilerplate,
+		"Assist in other areas of the workshop when required":           sections.Role,
+		"Experience of working in a car dealership":                     sections.Requirements,
+		"Ready to Join Us?":                                             chunk.Boilerplate,
+	} {
+		if l := got[text]; l.Kind != want {
+			t.Errorf("%q: %s by %q (section %s), want %s", text, l.Kind, l.By, l.Section, want)
+		}
+	}
+}
+
+// A work pattern's word naming an agency's kind isn't the job's, and
+// permanence after a fixed term is only later (roadmap 2026-0108).
+func TestPatternsThatArentTheJobs(t *testing.T) {
+	for text, want := range map[string]bool{
+		"You'll be working in schools across Crawley, representing Academics (a temp education agency) on an ad-hoc basis.":             false,
+		"This role is being offered on a long term contract till July 2027 and then moving onto a permanent contract from August 2027.": false,
+		"This is a temporary role covering maternity leave in our Crawley office.":                                                      true,
+	} {
+		l := lineOf(t, text, false)
+		has := slices.ContainsFunc(l.Facts, func(f facts.Fact) bool {
+			return f.Kind == "pattern" && (f.Values["value"] == "temporary" || f.Values["value"] == "permanent")
+		})
+		if has != want {
+			t.Errorf("%q: a temporary or permanent pattern %v, want %v; facts %+v", text, has, want, l.Facts)
+		}
+	}
+}
+
+// What over-reached on every ad (2026-0106, 2026-0107, 2026-0109): an
+// offer opening with a duty's word, a duty naming checks, a policy on
+// convictions, the role's own lines and a legal notice under the
+// employer's heading.
+func TestTheFixesDontOverreach(t *testing.T) {
+	h := `<p>We're hiring a teaching assistant.</p>` +
+		`<p><b>About Us</b></p>` +
+		`<p>This Senior Policy Manager role will be based in the Policy Team in London.</p>` +
+		`<p>Some roles may require male or female employees only, where this is a genuine occupational requirement.</p>` +
+		`<p><b>The Role</b></p><ul><li>Carry out background checks and onboarding work for new staff members</li>` +
+		`<li>Credit control and customer credit checks</li></ul>` +
+		`<p><b>What We Offer</b></p><ul>` +
+		`<li>Support from an education-led consultant with a personal approach</li>` +
+		`<li>Developing our people is important to us - we support and encourage development by offering ongoing professional training</li>` +
+		`<li>25 days' holiday plus bank holidays</li>` +
+		`</ul><p>Stark is a Ban the Box employer and will consider the suitability of applicants with criminal records.</p>`
+	got := map[string]Line{}
+	for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Teaching Assistant", HTML: h}), "Teaching Assistant") {
+		got[l.Text] = l
+	}
+	for text, want := range map[string]sections.Kind{
+		"Carry out background checks and onboarding work for new staff members":                                                     sections.Role,
+		"Credit control and customer credit checks":                                                                                 sections.Role,
+		"Support from an education-led consultant with a personal approach":                                                         sections.Benefits,
+		"Developing our people is important to us - we support and encourage development by offering ongoing professional training": sections.Benefits,
+	} {
+		if l := got[text]; l.Kind != want {
+			t.Errorf("%q: %s by %q (section %s), want %s", text, l.Kind, l.By, l.Section, want)
+		}
+	}
+	for _, text := range []string{
+		"This Senior Policy Manager role will be based in the Policy Team in London.",
+		"Some roles may require male or female employees only, where this is a genuine occupational requirement.",
+		"Stark is a Ban the Box employer and will consider the suitability of applicants with criminal records.",
+	} {
+		if l := got[text]; l.Kind == sections.Summary || strings.Contains(l.By, ByChecks) {
+			t.Errorf("%q: %s by %q, want neither the setting nor a check", text, l.Kind, l.By)
+		}
+	}
+}
+
+// In the role, a check is a requirement only as a notice to the
+// candidate; the person's duty to do checks stays the role's (2026-0107).
+func TestChecksInTheRole(t *testing.T) {
+	h := `<p><b>The Role</b></p>` +
+		`<p>Setting up new accounts and carrying out credit checks.</p>` +
+		`<p>You'll use your professional judgement to make clinical decisions, from assessing the needs of a new resident to implementing safeguarding policies.</p>` +
+		`<p>All successful applicants must pass Drug and alcohol tests before starting employment.</p>` +
+		`<p>You will manage a small team of care staff across the site.</p>`
+	got := map[string]Line{}
+	for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Nurse", HTML: h}), "Nurse") {
+		got[l.Text] = l
+	}
+	for text, want := range map[string]bool{
+		"Setting up new accounts and carrying out credit checks.": false,
+		"You'll use your professional judgement to make clinical decisions, from assessing the needs of a new resident to implementing safeguarding policies.": false,
+		"All successful applicants must pass Drug and alcohol tests before starting employment.":                                                               true,
+	} {
+		if l := got[text]; strings.Contains(l.By, ByChecks) != want {
+			t.Errorf("%q: %s by %q, a check %v", text, l.Kind, l.By, want)
+		}
+	}
+}
+
+// The judged samples of each rule's moves (2026-0105 to 2026-0109): under
+// an applying heading, who'd suit must name something specific; labelled
+// perks and terms stay out of the pitch and the requirements; a school's
+// safeguarding duty isn't a check; the employer's standing is its pitch.
+func TestTheJudgedMovesRefined(t *testing.T) {
+	h := `<p>We're hiring an electrician.</p>` +
+		`<p><b>About Us</b></p>` +
+		`<p>We are a friendly, knowledgeable and supportive team that values collaboration and innovation.</p>` +
+		`<p>Howdens Joinery is a highly successful FTSE 100 business, with more than 900 depots nationwide.</p>` +
+		`<p><b>The Role</b></p><ul><li>Follow the school's safeguarding policies and procedures.</li><li>Wire new circuits</li></ul>` +
+		`<p><b>What We Offer</b></p><ul>` +
+		`<li>Flexible working - Work-life balance and flexibility are key for our success. We empower our people to work flexibly.</li>` +
+		`<li>Minimum 6-month assignment with potential for extension</li>` +
+		`<li>A true team culture - A collaborative working environment where we believe our people are at the heart of everything we do</li>` +
+		`<li>Manage your shifts and timesheets on the go with our app</li>` +
+		`<li>25 days' holiday plus bank holidays</li></ul>` +
+		`<p><b>Apply Today</b></p>` +
+		`<p>If you are a qualified electrician looking for your next opportunity, we'd love to hear from you.</p>` +
+		`<p>If you're passionate about making a difference and helping young people achieve their potential, we'd love to hear from you.</p>`
+	got := map[string]Line{}
+	for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Electrician", HTML: h}), "Electrician") {
+		got[l.Text] = l
+	}
+	for text, want := range map[string]sections.Kind{
+		"We are a friendly, knowledgeable and supportive team that values collaboration and innovation.":                               chunk.Boilerplate,
+		"Follow the school's safeguarding policies and procedures.":                                                                    sections.Role,
+		"Flexible working - Work-life balance and flexibility are key for our success. We empower our people to work flexibly.":        sections.Benefits,
+		"A true team culture - A collaborative working environment where we believe our people are at the heart of everything we do":   sections.Benefits,
+		"Manage your shifts and timesheets on the go with our app":                                                                     sections.Benefits,
+		"If you are a qualified electrician looking for your next opportunity, we'd love to hear from you.":                            sections.Requirements,
+		"If you're passionate about making a difference and helping young people achieve their potential, we'd love to hear from you.": chunk.Boilerplate,
+	} {
+		if l := got[text]; l.Kind != want {
+			t.Errorf("%q: %s by %q (section %s), want %s", text, l.Kind, l.By, l.Section, want)
+		}
+	}
+	if l := got["Howdens Joinery is a highly successful FTSE 100 business, with more than 900 depots nationwide."]; l.Kind == sections.Summary {
+		t.Errorf("the employer's standing: %s by %q, want not the setting", l.Kind, l.By)
+	}
+	if l := got["Minimum 6-month assignment with potential for extension"]; l.Kind == sections.Requirements {
+		t.Errorf("a term under the benefits: %s by %q, want not the requirements", l.Kind, l.By)
 	}
 }

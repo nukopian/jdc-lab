@@ -1296,6 +1296,13 @@ wash-up of 2026-12-10, in 11 ads.
    patterns 34 and a range near the top 37. The details list a fact
    once however often its ad says it ("Monday to Friday" atop it and
    under "Hours"): 11,352 repeats in 6,886 ads gone on 2026-12-10.
+   Since 2026-0097's sample (roadmap 2026-0108): pay's period after
+   "basic salary" or in a rate's label ("Day Rate: £320-345"), "between
+   £170 and £280 a day" one range, a sign typed twice, hours of "work a
+   week", sums on top ("£3,000 more per year", "increasing to £28,000
+   after 12 months", "£2.21 holiday pay", a project's value) not the
+   job's pay, and a pattern naming an agency's kind ("a temp education
+   agency") or permanence after a fixed term not the job's.
 2. **The header block** (D7): of the lines atop the ad, before its first
    sentence, a line only of places' names is the job's location, as the
    chunker finds places; and the title again, in other words or with up
@@ -1324,9 +1331,14 @@ wash-up of 2026-12-10, in 11 ads.
    headings. But a line that opens by saying who'd suit and then calls
    them to apply ("If you're an experienced SEN Teaching Assistant…, we'd
    love to hear from you") is a desirable requirement (D13, KINDS.md),
-   in the requirements, with its facts. Before it, what a line says
+   in the requirements, with its facts, under an applying heading too
+   if it names something specific, experience, a qualification, a
+   licence or the title's words (roadmap 2026-0105). Before it, what a line says
    settles its kind whatever its heading: a statement of safeguarding is
-   a requirement (D15), pay above the job's rate a benefit (D16), and
+   a requirement (D15), and so is a check the candidate must pass, of a
+   criminal record, drugs, health, background or credit, but not a duty
+   doing checks nor a policy welcoming applicants with convictions
+   (roadmap 2026-0107), pay above the job's rate a benefit (D16), and
    the right to work needed, or visa sponsorship not offered, a
    requirement, its "permanent" or "full" no work pattern, while visa
    sponsorship offered is a benefit (D17): 2,667 lines, 1,314 moved,
@@ -1361,14 +1373,22 @@ wash-up of 2026-12-10, in 11 ads.
    steps and the classifier place it. Over every ad on 2026-12-09, 3,805
    such lines left the embedded chunks for the boilerplate, about 100
    moved between the job's kinds, and the test lines held at 80%.
+   Under a benefits heading, a call to apply ("Ready to Join Us?") and
+   the employer's pitch about itself ("Join one of the UK's most
+   established…") are boilerplate, unless the line offers something or
+   names a perk before a dash or colon, and a line worded as what's
+   required, or as a duty not opening as offers do, takes that kind
+   (roadmap 2026-0109).
 
 5. **The rest in order** (D6): the ad's opening, before any heading,
    is the summary until a list begins, but for a line its opening gives
    another kind and a line of the job's facts; prose under a details
    heading the summary or what its opening gives (2026-0070); under an
-   applying or legal heading, boilerplate; under the company's, its
-   setting, the job's facts and who's sought the summary, the rest
-   boilerplate; under an unmapped heading, the kind most of its lines'
+   applying heading, a line worded as what's required the requirements
+   (roadmap 2026-0105), and the rest under it or a legal heading,
+   boilerplate; under the company's, its setting, what it is, does,
+   serves or where it is but for its pitch (roadmap 2026-0106), the
+   job's facts and who's sought the summary, the rest boilerplate; under an unmapped heading, the kind most of its lines'
    openings give. A line closing a section that its heading placed and
    its opening contradicts is placed again by its opening (1,209 lines).
    51,003 lines (6.7%) and 12,499 of the job's without a kind were left
@@ -2118,10 +2138,10 @@ heading that only names its chunk's kind, and a title written again,
 no longer embedded. The benefits, embedded the same day (roadmap
 2026-0072), took it to 80.8%.
 By the sieve with the classifier (roadmap 2026-0079, 2026-0040), the
-default since 2026-12-08, on 2026-12-10: **80.7% of an ad's tokens
-embedded, in 205,055 chunks**, with MiniLM-L6 as the classifier
-(roadmap 2026-0086), and 83,519 facts listed, each once in its ad,
-no sum that isn't the job's pay among them (roadmap 2026-0090); 1,595
+default since 2026-12-08, on 2026-12-11: **81.3% of an ad's tokens
+embedded, in 205,360 chunks**, with MiniLM-L6 as the classifier
+(roadmap 2026-0086), and 82,635 facts listed, each once in its ad,
+no sum that isn't the job's pay among them (roadmap 2026-0090, 2026-0108); 1,555
 ads have no summary. On 2026-12-08 the sieve
 took the embedded share from the chunker's 77.3% to 82.3%, as the
 classifier places in the job's kinds most of the lines the sieve alone
@@ -2153,6 +2173,7 @@ left out. What each change since moved:
 | 2026-12-10 | roles and requirements opening with a list subheaded; repeats, headings naming only the advertiser, mottos and awards left out; training, what's required and benefits lists moved to their chunks (2026-0096, 2026-0103, 2026-0104, part of 2026-0099) | 80.8% | 203,702 |
 | 2026-12-10 | lines introducing a list leave the summary with it; an empty summary takes the role's first prose; the maintainer's spot checks (2026-0099, 2026-0100) | 80.7% | 205,032 |
 | 2026-12-10 | the wash-up: a line ending in a colon and its list move together or not at all; nothing tidied away vanishes | 80.7% | 205,055 |
+| 2026-12-11 | what 2026-0097's samples turned up: who'd suit under an applying heading, the employer's setting, checks to pass, facts misread, other kinds under a benefits heading (2026-0105 to 2026-0109) | 81.3% | 205,360 |
 
 **How often the chunks are wrong**, judged blind by the maintainer on
 2026-12-11 ([roadmap 2026-0097](changes/2026-0097-how-often-the-chunks-are-wrong.md)),
@@ -2221,13 +2242,9 @@ there, or, once work on it starts, in its
 and its item there go, in the same commit that finishes its record,
 and the figures in [What it measured](#what-it-measured) are updated.
 
-| Gap | Effect | Likely fix |
-|---|---|---|
-| [Who'd suit the job, under an applying heading](../ROADMAP.md#2026-0105-whod-suit-the-job-kept-under-an-applying-heading) | A line saying who'd suit the job, or what's required, under "Apply Today" is left out as boilerplate: 6 of the 19 lines left out wrongly | Place such lines by what they say, as KINDS.md has them |
-| [The setting under an "About" heading](../ROADMAP.md#2026-0106-the-employers-setting-kept-under-its-about-heading) | What the employer is and whom it serves, under "About the School" or "About Us", is left out: 4 of the 19 | The setting the summary, the pitch still boilerplate |
-| [Notices of what the candidate must have or pass](../ROADMAP.md#2026-0107-notices-of-what-the-candidate-must-have-or-pass-requirements) | No criminal record, the Rehabilitation of Offenders Act exemption, drug testing, left out as the recruiter's notices: 5 of the 19 | Requirements, as safeguarding is (D15) |
-| [Facts misread](../ROADMAP.md#2026-0108-facts-the-grammars-misread) | Pay's period after the figure, a range's low end, hours per week, and sums that aren't the job's pay: 5% of facts wrong by the maintainer, 16% by the Claude judge | Fix each in the fact grammars, with tests |
-| [Other kinds under a benefits heading](../ROADMAP.md#2026-0109-lines-of-other-kinds-under-a-benefits-heading) | The employer's pitch, or a call to apply, under a job's heading is embedded: most of the lines embedded wrongly ([What it measured](#what-it-measured)); the classifier's second opinion on such lines was right on only 26 of 100 | Rules for the pitch and a call to apply under a benefits heading |
+No gap is open now: 2026-0097's samples measured how often the chunks
+are wrong, and what they turned up is fixed. A fresh draw, with a new
+seed, will show the next.
 
 ## Words used here
 

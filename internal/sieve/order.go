@@ -1,6 +1,7 @@
 package sieve
 
 import (
+	"regexp"
 	"strings"
 
 	bp "github.com/nukopian/jdc-lab/internal/boilerplate"
@@ -17,10 +18,19 @@ const (
 	ByOpeningWord  = "the ad's opening, then its wording (D6)"
 	ByDetailsProse = "prose under a details heading (2026-0070)"
 	ByNoticeHead   = "an applying or legal heading (D8)"
+	// ByApplyWording places a line under an applying heading worded as
+	// what's required in the requirements: a heading the stages took for
+	// applying can head them ("Still interested, does this sound like
+	// you?") (roadmap 2026-0105).
+	ByApplyWording = "under an applying heading, by its wording (2026-0105)"
 	BySetting      = "the employer's setting or the job, under its heading (2026-0053)"
 	ByEmployerJob  = "under the employer's heading, by its wording"
 	ByEmployer     = "the employer's own text, under its heading (D8)"
-	ByUnmapped     = "an unmapped heading, by its lines' wording (D6)"
+	// ByItIsOrDoes places, under the employer's heading, what it is,
+	// does, whom it serves or where it is: its setting, the summary
+	// (roadmap 2026-0106).
+	ByItIsOrDoes = "what the employer is or does, under its heading (2026-0106)"
+	ByUnmapped   = "an unmapped heading, by its lines' wording (D6)"
 	// ByReplaced is added to a line's rule when the order step places it
 	// again: a line closing a section, a heading's kind given it, whose
 	// opening says another kind.
@@ -66,7 +76,9 @@ func wordingKind(text string) sections.Kind {
 // so at once, and a line of the job's facts, which waits for the
 // classifier, as an ad with
 // no headings sets its terms and perks out after its summary; prose under a details heading
-// likewise; under an applying or legal heading, boilerplate; under the
+// likewise; under an applying heading, a line worded as what's required
+// the requirements (roadmap 2026-0105), and under it or a legal heading
+// otherwise, boilerplate; under the
 // company's, a line worded as a kind that kind, its setting, a line of
 // the job's facts or saying who's sought the summary (bp.SettingLine),
 // its own prose, speaking of itself, boilerplate (D8), and anything else,
@@ -111,12 +123,21 @@ func placeByOrder(ls []Line, ss []sections.Section) (replaced int) {
 				set(l, w, ByDetailsProse)
 			case s.Kind == sections.Details:
 				set(l, sections.Summary, ByDetailsProse)
+			case s.Kind == sections.Apply && w == sections.Requirements:
+				// Only what's required, or desirable, in six kinds the
+				// requirements: under an applying heading a duty's wording
+				// is as often an instruction to applicants ("Provide two
+				// professional references"), and an offer a referral
+				// scheme's ("You will receive £250 for every candidate…").
+				set(l, w, ByApplyWording)
 			case s.Kind == sections.Apply, s.Kind == sections.Legal:
 				set(l, chunk.Boilerplate, ByNoticeHead)
 			case s.Kind == sections.Company && w != "":
 				set(l, w, ByEmployerJob)
 			case s.Kind == sections.Company && (bp.SettingLine(l.Text) || l.Kind == Job || grammars.Holds(grammars.CueSought, l.Text)):
 				set(l, sections.Summary, BySetting)
+			case s.Kind == sections.Company && itIsOrDoes(l.Text):
+				set(l, sections.Summary, ByItIsOrDoes)
 			case s.Kind == sections.Company && !l.item && len(strings.Fields(l.Text)) >= chunk.MinProseWords && grammars.Holds(grammars.CueSpeaksOfItself, l.Text):
 				set(l, chunk.Boilerplate, ByEmployer)
 			case majority != "" && w != "":
@@ -129,6 +150,31 @@ func placeByOrder(ls []Line, ss []sections.Section) (replaced int) {
 	}
 	return replaced
 }
+
+// pitchWords are the employer's pitch beyond the pitch cue's: what it
+// prides itself on, is committed to or passionate about, strives for.
+var pitchWords = regexp.MustCompile(`(?i)\b(pride|prides|proud|committed|commitment|passion|passionate|strive|strives|striving|ethos|dedicated|leading|leader|excellence|exciting|journey|thrive|successful|values|valued|friendly|deserve|deserves|trust|ftse)\b`)
+
+// agencyOwn are an agency's words: its account of itself isn't the
+// employer's setting.
+var agencyOwn = regexp.MustCompile(`(?i)\b(agency|agencies|recruit\w*|candidates?|placements?|employment business)\b`)
+
+// itIsOrDoes reports whether a line under the employer's heading says
+// what it is, does, whom it serves or where it is, its setting, as
+// KINDS.md has it, and not its pitch, its policy or an agency's account
+// of itself (the maintainer, 2026-12-11, roadmap 2026-0106).
+func itIsOrDoes(line string) bool {
+	return grammars.Holds(grammars.CueItIsOrDoes, line) &&
+		!grammars.Holds(grammars.CuePitch, line) && !grammars.Holds(grammars.CueInclusion, line) &&
+		!grammars.Holds(grammars.CuePolicy, line) && !grammars.Holds(grammars.CueRecruiterItself, line) &&
+		!grammars.Holds(grammars.CueApplying, line) && !pitchWords.MatchString(line) && !agencyOwn.MatchString(line) &&
+		!aboutTheJob.MatchString(line)
+}
+
+// aboutTheJob are words of the job or the reader, not the employer's
+// setting ("This Senior Policy Manager role will be based in…"), or of a
+// legal notice ("a genuine occupational requirement").
+var aboutTheJob = regexp.MustCompile(`(?i)\b(this|the)\s+([\w-]+\s+){0,5}(role|position|post|job|vacancy|opportunity)\b|\byou('ll|\s+will|\s+would)?\b|\boccupational requirement|\bequality act\b`)
 
 // set gives a line its kind, adding rule to whatever placed it before.
 func set(l *Line, kind sections.Kind, rule string) {

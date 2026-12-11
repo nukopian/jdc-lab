@@ -9,12 +9,16 @@ import (
 	"github.com/nukopian/jdc-lab/internal/facts"
 	"github.com/nukopian/jdc-lab/internal/grammars"
 	"github.com/nukopian/jdc-lab/internal/sections"
+	"github.com/nukopian/jdc-lab/internal/wording"
 )
 
 // The rules of the step that places a line by what it says, whatever
 // its heading.
 const (
 	BySafeguarding = "a statement of safeguarding, a requirement (D15)"
+	// ByChecks places a check the candidate must pass, of a criminal
+	// record, drugs, health, background or credit (roadmap 2026-0107).
+	ByChecks       = "a check the candidate must pass, a requirement (2026-0107)"
 	ByEnhancedPay  = "pay above the job's rate, a benefit (D16)"
 	ByRightToWork  = "the right to work needed, or sponsorship not offered, a requirement (D17)"
 	BySponsorship  = "visa sponsorship offered, a benefit (D17)"
@@ -66,6 +70,8 @@ func placeByWhatItSays(l *Line, title string) {
 	case !open:
 	case grammars.Holds(grammars.CueSafeguarding, l.Text):
 		set(l, sections.Requirements, BySafeguarding)
+	case grammars.Holds(grammars.CueChecks, l.Text) && checkToPass(*l):
+		set(l, sections.Requirements, ByChecks)
 	case grammars.Holds(grammars.CueEnhancedPay, l.Text):
 		set(l, sections.Benefits, ByEnhancedPay)
 	case l.Kind == sections.Details && hasPay(l.Facts) && grammars.Holds(grammars.CueDescribedPay, withoutTitleWords(l.Text, title)):
@@ -163,3 +169,31 @@ var payWords = regexp.MustCompile(`(?i)\b(?:salary|salaries|wage|pay|per (?:hour
 func jobsPay(l *Line) bool {
 	return slices.ContainsFunc(l.Facts, func(f facts.Fact) bool { return f.Kind == "pay" && !facts.NotTheJobs(f) })
 }
+
+// checkToPass reports whether a line naming a check is one the candidate
+// must pass: not a duty ("Carry out background checks…", a role's item
+// "Credit control and customer credit checks"), nor a policy on
+// convictions ("a Ban the Box employer and will consider applicants
+// with criminal records") (roadmap 2026-0107).
+func checkToPass(l Line) bool {
+	if l.Section == sections.Role || l.Section == sections.Responsibilities {
+		// The role's lines are duties, checks done by the person, but
+		// for a notice whose subject is the candidate ("All applicants
+		// must pass a drugs and alcohol test", "subject to a basic DBS").
+		if l.item || !candidateChecked.MatchString(l.Text) {
+			return false
+		}
+	}
+	if k, _, ok := wording.Of(l.Text); ok && k == sections.Responsibilities {
+		return false
+	}
+	return !grammars.Holds(grammars.CuePolicy, l.Text) && !grammars.Holds(grammars.CueInclusion, l.Text) && !convictionsPolicy.MatchString(l.Text)
+}
+
+// convictionsPolicy is an employer's policy on applicants with
+// convictions, which welcomes them rather than checks them.
+var convictionsPolicy = regexp.MustCompile(`(?i)\bban the box\b|\bwill (also )?consider\b|\bwelcome applications\b|\bnot (necessarily )?(be )?a bar\b|\bassessed individually\b|\bdo not discriminate\b|\bnot automatically\b`)
+
+// candidateChecked makes the candidate a check's subject: "applicants
+// must pass", "subject to", "exempt from" (roadmap 2026-0107).
+var candidateChecked = regexp.MustCompile(`(?i)\b(applicants?|candidates?|subject to|must (be able to )?pass|required to (pass|undergo)|exempt from|offers? (will be|are) subject)\b`)

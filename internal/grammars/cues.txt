@@ -186,6 +186,9 @@ notTheJobs ~ :i << telephone >> . ** 0..40 << between >>
 not guaranteed => laterPermanent
 laterPermanent ~ :i << [ opportunity | chance | option | possibility ] >> . ** 0..30 << [ move | moving | go | going | transfer | convert ] >> . ** 0..20 << permanent >>
 laterPermanent ~ :i << offer [ ing | ed ]? >> . ** 0..20 << permanent ' ' [ position | contract | role | post | job ] >>
+# A fixed term, and then permanence: "till July 2027 and then moving onto
+# a permanent contract" (roadmap 2026-0108).
+laterPermanent ~ :i << then >> . ** 0..15 << [ move | moving | moves | go | going | convert | converting | transfer | transferring ] >> . ** 0..20 << permanent >>
 
 # The words that make "contract" part of another work pattern's phrase,
 # read of what comes before it: "permanent contract".
@@ -217,6 +220,34 @@ committed to safeguarding, safeguarding and promoting the welfare,
 	dbs check, dbs checks, dbs disclosure, subject to an enhanced,
 	subject to a dbs, subject to satisfactory checks,
 	subject to satisfactory references => safeguarding
+
+# A check the candidate must pass, of a criminal record, drugs, health,
+# background or credit: a requirement, as safeguarding is, whatever the
+# heading over it (the maintainer, 2026-12-11, roadmap 2026-0107).
+criminal record, criminal records, criminal convictions, criminal conviction,
+	unspent convictions, spent convictions, rehabilitation of offenders,
+	drug and alcohol test, drug and alcohol testing, drug and alcohol tests,
+	drugs and alcohol test, drugs and alcohol testing, drug test, drug testing,
+	drug screening, background check, background checks, background screening,
+	credit check, credit checks, occupational health assessment,
+	occupational health check, occupational health clearance,
+	medical assessment, medical check, pre-employment medical,
+	pre-employment checks, pre-employment screening => checks
+
+# What an employer is, does, whom it serves, or where it is: its setting,
+# the summary, under its own heading, unless it's the pitch (the
+# maintainer, 2026-12-11, roadmap 2026-0106).
+we are a, we are an, we're a, we're an, we are the, we're the,
+	we provide, we manufacture, we supply, we design, we operate,
+	we specialise in, we specialize in, we make, we build, we produce,
+	we develop, we distribute, we install, we support, we care for,
+	we educate, we teach, we serve,
+	has provided, have provided, provides, specialises in, specializes in,
+	supports pupils, supports children, supports young people,
+	supports adults, supports students, supports learners,
+	support pupils, support children, support young people,
+	located in, based in, situated in, campuses, campus, capacity for => itIsOrDoes
+itIsOrDoes ~ :i << [ is | are ] ' ' an? ' ' \w
 
 # Pay above the job's rate, for overtime, unsocial hours or as a premium:
 # a perk of pay, the benefits, wherever it is (2026-0079, D16).

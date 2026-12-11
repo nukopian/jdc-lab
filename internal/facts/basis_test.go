@@ -81,7 +81,7 @@ func TestPayBasis(t *testing.T) {
 		{"a plain figure beside an on-target one is base", map[string]string{
 			"£39,700 pa (OTE £50k)":                             "base 39700-; on target -50000",
 			"£45,000 - £50,000 (OTE ~ £70,000)":                 "base 45000-50000; on target -70000",
-			"Between £40,000 and £41,000 and an OTE of £53,000": "base 40000-; base 41000-; on target -53000",
+			"Between £40,000 and £41,000 and an OTE of £53,000": "base 40000-41000; on target -53000",
 			"£33,000 - £35,000 (OTE £50,000+) + Training":       "base 33000-35000; on target 50000-",
 			"£35,000 - £40,000 (OTE 50,000) + Progression":      "base 35000-40000",
 			"£30,000 + OTE":                                          "base 30000-",

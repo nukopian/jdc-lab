@@ -75,6 +75,12 @@ func TestCues(t *testing.T) {
 		{CueDescribedPay, "£100 joining fee when you register and start work", true},
 		{CueRightToWork, "NOTE: Only candidates with permanent, unrestricted UK working rights will be considered, as visa sponsorship is not offered for this position.", true},
 		{CueRightToWork, "Right to work in the UK", true},
+		{CueChecks, "Successful applicants will be required to undergo drug and alcohol testing.", true},
+		{CueChecks, "The College is exempt from the Rehabilitation of Offenders Act 1974.", true},
+		{CueChecks, "We are an equal opportunities employer.", false},
+		{CueItIsOrDoes, "Our school supports pupils with SEMH needs.", true},
+		{CueItIsOrDoes, "Acme is a manufacturer of vascular access products.", true},
+		{CueItIsOrDoes, "We want to build a better future for all.", false},
 		{CueRightToWork, "Hold Right to Work in the UK", true},
 		{CueRightToWork, "All applicants must have the legal right to work in the UK.", true},
 		{CueRightToWork, "We are unable to offer any kind of visa sponsorship for this role.", true},
@@ -102,12 +108,12 @@ func TestCues(t *testing.T) {
 func TestEveryCueCompiles(t *testing.T) {
 	for _, cue := range []string{CueApplying, CueNotice, CuePolicy, CueInclusion, CuePitch, CueSpeaksOfItself, CueSpeaks, CueSought, CueOffered,
 		CueFlexibility, CueCompany, CueNotTheJobs, CueLaterPermanent, CueQualified, CueOfTheJob, CueWhoSuits, CueInterested,
-		CueSafeguarding, CueEnhancedPay, CueRightToWork, CueSponsorship, CueDescribedPay, CueRecruiterItself, CueJobRef, CueQuoteRef} {
+		CueSafeguarding, CueChecks, CueItIsOrDoes, CueEnhancedPay, CueRightToWork, CueSponsorship, CueDescribedPay, CueRecruiterItself, CueJobRef, CueQuoteRef} {
 		if cues[cue] == nil {
 			t.Errorf("no grammar for %s in cues.txt", cue)
 		}
 	}
-	if len(cues) != 25 {
-		t.Errorf("%d cues in cues.txt, want the 25 named", len(cues))
+	if len(cues) != 27 {
+		t.Errorf("%d cues in cues.txt, want the 27 named", len(cues))
 	}
 }
