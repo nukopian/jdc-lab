@@ -116,4 +116,17 @@ or dropped.
 
 ## What happened
 
-Nothing yet.
+- **Step 1, the run saved,** on 2026-12-11, at 829a5b0, whose Go code
+  is v0.12.0's: `go run ./cmd/pipeline run claude/2026-0097`, the four
+  samples, 29,597 ads, in 17 s; then `go run ./cmd/lines -run
+  data/runs/claude/2026-0097 -sieve
+  data/runs/claude/2026-0097/sieve-lines.jsonl`, with the classifier and
+  the learned headings, in 3 m 42 s. The plan's command lacked `-run`,
+  without which `lines` reads `latest`. 766,196 lines of 29,240 ads, as
+  at v0.12.0: the role 234,626, the requirements 223,024, the benefits
+  128,471, the summary 88,523, the details 20,402, the boilerplate
+  69,016 and the title again 2,134; none is left uncategorised, as the
+  classifier places every line the rules leave. So the population to
+  sample for D2's lines left out is the boilerplate and the title
+  again, 71,150 lines. The facts aren't lines of their own here: step
+  2 takes them from the chunks' details.
