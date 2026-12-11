@@ -157,3 +157,27 @@ or dropped.
     page, what it shows, for the Claude judge, and a key of what the
     sieve did: `data/judgements/2026-0097-lines.html`, `-lines.jsonl`,
     `-lines-key.jsonl`, and the same for `-facts`.
+- **Step 3, the facts judged,** on 2026-12-11. The maintainer: 95
+  right, 5 misread, none not the job's: **5% wrong, 95% interval 2.2%
+  to 11.2%** (Wilson). Four of the five are sums that aren't the job's
+  own pay, which 2026-0090 meant to keep out: overtime earnings ("could
+  earn you £3,000 more per year", one employer's line in two of its
+  ads), a later rise ("increasing to £28,000 after 12 months"), a
+  holiday-pay uplift ("£18.29 + £2.21 holiday pay"); the fifth, "temp"
+  read as the job's pattern from an agency's account of itself, right
+  only by inference.
+  - **The Claude judge,** by `data/runs/claude/2026-0097/facts-rubric.md`:
+    84 right, 9 misread, 7 not the job's. It agrees with the maintainer
+    on right or wrong for 87 of 100. Of the 12 it calls wrong and the
+    maintainer right, 11 are wrong by the values read, checked against
+    the key: a period after the figure not read ("£12.71 per hour",
+    "basic salary per year", a "Day Rate"), four times; hours per week
+    or per day read as bare hours, twice; a range read as one end
+    ("between £170 and £280 a day" as min 170; "between £50,000 and
+    £60,000" as min 60,000); "realistic earnings with overtime" as
+    on-target earnings; a project's value ("projects from £50k") and an
+    overtime rate as the job's pay; and "permanent" said of the job only
+    after a fixed term ends. The page showed the values in a line
+    ("read as currency GBP, min 12.71"), where a missing period is easy
+    to pass over. The rate stays the maintainer's (D3); these are
+    findings for step 6, and say the rate is likely a floor.
