@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0110.
+commits is 2026-0007. Last id: 2026-0111.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -90,4 +90,15 @@ An idea is a heading with its id, the date it was added, its size, and
 a line or two on what and why. Each wash-up prunes them: each is kept,
 promoted to Later or Next with its id, or dropped.
 
-None now.
+### 2026-0111. The chunker retired
+
+**Added:** 2026-12-11, while discussing 2026-0061's contract. **Size:** M (3)
+
+The sieve (2026-0079) has replaced the chunker's placing of lines, which
+was a useful experiment and has served its turn. Take out the chunker's
+placing and the `-chunker` flags of `chunk`, `chunkd`, `view` and
+`pipeline`, with the figures and comparisons in PIPELINE.md that set the
+two side by side; and the sieve's `boilerplate` parameter, which it
+never uses. The chunk types and `chunk.SectionsOf`, which the sieve
+builds on, stay; whether the boilerplate stage and its `repeated.tsv`
+stay, with nothing placing lines by them, is the first thing to settle.
