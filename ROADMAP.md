@@ -69,6 +69,8 @@ Nothing.
 
 **Moved:** to Later 2026-12-10, by the maintainer; to Next 2026-12-10, after the error rate, at the maintainer's word; to Later again 2026-12-10, at the maintainer's word. **Size:** L (5)
 
+**Record:** [2026-0061](docs/changes/2026-0061-the-service-grown-into-a-proof-of-concept.md), open: seven decisions settled, four open.
+
 **What:** grow 2026-0060's service towards what another system would
 call: an ad in, every element of its representation out, its chunks,
 what to embed, its facts as metadata, and later its taxonomy links and

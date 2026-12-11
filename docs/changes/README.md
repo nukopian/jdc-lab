@@ -88,6 +88,8 @@ Why, What's known, Steps, Done when.
 
 Newest first.
 
+- [The service grown into a proof of concept](2026-0061-the-service-grown-into-a-proof-of-concept.md)
+  (roadmap 2026-0061), open
 - [Lines of other kinds under a benefits heading](2026-0109-other-kinds-under-a-benefits-heading.md)
   (roadmap 2026-0109), shipped in v0.13.0
 - [Facts the grammars misread](2026-0108-facts-the-grammars-misread.md)
