@@ -60,7 +60,10 @@ whether the maintainer and the Claude judge still agree. They differ on
    every ad compared before and after.
 3. The rates, with their intervals, into PIPELINE's What it measured,
    beside 2026-0097's, saying whether they moved and how far a sample of
-   this size can tell; the CHANGELOG under Unreleased; 2026-0097's
+   this size can tell, and that the maintainer and the Claude judge
+   differed on 41 of 200 lines, the maintainer keeping his verdict on 24:
+   so the 2026-0105 to 2026-0109 records' "N of 20 right", the judge's
+   alone, say so where they're quoted; the CHANGELOG under Unreleased; 2026-0097's
    record gains a line under What happened pointing to them.
 
 **Done when** the rates at v0.13.0 are in PIPELINE beside v0.12.0's, the
