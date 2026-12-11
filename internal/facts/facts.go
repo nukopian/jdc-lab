@@ -275,8 +275,8 @@ func scheduleOf(m *scalar.SV) map[string]string {
 	return v
 }
 
-// between names a range's opening, just before its first figure, and and
-// its middle: "between £170 and £280 a day" (roadmap 2026-0108).
+// between names a range's opening, just before its first figure, and
+// betweenAnd its middle: "between £170 and £280 a day" (roadmap 2026-0108).
 var (
 	between    = regexp.MustCompile(`(?i)\bbetween\s+$`)
 	betweenAnd = regexp.MustCompile(`(?i)^\s+(and|&)\s+$`)
@@ -292,7 +292,8 @@ func mergeBetween(line string, fs []Fact) []Fact {
 		if i+1 < len(fs) && f.Kind == "pay" && fs[i+1].Kind == "pay" && f.Values["max"] == "" && fs[i+1].Values["max"] == "" && f.Values["min"] != "" {
 			g := fs[i+1]
 			at, gat := textAt(line, f), textAt(line, g)
-			if end := at + len(f.Text); end <= gat && between.MatchString(line[:at]) && betweenAnd.MatchString(line[end:gat]) {
+			if end := at + len(f.Text); end <= gat && between.MatchString(line[:at]) && betweenAnd.MatchString(line[end:gat]) &&
+				(f.Values["period"] == "" || g.Values["period"] == "" || f.Values["period"] == g.Values["period"]) {
 				open := between.FindStringIndex(line[:at])[0]
 				v := maps.Clone(g.Values)
 				v["min"], v["max"] = f.Values["min"], g.Values["min"]

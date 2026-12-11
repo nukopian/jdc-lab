@@ -2139,9 +2139,9 @@ no longer embedded. The benefits, embedded the same day (roadmap
 2026-0072), took it to 80.8%.
 By the sieve with the classifier (roadmap 2026-0079, 2026-0040), the
 default since 2026-12-08, on 2026-12-11: **81.3% of an ad's tokens
-embedded, in 205,360 chunks**, with MiniLM-L6 as the classifier
-(roadmap 2026-0086), and 82,635 facts listed, each once in its ad,
-no sum that isn't the job's pay among them (roadmap 2026-0090, 2026-0108); 1,555
+embedded, in 205,386 chunks**, with MiniLM-L6 as the classifier
+(roadmap 2026-0086), and 82,643 facts listed, each once in its ad,
+no sum that isn't the job's pay among them (roadmap 2026-0090, 2026-0108); 1,553
 ads have no summary. On 2026-12-08 the sieve
 took the embedded share from the chunker's 77.3% to 82.3%, as the
 classifier places in the job's kinds most of the lines the sieve alone
@@ -2174,6 +2174,7 @@ left out. What each change since moved:
 | 2026-12-10 | lines introducing a list leave the summary with it; an empty summary takes the role's first prose; the maintainer's spot checks (2026-0099, 2026-0100) | 80.7% | 205,032 |
 | 2026-12-10 | the wash-up: a line ending in a colon and its list move together or not at all; nothing tidied away vanishes | 80.7% | 205,055 |
 | 2026-12-11 | what 2026-0097's samples turned up: who'd suit under an applying heading, the employer's setting, checks to pass, facts misread, other kinds under a benefits heading (2026-0105 to 2026-0109) | 81.3% | 205,360 |
+| 2026-12-11 | the wash-up before v0.13.0: a fact's own place, checks offered or put to the candidate, a label after pay, "projects" narrowed, ranges of one period, offers told from duties under a benefits heading by the word after the first | 81.3% | 205,386 |
 
 **How often the chunks are wrong**, judged blind by the maintainer on
 2026-12-11 ([roadmap 2026-0097](changes/2026-0097-how-often-the-chunks-are-wrong.md)),

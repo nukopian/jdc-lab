@@ -78,7 +78,7 @@ func placeByHeading(l *Line, headed bool) {
 			if notOffered(l.Text) {
 				kind, rule = chunk.Boilerplate, ByNotOffered
 			} else if k, phrase, ok := wording.Of(l.Text); ok && (k == sections.Requirements && !strings.EqualFold(phrase, "minimum") || k == sections.Desirable ||
-				k == sections.Responsibilities && !offerOpening[strings.ToLower(phrase)] && !yours.MatchString(l.Text)) {
+				k == sections.Responsibilities && !offerAsDuty(l.Text, phrase)) {
 				kind, rule = k, ByBenefitsWording
 			}
 		}
@@ -127,6 +127,26 @@ var offerWords = regexp.MustCompile(`(?i)\b(offer|offers|offering|offered|traini
 // five words: "A true team culture - A collaborative…", "Lively culture:
 // We believe work should be exciting…" (2026-0109).
 var labelledPerk = regexp.MustCompile(`^\W*(\S+\s+){0,4}\S+\s*(-|–|—|:)\s+\S`)
+
+// offerAsDuty reports whether a line under a benefits heading worded as
+// a duty, by its opening phrase, is an offer: it opens as offers do
+// ("Support from…") or speaks of the reader's own ("Manage your
+// shifts…") (2026-0109).
+func offerAsDuty(text, phrase string) bool {
+	return offerOpening[strings.ToLower(phrase)] && (offerShape.MatchString(text) || offering.MatchString(text)) || yours.MatchString(text)
+}
+
+// offerShape is a duty's word followed by what's given, not done: "Support
+// from experienced consultants", "Support towards professional
+// membership", "Support and mentoring from…", "Support with professional
+// memberships", "Develop new skills"; "Lead continuous improvement
+// initiatives" and "Supporting with building compliance" are duties (the
+// wash-up before v0.13.0).
+var offerShape = regexp.MustCompile(`(?i)^\W*(support|development|develop|provide|lead|plan|review)(\s+and\s+\w+)?\s+(from|for|towards|throughout|with|provided|available|to help|when|in the workplace|opportunit)|^\W*develop\s+(\w+\s+)?skills`)
+
+// offering is a line that says it offers or trains: "…by offering ongoing
+// professional training".
+var offering = regexp.MustCompile(`(?i)\b(offer|offers|offering|offered|training)\b`)
 
 // yours is the reader's own, which makes a duty's wording an offer under
 // a benefits heading: "Manage your shifts and timesheets on the go".

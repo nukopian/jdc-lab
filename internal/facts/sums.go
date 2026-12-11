@@ -16,14 +16,18 @@ var (
 	// (fill): "Sign-on bonus of £1,500", "Attendance allowance up to
 	// £1,400", "project values typically £25,000". Not "worth" or
 	// "receive", which say the job's pay too.
-	sumWords = regexp.MustCompile(`(?i)\b(bonus(es)?|commission|allowance|overtime|voucher|incentive|reward|profit share|budget|turnover|revenue|pension|discount|golden hello|relocation|joining|project values?|contract values?|projects)\b` + fill + `{0,25}$`)
+	sumWords = regexp.MustCompile(`(?i)\b(bonus(es)?|commission|allowance|overtime|voucher|incentive|reward|profit share|budget|turnover|revenue|pension|discount|golden hello|relocation|joining|project values?|contract values?|projects\s+(from|worth|valued|ranging))\b` + fill + `{0,25}$`)
 	// laterRise names a rise to come, just before its figure: "increasing
 	// to £28,000 after 12 months", the job's pay later, not now (roadmap
 	// 2026-0108).
 	laterRise = regexp.MustCompile(`(?i)\b(increasing|rising|rises|increases|going up|moving|progressing)\s+to\s+(up\s+to\s+)?$`)
 	// moreAfter names a sum earned on top, just after its figure: "could
 	// earn you £3,000 more per year" (roadmap 2026-0108).
-	moreAfter = regexp.MustCompile(`(?i)^\s*(more|extra|additional|on top)\b`)
+	moreAfter = regexp.MustCompile(`(?i)^\s*(more|extra|additional|on top)\b[^:]{0,25}($|[^:\s])`)
+	// labelAfter is a label just after a figure ("£28,000 Additional
+	// benefits:"), which says nothing of the figure (the wash-up before
+	// v0.13.0).
+	labelAfter = regexp.MustCompile(`(?i)^\s*(\w+\s+){0,2}\w+\s*:`)
 	// further names a sum earned on top, just before its figure: "earning
 	// potential by up to a further £8,000".
 	further = regexp.MustCompile(`(?i)\b(a\s+)?(further|additional|extra)\s+(up\s+to\s+)?$`)
@@ -62,7 +66,7 @@ func markSums(line string, fs []Fact) {
 		end := min(at+len(f.Text), len(line))
 		before, after := line[min(prev, at):at], line[end:]
 		prev = end
-		if f.Kind == "pay" && (further.MatchString(before) || laterRise.MatchString(before) || moreAfter.MatchString(after)) {
+		if f.Kind == "pay" && (further.MatchString(before) || laterRise.MatchString(before) || moreAfter.MatchString(after) && !labelAfter.MatchString(after)) {
 			delete(f.Values, "basis")
 			f.Values["sum"] = "yes"
 			continue

@@ -226,6 +226,13 @@ func placeAgain(sec []Line) int {
 		if w == "" || w == l.Kind {
 			break
 		}
+		if l.Section == sections.Benefits && w == sections.Role {
+			// An offer worded as a duty stays an offer, at the end as
+			// in the middle (the wash-up before v0.13.0).
+			if _, phrase, _ := wording.Of(l.Text); offerAsDuty(l.Text, phrase) {
+				break
+			}
+		}
 		l.Kind = w
 		l.By += ", " + ByReplaced
 		n++

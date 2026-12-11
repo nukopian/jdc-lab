@@ -2,6 +2,7 @@ package sieve
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 	"unicode"
 
@@ -169,9 +170,10 @@ func specificSuit(text, title string) bool {
 	if specific.MatchString(text) {
 		return true
 	}
-	lower := strings.ToLower(text)
-	for _, w := range strings.FieldsFunc(strings.ToLower(title), func(r rune) bool { return !unicode.IsLetter(r) }) {
-		if len(w) > 3 && regexp.MustCompile(`\b`+regexp.QuoteMeta(w)+`\b`).MatchString(lower) {
+	notLetter := func(r rune) bool { return !unicode.IsLetter(r) }
+	words := strings.FieldsFunc(strings.ToLower(text), notLetter)
+	for _, w := range strings.FieldsFunc(strings.ToLower(title), notLetter) {
+		if len(w) > 3 && slices.Contains(words, w) {
 			return true
 		}
 	}

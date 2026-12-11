@@ -53,3 +53,15 @@ lines it called boilerplate (2026-0097).
   naming a perk before a dash or colon now stays a benefit. Not judged
   again after that last fix.
 - **Outcome:** against Done when, met.
+- **The wash-up before v0.13.0:** an offer worded as a duty at a
+  benefits list's end went to the role, as the step placing a
+  section's last lines again by their wording didn't read the guards;
+  it does now. And the guards themselves, by the opening word alone,
+  kept duties ("Lead continuous improvement initiatives…") in the
+  benefits: an offer is now told by the word after the first, "Support
+  from…", "Support towards…", "Support and mentoring from…", "Support
+  with…", "Develop new skills", or by speaking of "your" or offering
+  training. Final: 525 lines then, and after the wash-up 205 more to the
+  role and 167 back to the benefits. Not judged again: the next draw
+  should look at this rule first.
+

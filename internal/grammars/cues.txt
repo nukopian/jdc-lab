@@ -188,7 +188,7 @@ laterPermanent ~ :i << [ opportunity | chance | option | possibility ] >> . ** 0
 laterPermanent ~ :i << offer [ ing | ed ]? >> . ** 0..20 << permanent ' ' [ position | contract | role | post | job ] >>
 # A fixed term, and then permanence: "till July 2027 and then moving onto
 # a permanent contract" (roadmap 2026-0108).
-laterPermanent ~ :i << then >> . ** 0..15 << [ move | moving | moves | go | going | convert | converting | transfer | transferring ] >> . ** 0..20 << permanent >>
+laterPermanent ~ :i << then >> . ** 0..15 << [ move | moving | moves | go | going | convert | converting | transfer | transferring ] >> . ** 0..20 << permanent ' ' [ contract | position | role | post | job | basis ] >>
 
 # The words that make "contract" part of another work pattern's phrase,
 # read of what comes before it: "permanent contract".

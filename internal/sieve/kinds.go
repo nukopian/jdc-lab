@@ -176,11 +176,19 @@ func jobsPay(l *Line) bool {
 // convictions ("a Ban the Box employer and will consider applicants
 // with criminal records") (roadmap 2026-0107).
 func checkToPass(l Line) bool {
-	if l.Section == sections.Role || l.Section == sections.Responsibilities {
+	switch l.Section {
+	case sections.Role, sections.Responsibilities:
 		// The role's lines are duties, checks done by the person, but
 		// for a notice whose subject is the candidate ("All applicants
 		// must pass a drugs and alcohol test", "subject to a basic DBS").
 		if l.item || !candidateChecked.MatchString(l.Text) {
+			return false
+		}
+	case sections.Benefits:
+		// The benefits' are offers ("Free annual medical check"), but
+		// for a check put to the candidate, an item too ("Subject to
+		// standard background checks").
+		if !candidateChecked.MatchString(l.Text) {
 			return false
 		}
 	}
@@ -196,4 +204,4 @@ var convictionsPolicy = regexp.MustCompile(`(?i)\bban the box\b|\bwill (also )?c
 
 // candidateChecked makes the candidate a check's subject: "applicants
 // must pass", "subject to", "exempt from" (roadmap 2026-0107).
-var candidateChecked = regexp.MustCompile(`(?i)\b(applicants?|candidates?|subject to|must (be able to )?pass|required to (pass|undergo)|exempt from|offers? (will be|are) subject)\b`)
+var candidateChecked = regexp.MustCompile(`(?i)\b(applicants?|candidates?|employees will|staff will|subject to|must (be able to )?pass|required to (pass|undergo)|exempt from|offers? (will be|are) subject|you (do not|don't|must|will need to) )`)

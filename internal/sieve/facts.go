@@ -4,6 +4,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/nukopian/jdc-lab/internal/chunk"
 	"github.com/nukopian/jdc-lab/internal/facts"
@@ -93,7 +94,7 @@ func placeByFacts(l *Line, top bool) {
 				if f.Kind != "pattern" {
 					return false
 				}
-				at := strings.Index(s, f.Text)
+				at := factAt(s, f)
 				return slices.ContainsFunc(spans, func(sp []int) bool { return at >= sp[0] && at < sp[1] })
 			})
 		}
@@ -184,3 +185,18 @@ var framesTheJob = regexp.MustCompile(`(?i)^\W*we(?:'re| are) (?:looking (?:for|
 // recruitment specialists"; but "a permanent Recruitment Consultant" is
 // the job's (roadmap 2026-0108).
 var agencyKind = regexp.MustCompile(`(?i)\b(temp|temporary|permanent|perm|contract|interim)\s+([\w&-]+\s+){0,2}(agency|agencies|employment business|(recruitment|staffing)\s+(agency|agencies|specialists?|business|company|firm))\b`)
+
+// factAt returns where a fact's text starts in s, in bytes: from its own
+// place (From, in characters), as the same words can come twice ("a
+// permanent recruitment agency. This post is permanent.").
+func factAt(s string, f facts.Fact) int {
+	at := 0
+	for n := f.From; n > 0 && at < len(s); n-- {
+		_, w := utf8.DecodeRuneInString(s[at:])
+		at += w
+	}
+	if j := strings.Index(s[at:], f.Text); j >= 0 {
+		at += j
+	}
+	return at
+}

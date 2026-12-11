@@ -54,7 +54,7 @@ func PoolOf(kind string) string {
 // Draw returns n of items, or all of them if there are fewer, drawn
 // uniformly without replacement, in the random order r drew them.
 func Draw[T any](items []T, n int, r *rand.Rand) []T {
-	n = min(n, len(items))
+	n = max(min(n, len(items)), 0)
 	// A partial Fisher-Yates shuffle of the indexes: each step swaps a
 	// random one of those not yet drawn into place i.
 	idx := make([]int, len(items))
@@ -292,16 +292,22 @@ func (v Verdict) Embeds() (embeds, told bool) {
 	if v.Kind == "cant_tell" {
 		return false, false
 	}
-	if strings.Contains(strings.ToLower(v.Note), "title") {
+	if titleAgain.MatchString(v.Note) {
 		return false, true
 	}
 	return PoolOf(v.Kind) == Embedded, true
 }
 
+// titleAgain is a note saying a line only says the title again: "Title
+// again", "Title restated", "restates the job title".
+var titleAgain = regexp.MustCompile(`(?i)\btitle\b.*\b(again|restat\w*|repeat\w*)|\b(restat|repeat)\w*\b.*\btitle\b`)
+
 // Disagreements returns the lines of a page on which two judges differ
 // over whether to embed them, each to judge again with both verdicts
 // shown above its context: the maintainer's and the Claude judge's, so
-// that neither is taken as right (roadmap 2026-0097).
+// that neither is taken as right (roadmap 2026-0097). A can't-tell
+// against a verdict either way differs too: the line is worth a second
+// look.
 func Disagreements(page []judgepage.Line, mine, theirs map[string]Verdict) []judgepage.Line {
 	var out []judgepage.Line
 	for _, l := range page {
@@ -321,6 +327,9 @@ func Disagreements(page []judgepage.Line, mine, theirs map[string]Verdict) []jud
 			r.Context += "\n\n" + l.Context
 		}
 		r.Label = "Judged before"
+		if l.Label != "" {
+			r.Label += "; then " + strings.ToLower(l.Label[:1]) + l.Label[1:]
+		}
 		out = append(out, r)
 	}
 	return out

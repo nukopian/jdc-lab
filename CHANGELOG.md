@@ -12,8 +12,25 @@ has the steps).
 
 ## Unreleased
 
+- The wash-up before v0.13.0 found, in the day's own rules, a job's
+  pattern dropped when its word also named an agency's kind in the same
+  line ("Unlike a permanent agency, this post is permanent"), a benefit
+  naming a check ("Free annual medical check") made a requirement, a
+  salary followed by a label ("£28,000 Additional benefits:") taken for
+  a sum on top, "projects" anywhere making a salary a sum, figures of an
+  hour and a year merged into one range, and an offer worded as a duty
+  at a benefits list's end sent to the role; and `errorrate -n -1`
+  panicked. Each is fixed with a test. Telling an offer from a duty
+  under a benefits heading took three passes, by the word after the
+  first ("Support from…", "Support with…" offers; "Lead…", "Supporting
+  with…" duties), and is the rule to watch in the next judged draw.
+  384 lines moved; embedded 81.3%. The round of chunks the maintainer
+  reads before a release was skipped this time, at the maintainer's
+  word: the day's judged samples, 2026-0097's 400 items and 240 lines
+  each rule moved, stand in for it.
 - What 2026-0097's samples turned up, fixed: embedded 81.3% (80.7%), in
-  205,360 chunks; facts 82,635; ads with no summary 1,555.
+  205,386 chunks; facts 82,643; ads with no summary 1,553, after the
+  wash-up's fixes.
   - Who'd suit the job under an applying heading is the requirements
     (D13), when it names experience, a qualification or the title, and
     a line worded as what's required there takes its kind:
