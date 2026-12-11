@@ -28,8 +28,12 @@ whether the maintainer and the Claude judge still agree. They differ on
   wrongly 23 of 100, 9.5% weighted (4.5% to 14.4%); the judge's, 19.8%.
   The 41 lines they differ on are on
   `data/judgements/2026-0097-v0130-review.html`, both verdicts shown.
-- Facts: the Claude judge has judged them; the maintainer's page is
-  `data/judgements/2026-0097-v0130-facts.html`.
+- Facts: the maintainer judged 6 of 100 wrong (2.8% to 12.5%), against
+  2026-0097's 5%; the Claude judge 20. Of the 14 they differ on, about
+  10 are wrong by the line itself, checked: so about 16%, the
+  maintainer's 6% a floor again. Those misreads are idea 2026-0110. The
+  judge was wrong on "£38,000 - £42,000", alone in its line; "£58.75 per
+  sleep in" and opt-in overtime at £30 an hour are judgement calls.
 - The rule fix: the sieve's pitch rule (`employersPitch`,
   `internal/sieve/subject.go`) leaves out a line on its pride, history
   or standing even when it also says what the employer is or does
@@ -41,18 +45,23 @@ whether the maintainer and the Claude judge still agree. They differ on
 
 **Steps:**
 
-1. The maintainer judges the 41 again on the review page, and the facts
-   page, if not done; score both as `errorrate -review` and step 3 of
-   2026-0097's record did, the maintainer's final verdicts the rates.
+1. The maintainer judges the 41 again on the review page; score them as
+   step 3 of 2026-0097's record did, the maintainer's final verdicts the
+   rates. The facts are judged (above).
 2. A failing test for the pitch rule keeping a line that also states the
    setting, then the fix; run over every ad against
    `data/runs/claude/2026-wash`; the Claude judge on 20 of the lines it
    moves, with their context.
-3. The rates, with their intervals, into PIPELINE's What it measured,
+3. Idea 2026-0110, the facts still misread, promoted and done, at the
+   maintainer's wish to have it soon: a failing test for each case, the
+   fix in the fact grammars or the sieve's facts step, and the facts of
+   every ad compared before and after.
+4. The rates, with their intervals, into PIPELINE's What it measured,
    beside 2026-0097's, saying whether they moved and how far a sample of
    this size can tell; the CHANGELOG under Unreleased; 2026-0097's
    record gains a line under What happened pointing to them.
 
-**Done when** the rates at v0.13.0 are in PIPELINE beside v0.12.0's, and
-the pitch rule keeps a line that states the setting, judged on 20 lines.
+**Done when** the rates at v0.13.0 are in PIPELINE beside v0.12.0's, the
+pitch rule keeps a line that states the setting, judged on 20 lines, and
+2026-0110's cases read rightly.
 Delete this file with the last step.
