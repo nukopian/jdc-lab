@@ -16,7 +16,8 @@
 // It writes, NAME being 2026-0097 unless -name says otherwise:
 //
 //   - OUTDIR/NAME-lines.html, the page to judge the lines on, by kind,
-//     which shows only each line's ad title, heading and text;
+//     which shows each line's ad title, heading and text, among the
+//     three lines before and after it in its ad;
 //   - OUTDIR/NAME-lines.jsonl, the same lines as the page shows them, for
 //     the Claude judge;
 //   - OUTDIR/NAME-lines-key.jsonl, each line with its pool, the kind the
@@ -110,10 +111,7 @@ func main() {
 		pools[errorrate.PoolOf(l.Kind)]++
 	}
 	drawn := errorrate.DrawLines(lines, *n, r)
-	page := make([]judgepage.Line, len(drawn))
-	for i, d := range drawn {
-		page[i] = d.PageLine()
-	}
+	page := errorrate.PageLines(lines, drawn)
 	must(judgepage.Write(out("-lines.html"), "Judging lines of the chunks (roadmap 2026-0097)",
 		*name+"-lines", *name+"-lines-judged.jsonl", page))
 	must(jsonl.Write(out("-lines.jsonl"), page))
@@ -202,7 +200,7 @@ func secondOpinion(linesPath, outDir, name string, cut float64, n int, seed uint
 	page := make([]judgepage.Line, len(drawn))
 	for i, o := range drawn {
 		page[i] = judgepage.Line{ID: o.ID, Title: o.Title, Heading: o.Heading, Text: o.Text,
-			Context: o.Around, Label: "Around it in the ad, the line marked >>"}
+			Context: o.Around, Label: errorrate.AroundLabel}
 	}
 	must(judgepage.Write(out("-second.html"), "Judging lines under a job's heading (roadmap 2026-0097, step 5)",
 		name+"-second", name+"-second-judged.jsonl", page))

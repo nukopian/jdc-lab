@@ -4,6 +4,7 @@ import (
 	"math"
 	"math/rand/v2"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/nukopian/jdc-lab/internal/chunk"
@@ -223,5 +224,18 @@ func TestDisagreementsShowBothVerdicts(t *testing.T) {
 	want := "Your verdict: benefits. The Claude judge's: boilerplate (a referral).\n\n>> Refer a friend for £250"
 	if got[0].Context != want || got[0].Label != "Judged before" {
 		t.Errorf("context %q, label %q; want %q", got[0].Context, got[0].Label, want)
+	}
+}
+
+func TestPageLinesShowTheLinesAround(t *testing.T) {
+	lines := []Line{
+		{ID: "1:1", Ad: "1", Text: "What We Offer:"},
+		{ID: "1:2", Ad: "1", Text: "25 days' holiday", Item: true, Kind: "benefits"},
+		{ID: "1:3", Ad: "1", Text: "Pension", Item: true},
+	}
+	got := PageLines(lines, []Drawn{{Line: lines[1], Pool: Embedded}})
+	want := "What We Offer:\n>> - 25 days' holiday\n- Pension"
+	if len(got) != 1 || got[0].Context != want || !strings.Contains(got[0].Label, ">>") {
+		t.Errorf("PageLines = %+v, want context %q", got, want)
 	}
 }

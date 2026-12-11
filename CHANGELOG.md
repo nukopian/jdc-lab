@@ -12,7 +12,9 @@ has the steps).
 
 ## Unreleased
 
-Nothing yet.
+- `cmd/errorrate`'s page of lines shows each among the three lines
+  before and after it in its ad, as a line alone can be too little to
+  judge by (roadmap 2026-0097's draw, again, at v0.13.0).
 
 ## v0.13.0 (2026-12-11)
 

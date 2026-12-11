@@ -343,3 +343,24 @@ func said(v Verdict) string {
 	}
 	return k
 }
+
+// AroundLabel names the context PageLines gives a line.
+const AroundLabel = "Around it in the ad, the line marked >>"
+
+// PageLines returns what the judging page shows of each drawn line, with
+// the three lines before and after it in its ad as its context, as a
+// line alone can be too little to judge by (the maintainer, 2026-12-11).
+func PageLines(lines []Line, drawn []Drawn) []judgepage.Line {
+	at := make(map[string]int, len(lines))
+	for i, l := range lines {
+		at[l.ID] = i
+	}
+	page := make([]judgepage.Line, len(drawn))
+	for i, d := range drawn {
+		page[i] = d.PageLine()
+		if j, ok := at[d.ID]; ok {
+			page[i].Context, page[i].Label = Around(lines, j, 3), AroundLabel
+		}
+	}
+	return page
+}
