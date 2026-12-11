@@ -28,7 +28,8 @@ has the steps).
 - `cmd/errorrate -second` asks the classifier's second opinion of the
   lines a known heading placed in an embedded chunk, which it never sees
   when the sieve places lines: of 487,164, it finds 4,130 boilerplate
-  with a probability of 0.6 or more. `cmd/lines -sieve` now says which
+  with a probability of 0.6 or more, but judged, it's right on only 26
+  of 100, so it doesn't overrule a heading. `cmd/lines -sieve` now says which
   lines are a list's item, and a judging page can show a line among the
   lines around it in its ad. `cmd/errorrate -review` writes a page of
   the lines two judges differ on, each with both verdicts, to judge

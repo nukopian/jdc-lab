@@ -2177,7 +2177,11 @@ the same samples, finds the facts wrong in 16 of 100, 11 of its extra
 misses wrong by the values read (a period after the figure not read, a
 range read as one end): 5% is likely a floor. A reading round's finds
 can be weighed against these: about 68,000 lines embedded that
-shouldn't be, and about 13,500 of the job's lines left out.
+shouldn't be, and about 13,500 of the job's lines left out. The
+classifier, asked of the lines a known heading embedded, which it never
+sees, calls 4,130 of 487,164 boilerplate with a probability of 0.6 or
+more, but is right on only 26 of 100 of them, judged, so it doesn't
+overrule a heading.
 
 Boilerplate's thresholds are counts of title groups, which a larger
 sample passes more easily, so boilerplate's share grows with the ads
@@ -2219,7 +2223,11 @@ and the figures in [What it measured](#what-it-measured) are updated.
 
 | Gap | Effect | Likely fix |
 |---|---|---|
-| [No second opinion on headed lines](../ROADMAP.md#2026-0097-how-often-the-chunks-are-wrong-measured) | The employer's pitch, or a call to apply, under a job's heading never reaches the classifier: most of the lines embedded wrongly ([What it measured](#what-it-measured)) | The classifier's second opinion on prose lines a heading placed, in progress ([record](changes/2026-0097-how-often-the-chunks-are-wrong.md)) |
+| [Who'd suit the job, under an applying heading](../ROADMAP.md#2026-0105-whod-suit-the-job-kept-under-an-applying-heading) | A line saying who'd suit the job, or what's required, under "Apply Today" is left out as boilerplate: 6 of the 19 lines left out wrongly | Place such lines by what they say, as KINDS.md has them |
+| [The setting under an "About" heading](../ROADMAP.md#2026-0106-the-employers-setting-kept-under-its-about-heading) | What the employer is and whom it serves, under "About the School" or "About Us", is left out: 4 of the 19 | The setting the summary, the pitch still boilerplate |
+| [Notices of what the candidate must have or pass](../ROADMAP.md#2026-0107-notices-of-what-the-candidate-must-have-or-pass-requirements) | No criminal record, the Rehabilitation of Offenders Act exemption, drug testing, left out as the recruiter's notices: 5 of the 19 | Requirements, as safeguarding is (D15) |
+| [Facts misread](../ROADMAP.md#2026-0108-facts-the-grammars-misread) | Pay's period after the figure, a range's low end, hours per week, and sums that aren't the job's pay: 5% of facts wrong by the maintainer, 16% by the Claude judge | Fix each in the fact grammars, with tests |
+| [Other kinds under a benefits heading](../ROADMAP.md#2026-0109-lines-of-other-kinds-under-a-benefits-heading) | The employer's pitch, or a call to apply, under a job's heading is embedded: most of the lines embedded wrongly ([What it measured](#what-it-measured)); the classifier's second opinion on such lines was right on only 26 of 100 | Rules for the pitch and a call to apply under a benefits heading |
 
 ## Words used here
 

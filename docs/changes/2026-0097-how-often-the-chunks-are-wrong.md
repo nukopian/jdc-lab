@@ -1,16 +1,19 @@
 # 2026-0097. How often the chunks are wrong, measured
 
-**Status:** in progress
+**Status:** unreleased
 
 **Decisions:** D1 settled: both verdicts, embedding the headline. D2
 settled: left-out lines sampled too. D3 settled: the maintainer judges
 blind, the Claude judge beside. D4 settled: the classifier's cut picked
 from the spread. D5 settled: one fixed run, at v0.12.0's code. D6
 settled: what arises goes to Next, done or dropped before 2026-0061.
+The second opinion dropped, judged right on 26 of 100.
 
 **Origin:** roadmap 2026-0097
 
 **Started:** 2026-12-11
+
+**Finished:** 2026-12-11
 
 ## Decisions
 
@@ -259,4 +262,40 @@ or dropped.
     from"), the Claude judge judges the same lines with the same
     context, and where the two differ, the line goes back to the
     maintainer with both verdicts before the result is scored.
+  - **Judged:** the maintainer, blind, then the 21 lines the Claude
+    judge differed on over embedding again, with both verdicts
+    (`errorrate -review`): 13 moved to the judge's verdict, 8 stayed.
+    The maintainer read the 13 again and kept them. Ten of the 13 were
+    two sentences of one employer's, drawn 4 and 6 times, as the draw
+    counts each line in each ad.
+  - **The classifier's second opinion is right on 26 of 100** lines it
+    calls boilerplate at 0.6 or more (18.4% to 35.4% at 95%): prose 21
+    of 52, list items 5 of 48, 0.9 or more 16 of 58, 0.6 to 0.9 10 of
+    42. Its confidence barely helps. Of the 74 it called wrongly, the
+    maintainer judged 25 requirements, 19 benefits, and the rest the
+    role, the responsibilities, the desirable and the summary, 7 to 9
+    each. Overruling headings with it would leave out about three of
+    the job's lines for each of boilerplate it caught.
+  - **Dropped,** at the maintainer's word: it doesn't overrule a
+    heading. Retraining on 100 corrections was the plan's other road,
+    but they're too few to move it, and what it rightly catches, the
+    pitch, inclusion statements and an agency's own lines under a job's
+    heading, is what 2026-0109 and 2026-0107 aim at by rule. Why it
+    errs isn't measured; likely, it learned on the lines no rule placed,
+    where boilerplate is common, and reads only a line and its heading,
+    so an employer speaking as "we" of the job reads as its pitch.
+    `errorrate -second` stays, to measure again.
+- **Outcome:** against Done when, met. The share of lines placed
+  wrongly, either way, and of facts, are in PIPELINE's What it measured
+  with their margins, so a reading round's finds can be weighed against
+  them; and the classifier's second opinion was judged on its sample
+  and dropped.
+- **Changes from the plan:** steps 5 and 6 swapped, as the Next items
+  didn't wait on the second opinion; the second opinion asked of list
+  items too, at the maintainer's word; and a second look at the lines
+  two judges differ on, as the pages show little and any judge can be
+  wrong.
+- **What's left:** 2026-0105 to 2026-0109 in Next, each done or dropped
+  before 2026-0061; a fresh draw after them, with a new seed, to
+  measure again.
 

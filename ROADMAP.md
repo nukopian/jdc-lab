@@ -55,20 +55,7 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-### 2026-0097. How often the chunks are wrong, measured
-
-**Serves:** embeddings
-
-**Added:** 2026-12-10; to Later 2026-12-10, the maintainer thinning the backlog first; to Next 2026-12-10, as the stopping rule for polishing before the service; to Later 2026-12-10, at the maintainer's word; the classifier's second opinion folded in 2026-12-10; to Now 2026-12-11, its decisions settled. **Size:** M (3)
-
-Blind random samples of the chunks, about 100 embedded lines, 100 left
-out and 100 facts, judged by the maintainer as KINDS.md has them, give
-the share placed wrongly with its margin; then the classifier's second
-opinion on prose lines a heading placed, judged on a sample above a cut
-picked from its spread, is kept or dropped. What it turns up goes to
-Next, each done or dropped before 2026-0061. The plan, and its settled
-decisions, are in its
-[record](docs/changes/2026-0097-how-often-the-chunks-are-wrong.md).
+Nothing.
 
 ## Next
 
@@ -154,19 +141,16 @@ fresh draw of facts, judged, has none of them.
 
 **Added:** 2026-12-11, from 2026-0097's sample. **Size:** M (3)
 
-**Depends on:** 2026-0097, whose second opinion from the classifier
-may place the pitch first.
-
 **What:** under a benefits heading, the employer's pitch or a call to
 apply ("Ready to Join Us?", "Join one of the UK's most established…")
 is boilerplate, and a duty or a requirement goes to its own kind, as a
-line's kind is its own; what's left once the second opinion is judged.
+line's kind is its own, by rule: the classifier's second opinion was
+judged right on only 26 of 100 lines it called boilerplate (2026-0097).
 
 **Why:** 6 of the 10 lines embedded wrongly in 2026-0097's sample, and
 5 of the 15 rightly embedded in the wrong kind.
 
-**Done when** such lines leave the benefits, judged on a sample, and
-what the second opinion already moves isn't done twice.
+**Done when** such lines leave the benefits, judged on a sample.
 
 ## Later
 
@@ -176,7 +160,7 @@ what the second opinion already moves isn't done twice.
 
 **Moved:** to Later 2026-12-10, by the maintainer; to Next 2026-12-10, after the error rate, at the maintainer's word; to Later again 2026-12-10, at the maintainer's word. **Size:** L (5)
 
-**Depends on:** 2026-0097, 2026-0105, 2026-0106, 2026-0107, 2026-0108 and 2026-0109, the items it gave rise to, each done or dropped first (the maintainer, 2026-12-11).
+**Depends on:** 2026-0105, 2026-0106, 2026-0107, 2026-0108 and 2026-0109, the items 2026-0097 gave rise to, each done or dropped first (the maintainer, 2026-12-11).
 
 **What:** grow 2026-0060's service towards what another system would
 call: an ad in, every element of its representation out, its chunks,

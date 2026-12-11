@@ -112,13 +112,12 @@ embeddings, and a large language model only where those fall short.
   to 16.4% at 95%): 10% of the embedded lines shouldn't be, and 19% of
   those left out are the job's; 5% of the facts listed are wrong.
 - **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,
-  and why: now, the classifier's second opinion on lines a heading
-  placed, the last of measuring how often the chunks are wrong; next,
-  the five fixes that measuring turned up, the job's lines left out
-  under applying and "About" headings and in notices, facts misread,
-  and other kinds under a benefits heading; later, once those are done
-  or dropped, growing the chunking service towards a proof of concept
-  another system could call.
+  and why: next, the five fixes that measuring how often the chunks
+  are wrong turned up, the job's lines left out under applying and
+  "About" headings and in notices, facts misread, and other kinds under
+  a benefits heading; later, once those are done or dropped, growing
+  the chunking service towards a proof of concept another system could
+  call.
 - **Retrieval** has had a first test: with job titles as queries, an
   ad without its boilerplate is found as well as the whole ad, for 16%
   fewer tokens, and the summary alone nearly as well, for a quarter of
