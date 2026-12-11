@@ -2134,6 +2134,31 @@ left out. What each change since moved:
 | 2026-12-10 | lines introducing a list leave the summary with it; an empty summary takes the role's first prose; the maintainer's spot checks (2026-0099, 2026-0100) | 80.7% | 205,032 |
 | 2026-12-10 | the wash-up: a line ending in a colon and its list move together or not at all; nothing tidied away vanishes | 80.7% | 205,055 |
 
+**How often the chunks are wrong**, judged blind by the maintainer on
+2026-12-11 ([roadmap 2026-0097](changes/2026-0097-how-often-the-chunks-are-wrong.md)),
+on random samples of the run at v0.12.0's code, each ad once, with 95%
+intervals:
+
+| Sample | Of | Wrong | 95% interval |
+|---|---:|---:|---:|
+| lines embedded that shouldn't be | 674,644 embedded | 10 of 99, 10% | 5.6% to 17.6% |
+| the job's lines left out | 71,150 left out | 19 of 100, 19% | 12.5% to 27.8% |
+| every line, either way, weighted | 745,794 | 10.9% | 5.5% to 16.4% |
+| facts misread or not the job's | 82,506 facts | 5 of 100, 5% | 2.2% to 11.2% |
+
+Of the lines rightly embedded, 15 of 99 more are in the wrong kind,
+mostly the role taken for the summary, or the reverse, and lines of the
+role or requirements under a benefits heading. What's left out wrongly
+is mostly who'd suit the job under an applying heading, the employer's
+setting under its "About" heading, and notices of what the candidate
+must have or pass; what's embedded wrongly, mostly the employer's pitch
+or a call to apply under a benefits heading. The Claude judge, judging
+the same samples, finds the facts wrong in 16 of 100, 11 of its extra
+misses wrong by the values read (a period after the figure not read, a
+range read as one end): 5% is likely a floor. A reading round's finds
+can be weighed against these: about 68,000 lines embedded that
+shouldn't be, and about 13,500 of the job's lines left out.
+
 Boilerplate's thresholds are counts of title groups, which a larger
 sample passes more easily, so boilerplate's share grows with the ads
 read: 11.2% on a random 2,000 of them, 15.0% on 10,000, and 17.8% on
@@ -2174,7 +2199,7 @@ and the figures in [What it measured](#what-it-measured) are updated.
 
 | Gap | Effect | Likely fix |
 |---|---|---|
-| [No error rate](../ROADMAP.md#2026-0097-how-often-the-chunks-are-wrong-measured) | Each reading of chunks finds misplaced lines by example, with no rate to weigh them against; the employer's pitch under a job heading never reaches the classifier | Blind samples of embedded lines, lines left out and facts, judged, and the classifier's second opinion on lines a heading placed, in progress ([record](changes/2026-0097-how-often-the-chunks-are-wrong.md)) |
+| [No second opinion on headed lines](../ROADMAP.md#2026-0097-how-often-the-chunks-are-wrong-measured) | The employer's pitch, or a call to apply, under a job's heading never reaches the classifier: most of the lines embedded wrongly ([What it measured](#what-it-measured)) | The classifier's second opinion on prose lines a heading placed, in progress ([record](changes/2026-0097-how-often-the-chunks-are-wrong.md)) |
 
 ## Words used here
 

@@ -12,6 +12,12 @@ has the steps).
 
 ## Unreleased
 
+- How often the chunks are wrong, measured for the first time, judged
+  blind on random samples of every ad: 10.9% of lines are on the wrong
+  side of what's embedded (5.5% to 16.4% at 95%), 10% of the embedded
+  lines shouldn't be and 19% of those left out are the job's; 5% of the
+  facts are misread or not the job's (2.2% to 11.2%), likely a floor
+  (roadmap 2026-0097; [record](docs/changes/2026-0097-how-often-the-chunks-are-wrong.md)).
 - `cmd/errorrate` draws the blind random samples to measure how often
   the chunks are wrong: 100 lines the sieve embeds and 100 it leaves
   out, mixed on one judging page, and 100 of the facts the details

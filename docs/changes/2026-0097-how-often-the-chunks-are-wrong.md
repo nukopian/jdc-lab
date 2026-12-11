@@ -181,3 +181,46 @@ or dropped.
     ("read as currency GBP, min 12.71"), where a missing period is easy
     to pass over. The rate stays the maintainer's (D3); these are
     findings for step 6, and say the rate is likely a floor.
+- **Step 3, the lines judged,** on 2026-12-11, the maintainer blind on
+  the mixed page, one line can't-tell (an empty line), and four lines
+  noted as the title restated, which count as the title again, left out
+  (all four were). Scored in six kinds against the key:
+
+  | Pool | Lines in it | Embedding wrong | 95% interval | Kind wrong |
+  | --- | ---: | ---: | ---: | ---: |
+  | embedded | 674,644 | 10 of 99, 10% | 5.6% to 17.6% | 25 of 99 |
+  | left out | 71,150 | 19 of 100, 19% | 12.5% to 27.8% | 19 of 100 |
+  | every line, weighted by pool | 745,794 | 10.9% | 5.5% to 16.4% | |
+
+  So about 68,000 lines are embedded that shouldn't be, and about
+  13,500 of the job's lines are left out. The Claude judge, by
+  `data/runs/claude/2026-0097/lines-rubric.md`, gives 9% and 29%, 10.9%
+  weighted, and agrees with the maintainer on embedding for 173 of 200
+  and on kind for 159; it calls more of the left out the job's, a perk
+  or the employer's setting, where the maintainer judged them
+  boilerplate.
+  - **Embedded wrongly (10):** under a benefits heading, the employer's
+    pitch or a call to apply ("Ready to Join Us?", "Join one of the
+    UK's most established…", "Planned appointments instead of emergency
+    responses"), 6; the employer's pitch about its facilities in the
+    summary, and in the role, 2; a line only of terms, details, in the
+    summary and the benefits ("40 hours per week, with core hours…",
+    "£25 p/h"), 2, the second embedded by design (2026-0088).
+  - **Left out wrongly (19):** under an applying heading (D8), who'd
+    suit the job ("If you're an experienced HGV Technician… looking
+    for…", desirable by KINDS.md) and a requirement, 6; the employer's
+    setting under "About the School" or "About Us" ("Our school supports
+    pupils with SEMH needs"), the summary by KINDS.md, 4; a recruiter's
+    call to apply that says what and where, the summary by the
+    maintainer, 1; a notice of what the candidate must have or pass (no
+    criminal record, the Rehabilitation of Offenders Act exemption, drug
+    and alcohol testing, a code of conduct with safeguarding, ability to
+    be shown), a requirement as D15 has safeguarding, 5; perks the classifier called boilerplate ("Blue
+    Light Card", "Discounted gym membership"), 2; a duty taken for a
+    notice ("Supporting inclusive workplaces…"), 1.
+  - **Kind wrong but rightly embedded (15):** the role and the summary
+    told apart, 6; a line of the role or the requirements under a
+    benefits heading, 5; the rest one each, 4.
+- **Step 4, the rates in PIPELINE,** the same day: What it measured
+  gives both pools and the facts with their margins, and Known gaps
+  keeps the row for the classifier's second opinion alone.

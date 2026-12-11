@@ -107,7 +107,10 @@ embeddings, and a large language model only where those fall short.
   It runs from Go, its tokenizer matching Python's token for token,
   with no language model and no Python at run time: a few milliseconds
   an ad, but about 3½ minutes of a run of every ad, against about 40 s
-  for the sieve's rules alone.
+  for the sieve's rules alone. Judged blind on random samples, about
+  one line in ten is on the wrong side of what's embedded (10.9%, 5.5%
+  to 16.4% at 95%): 10% of the embedded lines shouldn't be, and 19% of
+  those left out are the job's; 5% of the facts listed are wrong.
 - **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,
   and why: now, measuring how often the chunks are wrong, from blind
   samples judged by hand, and the classifier's second opinion on lines
