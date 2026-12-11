@@ -21,13 +21,18 @@ whether the maintainer and the Claude judge still agree. They differ on
 - The run: `data/runs/claude/2026-wash` (`sieve-lines.jsonl`,
   `chunks.jsonl`), v0.13.0's code. Drawn with
   `go run ./cmd/errorrate -seed 2026121102 -name 2026-0097-v0130 …`.
-- Lines: the maintainer has judged all 200
-  (`data/judgements/2026-0097-v0130-lines-judged.jsonl`), and the Claude
-  judge too (`data/runs/claude/2026-wash/judge-out-lines.jsonl`). The
-  maintainer's figures before review: embedded wrongly 8 of 99, left out
-  wrongly 23 of 100, 9.5% weighted (4.5% to 14.4%); the judge's, 19.8%.
-  The 41 lines they differ on are on
-  `data/judgements/2026-0097-v0130-review.html`, both verdicts shown.
+- Lines, scored: the maintainer judged all 200, the Claude judge too;
+  they differed on 41, which the maintainer judged again with both
+  verdicts shown, 24 kept and 17 moved to the judge's
+  (`data/judgements/2026-0097-v0130-review-judged.jsonl`). Final:
+  embedded wrongly 13 of 100 (7.8% to 21.0%), left out wrongly 18 of 100
+  (11.7% to 26.7%), 13.5% of every line weighted by pool (7.4% to
+  19.5%), against v0.12.0's 10%, 19% and 10.9% (5.5% to 16.4%): no
+  measurable change, as v0.13.0's fixes moved about half a percent of
+  lines. Kind wrong among the rightly embedded: 27. Four lines carry
+  the note "job dressed as perk": what the job is, set out under a
+  benefits heading ("Long-term specialist SEND opportunity in [place]"
+  under "What's in it for you?").
 - Facts: the maintainer judged 6 of 100 wrong (2.8% to 12.5%), against
   2026-0097's 5%; the Claude judge 20. Of the 14 they differ on, about
   10 are wrong by the line itself, checked: so about 16%, the
@@ -45,18 +50,15 @@ whether the maintainer and the Claude judge still agree. They differ on
 
 **Steps:**
 
-1. The maintainer judges the 41 again on the review page; score them as
-   step 3 of 2026-0097's record did, the maintainer's final verdicts the
-   rates. The facts are judged (above).
-2. A failing test for the pitch rule keeping a line that also states the
+1. A failing test for the pitch rule keeping a line that also states the
    setting, then the fix; run over every ad against
    `data/runs/claude/2026-wash`; the Claude judge on 20 of the lines it
    moves, with their context.
-3. Idea 2026-0110, the facts still misread, promoted and done, at the
+2. Idea 2026-0110, the facts still misread, promoted and done, at the
    maintainer's wish to have it soon: a failing test for each case, the
    fix in the fact grammars or the sieve's facts step, and the facts of
    every ad compared before and after.
-4. The rates, with their intervals, into PIPELINE's What it measured,
+3. The rates, with their intervals, into PIPELINE's What it measured,
    beside 2026-0097's, saying whether they moved and how far a sample of
    this size can tell; the CHANGELOG under Unreleased; 2026-0097's
    record gains a line under What happened pointing to them.
