@@ -12,6 +12,12 @@ has the steps).
 
 ## Unreleased
 
+Nothing yet.
+
+## v0.13.1 (2026-12-11)
+
+The error rate measured again at v0.13.0, no measurable change at 13.5%; facts still misread fixed, and the night's fixes washed up
+
 - Measured again at v0.13.0, on a fresh draw: 13.5% of lines on the
   wrong side of what's embedded (7.4% to 19.5%), against v0.12.0's
   10.9%, no measurable change; facts 6% wrong by the maintainer, about
