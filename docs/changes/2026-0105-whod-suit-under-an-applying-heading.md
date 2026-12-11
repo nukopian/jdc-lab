@@ -1,6 +1,6 @@
 # 2026-0105. Who'd suit the job, kept under an applying heading
 
-**Status:** unreleased
+**Status:** shipped in v0.13.0
 
 **Decisions:** D1 settled: D13 under applying headings too, reversing
 2026-12-08's note. D2 settled: a line worded as what's required takes

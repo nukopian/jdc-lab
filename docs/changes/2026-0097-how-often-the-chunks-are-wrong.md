@@ -1,6 +1,6 @@
 # 2026-0097. How often the chunks are wrong, measured
 
-**Status:** unreleased
+**Status:** shipped in v0.13.0
 
 **Decisions:** D1 settled: both verdicts, embedding the headline. D2
 settled: left-out lines sampled too. D3 settled: the maintainer judges

@@ -1,6 +1,6 @@
 # 2026-0109. Lines of other kinds under a benefits heading
 
-**Status:** unreleased
+**Status:** shipped in v0.13.0
 
 **Decisions:** D1 settled: calls to apply and the pitch out, other kinds
 by wording; what the work offers stays.

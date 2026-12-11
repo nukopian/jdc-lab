@@ -1,6 +1,6 @@
 # 2026-0107. Notices of what the candidate must have or pass, requirements
 
-**Status:** unreleased
+**Status:** shipped in v0.13.0
 
 **Decisions:** D1 settled: checks to pass, not every "candidates must".
 

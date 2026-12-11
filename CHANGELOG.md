@@ -12,6 +12,12 @@ has the steps).
 
 ## Unreleased
 
+Nothing yet.
+
+## v0.13.0 (2026-12-11)
+
+How often the chunks are wrong, measured for the first time, and what it turned up fixed: embedded 80.7% to 81.3%, the classifier's second opinion tried and dropped, and a wash-up of the day's own rules
+
 - The wash-up before v0.13.0 found, in the day's own rules, a job's
   pattern dropped when its word also named an agency's kind in the same
   line ("Unlike a permanent agency, this post is permanent"), a benefit

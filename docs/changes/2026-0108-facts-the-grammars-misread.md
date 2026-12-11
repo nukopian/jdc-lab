@@ -1,6 +1,6 @@
 # 2026-0108. Facts the grammars misread
 
-**Status:** unreleased
+**Status:** shipped in v0.13.0
 
 **Decisions:** None.
 

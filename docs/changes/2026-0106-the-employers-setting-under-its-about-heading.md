@@ -1,6 +1,6 @@
 # 2026-0106. The employer's setting kept under its "About" heading
 
-**Status:** unreleased
+**Status:** shipped in v0.13.0
 
 **Decisions:** D1 settled: what it is, does, serves, or where, unless
 it's the pitch.
