@@ -122,3 +122,32 @@ func TestPatternsThatArentTheJobs0110(t *testing.T) {
 		}
 	}
 }
+
+// The mini wash-up before v0.13.1: a pattern before a job title that
+// opens with "training", "course" or the like is the job's; permanence
+// only perhaps on offer is said of permanent work itself; "to recruit
+// a…" is who's sought only when an agency works with an employer.
+func TestWashUp0131(t *testing.T) {
+	for text, want := range map[string]bool{
+		"This is a full-time training role based in Leeds.":                      true,
+		"We need a part-time Course Leader for our Leeds campus.":                true,
+		"This is a temporary programme coordinator post in Leeds.":               true,
+		"This is a permanent role; overtime may be available.":                   true,
+		"You'll have access to hybrid training plus the MOT qualification.":      false,
+		"Supply work in schools. Permanent opportunities may also be available.": false,
+	} {
+		l := lineOf(t, text, false)
+		has := slices.ContainsFunc(l.Facts, func(f facts.Fact) bool { return f.Kind == "pattern" })
+		if has != want {
+			t.Errorf("%q: a pattern %v, want %v; facts %+v", text, has, want, l.Facts)
+		}
+	}
+	for text, want := range map[string]sections.Kind{
+		"We are delighted to be working with an award-winning housebuilder to recruit an experienced Site Manager.": sections.Summary,
+		"We have used our network for over 20 years to recruit a diverse, award-winning workforce we are proud of.": chunk.Boilerplate,
+	} {
+		if l := lineOf(t, text, true); l.Kind != want {
+			t.Errorf("%q: %s by %q, want %s", text, l.Kind, l.By, want)
+		}
+	}
+}

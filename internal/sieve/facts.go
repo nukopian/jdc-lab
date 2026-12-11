@@ -95,7 +95,8 @@ func placeByFacts(l *Line, top bool) {
 				return false
 			}
 			at := factAt(s, f)
-			return notThePattern.MatchString(s[min(at+len(f.Text), len(s)):]) || agencyNamed.MatchString(s[at:])
+			after := s[min(at+len(f.Text), len(s)):]
+			return notThePattern.MatchString(after) && !titleAfter.MatchString(after) || agencyNamed.MatchString(s[at:])
 		})
 		if spans := agencyKind.FindAllStringIndex(s, -1); spans != nil {
 			// "a temp education agency": the pattern names the agency's
@@ -215,6 +216,11 @@ func factAt(s string, f facts.Fact) int {
 // than the job: a career, training, learning or a course (roadmap
 // 2026-0110).
 var notThePattern = regexp.MustCompile(`(?i)^[\s-]*(career|careers|training|learning|course|courses|programme|qualification|qualifications)\b`)
+
+// titleAfter is a job's title or the job itself after such a word: "a
+// full-time training role", "a part-time Course Leader", "a temporary
+// programme coordinator post" (the mini wash-up before v0.13.1).
+var titleAfter = regexp.MustCompile(`(?i)^[\s-]*\w+\s+(role|post|position|job|vacancy|coordinator|co-ordinator|assistant|tutor|leader|lead|officer|manager|administrator|instructor|advisor|adviser|consultant|specialist|support|assessor|developer|designer|partner|lecturer|teacher|facilitator|director|executive)s?\b`)
 
 // agencyNamed is a pattern's word in an agency's name, a capital each:
 // "Kings Permanent Recruitment for Estate Agents", not "a permanent

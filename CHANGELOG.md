@@ -23,10 +23,18 @@ has the steps).
   their period ("£16.50p/hr-£17.50 p/hr"), and a pattern's word that
   isn't the job's, qualifying a career or training ("hybrid training"),
   in an agency's name, or of permanence only perhaps on offer. Facts
-  82,643 to 82,489, most of the change ranges made one (roadmap
+  82,643 to 82,491, most of the change ranges made one (roadmap
   2026-0110).
 - An agency's line saying it's working with an employer "to recruit a…"
-  role says who's sought, the summary, not the pitch: 24 lines.
+  role says who's sought, the summary, not the pitch: 5 lines.
+- The mini wash-up before v0.13.1 found the night's own fixes
+  overreaching: "a full-time training role" and "a part-time Course
+  Leader" lost their pattern as if training or a course were qualified,
+  "a permanent role; overtime may be available" lost permanence, "to
+  recruit a diverse workforce" counted as who's sought, and a dashed
+  range merged across currencies or high to low, losing its currency.
+  Each is fixed with a test; 37 lines moved over v0.13.0, embedded
+  81.3%.
 - `cmd/errorrate`'s page of lines shows each among the three lines
   before and after it in its ad, as a line alone can be too little to
   judge by (roadmap 2026-0097's draw, again, at v0.13.0).

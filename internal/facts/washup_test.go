@@ -17,3 +17,21 @@ func TestWashUp0130(t *testing.T) {
 		}
 	}
 }
+
+// The mini wash-up before v0.13.1: a dashed range keeps its currency and
+// is merged only when it is one; "gross" and "/ hour" read.
+func TestWashUp0131(t *testing.T) {
+	for line, want := range map[string]string{
+		"£20 per hour - £2 per hour holiday pay": "pay £20 per hour min=20 period=hour; pay £2 per hour min=2 period=hour sum=yes",
+		"£15 per hour - $20 per hour":            "pay £15 per hour min=15 period=hour; pay $20 per hour min=20 period=hour",
+		"£650 net per week":                      "pay £650 net per week min=650 period=week",
+		"£11 / hour, paid weekly":                "pay £11 / hour min=11 period=hour",
+	} {
+		if got := read(line); got != want {
+			t.Errorf("%q:\n got %q\nwant %q", line, got, want)
+		}
+	}
+	if fs := Find("£16.50p/hr-17.50 p/hr"); len(fs) != 1 || fs[0].Values["currency"] != "GBP" {
+		t.Errorf("a dashed range lost its currency: %+v", fs)
+	}
+}

@@ -353,12 +353,17 @@ func mergeDashed(line string, fs []Fact) []Fact {
 	for i := 0; i < len(fs); i++ {
 		f := fs[i]
 		if i+1 < len(fs) && f.Kind == "pay" && fs[i+1].Kind == "pay" && f.Values["max"] == "" && fs[i+1].Values["max"] == "" &&
-			f.Values["period"] != "" && f.Values["period"] == fs[i+1].Values["period"] && f.Values["min"] != "" {
+			f.Values["period"] != "" && f.Values["period"] == fs[i+1].Values["period"] && f.Values["min"] != "" &&
+			(fs[i+1].Values["currency"] == "" || fs[i+1].Values["currency"] == f.Values["currency"]) &&
+			num(f.Values["min"]) <= num(fs[i+1].Values["min"]) {
 			g := fs[i+1]
 			at, gat := textAt(line, f), textAt(line, g)
 			if end := at + len(f.Text); end <= gat && dashed.MatchString(line[end:gat]) {
 				v := maps.Clone(g.Values)
 				v["min"], v["max"] = f.Values["min"], g.Values["min"]
+				if c := f.Values["currency"]; c != "" {
+					v["currency"] = c // "£16.50p/hr-17.50 p/hr"
+				}
 				out = append(out, Fact{Kind: "pay", Text: line[at : gat+len(g.Text)], Values: v, From: f.From})
 				i++
 				continue
