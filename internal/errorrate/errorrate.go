@@ -8,7 +8,9 @@ package errorrate
 import (
 	"fmt"
 	"maps"
+	"math"
 	"math/rand/v2"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -27,6 +29,7 @@ type Line struct {
 	Heading string `json:"heading,omitempty"`
 	Kind    string `json:"kind"`
 	By      string `json:"by,omitempty"`
+	Item    bool   `json:"item,omitempty"` // a list's item, not prose
 }
 
 // The pools a line is drawn from, by what the sieve did with it.
@@ -169,6 +172,7 @@ func (f Fact) PageLine() judgepage.Line {
 		Heading: f.Fact.Kind,
 		Text:    fmt.Sprintf("%q read as %s", f.Fact.Text, Values(f.Fact)),
 		Context: f.Line,
+		Label:   "Read from",
 	}
 }
 
@@ -182,3 +186,93 @@ var FactChoices = []judgepage.Choice{
 
 // FactHelp is the line under the facts page's title.
 const FactHelp = "Is each fact a term of the job, and are its values read rightly? The line it was read from is shown under it."
+
+// byKnownHeading matches the rules by which a known heading of a job's
+// kind placed a line (the sieve's step 4), after any facts read in it:
+// "its heading", "pay, its heading", "its heading, which heads the
+// role". Not those by its wording, nor a learned heading's, which came
+// from the classifier's own labels.
+var byKnownHeading = regexp.MustCompile(`(^|, )its heading(, which heads the role)?$`)
+
+// Headed reports whether the classifier's second opinion is asked of a
+// line (roadmap 2026-0097, step 5): one a known heading placed in an
+// embedded chunk, prose or a list's item, which the classifier never sees
+// when the sieve places lines. The plan asked it of prose alone; the
+// maintainer widened it to list items, where the sample's misses were.
+func Headed(l Line) bool {
+	return PoolOf(l.Kind) == Embedded && byKnownHeading.MatchString(l.By)
+}
+
+// Around returns the lines around lines[i] in its ad, up to n before and
+// n after, one a line, a list's item marked "- ", and lines[i] itself
+// marked ">> ", for a judging page to show the line in its place.
+func Around(lines []Line, i, n int) string {
+	var b strings.Builder
+	for j := max(i-n, 0); j <= min(i+n, len(lines)-1); j++ {
+		if lines[j].Ad != lines[i].Ad {
+			continue
+		}
+		if b.Len() > 0 {
+			b.WriteByte('\n')
+		}
+		if j == i {
+			b.WriteString(">> ")
+		}
+		if lines[j].Item {
+			b.WriteString("- ")
+		}
+		b.WriteString(lines[j].Text)
+	}
+	return b.String()
+}
+
+// Probs turns logits into probabilities, by softmax: each the share of
+// exp(logit), less the largest first so that none overflows.
+func Probs(logits []float32) []float64 {
+	if len(logits) == 0 {
+		return nil
+	}
+	top := slices.Max(logits)
+	ps := make([]float64, len(logits))
+	sum := 0.0
+	for i, l := range logits {
+		ps[i] = math.Exp(float64(l - top))
+		sum += ps[i]
+	}
+	for i := range ps {
+		ps[i] /= sum
+	}
+	return ps
+}
+
+// An Opinion is the classifier's second opinion of a line: how likely it
+// finds the line boilerplate, and its likeliest kind.
+type Opinion struct {
+	Line
+	Boilerplate float64 `json:"p_boilerplate"`
+	Likeliest   string  `json:"likeliest"`
+	// Around is the line in its place in the ad (see Around).
+	Around string `json:"around,omitempty"`
+}
+
+// Spread counts opinions by their probability of boilerplate, in tenths:
+// Spread(os)[9] is how many are 0.9 or more.
+func Spread(os []Opinion) [10]int {
+	var n [10]int
+	for _, o := range os {
+		n[min(int(o.Boilerplate*10), 9)]++
+	}
+	return n
+}
+
+// Above returns the opinions whose probability of boilerplate is cut or
+// more.
+func Above(os []Opinion, cut float64) []Opinion {
+	var out []Opinion
+	for _, o := range os {
+		if o.Boilerplate >= cut {
+			out = append(out, o)
+		}
+	}
+	return out
+}

@@ -26,6 +26,22 @@
 // the same for the facts, each judged right, not the job's, or misread.
 //
 // The same seed draws the same samples from the same run.
+//
+// With -second, it asks the classifier's second opinion (step 5) of every
+// line a known heading placed in an embedded chunk, prose or a list's
+// item, which the
+// classifier never sees when the sieve places lines, and prints how
+// likely it finds them boilerplate, in tenths:
+//
+//	errorrate -second [-cut P] [-n N] [-seed N] [-name NAME] LINES OUTDIR
+//
+// It writes OUTDIR/NAME-second.jsonl, each such line with its
+// probability of boilerplate and its likeliest kind. With -cut, it draws
+// n of those whose probability is P or more, and writes
+// OUTDIR/NAME-second.html, a page to judge them by kind, blind,
+// NAME-second-lines.jsonl, what it shows, and NAME-second-key.jsonl;
+// the page shows each line among the three before and after it in its
+// ad.
 package main
 
 import (
@@ -34,8 +50,10 @@ import (
 	"log"
 	"math/rand/v2"
 	"path/filepath"
+	"slices"
 
 	"github.com/nukopian/jdc-lab/internal/chunk"
+	"github.com/nukopian/jdc-lab/internal/classifier"
 	"github.com/nukopian/jdc-lab/internal/errorrate"
 	"github.com/nukopian/jdc-lab/internal/jsonl"
 	"github.com/nukopian/jdc-lab/internal/judgepage"
@@ -47,7 +65,16 @@ func main() {
 	n := flag.Int("n", 100, "how many to draw from each pool, and of the facts")
 	seed := flag.Uint64("seed", 20260097, "the random draw's seed")
 	name := flag.String("name", "2026-0097", "the name the files written start with")
+	second := flag.Bool("second", false, "ask the classifier's second opinion of lines a known heading placed (step 5)")
+	cut := flag.Float64("cut", 0, "with -second, draw n of the lines it finds this likely boilerplate or more")
 	flag.Parse()
+	if *second {
+		if flag.NArg() != 2 {
+			log.Fatal("usage: errorrate -second [-cut P] [-n N] [-seed N] [-name NAME] LINES OUTDIR")
+		}
+		secondOpinion(flag.Arg(0), flag.Arg(1), *name, *cut, *n, *seed)
+		return
+	}
 	if flag.NArg() != 3 {
 		log.Fatal("usage: errorrate [-n N] [-seed N] [-name NAME] LINES CHUNKS OUTDIR")
 	}
@@ -100,4 +127,81 @@ func must(err error) {
 	if err != nil {
 		log.Fatal(err)
 	}
+}
+
+// secondOpinion asks the classifier of every line a known heading
+// placed in an embedded chunk, writes its opinions, prints their spread,
+// and with a cut above zero draws n above it to judge.
+func secondOpinion(linesPath, outDir, name string, cut float64, n int, seed uint64) {
+	lines, err := jsonl.Read[errorrate.Line](linesPath)
+	if err != nil {
+		log.Fatal(err)
+	}
+	var headed []errorrate.Line
+	var at []int // each headed line's place in lines
+	for i, l := range lines {
+		if errorrate.Headed(l) {
+			headed = append(headed, l)
+			at = append(at, i)
+		}
+	}
+	c, err := classifier.Open()
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer classifier.Stop()
+	defer c.Close()
+	boiler := slices.Index(c.Labels, "boilerplate")
+	if boiler < 0 {
+		log.Fatalf("the classifier has no boilerplate among its kinds, %v", c.Labels)
+	}
+	ps := make([]classifier.Pair, len(headed))
+	for i, l := range headed {
+		ps[i] = classifier.Pair{Heading: l.Heading, Text: l.Text}
+	}
+	logits, err := c.Logits(ps)
+	if err != nil {
+		log.Fatal(err)
+	}
+	opinions := make([]errorrate.Opinion, len(headed))
+	for i, l := range headed {
+		p := errorrate.Probs(logits[i])
+		opinions[i] = errorrate.Opinion{Line: l, Boilerplate: p[boiler], Likeliest: c.Labels[argmax(p)],
+			Around: errorrate.Around(lines, at[i], 3)}
+	}
+	out := func(suffix string) string { return filepath.Join(outDir, name+suffix) }
+	must(jsonl.Write(out("-second.jsonl"), opinions))
+	fmt.Printf("%d lines a known heading placed in an embedded chunk, prose and list items, of %d lines; to %s\n", len(headed), len(lines), out("-second.jsonl"))
+	fmt.Println("p(boilerplate)  lines  at least this")
+	spread, above := errorrate.Spread(opinions), 0
+	for i := 9; i >= 0; i-- {
+		above += spread[i]
+		fmt.Printf("%.1f to %.1f %10d %10d\n", float64(i)/10, float64(i+1)/10, spread[i], above)
+	}
+	if cut <= 0 {
+		return
+	}
+	pool := errorrate.Above(opinions, cut)
+	drawn := errorrate.Draw(pool, n, rand.New(rand.NewPCG(seed, seed)))
+	page := make([]judgepage.Line, len(drawn))
+	for i, o := range drawn {
+		page[i] = judgepage.Line{ID: o.ID, Title: o.Title, Heading: o.Heading, Text: o.Text,
+			Context: o.Around, Label: "Around it in the ad, the line marked >>"}
+	}
+	must(judgepage.Write(out("-second.html"), "Judging lines under a job's heading (roadmap 2026-0097, step 5)",
+		name+"-second", name+"-second-judged.jsonl", page))
+	must(jsonl.Write(out("-second-lines.jsonl"), page))
+	must(jsonl.Write(out("-second-key.jsonl"), drawn))
+	fmt.Printf("%d lines at %.2f or more; drew %d to %s\n", len(pool), cut, len(drawn), out("-second.html"))
+}
+
+// argmax returns the place of the largest of ps.
+func argmax(ps []float64) int {
+	best := 0
+	for i, p := range ps {
+		if p > ps[best] {
+			best = i
+		}
+	}
+	return best
 }

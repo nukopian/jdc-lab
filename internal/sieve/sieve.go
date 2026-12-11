@@ -100,6 +100,10 @@ type Line struct {
 // by, whether or not the sieve split them.
 func (l Line) Part() int { return l.part }
 
+// Item reports whether a line is a list's item, not prose: roadmap
+// 2026-0097 asks the classifier's second opinion of prose alone.
+func (l Line) Item() bool { return l.item }
+
 // Options say how the sieve places an ad's lines; its functions are
 // Options{}'s.
 type Options struct {

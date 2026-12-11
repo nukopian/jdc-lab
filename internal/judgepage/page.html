@@ -34,7 +34,7 @@ const keep=()=>{try{localStorage.setItem(key,JSON.stringify(got))}catch(e){}};
 let at=0;
 const buttons=kinds.map(([k,q],i)=>{const b=document.createElement('button');const t=document.createElement('b');t.textContent=(i+1)+'. '+(k==='cant_tell'?'can\'t tell':k);const s=document.createElement('small');s.textContent=q;b.append(t,s);b.onclick=()=>pick(k);$('kinds').append(b);return b});
 function show(){const l=lines[at],g=got[l.id]||{};
- $('adtitle').textContent=l.title;$('heading').textContent=l.heading||'(the ad\'s opening, before any heading)';$('text').textContent=l.text;$('context').textContent=l.context?'In its paragraph: '+l.context:'';
+ $('adtitle').textContent=l.title;$('heading').textContent=l.heading||'(the ad\'s opening, before any heading)';$('text').textContent=l.text;$('context').textContent=l.context?(l.label||'In its paragraph')+': '+l.context:'';
  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(g.kind===kinds[i][0])));$('note').value=g.note||'';
  const n=Object.keys(got).filter(id=>got[id].kind).length;$('count').textContent=n+' of '+lines.length+' judged';$('where').textContent=' · line '+(at+1);
  $('done').style.width=(100*n/lines.length)+'%'}

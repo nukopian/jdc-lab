@@ -234,3 +234,29 @@ or dropped.
   Light Card", "Discounted gym membership"), 2 of the 19 left out
   wrongly, too few to act on alone; a later draw can raise them again.
   Step 5, the classifier's second opinion, is still to do.
+- **Step 5, the classifier's second opinion,** on 2026-12-11. The run's
+  lines now say which are a list's item (`sieve.Line.Item`, written by
+  `cmd/lines` as `item`; the file rewritten, identical but for it), and
+  `cmd/errorrate -second` asks the classifier of every line a known
+  heading placed in an embedded chunk ("its heading", after any facts;
+  not a learned heading's, from the classifier's own labels).
+  - **Prose alone, as planned:** 87,422 lines in 2 m 46 s; its
+    probability of boilerplate 0.9 or more for 1,266, 0.6 or more for
+    1,873, below 0.1 for 82,334. But of the 7 lines in step 3's sample
+    that a heading embedded wrongly, 6 were list items, never asked, and
+    the one prose line ("Ready to Join Us?" under "What We Offer") had
+    0.001: as planned, it would have caught none of them.
+  - **Changes from the plan,** at the maintainer's word: list items
+    asked too, and the cut at 0.6, where the count levels off (D4).
+    487,164 lines in 12 m 43 s: 0.9 or more 2,480, 0.6 or more 4,130
+    (2,257 of them items), below 0.1 473,622. 100 drawn above the cut,
+    52 prose and 48 items: requirements 60, role 25, benefits 14,
+    summary 1.
+  - **Judging with context:** the maintainer noted that the pages show
+    too little, and that a judge, the maintainer too, can be wrong. So
+    this page shows each line among the three before and after it in its
+    ad (`judgepage.Line.Label` names the context; a fact's says "Read
+    from"), the Claude judge judges the same lines with the same
+    context, and where the two differ, the line goes back to the
+    maintainer with both verdicts before the result is scored.
+

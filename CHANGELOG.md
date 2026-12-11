@@ -25,6 +25,13 @@ has the steps).
   page (`internal/judgepage`) now takes choices other than the kinds, so
   a fact can be judged right, not the job's, or misread (roadmap
   2026-0097; [record](docs/changes/2026-0097-how-often-the-chunks-are-wrong.md)).
+- `cmd/errorrate -second` asks the classifier's second opinion of the
+  lines a known heading placed in an embedded chunk, which it never sees
+  when the sieve places lines: of 487,164, it finds 4,130 boilerplate
+  with a probability of 0.6 or more. `cmd/lines -sieve` now says which
+  lines are a list's item, and a judging page can show a line among the
+  lines around it in its ad (roadmap 2026-0097;
+  [record](docs/changes/2026-0097-how-often-the-chunks-are-wrong.md)).
 
 ## v0.12.0 (2026-12-10)
 

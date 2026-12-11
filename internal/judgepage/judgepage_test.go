@@ -53,3 +53,17 @@ func TestWriteChoicesRefusesTooMany(t *testing.T) {
 		t.Error("ten choices written; keys reach only nine")
 	}
 }
+
+func TestAContextsLabel(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "page.html")
+	lines := []Line{{ID: "1:1", Text: "x", Context: "the line before", Label: "Around it in the ad"}}
+	if err := Write(path, "t", "k", "f", lines); err != nil {
+		t.Fatal(err)
+	}
+	b, _ := os.ReadFile(path)
+	for _, want := range []string{`"label":"Around it in the ad"`, `(l.label||'In its paragraph')`} {
+		if !strings.Contains(string(b), want) {
+			t.Errorf("page lacks %s", want)
+		}
+	}
+}

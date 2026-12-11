@@ -1995,3 +1995,16 @@ func TestASummarysFirstLineIntroducingDutiesMoves(t *testing.T) {
 		t.Errorf("role: %q", got)
 	}
 }
+
+func TestItemTellsAListsItemsFromProse(t *testing.T) {
+	h := `<p><b>The Role</b></p><p>You'll keep our vans on the road.</p><ul><li>Weld frames</li><li>Check welds</li></ul>`
+	got := map[string]bool{}
+	for _, l := range Lines(chunk.SectionsOf(ads.Ad{ID: "1", Title: "Welder", HTML: h}), "Welder") {
+		got[l.Text] = l.Item()
+	}
+	for text, want := range map[string]bool{"You'll keep our vans on the road.": false, "Weld frames": true, "Check welds": true} {
+		if v, ok := got[text]; !ok || v != want {
+			t.Errorf("%q: Item %v (found %v), want %v; lines %v", text, v, ok, want, got)
+		}
+	}
+}

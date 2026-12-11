@@ -63,6 +63,7 @@ type sieved struct {
 	Ad    string `json:"ad"`
 	Title string `json:"title"`
 	Held  bool   `json:"held"`
+	Item  bool   `json:"item,omitempty"` // a list's item, not prose
 	sieve.Line
 }
 
@@ -125,7 +126,7 @@ func main() {
 				if l.Sentence > 0 {
 					id += fmt.Sprintf(".%d", l.Sentence)
 				}
-				r := sieved{ID: id, Ad: a.ID, Title: a.Title, Held: held(a.ID), Line: l}
+				r := sieved{ID: id, Ad: a.ID, Title: a.Title, Held: held(a.ID), Item: l.Item(), Line: l}
 				if err := enc.Encode(r); err != nil {
 					log.Fatal(err)
 				}

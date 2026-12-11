@@ -1573,6 +1573,18 @@ jq -r .id data/runs/claude/2026-0097/ads.jsonl | sort -u | xargs go run ./cmd/ch
 go run ./cmd/errorrate data/runs/claude/2026-0097/sieve-lines.jsonl data/runs/claude/2026-0097/chunks.jsonl data/judgements
 ```
 
+With `-second` it asks the classifier's second opinion of every line a
+known heading placed in an embedded chunk, prose and list items, which
+the classifier never sees when the sieve places lines, and prints how
+likely it finds them boilerplate, in tenths; with `-cut`, it draws 100
+of those at that probability or more onto a page to judge, each among
+the three lines before and after it in its ad. On 2026-12-11, of
+487,164 such lines, 4,130 were 0.6 or more, in 12 m 43 s:
+
+```
+go run ./cmd/errorrate -second -cut 0.6 data/runs/claude/2026-0097/sieve-lines.jsonl data/judgements
+```
+
 ## Testing retrieval
 
 **Package** `internal/retrieval`, **programs** `cmd/retrieval-set`,

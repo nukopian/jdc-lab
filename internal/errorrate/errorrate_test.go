@@ -1,6 +1,7 @@
 package errorrate
 
 import (
+	"math"
 	"math/rand/v2"
 	"slices"
 	"testing"
@@ -125,5 +126,65 @@ func TestFactPageLineShowsWhatWasRead(t *testing.T) {
 	p := f.PageLine()
 	if p.Heading != "pay" || p.Text != `"£28,000" read as min 28000` || p.Context != "Salary: £28,000" {
 		t.Errorf("PageLine = %+v", p)
+	}
+}
+
+func TestHeadedIsWhatAKnownHeadingPlacedInTheEmbedded(t *testing.T) {
+	for _, c := range []struct {
+		l    Line
+		want bool
+	}{
+		{Line{Kind: "benefits", By: "its heading"}, true},
+		{Line{Kind: "role", By: "pay, work pattern, its heading"}, true},
+		{Line{Kind: "role", By: "its heading, which heads the role"}, true},
+		{Line{Kind: "benefits", By: "its heading", Item: true}, true},       // a list's item too
+		{Line{Kind: "boilerplate", By: "its heading"}, false},               // left out
+		{Line{Kind: "role", By: "its heading, then its wording"}, false},    // its wording placed it
+		{Line{Kind: "summary", By: "a learned heading (2026-0081)"}, false}, // learned from the classifier
+		{Line{Kind: "summary", By: "the classifier (2026-0040)"}, false},    // seen already
+		{Line{Kind: "benefits", By: "pay, a line of pay, a benefit, whatever its heading"}, false},
+	} {
+		if got := Headed(c.l); got != c.want {
+			t.Errorf("Headed(%+v) = %v, want %v", c.l, got, c.want)
+		}
+	}
+}
+
+func TestAroundShowsTheLineInItsPlace(t *testing.T) {
+	lines := []Line{
+		{Ad: "1", Text: "Other ad"},
+		{Ad: "2", Text: "What We Offer:"},
+		{Ad: "2", Text: "25 days' holiday", Item: true},
+		{Ad: "2", Text: "Ready to Join Us?"},
+		{Ad: "2", Text: "Apply now", Item: true},
+		{Ad: "3", Text: "Next ad"},
+	}
+	want := "What We Offer:\n- 25 days' holiday\n>> Ready to Join Us?\n- Apply now"
+	if got := Around(lines, 3, 2); got != want {
+		t.Errorf("Around = %q, want %q", got, want)
+	}
+}
+
+func TestProbsSumToOneAndKeepTheOrder(t *testing.T) {
+	ps := Probs([]float32{2, 0, 5})
+	sum := ps[0] + ps[1] + ps[2]
+	if math.Abs(sum-1) > 1e-9 || !(ps[2] > ps[0] && ps[0] > ps[1]) {
+		t.Errorf("Probs = %v", ps)
+	}
+	if ps := Probs([]float32{0, 1000}); ps[1] != 1 || math.IsNaN(ps[0]) {
+		t.Errorf("a huge logit: %v, want all its own, no overflow", ps)
+	}
+	if ps := Probs([]float32{0, 0}); ps[0] != 0.5 {
+		t.Errorf("equal logits: %v, want halves", ps)
+	}
+}
+
+func TestSpreadAndAbove(t *testing.T) {
+	os := []Opinion{{Boilerplate: 0}, {Boilerplate: 0.05}, {Boilerplate: 0.55}, {Boilerplate: 0.9}, {Boilerplate: 1}}
+	if got := Spread(os); got != [10]int{2, 0, 0, 0, 0, 1, 0, 0, 0, 2} {
+		t.Errorf("Spread = %v", got)
+	}
+	if got := len(Above(os, 0.9)); got != 2 {
+		t.Errorf("Above 0.9: %d, want 2", got)
 	}
 }

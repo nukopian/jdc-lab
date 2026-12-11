@@ -28,8 +28,11 @@ type Line struct {
 	Heading string `json:"heading"`
 	Text    string `json:"text"`
 	// Context is shown under the text, faintly, if there's any: the
-	// paragraph a sentence to judge was taken from.
+	// paragraph a sentence to judge was taken from, or what Label says.
 	Context string `json:"context,omitempty"`
+	// Label names the context, "In its paragraph" unless it says
+	// otherwise.
+	Label string `json:"label,omitempty"`
 }
 
 // A Choice is one of the answers the page offers: its name, which the
