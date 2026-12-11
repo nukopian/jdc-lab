@@ -2121,7 +2121,7 @@ func TestABenefitsHeadingKeepsOnlyWhatsOffered(t *testing.T) {
 // permanence after a fixed term is only later (roadmap 2026-0108).
 func TestPatternsThatArentTheJobs(t *testing.T) {
 	for text, want := range map[string]bool{
-		"You'll be working in schools across Crawley, representing Example Education (a temp education agency) on an ad-hoc basis.":             false,
+		"You'll be working in schools across Crawley, representing Example Education (a temp education agency) on an ad-hoc basis.":     false,
 		"This role is being offered on a long term contract till July 2027 and then moving onto a permanent contract from August 2027.": false,
 		"This is a temporary role covering maternity leave in our Crawley office.":                                                      true,
 	} {
