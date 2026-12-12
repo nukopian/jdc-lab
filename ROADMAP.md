@@ -69,7 +69,7 @@ The service, split from 2026-0061, whose
 **Added:** 2026-12-11, while discussing 2026-0061's contract; to Next
 2026-12-12, to go before 2026-0113. **Size:** M (3)
 
-**Record:** [2026-0111](docs/changes/2026-0111-the-chunker-retired.md), open: D1 settled, the boilerplate stage stays; D2 open, the facts-as-filters test's work patterns.
+**Record:** [2026-0111](docs/changes/2026-0111-the-chunker-retired.md), open: D1 settled, the boilerplate stage stays; D2 and D3 open, the facts-as-filters test's work patterns and the classifier's training chain.
 
 **What:** take out the chunker's placing of lines, which the sieve
 (2026-0079) has replaced, and the `-chunker` flags of `chunk`, `chunkd`,

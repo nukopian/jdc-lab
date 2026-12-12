@@ -5,13 +5,14 @@
 **Decisions:** D1 settled: the boilerplate stage and its `repeated.tsv`
 stay; only what carries their verdicts into placing lines goes. D2
 open: the facts-as-filters test's work patterns, read from the sieve's
-facts in place of the chunker's.
+facts in place of the chunker's. D3 open: the classifier's training
+chain, which starts from the chunker's lines.
 
 **Origin:** roadmap 2026-0111
 
 **Depends on:** nothing
 
-**Started:** not yet; D2 is open.
+**Started:** not yet; D2 and D3 are open.
 
 ## Decisions
 
@@ -45,6 +46,35 @@ facts in place of the chunker's.
   Recommended: 1. The test measured filtering, not the chunker, and
   its findings (filtering on a place or a part-time pattern pays) don't
   hinge on a few listings; a rerun, if wanted, is work of its own.
+- [ ] **D3.** What becomes of 2026-0040's training chain, which starts
+  from the chunker's lines? `lines`, without `-sieve`, writes every line
+  as the chunker places it, with the flags its rules raise where
+  they're unsure and the split of ads held back for testing. `trainset`
+  builds the classifier's training set from it, and `testset`,
+  `labelcheck` and `testscore` read it too; `sievecheck` (2026-0079)
+  compares the sieve with it. The training set and the judgements it
+  was built from are kept in the private data store, and the classifier
+  trained on them is unaffected. The figures the chain gave, such as
+  the test lines placed right (the sieve with the classifier 80%, the
+  rules alone 59%), would stand as dated history, as they couldn't be
+  rebuilt. The options:
+  1. **Retired with the chunker:** `lines` keeps only the sieve's
+     lines, and `trainset`, `testset`, `labelcheck`, `sievecheck` and
+     the chunker's side of `testscore` go; PIPELINE.md and the README
+     give their figures with the date and the chunker they came from,
+     and 2026-0097's blind error rates stay the measure of the sieve.
+     Training a classifier again from the sieve's lines would be an
+     item of its own, if one is ever wanted.
+  2. The chunker kept, frozen, for the training chain alone, which
+     fails this item's Done when and leaves 2026-0113 rewiring code
+     beside it.
+  3. The chain moved onto the sieve's lines now, with flags of the
+     sieve's own: new work, larger than this item.
+
+  Recommended: 1. The classifier is trained and in use, and nothing
+  planned retrains it. Taking the chain out does make this item bigger
+  than its M (3), likely L (5), as it touches six programs more and
+  the documents that describe them.
 
 ## The plan
 
