@@ -65,7 +65,7 @@ embeddings, and a large language model only where those fall short.
   chunks, saying what to embed, what becomes metadata, and what placed
   each, as text, data, or web pages of ads before and after, each ad as
   written or as the normalised job description its chunks make, for any
-  number of ads, every ad of the samples in about 3½ minutes, or about
+  number of ads, every ad of the samples in about 4 minutes, or about
   42 s without the classifier; and each
   run shows 20 ads in their chunks, the same in every run, to read by
   eye. `chunkd` serves the chunks on this machine: a page to find

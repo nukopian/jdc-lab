@@ -17,9 +17,9 @@ has the steps).
   rejects a line holding none of the words every match needs (grammar
   2026-0026), as 98% of the sieve's 718,049 cue searches over 3,000 ads
   found nothing; and a search anchored at `^`, as `wording.Of`'s is,
-  tried only at the start (grammar 2026-0032). The sieve over every ad,
-  without the classifier, went from 60.6 s to 41.6 s (−31%), and from
-  58.7 s to 41.9 s without the learned headings either; a run one
+  tried only at the start (grammar 2026-0032). `chunk -json` over every
+  ad went from 58.3 s to 41.8 s without the classifier (−28%), and from
+  238 s to 231 s with it, the classifier most of that; a run one
   stage at a time from 43.1 s to 39.2 s, heading-counts 20% faster;
   every output the same, byte for byte.
 - `MayHold`'s check by hand for the pattern grammar is gone, as

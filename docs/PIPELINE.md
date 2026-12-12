@@ -1502,9 +1502,14 @@ The classifier is MiniLM-L6, retrained in six kinds
 (`train_classifier.py --kinds 6`), since 2026-12-10 (roadmap 2026-0086).
 On 2026-0040's 214 test lines in six kinds, the sieve with it places 76%
 of the flagged lines rightly, against the rules' 59%, and runs every ad
-in 215 s; the sieve alone, without the classifier, takes about 42 s
-since grammar v0.5.6 (61 s before; the chunker, while there was one,
-28 s). With
+in 215 s, and, with the rules added since, in 231 s on 2026-12-12
+(`chunk -json` over all 29,597 ads, two runs each: 238 s on grammar
+v0.5.5, 231 s on v0.5.6, the classifier most of it); the sieve alone,
+without the classifier, takes about 42 s since grammar v0.5.6 (58 s
+before; the chunker, while there was one, 28 s). Served one ad at a
+time by `chunkd`, 500 random ads, an ad takes 8.1 ms at the median and
+48.5 ms at p95 with the classifier, as before, and 1.9 ms and 3.9 ms
+without it, against 2.4 ms and 4.6 ms on v0.5.5. With
 bge-small, twice as deep, it placed 80%, above Qwen3.5 4B's 79%, in
 378 s: the loss is on the lines under no known heading (82% to 75%).
 But over every ad the two place 10,809 of 766,196 lines differently,
