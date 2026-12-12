@@ -4,8 +4,8 @@
 
 **Decisions:** D1 settled: diagnostics coded `SIVnnnS`, numbered in
 blocks, HTTP's number where the meaning agrees, IBM's severity letters.
-D2 open: each code's HTTP status in the registry, dependencies' errors
-wrapped, the 700s banded by stage.
+D2 settled: each code's HTTP status in the registry, dependencies'
+errors wrapped, the 700s banded by stage.
 
 **Origin:** roadmap 2026-0113, split from 2026-0061, whose
 [record](2026-0061-the-service-grown-into-a-proof-of-concept.md) keeps
@@ -13,7 +13,7 @@ the decisions behind it (D1, D3 to D5, D8)
 
 **Depends on:** 2026-0111
 
-**Started:** not yet; D2 is open.
+**Started:** not yet; its questions are settled.
 
 ## Decisions
 
@@ -60,8 +60,9 @@ the decisions behind it (D1, D3 to D5, D8)
     `error`, so callers match codes with `errors.As`; logs and spans
     carry the code as an attribute, so a search for `SIV6` finds every
     artefact's trouble.
-- [ ] **D2.** Three refinements to D1, opened on 2026-12-12 after
-  mapping which parts of the sieve emit which blocks. The blocks group
+- [x] **D2.** Three refinements to D1, opened on 2026-12-12 after
+  mapping which parts of the sieve emit which blocks, and settled as
+  written the same day, at the maintainer's word. The blocks group
   messages by subject, not by the part that emits them: `SIV504E`, an
   ad the deadline wasn't reached for, may come from the library or the
   handler, and is one meaning either way. That stays, and these keep it
