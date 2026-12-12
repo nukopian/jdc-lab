@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0117.
+commits is 2026-0007. Last id: 2026-0118.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -55,7 +55,20 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-Nothing.
+### 2026-0118. Facts as filters, on the sieve's facts
+
+**Serves:** metadata
+
+**Added:** 2026-12-12, from 2026-0111's measurement. **Size:** M (3)
+
+**Depends on:** 2026-0111
+
+**Record:** [2026-0118](docs/changes/2026-0118-facts-as-filters-on-the-sieves-facts.md), in progress.
+
+2026-0034's test of facts as filters, run again on the sieve's facts,
+which since 2026-0111 differ in a fifth of the listings, remote read
+four times as often and contract less than half: what filtering on
+them is worth now, and whether they're read rightly.
 
 ## Next
 
