@@ -4,6 +4,8 @@
 
 **Decisions:** D1 settled: diagnostics coded `SIVnnnS`, numbered in
 blocks, HTTP's number where the meaning agrees, IBM's severity letters.
+D2 open: each code's HTTP status in the registry, dependencies' errors
+wrapped, the 700s banded by stage.
 
 **Origin:** roadmap 2026-0113, split from 2026-0061, whose
 [record](2026-0061-the-service-grown-into-a-proof-of-concept.md) keeps
@@ -11,7 +13,7 @@ the decisions behind it (D1, D3 to D5, D8)
 
 **Depends on:** 2026-0111
 
-**Started:** not yet; its question is settled.
+**Started:** not yet; D2 is open.
 
 ## Decisions
 
@@ -58,6 +60,38 @@ the decisions behind it (D1, D3 to D5, D8)
     `error`, so callers match codes with `errors.As`; logs and spans
     carry the code as an attribute, so a search for `SIV6` finds every
     artefact's trouble.
+- [ ] **D2.** Three refinements to D1, opened on 2026-12-12 after
+  mapping which parts of the sieve emit which blocks. The blocks group
+  messages by subject, not by the part that emits them: `SIV504E`, an
+  ad the deadline wasn't reached for, may come from the library or the
+  handler, and is one meaning either way. That stays, and these keep it
+  honest:
+  1. **Each code's HTTP status is a field of the registry,** defaulting
+     to the code's number when that's a registered status, and set
+     where it isn't. Under D1 as written, the number is the status, but
+     distinct failures share a status: a body too large and a batch
+     with too many ads are both 413, and an unknown artefact and
+     malformed JSON are both 400. The second of each needs a number of
+     its own, and `SIV431E` would answer HTTP 431, Request Header
+     Fields Too Large. The registry's test checks that every status is
+     a registered one, and that a code numbered as a registered status
+     doesn't map to a different status.
+  2. **The prefix names who reports, not what failed.** Errors from the
+     sieve's dependencies (grammar, scalar, ONNX Runtime, the OTLP
+     exporter) never surface as they are: each is wrapped in a `SIV`
+     code that says what it means for the caller, with the original
+     kept as its cause for `errors.Unwrap`. If grammar or scalar ever
+     number their own messages, they take prefixes of their own, and
+     the sieve still wraps them. `SIV` covers what ships in the sieve's
+     repository (the library, the handler package and `sieved`), which
+     move and are released together (idea 2026-0117); which package
+     emitted a message is told by OpenTelemetry's instrumentation scope,
+     not by the code.
+  3. **The 700s, the sieve's own processing, are banded by stage,**
+     as the block most likely to grow: a band for each stage, its width
+     and order to be settled with the first codes there, so a code's
+     number says which stage spoke, and a stage's codes don't scatter
+     as they're added in turn.
 
 ## The plan
 
