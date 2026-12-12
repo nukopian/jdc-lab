@@ -88,8 +88,10 @@ Why, What's known, Steps, Done when.
 
 Newest first.
 
+- [The sieve as a library](2026-0113-the-sieve-as-a-library.md)
+  (roadmap 2026-0113), open
 - [The service grown into a proof of concept](2026-0061-the-service-grown-into-a-proof-of-concept.md)
-  (roadmap 2026-0061), open
+  (roadmap 2026-0061), split into 2026-0113 to 2026-0116
 - [Lines of other kinds under a benefits heading](2026-0109-other-kinds-under-a-benefits-heading.md)
   (roadmap 2026-0109), shipped in v0.13.0
 - [Facts the grammars misread](2026-0108-facts-the-grammars-misread.md)

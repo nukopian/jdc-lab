@@ -1217,8 +1217,12 @@ chunks are what `chunk` makes of the same HTML. `-run` serves another
 run, and `-addr` another port; it listens on this machine only, and
 refuses a request for any other host's name, as a web page open in a
 browser here could otherwise read the ads, which aren't the lab's to
-publish. It's the start of a service another
-system could call ([roadmap 2026-0061](../ROADMAP.md#2026-0061-the-service-grown-into-a-proof-of-concept)).
+publish. The service another system would call is `sieved`
+([roadmap 2026-0114](../ROADMAP.md#2026-0114-sieved-the-service)), on
+the sieve as a library
+([2026-0113](../ROADMAP.md#2026-0113-the-sieve-as-a-library)), as
+2026-0061's [record](changes/2026-0061-the-service-grown-into-a-proof-of-concept.md)
+decided; chunkd stays the lab's viewer.
 
 It holds the code as it was built, and the run as it was read: the
 rules' word lists and the pages' templates are built in too. So after a

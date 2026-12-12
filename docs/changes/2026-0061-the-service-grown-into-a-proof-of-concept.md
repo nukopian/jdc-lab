@@ -1,6 +1,7 @@
 # 2026-0061. The service grown into a proof of concept
 
-**Status:** open
+**Status:** split, on 2026-12-12, into 2026-0113 to 2026-0116; this
+record keeps the decisions behind them.
 
 **Decisions:** D1 settled: a library and a service, the library's API
 designed in the lab, then moved to its own repository. D2 settled:
@@ -15,8 +16,8 @@ deadlines passed through, a status for each ad, OpenTelemetry over
 OTLP, flags that change output in the version stamp. D9 settled: the
 library, a public HTTP handler package and a thin `sieved`, with a page
 to try it behind `-try`; chunkd stays the local viewer. D10 settled:
-moved to idea 2026-0112. D11 open: how to split the item. D12 open: the `SIV`
-diagnostics' scope and form.
+moved to idea 2026-0112. D11 settled: split into 2026-0113 to
+2026-0116, 2026-0111 first. D12 moved to 2026-0113.
 
 **Origin:** roadmap 2026-0061
 
@@ -198,18 +199,34 @@ questions.
   retrieval tests (2026-0010 titles, 2026-0034 filters) are too narrow
   to decide it, and a rerun of 2026-0010 with the sieved text, as a
   smoke test, was weighed and skipped.
-- [ ] **D11.** How is the item split? It's L, so it's split before work
-  starts. Proposed: the library and its API; the service and its image;
-  the openings for production. The go/no-go test is idea 2026-0112's.
-- [ ] **D12.** What do the diagnostics' subsystem code, `SIV`, cover,
-  and how are their codes formed? That the sieve and `sieved` share it
-  was settled on 2026-12-12; what it covers, the codes' form and the
-  reasons are to be discussed.
+- [x] **D11.** How is the item split? On 2026-12-12, into four, as the
+  pieces came to about 17 points, not the L (5) it was sized at:
+  - **2026-0113, the sieve as a library,** L (5): D1, D3 to D5, and
+    D8's stamp, checks and telemetry API;
+  - **2026-0114, `sieved`, the service,** L (5), after 2026-0113: D8's
+    and D9's handler package and command;
+  - **2026-0115, the image and the demo,** M (3), after 2026-0114: D2
+    and D7;
+  - **2026-0116, the cache, and the figures for deploying,** M (3),
+    after 2026-0113: D6.
+
+  2026-0111, the chunker retired, goes first, as 2026-0113 rewires the
+  code it would change. Moving the sieve to a repository of its own is
+  idea 2026-0117, once the API stands; the efficacy test, idea 2026-0112,
+  waits on 2026-0114; batching the classifier across ads is measured
+  under 2026-0116. Each piece's record links here for its decisions.
+- [x] **D12.** What do the diagnostics' subsystem code, `SIV`, cover,
+  and how are their codes formed? Moved to 2026-0113's record, as its
+  D1, on 2026-12-12: it touches the library and the service alike, and
+  is settled before 2026-0113 starts. That the sieve and `sieved` share
+  `SIV` was settled here.
 
 ## The plan
 
-To be written when work starts, once each decision is settled.
+None here: each piece's plan is in its own record, written when its
+work starts.
 
 ## What happened
 
-Nothing yet.
+- **Outcome:** its questions settled and planned, as Done when asked,
+  and the item split on 2026-12-12 (D11).
