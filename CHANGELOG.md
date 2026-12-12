@@ -12,6 +12,12 @@ has the steps).
 
 ## Unreleased
 
+Nothing yet.
+
+## v0.14.0 (2026-12-12)
+
+The chunker retired, the sieve placing every program's lines; the ad's own facts back in its details; the facts-as-filters test rerun on the sieve's facts
+
 - The wash-up before v0.14.0 found, each fixed with a failing test
   first:
   - a fact written two ways ("Full Time", "full-time"; "£30,000 per

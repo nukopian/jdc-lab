@@ -1,6 +1,6 @@
 # 2026-0119. The ad's own facts back in the sieve
 
-**Status:** unreleased
+**Status:** shipped in v0.14.0
 
 **Decisions:** None open: the chunker's rules, brought back as they were.
 

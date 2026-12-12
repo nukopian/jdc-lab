@@ -1,6 +1,6 @@
 # 2026-0118. Facts as filters, on the sieve's facts
 
-**Status:** unreleased
+**Status:** shipped in v0.14.0
 
 **Decisions:** None open: the test as 2026-0034 ran it, its rubric and
 its verdicts reused.

@@ -1,6 +1,6 @@
 # 2026-0111. The chunker retired
 
-**Status:** unreleased
+**Status:** shipped in v0.14.0
 
 **Decisions:** D1 settled: the boilerplate stage and its `repeated.tsv`
 stay; only what carries their verdicts into placing lines goes. D2
