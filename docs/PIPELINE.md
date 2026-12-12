@@ -722,15 +722,15 @@ as it repeats the chunks.
 Given many ads, `chunk` and `shape` find them all in one reading of the
 run's ads, so a few thousand cost little more than one: 500 ads spread
 through the samples took 111 s when each was looked for on its own, and
-take 3 s. Chunking every ad of the samples by the chunker, all 29,239
-on 2026-12-04, took about 28 s, about 1,050 ads a second. It took 17 s on 2026-11-03 (26 s
+take 3 s. Chunking every ad of the samples by the chunker, the sieve's
+forerunner, all 29,239 on 2026-12-04, took about 28 s, about 1,050 ads a second. It took 17 s on 2026-11-03 (26 s
 before), once roadmap 2026-0043 read facts only in lines that can hold
 them, grammar v0.4.3 and v0.5.2 matched them faster, with fewer
 allocations (see [Facts](#facts)), and keys and cleaned text were made
 faster. The facts and boilerplate rules added from 2026-12-01 to
 2026-12-04 took it to 28 s, timed at each commit on the same ads.
-Winning that back was dropped on 2026-12-09, as the sieve, not the
-chunker, is now the default, and the classifier takes most of its time:
+Winning that back was dropped on 2026-12-09, as the sieve had taken the
+chunker's place, and the classifier takes most of its time:
 378 s over every ad on 2026-12-09 with bge-small. A model half as deep,
 MiniLM-L6, runs in 215 s, and took its place on 2026-12-10 (roadmap
 2026-0086, [record](changes/2026-0086-a-smaller-classifier.md)): it
@@ -867,11 +867,11 @@ holiday" a benefit. The openings are data, in
 `internal/wording/openings.txt`, in the rule format `headings.txt`
 uses, read by a grammar: a word list found only at a line's start, the
 longest opening winning, so "you'll have" is a requirement and "you'll
-have the opportunity" a benefit. The chunker applies them to a
-summary's lines and a role's list items, a role's own prose staying,
-before boilerplate is gathered, and puts each line in a chunk of its
-kind, saying which openings placed it. On the three samples, 8,524
-lines move, in 13% of ads; of 40 checked by eye, one was wrong. Lines
+have the opportunity" a benefit. The sieve applies them to a summary's
+lines and a role's list items, a role's own prose staying, saying which
+openings placed each. When the chunker applied them the same way, on
+the three samples, 8,524 lines moved, in 13% of ads; of 40 checked by
+eye, one was wrong. Lines
 about applying ("If you're interested…", "Click apply") and notices
 ("Your data…", "By applying…") have openings too: they move such lines
 out of the summary, and out of the benefits, where nothing else would
@@ -912,7 +912,7 @@ and in a range, "£25-28k", the top figure's k is the bottom's too; a
 bare "h" is hours only with a period after it ("24h support" isn't); a
 bare range of hours is a time only after a range of days; and a time
 starts at a figure that isn't inside another, so "Friday7:00am" is a
-time, but "745am" none, rather than "45am". The chunker
+time, but "745am" none, rather than "45am". The sieve
 takes a **line of facts** out of an embedded chunk, or an unmapped
 section, into a details chunk of its own, with each fact and its
 values: a line with a postcode in it, of at most 30 words; or one that
@@ -1020,8 +1020,7 @@ them one agency's notices
 adds about 8% to chunking's time.
 
 **Remote and hybrid.** Where a job is worked is read apart too, as
-facts of kind `pattern` (`facts.Arrangements`, of a sentence, and
-`arrangements` in the chunker, of an ad), in place of the words the
+facts of kind `pattern` (`facts.Arrangements`), in place of the words the
 pattern grammar finds. That grammar still says what's a line of facts,
 so no chunk's text changes. **Remote** is with nothing required on site;
 **hybrid** is some of each:
@@ -1068,7 +1067,7 @@ up to the next figure (`payBasis`):
 A plain figure in the same sentence as one on target is the base; a
 bonus, allowance or reward isn't either. An on-target figure with no
 currency sign, "OTE 45k", isn't read by the pay grammar, as it would make
-its line one of facts; `facts.BareOnTarget` reads it, and the chunker
+its line one of facts; `facts.BareOnTarget` reads it, and the sieve
 adds it to the details. A figure with no basis gives way there to the
 same figure with one. Of 27,094 distinct ads, 1,754 have a base and
 1,095 an on-target figure, 851 both. Of 40 bases drawn at random and
@@ -1091,8 +1090,8 @@ whose only sums are such is the benefits, whatever its heading.
 
 **Reading facts cheaply.** Reading facts was most of what chunking
 cost, as every grammar ran over nearly every line of an ad, and the
-chunker read some lines two or three times. Two things make it cheaper,
-each changing no fact:
+chunker, the sieve's forerunner, read some lines two or three times.
+Two things made it cheaper, each changing no fact:
 
 - **A line that can't hold a fact is skipped.** `grammars.MayHold` says
   whether a line could hold a match of a grammar, by what every match
@@ -1109,10 +1108,10 @@ each changing no fact:
   only some. Each check is kept beside its grammar; a test runs
   `facts.Find` with skipping on and off over made-up lines and 2,000
   ads of the samples, and the facts are the same.
-- **Each line is read once per ad.** The chunker keeps what it read of
-  each line while it chunks an ad, handing each use a copy of its own,
-  as listing a fact in the details changes it. A test chunks 2,000 ads
-  with this on and off, and the chunks are the same.
+- **Each line was read once per ad.** The chunker kept what it read of
+  each line while it chunked an ad, handing each use a copy of its own,
+  as listing a fact in the details changes it; it went with the chunker
+  (roadmap 2026-0111).
 
 Measured by `BenchmarkFindSamples` (every line of 2,000 ads of the
 latest run) and `BenchmarkAdOfSamples` (the same ads chunked, from their
@@ -1167,15 +1166,13 @@ behind it, as its normalised job description, beside its chunks, each chunk colo
 left out, or gathered as boilerplate), with its kind, size, what placed
 it, and its fields and facts, under a bar of where the ad's tokens go;
 and an index of them all. Each page shows the ad's chunks as roadmap
-2026-0079's sieve places them and as the chunker does, in tabs over the
-chunks, the sieve's first, the bar and the normalised description
-following the tab chosen; `chunkd`'s pages do the same. The normalised
+2026-0079's sieve places them; `chunkd`'s pages do the same. The normalised
 description shows each part under its kind's name but the summary; the
 role's name only after a summary, to set the two apart, and with no
 summary none, the role taking the summary's place (an ad of the samples shows
 it). FILE lists the
 ads, an ID, a tab and why it's there a line, and the pages go beside it. As `chunk` writes them, a
-rerun shows the chunker as it stands. The ad as posted is cut down to
+rerun shows the sieve as it stands. The ad as posted is cut down to
 the tags that lay text out, with no attributes, scripts or styles, and
 the pages are written with `html/template`, which escapes everything
 else. They show ads, so they live in the private data store, in
@@ -1186,7 +1183,7 @@ where badly.
 
 **Package** `internal/service`, **program** `cmd/chunkd`.
 
-To try the chunker on any ad at once, to show the work or check it,
+To try the sieve on any ad at once, to show the work or check it,
 `chunkd` serves it on this machine:
 
 ```
@@ -1194,7 +1191,7 @@ go run ./cmd/chunkd
 ```
 
 then open <http://127.0.0.1:8060/>. It loads the run's ads, the first
-of each ID, and its repeated texts in about a second. Its page finds an
+of each ID, in about a second. Its page finds an
 ad by its ID, or by words: first the ads whose title and place have
 every one, then those whose text has, as an employer's name is only
 there; a search of every ad takes about 10 ms. It shows an ad as
@@ -1208,12 +1205,9 @@ curl http://127.0.0.1:8060/api/ads/<ad id>
 curl -d '{"title": "Chef", "description": "We cook for 200 covers."}' http://127.0.0.1:8060/api/chunk
 ```
 
-Each answers with the ad and its chunks, as `chunk -json` writes them.
-Boilerplate is judged as `chunk` judges it, by the run's
-`boilerplate/repeated.tsv`, so standard text with the ad's own title or
-place written in, or a few words changed, isn't found: an ad's chunks
-can gather less boilerplate than its page from the view. A pasted ad's
-chunks are what `chunk` makes of the same HTML. `-run` serves another
+Each answers with the ad and its chunks, as `chunk -json` writes them;
+the sieve judges each ad on its own, its boilerplate included, so a
+pasted ad's chunks are what `chunk` makes of the same HTML. `-run` serves another
 run, and `-addr` another port; it listens on this machine only, and
 refuses a request for any other host's name, as a web page open in a
 browser here could otherwise read the ads, which aren't the lab's to
@@ -1230,13 +1224,13 @@ change to any of them, or a new run of the pipeline, it has to start
 again. [watchexec](SETUP.md#tools) does that whenever one changes:
 
 ```
-watchexec -r -e go,txt,html,tsv -w cmd -w internal -w data/runs/latest/boilerplate -- go run ./cmd/chunkd
+watchexec -r -e go,txt,html,jsonl -w cmd -w internal -w data/runs/latest/ads.jsonl -- go run ./cmd/chunkd
 ```
 
 `-r` stops the running service, and the program `go run` started for
 it, before starting it again, so the port is free; `-w` names what to
-watch, the code and the run's repeated texts, which a run of the
-pipeline rewrites; and `go run` builds the code as it stands. A
+watch, the code and the run's ads, which a run of the pipeline
+rewrites; and `go run` builds the code as it stands. A
 restart takes a few seconds.
 
 ### The sieve, which places the lines
@@ -1244,21 +1238,22 @@ restart takes a few seconds.
 **Package** `internal/sieve`.
 
 [Roadmap 2026-0079](changes/2026-0079-a-sieve-beside-the-chunker.md)
-places an ad's lines another way than the chunker: it takes out first
-what's surely the job's, the facts, the header block and the lines
-under known headings, reads the rest in order, and has the classifier
-place what's left (2026-0040). It shares every stage before placement
-with the chunker (`chunk.SectionsOf`), and gives chunks as the chunker
-does (`chunk.Titled`), so every program can show either. It's the
-default of `chunk`, `chunkd`, `view` and `pipeline run`, since
-2026-12-08; `-classify=false` runs it without the classifier, its
-leftover lines uncategorised, and `-chunker` places the lines by the
-chunker, as before, to compare:
+places an ad's lines: it takes out first what's surely the job's, the
+facts, the header block and the lines under known headings, reads the
+rest in order, and has the classifier place what's left (2026-0040).
+It takes the sections from the stages before (`chunk.SectionsOf`), and
+gives its chunks with the title and totals (`chunk.Titled`). Every
+program that places lines uses it: `chunk`, `chunkd`, `view`, `shape`,
+`lines`, `retrieval-set` and `pipeline run`; `-classify=false` runs it
+without the classifier, its leftover lines uncategorised. It replaced
+the chunker, the lab's first way of placing lines, which was the
+default until 2026-12-08 and was retired by roadmap 2026-0111
+([record](changes/2026-0111-the-chunker-retired.md)); the figures below
+that compare the two are from before then.
 
 ```
 go run ./cmd/chunk <ad id>
-go run ./cmd/chunk -chunker <ad id>
-go run ./cmd/pipeline run -chunker claude/chunker
+go run ./cmd/chunk -classify=false <ad id>
 ```
 
 Its steps so far, after one that splits a strapline (roadmap 2026-0089):
@@ -1283,7 +1278,7 @@ wash-up of 2026-12-10, in 11 ads.
 
 1. **Facts** (D4): a line stating a fact of the job, its pay, hours,
    schedule, postcode or work pattern, is the job's: details if it's
-   only facts, as the chunker judges a line of facts, and kind `job`
+   only facts (`chunk.FactLine`), and kind `job`
    otherwise, for a later step to give its kind. Not the job's: money
    that's a referral reward or turnover ("references" isn't a
    referral), a time to reply or call, a company's legal address,
@@ -1314,8 +1309,8 @@ wash-up of 2026-12-10, in 11 ads.
    Permanent Recruitment for…") or of permanence only perhaps on offer,
    not the job's.
 2. **The header block** (D7): of the lines atop the ad, before its first
-   sentence, a line only of places' names is the job's location, as the
-   chunker finds places; and the title again, in other words or with up
+   sentence, a line only of places' names is the job's location
+   (`chunk.PlacesLine`); and the title again, in other words or with up
    to three more, not a sentence nor anyone speaking, is `title again`,
    left out, as the title's own chunk embeds it. 1,538 lines the title
    again and 427 places; of the header's 9,461 lines, 4,405 are left.
@@ -1370,7 +1365,7 @@ wash-up of 2026-12-10, in 11 ads.
    by whatever rule, or the details' over fields alone; only over lines
    placed apart is it uncategorised, left to place. One that only names
    its chunk's kind ("Job Responsibilities:" over the role) isn't said
-   again in its text, as the chunker has it (`chunk.Standard`): about a
+   again in its text (`chunk.Standard`): about a
    point of the text, 147,450 tokens.
 4. **Known headings:** a line under a heading of a job's kind takes it,
    in six kinds, but for prose under a details heading, which says what
@@ -1467,7 +1462,8 @@ The classifier is MiniLM-L6, retrained in six kinds
 (`train_classifier.py --kinds 6`), since 2026-12-10 (roadmap 2026-0086).
 On 2026-0040's 214 test lines in six kinds, the sieve with it places 76%
 of the flagged lines rightly, against the rules' 59%, and runs every ad
-in 215 s; the sieve alone takes about 40 s, the chunker 28 s. With
+in 215 s; the sieve alone takes about 40 s (the chunker, while there
+was one, 28 s). With
 bge-small, twice as deep, it placed 80%, above Qwen3.5 4B's 79%, in
 378 s: the loss is on the lines under no known heading (82% to 75%).
 But over every ad the two place 10,809 of 766,196 lines differently,
@@ -1476,14 +1472,14 @@ sample of 100 of those, judged embed or leave out, bge-small was right
 on 49 and MiniLM-L6 on 51, and on 30 of them judged by the maintainer,
 16 and 14. So where an ad's embedded kinds make one text, the speed
 costs nothing in what's embedded; were chunks embedded on their own,
-the lines moved between embedded kinds would need judging too. On the
-maintainer's 91 judged lines where the sieve and the chunker differ,
-the sieve was right on 63 and the chunker on 20, with bge-small.
+the lines moved between embedded kinds would need judging too.
 
-Judged where the sieve and the chunker differ, 600 lines in three
-samples of 200, 40 of each of the five commonest differences at the
-time, those worded as D13 judged again by it, the sieve as it now
-stands is right on 388 and the chunker on 243. The sieve still loses where a benefits or requirements heading
+Before the chunker was retired, the two were judged where they
+differed. On the maintainer's 91 such lines, the sieve was right on 63
+and the chunker on 20, with bge-small; on 600 lines in three samples of
+200, 40 of each of the five commonest differences, those worded as D13
+judged again by it, the sieve as it stood on 2026-12-10 was right on
+388 and the chunker on 243. The sieve still loses where a benefits or requirements heading
 holds a line that isn't of its kind, most often at the section's end.
 
 The cues the sieve reads a line by, whose it is and what a fact in it
@@ -1502,13 +1498,13 @@ are the summary, the ad's account of the job, where it puts 87% of
 them; with bge-small, it did better on the test lines, 81% to 79% of
 all six kinds, as it finds a line of pay terms the details. On the test
 lines it gives Python's kinds but for that rule, on one line.
-`lines -sieve` and `chunk` place
+`lines` and `chunk` place
 ads 2,000 at a time, so that the classifier is asked of all their
 lines left at once, sorted by length into small batches: asked an ad
 at a time, a run's lines took 9 m 43 s.
 
 ```
-go run ./cmd/lines -sieve data/runs/claude/sieve-classified.jsonl
+go run ./cmd/lines data/runs/claude/sieve-classified.jsonl
 ```
 
 `cmd/headingrules` proposes headings whose lines the classifier places
@@ -1534,7 +1530,7 @@ the classifier never sees, and `-keep` adds to the headings kept
 before:
 
 ```
-go run ./cmd/lines -sieve -learned=false data/runs/claude/sieve-classified.jsonl
+go run ./cmd/lines -learned=false data/runs/claude/sieve-classified.jsonl
 go run ./cmd/headingrules data/runs/claude/sieve-classified.jsonl data/judgements
 go run ./cmd/headingrules -keep data/judgements/2026-0081-headings.jsonl data/judgements/2026-0081-headings-lines.jsonl data/learned/headings.txt
 ```
@@ -1548,41 +1544,24 @@ less often than placing the paragraph, 14 to 40 on 60 judged, as a
 paragraph is the recruiter's as a whole when one sentence says so. It's
 being measured before it's kept, so it's off unless asked for.
 
-`cmd/sievecheck` draws lines the sieve and the chunker place
-differently, in six kinds, from the commonest differences, half of them
-lines the Claude judge has judged where there are enough, and lays them
-out on a page to judge by hand, blind to both, as the test set's is
-(`internal/judgepage`, which both use):
-
-```
-go run ./cmd/sievecheck -claude data/runs/claude/2026-0079/headings-verdicts.jsonl data/runs/latest/lines.jsonl data/runs/claude/sieve-lines.jsonl data/judgements
-```
-
-With `-sentences` it compares the sieve by paragraph with the sieve by
-sentence instead, drawing sentences placed otherwise than their
-paragraph, each shown with its paragraph, faintly, to judge which is
-right:
-
-```
-go run ./cmd/sievecheck -sentences -per 12 data/runs/claude/sieve-lines.jsonl data/runs/claude/sieve-sentences.jsonl data/judgements
-```
-
-`-name` gives a sample's files and its page's judgements a name of
-their own, so a new sample doesn't overwrite one judged.
+`cmd/sievecheck` drew lines the sieve and the chunker placed
+differently, and, with `-sentences`, sentences the sieve placed
+otherwise than their paragraph, for judging by hand; it was retired
+with the chunker (roadmap 2026-0111), and its judgements are kept in
+the private data store.
 
 Every other line is in one chunk of kind `uncategorised`, left out,
-its tokens counted as unclassified. `cmd/lines -sieve` writes every
-line as the sieve places it, with the rule that did, and counts them;
+its tokens counted as unclassified. `cmd/lines` writes every line as
+the sieve places it, with the rule that did, and counts them;
 `-classify=false` leaves out the classifier:
 
 ```
-go run ./cmd/lines -sieve -classify=false data/runs/claude/sieve-lines.jsonl
+go run ./cmd/lines -classify=false data/runs/claude/sieve-lines.jsonl
 ```
 
-With it off, every program's output is as before, byte for byte. `pipeline compare` reads
-the stages' summaries, which don't depend on the chunks, so comparing
-the two ways needs a comparison of their kinds, line by line, which
-is the item's last step.
+`pipeline compare` reads the stages' summaries, which don't depend on
+the chunks, so a change to the sieve is measured on its lines and
+chunks, line by line.
 
 `cmd/errorrate` draws the blind random samples that say how often the
 chunks are wrong ([roadmap
@@ -1676,48 +1655,59 @@ embedded, of a best possible 0.707; on a work pattern, 0.589 against
 0.394. Part time, temporary and hybrid are read right nearly always,
 and filtering pays most there (part time 0.90 against 0.40); remote was
 misread, in negations and other senses, and didn't help; it's read
-afresh since (see [Facts](#facts)), and not yet tried again.
+afresh since (see [Facts](#facts)), and not yet tried again. Those
+figures are from the chunker's facts. Since roadmap 2026-0111 the
+listings take the sieve's, whose rules are the newer, and on
+2026-12-12 the work patterns of 5,880 of 27,094 listings (21.7%)
+differ: `contract` 4,047 to 1,713, `hybrid` 3,040 to 2,242,
+`permanent` 7,178 to 5,970 and `remote` 180 to 761, so there are now
+enough remote ads for four queries, not one. The test hasn't been run
+again on them.
 
 ## Lines for a classifier
 
-**Packages** `internal/chunk` (`Lines`), `internal/wordcount` and
-`internal/score`, **programs** `cmd/lines`, `cmd/testset`,
-`cmd/testscore`, `cmd/labelcheck` and `cmd/trainset`;
-`python/bin/label_lines.py` and `python/bin/train_classifier.py`.
+**Programs** `python/bin/label_lines.py` and
+`python/bin/train_classifier.py`; until roadmap 2026-0111, the chunker's
+lines from `cmd/lines`, `cmd/testset`, `cmd/testscore`,
+`cmd/labelcheck`, `cmd/trainset` and `internal/wordcount`.
 
-Roadmap 2026-0040's classifier places, after the rules, the lines they
-flag as unsure. `chunk.Lines` gives every line of text of an ad, with
-the heading of its section, the kind the rules gave it, one of
+How roadmap 2026-0040's classifier was made. The programs that built
+and scored its training set started from the chunker's lines, and were
+retired with the chunker by roadmap 2026-0111
+([record](changes/2026-0111-the-chunker-retired.md)), so this section
+is the account of what they did, with their figures as they were. The
+training set, the labels and the judgements they made are kept in the
+private data store, and the classifier is unchanged; training one
+again from the sieve's lines would be work of its own.
+
+The classifier places, after the rules, the lines they flagged as
+unsure. `chunk.Lines` gave every line of text of an ad, with the
+heading of its section, the kind the chunker gave it, one of
 [KINDS.md](KINDS.md)'s eight, a line in no chunk being boilerplate, and
-a **flag** where the rules are unsure: `unmapped`, in a section of no
+a **flag** where the rules were unsure: `unmapped`, in a section of no
 known kind; `header`, atop the ad before its first sentence;
 `employer`, the employer's prose; `wording`, placed by its wording
-alone. A line has one flag, the first of those that fits.
+alone. A line had one flag, the first of those that fitted.
 
-```
-go run ./cmd/lines data/runs/latest/lines.jsonl
-go run ./cmd/testset data/runs/latest/lines.jsonl data/judgements
-```
+`cmd/lines` wrote them for a run, one line a line, each ad once, and
+marked an ad **held back**, for the test set alone, when the first byte
+of the SHA-1 of its ID is even, as it still does for the sieve's lines.
+On 2026-12-04: 758,299 lines of 29,240 ads, 101,223 of them flagged
+(13.3%), in about 30 seconds.
 
-`cmd/lines` writes them for a run, one line a line, each ad once, and
-marks an ad **held back**, for the test set alone, when the first byte
-of the SHA-1 of its ID is even. On 2026-12-04: 758,299 lines of 29,240
-ads, 101,223 of them flagged (13.3%), in about 30 seconds; 200 MB, so
-it's kept out of the data store's git.
-
-`internal/wordcount` is the cheapest classifier of a line's kind, the
-baseline a model has to beat: naive Bayes on its words, pairs of words
-and its heading's words. `cmd/testset` trains it on the unflagged lines
+`internal/wordcount` was the cheapest classifier of a line's kind, the
+baseline a model had to beat: naive Bayes on its words, pairs of words
+and its heading's words. `cmd/testset` trained it on the unflagged lines
 of the ads not held back, with the rules' kinds as labels, 325,676
-lines, and it agrees with the rules on 83.3% of the held-back ads'
-unflagged lines: it learns the kinds. On their flagged lines it
-disagrees with the rules far more: 50% of `unmapped` lines, 44% of
+lines, and it agreed with the rules on 83.3% of the held-back ads'
+unflagged lines: it learnt the kinds. On their flagged lines it
+disagreed with the rules far more: 50% of `unmapped` lines, 44% of
 `header`, 55% of `employer` and 21% of `wording`. From those,
-`cmd/testset` draws the **test set**: for each flag, 50 lines where the
-two disagree and 25 at random, 300 in all, with a fixed seed, written
+`cmd/testset` drew the **test set**: for each flag, 50 lines where the
+two disagreed and 25 at random, 300 in all, with a fixed seed, written
 with the rules' and the classifier's kinds, and a page to judge them on
-by hand, offline, which shows each line with only its ad's title and
-heading. How they're judged is in the data store's
+by hand, offline, which showed each line with only its ad's title and
+heading. How they were judged is in the data store's
 `judgements/2026-0040-judging.md`. A line the rules made the job's
 location is details, though its text is only a field's value.
 
@@ -1743,15 +1733,11 @@ fits both, so KINDS.md keeps it a responsibility, and a score counts
 role or responsibilities for it as ambiguous, not wrong (2026-0040's
 D11): 35 lines, and the figures "with D11".
 
-`cmd/testscore` scores them so, from the run's lines, the test lines,
+`cmd/testscore` scored them so, from the run's lines, the test lines,
 the judgements and any model's labels, in eight kinds or, with `-kinds
 6`, in the six of [roadmap 2026-0079](changes/2026-0079-a-sieve-beside-the-chunker.md)'s
 sieve, the role taking in the responsibilities and the requirements the
-desirable ([KINDS.md](KINDS.md#six-kinds-for-the-sieve)):
-
-```
-go run ./cmd/testscore -kinds 6 data/runs/latest/lines.jsonl data/judgements/2026-0040-test-lines.jsonl data/judgements/2026-0040-test.jsonl bge-small=models/classifier-bge-small/test-labels.jsonl
-```
+desirable ([KINDS.md](KINDS.md#six-kinds-for-the-sieve)).
 
 In six kinds the rules place 59% of the flagged lines rightly, the
 word-count classifier 62%, bge-small 74% and Qwen3.5 4B 79%, 5 to 9
@@ -1761,7 +1747,7 @@ points more than with D11.
 asks a model kept in `models/` for each line's kind, giving it
 [KINDS.md](KINDS.md) whole, with the line, its ad's title and its
 heading, and reads the first of the eight kinds its answer names. It
-reads lines as `cmd/lines` and `cmd/testset` write them, and nothing
+reads lines as `cmd/lines` writes them, and nothing
 leaves the machine. Every prompt opens with the same definitions, so
 the model reads them once and starts each line from a copy of that
 state: Gemma takes 4.2 s a line so, not 12.2 s, with the same labels
@@ -1782,15 +1768,11 @@ python python/bin/label_lines.py models/gemma-4-E2B-it LINES OUT
 transfer stalled twice here. Its rate is per connection, so two
 downloads at once go faster than one after the other.
 
-`cmd/labelcheck` lays out a model's labels to be checked: from the
-lines and the labels `label_lines.py` gave them, it draws 40 of each
-kind the model gave, or all where there are fewer, mixed, and writes a
-page that shows each line with its label and asks whether it's right,
-and if not, what the line is.
-
-```
-go run ./cmd/labelcheck data/runs/claude/2026-0040/d2-sample.jsonl data/runs/claude/2026-0040/d2-qwen.jsonl data/judgements
-```
+`cmd/labelcheck` laid out a model's labels to be checked: from the
+lines and the labels `label_lines.py` gave them, it drew 40 of each
+kind the model gave, or all where there were fewer, mixed, and wrote a
+page that showed each line with its label and asked whether it was
+right, and if not, what the line was.
 
 Two models were tried on the 214 judged test lines, with the prompt
 fixed beforehand, and scored as the rules are: Qwen3.5 4B places 68%
@@ -1813,17 +1795,14 @@ check, takes the rules' examples too. Qwen3.5 4B at 4 bits under MLX
 is 3 times as fast, 0.4 s a line, but places 71% with D11, and isn't
 the model D2 checked, so the full model labels the training lines.
 
-`cmd/trainset` gathers what the classifier learns from: up to 5,000 of
-each kind of the lines the rules place without a flag, drawn at random;
-the flagged lines the model labelled, where the label is one of the
+`cmd/trainset` gathered what the classifier learns from: up to 5,000 of
+each kind of the lines the rules placed without a flag, drawn at random;
+the flagged lines the model labelled, where the label was one of the
 four kinds that passed; and the flagged lines judged by hand, with the
-kind judged. No line of a held-back ad is taken, and a tenth of the
-other ads, all of an ad's lines together, are kept aside to check the
-classifier against as it trains:
-
-```
-go run ./cmd/trainset -judged data/judgements/2026-0040-d2.jsonl data/runs/latest/lines.jsonl data/training/2026-0040/train.jsonl data/training/2026-0040/d2-qwen.jsonl data/training/2026-0040/train-qwen*.jsonl
-```
+kind judged. No line of a held-back ad was taken, and a tenth of the
+other ads, all of an ad's lines together, were kept aside to check the
+classifier against as it trained. It wrote
+`data/training/2026-0040/train.jsonl`.
 
 `train_classifier.py` fine-tunes an encoder, such as
 `BAAI/bge-small-en-v1.5` or `distilbert-base-uncased`, with a head for
@@ -1838,7 +1817,7 @@ python python/bin/train_classifier.py BAAI/bge-small-en-v1.5 data/training/2026-
 
 The training set, with Qwen's labels it was built from, is kept in the
 private data store, `data/training/2026-0040/`, so that the model the
-sieve uses can be trained again from it.
+sieve uses can be trained again from it as it was.
 
 Trained on 40,000 of the rules' lines, 19,305 of Qwen's labels and 286
 judged, bge-small places 58% of the flagged test lines rightly, 65%
@@ -1850,7 +1829,7 @@ rules do as well or better. It calls too many lines the summary and too
 few boilerplate, details or benefits, the kinds it saw only as the
 rules' confident lines. On the CPU it places a line in 5.8 ms, so all
 the flagged lines of the samples would take about 10 minutes, where the
-chunker takes 28 s: it runs on the lines the rules flag, beside them,
+chunker took 28 s: it ran on the lines the rules flagged, beside them,
 not in their place. It runs only in Python so far. Trained on the
 first 9,000 of the labels, it places 63% with D11, and on 29,000, 65%,
 as on all of them: more of these labels don't pay.
@@ -2025,8 +2004,7 @@ hours, so no one kind fits it.
 
 Before each release the maintainer reads ads in their chunks (roadmap
 [2026-0071](changes/2026-0071-a-review-loop-for-the-chunks.md)): the
-pages `chunk -pages` builds, the sieve's chunks and the chunker's in
-tabs, or `chunkd`'s, for the panel of 30 ads chosen to cover the shapes
+pages `chunk -pages` builds, or `chunkd`'s, for the panel of 30 ads chosen to cover the shapes
 ads come in and a few fresh ones, or the ads the work has met. A
 finding says the ad, the line, where it is and where it should be. Each
 is answered in the data store's `reviews/DATE/findings.jsonl`, one a
@@ -2148,7 +2126,8 @@ heading that only names its chunk's kind, and a title written again,
 no longer embedded. The benefits, embedded the same day (roadmap
 2026-0072), took it to 80.8%.
 By the sieve with the classifier (roadmap 2026-0079, 2026-0040), the
-default since 2026-12-08, on 2026-12-11: **81.3% of an ad's tokens
+default since 2026-12-08 and the only way since the chunker was retired
+(roadmap 2026-0111), on 2026-12-11: **81.3% of an ad's tokens
 embedded, in 205,382 chunks**, with MiniLM-L6 as the classifier
 (roadmap 2026-0086), and 82,491 facts listed, each once in its ad,
 no sum that isn't the job's pay among them (roadmap 2026-0090, 2026-0108); 1,553

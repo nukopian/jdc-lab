@@ -55,20 +55,7 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-### 2026-0111. The chunker retired
-
-**Serves:** structure
-
-**Size:** L (5), from M (3) on 2026-12-12, as the classifier's training
-chain goes with it.
-
-**Record:** [2026-0111](docs/changes/2026-0111-the-chunker-retired.md), in progress.
-
-The sieve has replaced the chunker's placing of lines, so the chunker
-goes, with its flags, the sieve's unused `boilerplate` parameter, and
-2026-0040's training chain, which starts from the chunker's lines; the
-boilerplate stage stays. Done first, so that 2026-0113 rewires chunkd
-and the sieve's entry points once, not twice.
+Nothing.
 
 ## Next
 

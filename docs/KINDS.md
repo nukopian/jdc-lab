@@ -1,6 +1,6 @@
 # What each kind of line is
 
-The kinds a line of a job ad can be, as the chunker places it: one
+The kinds a line of a job ad can be, as the sieve places it: one
 definition, for every way the lab labels lines, by its rules, by a
 classifier ([roadmap 2026-0040](changes/2026-0040-sections-the-rules-cant-place-classified.md)),
 by a language model asked to label, and by a person judging. A label
@@ -8,7 +8,7 @@ that follows a slightly different convention does more harm than a
 missing one, so where a line is hard to place, this says how.
 
 A **line** is a paragraph, a sentence of a wall, or a list item, as the
-chunker reads it, with the heading of the section it's in. Its **kind**
+sieve reads it, with the heading of the section it's in. Its **kind**
 says where it goes: into one of six chunks that make the job
 description and are embedded, into the details, which are metadata, or
 into the boilerplate, which is neither. The examples are made up.
@@ -201,7 +201,9 @@ Experience"), is left out, as the normalised view heads each part with
 its kind; one that names the work ("Your Day-to-Day") is
 "Responsibilities" over what it heads. The subheadings stand apart, a
 blank line before and after, and the normalised view shows them under
-their kind's heading (roadmap 2026-0091). The chunker keeps the eight.
+their kind's heading (roadmap 2026-0091). The chunker, the sieve's
+forerunner, kept the eight, and the classifier was first trained in
+them.
 
 | Eight kinds | Six kinds |
 |---|---|
@@ -210,4 +212,5 @@ their kind's heading (roadmap 2026-0091). The chunker keeps the eight.
 | the rest | the same |
 
 Labels and judgements given in eight kinds are scored in six by
-mapping them so, not by judging again: `cmd/testscore -kinds 6`.
+mapping them so, not by judging again, as `cmd/testscore -kinds 6` did
+until it was retired with the chunker (roadmap 2026-0111).

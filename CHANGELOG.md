@@ -12,7 +12,24 @@ has the steps).
 
 ## Unreleased
 
-Nothing yet.
+- The chunker is retired: the sieve, the default since 2026-12-08,
+  places every program's lines. `-chunker` is gone from `chunk`,
+  `chunkd`, `view` and `pipeline run`, and chunkd's and `chunk -pages`'s
+  pages show the sieve's chunks alone; `lines` writes the sieve's lines,
+  so its `-sieve` goes; `shape` places its chunks by the sieve, as
+  `chunk` does; and `retrieval-set` takes each ad's work patterns from
+  the sieve's facts, with `-classify` and `-learned` as the others have
+  (the work patterns of 5,880 of 27,094 listings change, 21.7%, as the
+  sieve's facts rules are the newer: `contract` 4,047 to 1,713, `permanent`
+  7,178 to 5,970, `remote` 180 to 761; not rerun). The boilerplate stage stays, as the view's picking and
+  the retrieval test read it. The run's figures are unchanged, every
+  ad's chunks byte for byte (29,240 ads), and the retrieval test's set is the same.
+- The classifier's training chain, which started from the chunker's
+  lines, goes with it: `trainset`, `testset`, `labelcheck`, `testscore`
+  and `sievecheck`. The training set, labels and judgements they made
+  are kept, and the classifier is unchanged; their figures stand as
+  history in PIPELINE.md (roadmap 2026-0111;
+  [record](docs/changes/2026-0111-the-chunker-retired.md)).
 
 ## v0.13.1 (2026-12-11)
 

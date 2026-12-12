@@ -103,7 +103,10 @@ embeddings, and a large language model only where those fall short.
   but where the two differ on whether a line is embedded, it's right
   about as often, judged blind, and it's 1.76 times faster. The
   headings the classifier's labels place one way, reviewed by hand,
-  are rules of the sieve's own, correcting 1,664 of its lines.
+  are rules of the sieve's own, correcting 1,664 of its lines. The
+  rules' figures here are the chunker's, the sieve's forerunner, which
+  was retired once the sieve had replaced it, with the programs that
+  scored it.
   It runs from Go, its tokenizer matching Python's token for token,
   with no language model and no Python at run time: a few milliseconds
   an ad, but about 3½ minutes of a run of every ad, against about 40 s
@@ -112,8 +115,9 @@ embeddings, and a large language model only where those fall short.
   to 16.4% at 95%): 10% of the embedded lines shouldn't be, and 19% of
   those left out are the job's; 5% of the facts listed are wrong.
 - **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,
-  and why: nothing is in Now or Next; later, growing the chunking
-  service towards a proof of concept another system could call.
+  and why: the sieve as a library, then `sieved`, a service another
+  system could call, its image and demo, and a cache, as a proof of
+  concept.
 - **Retrieval** has had a first test: with job titles as queries, an
   ad without its boilerplate is found as well as the whole ad, for 16%
   fewer tokens, and the summary alone nearly as well, for a quarter of
@@ -124,8 +128,9 @@ embeddings, and a large language model only where those fall short.
   an agency's notices. An employer's account of the role, and job
   lines, are now kept: 4% of what the verdict took out of search
   comes back. So nothing is dropped yet. A second
-  test asked for a title with a place or a work pattern: filtering on
-  the fact found what was asked for far better than embedding it
+  test asked for a title with a place or a work pattern, with the facts
+  the chunker then read: filtering on the fact found what was asked for
+  far better than embedding it
   (precision at 10 of 0.66 against 0.31 for a place, 0.59 against 0.39
   for a work pattern, judged), where the fact is read right; remote,
   then often misread, didn't help. It's now read only where nothing is
@@ -192,5 +197,5 @@ on the lab: tests, style, dependencies and the checks before
 committing. [PIPELINE.md](docs/PIPELINE.md) describes how the lab
 turns a job ad into blocks, headings, sections and boilerplate, what
 each stage decides, and what it has measured so far. To try the
-chunker on any ad, `go run ./cmd/chunkd` and open
+sieve on any ad, `go run ./cmd/chunkd` and open
 <http://127.0.0.1:8060/>.

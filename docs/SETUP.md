@@ -194,9 +194,9 @@ Go runs the six-kind classifier (`internal/classifier`) from an ONNX
 export of the model `train_classifier.py` trained, with its vocabulary
 and labels beside it. The sieve, which places an ad's lines by default,
 asks it of the lines its rules leave, so `chunk`, `chunkd`, `view`,
-`lines -sieve` and `pipeline run` need it, and stop, saying so, without
-it; `-classify=false` runs them without it, the leftover lines' kinds
-then less often right. The sieve also reads the headings it has learned
+`shape`, `lines`, `retrieval-set` and `pipeline run` need it, and stop,
+saying so, without it; `-classify=false` runs them without it, the
+leftover lines' kinds then less often right. The sieve also reads the headings it has learned
 from the classifier's labels, `data/learned/headings.txt`, from the
 private data store; without it, it says so and places without them.
 The model, MiniLM-L6 since roadmap 2026-0086, is trained, in six

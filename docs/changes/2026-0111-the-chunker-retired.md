@@ -1,6 +1,6 @@
 # 2026-0111. The chunker retired
 
-**Status:** in progress
+**Status:** unreleased
 
 **Decisions:** D1 settled: the boilerplate stage and its `repeated.tsv`
 stay; only what carries their verdicts into placing lines goes. D2
@@ -12,7 +12,9 @@ the chunker, its figures kept as dated history.
 
 **Depends on:** nothing
 
-**Started:** 2026-12-12
+**Started:** 2026-12-12, in 8f5b5f5
+
+**Finished:** 2026-12-12
 
 ## Decisions
 
@@ -130,4 +132,39 @@ unchanged.
 
 ## What happened
 
-Nothing yet.
+- **Outcome:** as Done when. Nothing places lines by the chunker; every
+  program places them by the sieve, and the documents speak of the
+  sieve alone, the chunker's figures kept as dated history. The run's
+  figures are unchanged: `pipeline compare claude/before claude/after`
+  finds every stage unchanged, and every ad's chunks, 29,240 by `chunk
+  -json` with the classifier, are byte for byte the same. The commit
+  that retired it (7b09635) took out 4,615 lines and added 348.
+- **D2 was larger than assumed.** The retrieval test's set (2026-0010)
+  is identical, and so are the place queries; but the work patterns of
+  5,880 of 27,094 listings (21.7%) differ, not a few: `contract` 4,047
+  to 1,713, `hybrid` 3,040 to 2,242, `permanent` 7,178 to 5,970,
+  `temporary` 2,677 to 2,517, `remote` 180 to 761. The sieve's facts
+  rules are the newer (roadmap 2026-0101, 2026-0110: a contract or
+  permanence not said of the job, an agency's range), and remote is
+  read by the grammar; with more remote ads, the test makes four remote
+  queries, not one, so 50 queries where it made 47. The sieve's facts
+  were already what the chunks carry, so nothing the lab ships changed;
+  only what this test reads did. As settled, it wasn't rerun; its
+  2026-11-03 figures are marked as the chunker's in PIPELINE.md. That
+  remote quadrupled is worth a look whenever the test is rerun.
+- **Changes from the plan:**
+  - `shape` and `retrieval-set` took `-classify` and `-learned`, as the
+    other programs have, since they now place lines by the sieve.
+  - `lines` lost `-sieve`, as the sieve's lines are all it writes.
+  - The unexported twins of exported helpers in `internal/chunk`
+    (`factLine` for `FactLine` and the like), kept for the chunker, were
+    folded into the exported ones, their fuller comments with them.
+  - The view's tests build their chunks by hand, as they test `Render`,
+    not placing; the rule for a permanent job only offered is tested
+    against the two functions the sieve uses.
+  - The python scripts' docstrings say `trainset` and `testset` wrote
+    their inputs, retired; the scripts themselves are unchanged.
+  - The 2026-12-01 sample's run in the private data store wasn't
+    rebuilt, as its chunks didn't change; its `chunks-chunker.jsonl`
+    goes at its next rebuild, as its README says.
+
