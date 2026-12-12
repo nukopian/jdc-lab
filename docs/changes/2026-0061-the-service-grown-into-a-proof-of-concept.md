@@ -10,9 +10,11 @@ one version stamp, the text assembled by the service, vectors a
 placeholder. D4 settled: the classifier and the embedder passed in.
 D5 settled: each ad judged on its own. D6 settled: openings for
 production built now, its machinery left to whoever deploys it. D7
-settled: one image, the classifier optional. D8 open: the operational
-pattern. D9 open: the service apart from chunkd. D10 open: the go/no-go
-test. D11 open: how to split the item.
+settled: one image, the classifier optional. D8 settled: load shed,
+deadlines passed through, a status for each ad, OpenTelemetry over
+OTLP, flags that change output in the version stamp. D9 open: the
+service apart from chunkd. D10 open: the go/no-go test. D11 open: how
+to split the item.
 
 **Origin:** roadmap 2026-0061
 
@@ -107,12 +109,57 @@ questions.
   about 100 MB with it mounted, 200 MB with it built in. A pure-Go image
   for rules alone would be about 20 MB, but two images are two things
   to keep right.
-- [ ] **D8.** Which operational pattern? Proposed: health
-  (`/health`), readiness held until warm-up is done (`/v1/ready`),
-  metrics (`/metrics`), request sizes and batches validated, settings
-  from the environment, OpenTelemetry configured by the standard
-  `OTEL_*` variables, and JSON logs by `log/slog`, with no ad text or
-  model output in logs, traces or metrics.
+- [x] **D8.** Which operational pattern? On 2026-12-12, as common
+  practice has it:
+  - **Health:** `/health` answers 204 while the process lives;
+    `/v1/ready` answers 200 once the artefacts are checked against a
+    manifest of their checksums and the classifier is warmed up, and
+    503 again from the shutdown signal, before the drain. The manifest
+    gives the version stamp its ids (D3), so the stamp and the checks
+    are one mechanism. There's no `/metrics`: metrics go out by OTLP.
+  - **Load shed, not queued:** a cap on requests in progress, about the
+    container's share of CPU; a short bounded wait for a slot, never
+    past the request's deadline; then a fast 503 `busy` with
+    `Retry-After`. Callers retry with backoff and jitter. On an
+    overloaded machine a queue only turns overload into timeouts, which
+    are slower and harder to see.
+  - **Deadlines:** the work stops at the earlier of the caller's
+    deadline and the server's cap, passed through every call by Go's
+    `context`. Batches are limited in size rather than given a deadline
+    that grows with them: one figure to reason about, and a bound on
+    memory and payloads. A starting point, to be measured (D6): a cap
+    of about 2 s and up to 50 ads a batch.
+  - **A status for each ad** in a batch, as bulk APIs give one for each
+    item: one bad ad, or a deadline reached partway, doesn't fail the
+    others; ads not reached come back `deadline_exceeded`, and the
+    caller retries only those.
+  - **Requests checked:** body bytes, ads a batch and characters an ad
+    are limited. Every failure carries a fixed code: 400
+    `invalid_input`; 503 `busy` or `unavailable`; and, for an ad in a
+    batch, `deadline_exceeded`.
+  - **Settings:** a flag each, with an environment variable of the same
+    meaning, as `-threads` and `SIEVE_THREADS`: flags as the lab's
+    commands have them, variables as container platforms set them.
+  - **Shutdown:** on the signal, readiness off, the requests in
+    progress drained, and the classifier's session freed only once its
+    calls are done.
+  - **Telemetry:** OpenTelemetry, as its guidance has it: the library
+    uses only its API, which does nothing until a program installs the
+    SDK, so any caller sees the sieve's stages in its own traces; the
+    service installs the SDK with the OTLP exporter over HTTP (not
+    gRPC, a far larger set of dependencies), configured by the standard
+    `OTEL_*` variables, and is off when none is set. A caller's W3C
+    `traceparent` header is followed, so the service's spans join the
+    caller's trace. Logs are JSON, by `log/slog`. Spans, metrics and
+    logs carry counts, sizes, timings, ids and the version stamp, never
+    an ad's text or what the model made of it.
+  - **Feature flags:** the library knows nothing of them; it takes
+    plain options, and the service, or any caller, turns flags into
+    options, from a feature-flag service if it has one. A flag that
+    changes the output (the classifier on or off, a rule set, the
+    artefacts given by default) goes into the version stamp, so that
+    the cache and any comparison stay honest; one that only changes how
+    the service runs (threads, deadlines, caps) doesn't.
 - [ ] **D9.** The service apart from chunkd? Proposed: a new command
   serving only the API, listening on every address in its container;
   chunkd stays the lab's viewer, on this machine only, reading a run's
