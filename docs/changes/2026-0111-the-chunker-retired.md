@@ -1,18 +1,18 @@
 # 2026-0111. The chunker retired
 
-**Status:** open
+**Status:** in progress
 
 **Decisions:** D1 settled: the boilerplate stage and its `repeated.tsv`
 stay; only what carries their verdicts into placing lines goes. D2
-open: the facts-as-filters test's work patterns, read from the sieve's
-facts in place of the chunker's. D3 open: the classifier's training
-chain, which starts from the chunker's lines.
+settled: the facts-as-filters test reads the sieve's facts, the change
+counted, not rerun. D3 settled: 2026-0040's training chain retired with
+the chunker, its figures kept as dated history.
 
 **Origin:** roadmap 2026-0111
 
 **Depends on:** nothing
 
-**Started:** not yet; D2 and D3 are open.
+**Started:** 2026-12-12
 
 ## Decisions
 
@@ -27,7 +27,7 @@ chain, which starts from the chunker's lines.
   unused `boilerplate` parameter, and the verdicts that `chunk`,
   `chunkd`'s service, `shape` and `lines` pass to the chunker. Whether
   the stage itself should ever go is left unasked, as nothing needs it.
-- [ ] **D2.** `retrieval-set` builds the facts-as-filters test
+- [x] **D2.** `retrieval-set` builds the facts-as-filters test
   (2026-0034) with each ad's work patterns taken from the chunker's
   facts (`retrieval.ListingOf` is given `chunk.AdOf`'s result). With
   the chunker gone, it takes them from the sieve's. The listings may
@@ -46,7 +46,9 @@ chain, which starts from the chunker's lines.
   Recommended: 1. The test measured filtering, not the chunker, and
   its findings (filtering on a place or a part-time pattern pays) don't
   hinge on a few listings; a rerun, if wanted, is work of its own.
-- [ ] **D3.** What becomes of 2026-0040's training chain, which starts
+
+  Settled as recommended, 1, on 2026-12-12.
+- [x] **D3.** What becomes of 2026-0040's training chain, which starts
   from the chunker's lines? `lines`, without `-sieve`, writes every line
   as the chunker places it, with the flags its rules raise where
   they're unsure and the split of ads held back for testing. `trainset`
@@ -76,9 +78,55 @@ chain, which starts from the chunker's lines.
   than its M (3), likely L (5), as it touches six programs more and
   the documents that describe them.
 
+  Settled as recommended, 1, on 2026-12-12, and the item resized to
+  L (5).
+
 ## The plan
 
-To be written when work starts.
+**Serves:** structure
+
+**What:** take out the chunker's placing of lines, which the sieve
+(2026-0079) has replaced: the `-chunker` flags of `chunk`, `chunkd`,
+`view` and `pipeline`, and chunkd's "By the chunker" switch; the sieve's
+unused `boilerplate` parameter, and the verdicts passed to the chunker
+by `chunk`, chunkd's service, `shape` and `lines`; `lines` without
+`-sieve` and the training chain that reads it (`trainset`, `testset`,
+`labelcheck`, `testscore`, `sievecheck`), as D3; `retrieval-set` onto
+the sieve's facts, as D2; and the comparisons and figures in the
+documents that set the two side by side. The boilerplate stage and
+`repeated.tsv` stay (D1), as do the chunk types, `chunk.SectionsOf` and
+the helpers the sieve builds on.
+
+**Why:** the chunker has served its turn; 2026-0113 rewires chunkd and
+the sieve's entry points, and with the chunker gone first, that code
+changes once, not twice.
+
+**Steps,** on `experiment/2026-0111-the-chunker-retired`, from
+`develop` at the commit that starts it, so `develop` is untouched until
+the end:
+
+1. **Baseline.** `pipeline run claude/before` at the branch's start,
+   and `retrieval-set` into `data/runs/claude/before-retrieval`, to
+   count D2's listings.
+2. **The code.** Everything in What, then what staticcheck's U1000
+   finds unused in `internal/chunk` and elsewhere once the chunker's
+   entry points are gone; tests that tested only the chunker go with
+   it. `scripts/test-all.sh` passes.
+3. **Measure.** `pipeline run claude/after` and `pipeline compare
+   claude/before claude/after`: no figure moves. `retrieval-set` again,
+   and the listings whose work patterns changed counted. The
+   2026-12-01 sample's run rebuilt without its chunker build.
+4. **Documents.** PIPELINE.md, the README, KINDS.md and SETUP.md speak
+   of the sieve alone, with the chain's and 2026-0034's figures dated;
+   the CHANGELOG; this record finished; the roadmap item gone.
+5. **Merge.** `develop` fast-forwarded to the branch, pushed, CI green.
+
+If a step goes wrong, the branch is dropped and `develop` stands as it
+was.
+
+**Done when** nothing places lines by the chunker, every program and
+document speaks of the sieve alone, and the run's figures are
+unchanged.
 
 ## What happened
 

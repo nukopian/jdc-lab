@@ -55,37 +55,25 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-Nothing.
+### 2026-0111. The chunker retired
+
+**Serves:** structure
+
+**Size:** L (5), from M (3) on 2026-12-12, as the classifier's training
+chain goes with it.
+
+**Record:** [2026-0111](docs/changes/2026-0111-the-chunker-retired.md), in progress.
+
+The sieve has replaced the chunker's placing of lines, so the chunker
+goes, with its flags, the sieve's unused `boilerplate` parameter, and
+2026-0040's training chain, which starts from the chunker's lines; the
+boilerplate stage stays. Done first, so that 2026-0113 rewires chunkd
+and the sieve's entry points once, not twice.
 
 ## Next
 
 The service, split from 2026-0061, whose
 [record](docs/changes/2026-0061-the-service-grown-into-a-proof-of-concept.md) keeps the decisions behind each piece.
-
-### 2026-0111. The chunker retired
-
-**Serves:** structure
-
-**Added:** 2026-12-11, while discussing 2026-0061's contract; to Next
-2026-12-12, to go before 2026-0113. **Size:** M (3)
-
-**Record:** [2026-0111](docs/changes/2026-0111-the-chunker-retired.md), open: D1 settled, the boilerplate stage stays; D2 and D3 open, the facts-as-filters test's work patterns and the classifier's training chain.
-
-**What:** take out the chunker's placing of lines, which the sieve
-(2026-0079) has replaced, and the `-chunker` flags of `chunk`, `chunkd`,
-`view` and `pipeline`, with the figures and comparisons in PIPELINE.md
-that set the two side by side; and the sieve's `boilerplate` parameter,
-which it never uses. The chunk types and `chunk.SectionsOf`, which the
-sieve builds on, stay; whether the boilerplate stage and its
-`repeated.tsv` stay, with nothing placing lines by them, is the first
-thing to settle.
-
-**Why:** the chunker was a useful experiment and has served its turn;
-2026-0113 rewires chunkd and the sieve's entry points, and with the
-chunker gone first, that code changes once, not twice.
-
-**Done when** nothing places lines by the chunker, every program and
-document speaks of the sieve alone, and the run's figures are unchanged.
 
 ### 2026-0113. The sieve as a library
 
