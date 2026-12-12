@@ -12,9 +12,11 @@ D5 settled: each ad judged on its own. D6 settled: openings for
 production built now, its machinery left to whoever deploys it. D7
 settled: one image, the classifier optional. D8 settled: load shed,
 deadlines passed through, a status for each ad, OpenTelemetry over
-OTLP, flags that change output in the version stamp. D9 open: the
-service apart from chunkd. D10 open: the go/no-go test. D11 open: how
-to split the item.
+OTLP, flags that change output in the version stamp. D9 settled: the
+library, a public HTTP handler package and a thin `sieved`, with a page
+to try it behind `-try`; chunkd stays the local viewer. D10 open: the
+go/no-go test. D11 open: how to split the item. D12 open: the `SIV`
+diagnostics' scope and form.
 
 **Origin:** roadmap 2026-0061
 
@@ -160,10 +162,33 @@ questions.
     artefacts given by default) goes into the version stamp, so that
     the cache and any comparison stay honest; one that only changes how
     the service runs (threads, deadlines, caps) doesn't.
-- [ ] **D9.** The service apart from chunkd? Proposed: a new command
-  serving only the API, listening on every address in its container;
+- [x] **D9.** The service apart from chunkd? Yes, on 2026-12-12, in
+  three pieces, as chunkd holds a run of ads that aren't the lab's to
+  publish, and the service holds none, seeing only what each request
+  sends:
+  1. **The library** (D1), taking plain options, with no HTTP.
+  2. **A public HTTP handler package,** giving an `http.Handler` built
+     from the library and its options: `/v1/parse`, `/health` and
+     `/v1/ready`, load shedding, deadlines, a status for each ad, the
+     error codes and the request limits (D8). A deployer's own main
+     program can mount it with its own telemetry and flags, without a
+     fork. It moves with the sieve to its own repository.
+  3. **A thin command, `sieved`:** flags and their environment
+     variables, OpenTelemetry's SDK (its service name `sieved` by
+     default), the artefacts loaded and checked, the warm-up, the
+     handler served, and the shutdown. Started bare it listens on
+     `127.0.0.1`; a container sets `SIEVE_LISTEN=0.0.0.0:8080`. A page
+     to try it, pasting an ad to see its text, chunks and facts, is
+     served only with `-try`, so the compose demo shows something on a
+     machine without Go.
+
   chunkd stays the lab's viewer, on this machine only, reading a run's
-  ads, and in time calls the library.
+  ads; its pages call the library directly, so it stays one process to
+  start while still using the library as any caller would. Its
+  `POST /api/chunk` is superseded by `/v1/parse`, and goes.
+
+  Diagnostics: the sieve and `sieved` share one subsystem code, `SIV`,
+  at the maintainer's wish (D12).
 - [ ] **D10.** What says go or no-go? Proposed: judged real
   queries, in a search engine, the ad as written against the sieved
   text. The lab's retrieval tests
@@ -171,6 +196,10 @@ questions.
 - [ ] **D11.** How is the item split? It's L, so it's split before work
   starts. Proposed: the library and its API; the service and its image;
   the openings for production; the go/no-go test.
+- [ ] **D12.** What do the diagnostics' subsystem code, `SIV`, cover,
+  and how are their codes formed? That the sieve and `sieved` share it
+  was settled on 2026-12-12; what it covers, the codes' form and the
+  reasons are to be discussed.
 
 ## The plan
 
