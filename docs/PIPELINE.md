@@ -112,7 +112,14 @@ view from 50 s to 22 s, and blocks from 5.6 s to 3.4 s, every stage's
 output the same, byte for byte. grammar v0.5.3 keeps each rule's
 starts, not only the last one searched for, which the lab asked for:
 run back to back, a run went from 52 s to 42 s with it, and
-heading-counts from 6.9 s to 4.3 s.
+heading-counts from 6.9 s to 4.3 s. grammar v0.5.6, with phrase needs
+and an anchored search, which the sieve's profile asked for (see
+[the sieve](#the-sieve-which-places-the-lines)), took a run one stage at a time from 43.1 s to 39.2 s, and its time on
+the processors from 81.5 s to 74.3 s (two runs each, interleaved, on
+2026-12-12), every stage's output the same, byte for byte:
+heading-counts 20% faster, blocks 11%, sections 10%. View, which runs
+the sieve with the classifier and the learned headings, barely moved,
+as the classifier's share is most of its time.
 
 Boilerplate and view then divided their ads into sections, and compared
 long texts to find those alike, on one processor; roadmap 2026-0045 spreads
@@ -1149,6 +1156,8 @@ sections; it went with the chunker, roadmap 2026-0111), on 2026-10-31:
 | naming what they read, grammar v0.5.1 | 1.1 s | 1.4 s | 25 million |
 | grammar v0.5.2's faster matcher, scalar v0.6.5 | 0.51 s | 0.65 s | 3.1 million |
 | rejecting a line with no needed character, grammar v0.5.5 | 0.47 s | 0.62 s | 2.9 million |
+| the same, at v0.14.0's rules, on 2026-12-12 | 0.61 s | | |
+| phrase needs, and the pattern grammar's check gone, grammar v0.5.6 | 0.56 s | | |
 
 Chunking every ad of the samples went from 128 s to 45 s, then to 34 s
 with grammar v0.4.3, whose matcher keeps its results in slots rather
@@ -1176,6 +1185,16 @@ none of them before reading it (grammar 2026-0023). Measured on
 8–12% fewer allocations, and every stage's output the same, byte for
 byte. `MayHold` still checks for a digit before the four grammars that
 need one, so for those its check and grammar's now overlap.
+grammar v0.5.6's phrase needs (grammar 2026-0026) reject a line holding
+none of a word list's phrases' longest words, which beat `MayHold`'s
+check by hand for the pattern grammar, its phrases' first words, as the
+check lowercased each line; so that check is gone. Measured on
+2026-12-12, eight runs each, interleaved, v0.5.5 with the check against
+v0.5.6 without: reading facts 9% quicker (613 ms to 558 ms), with 4%
+fewer bytes and 2% fewer allocations, every stage's output the same,
+byte for byte. The schedule grammar's check stays: its "M - F" branch
+leaves grammar's needs as "M", "-" or a digit, which most lines hold,
+and without the check reading facts took 6.5% longer.
 
 ### Pages before and after
 
@@ -1483,8 +1502,9 @@ The classifier is MiniLM-L6, retrained in six kinds
 (`train_classifier.py --kinds 6`), since 2026-12-10 (roadmap 2026-0086).
 On 2026-0040's 214 test lines in six kinds, the sieve with it places 76%
 of the flagged lines rightly, against the rules' 59%, and runs every ad
-in 215 s; the sieve alone takes about 40 s (the chunker, while there
-was one, 28 s). With
+in 215 s; the sieve alone, without the classifier, takes about 42 s
+since grammar v0.5.6 (61 s before; the chunker, while there was one,
+28 s). With
 bge-small, twice as deep, it placed 80%, above Qwen3.5 4B's 79%, in
 378 s: the loss is on the lines under no known heading (82% to 75%).
 But over every ad the two place 10,809 of 766,196 lines differently,
@@ -1508,6 +1528,24 @@ means, are grammars in `internal/grammars`, beside the facts': each
 cue's phrases and patterns in a data file, `cues.txt`, to extend as
 ads show more ("please apply, get in touch => applying"), and
 `grammars.Holds` to ask a line for one.
+
+Asking cost the sieve more than anything else it does. Profiled over
+3,000 ads on 2026-12-12, cue searches were 39% of its time: 718,049 of
+them over 63,851 distinct lines, about 11 a line, and 98% found
+nothing. A cue's phrases can start with almost any letter, so grammar
+tried almost every position of almost every line. grammar v0.5.6 works
+out phrase needs, words every match holds one of, such as each
+phrase's longest word, and rejects a line holding none before trying
+it ([grammar 2026-0026](https://github.com/nukopian/grammar/blob/main/docs/changes/2026-0026-phrase-needs.md)). The same
+profile found `wording.Of`'s opening grammar, anchored at `^`, tried at
+every position: `Find` took 465 ms where `Subparse` took 126 ms, with
+the same results, so grammar now tries such a grammar only at the start
+([grammar 2026-0032](https://github.com/nukopian/grammar/blob/main/docs/changes/2026-0032-anchored-search.md)). Both were
+measured here on grammar's branches before its release, alone and
+together. The sieve alone, without the classifier, over every ad, went
+from 60.6 s to 41.6 s (−31%, two runs each, interleaved), and from
+58.7 s to 41.9 s without the learned headings either; over 3,000
+ads, phrase needs alone took 22% off and the anchor 7.5%. Every ad's chunks stayed the same, byte for byte.
 
 The classifier, 2026-0040's, run from Go, places what the sieve leaves: the
 lines no step placed, and the job's lines without a kind, which it

@@ -1,7 +1,6 @@
 package grammars
 
 import (
-	"slices"
 	"testing"
 
 	"github.com/nukopian/grammar"
@@ -59,18 +58,10 @@ func TestMayHold(t *testing.T) {
 		{Schedule, "MON - FRI", true},
 		{Schedule, "M - F", true},
 		{Schedule, "We work as a team", false},
-		{Pattern, "Temp-to-perm", true},
-		{Pattern, "WFH", true},
-		{Pattern, "ſite based", true}, // erring towards true: :i folds the long s to s, the word list doesn't
-		{Pattern, "HYBRİD", true},     // the word list lowers İ to i
-		{Pattern, "A friendly team", false},
+		{Pattern, "A friendly team", true}, // grammar's phrase needs reject it instead
 	} {
 		if got := MayHold(tt.g, tt.line); got != tt.want {
 			t.Errorf("MayHold(%s, %q) = %t, want %t", tt.g.Name(), tt.line, got, tt.want)
 		}
-	}
-	if !slices.Equal(patternStems, []string{"permanent", "perm", "temporary", "temp", "contract", "fixed", "ftc",
-		"full", "part", "hybrid", "remote", "fully", "work", "wfh", "office", "site"}) {
-		t.Errorf("patternStems = %q", patternStems)
 	}
 }

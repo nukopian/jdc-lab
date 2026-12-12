@@ -238,8 +238,14 @@ grammar Postcode {
 //   - Pay, Hours, Postcode and Figure: a digit, as \d is, any of Unicode's.
 //   - Schedule: a digit, a day's first three letters, in any case, or
 //     "M" and "F" with a "-", for "M - F", or "day" and "week", for a
-//     "four-day week".
-//   - Pattern: the first word of one of its phrases, in any case.
+//     "four-day week". Grammar's own needs can't be as sharp: its "M - F"
+//     branch leaves it needing one of "M", "-" or a digit, which most
+//     lines hold; without this check, reading facts took 6.5% longer.
+//
+// Pattern has no check: grammar's phrase needs (v0.5.6) reject a line
+// holding none of its phrases' longest words, and beat the check by hand
+// that was here, the phrases' first words, by 6%, as it lowercased each
+// line (grammar's roadmap 2026-0026).
 func MayHold(g *grammar.Grammar, line string) bool {
 	switch g {
 	case Pay, Hours, Postcode, Figure:
@@ -250,8 +256,6 @@ func MayHold(g *grammar.Grammar, line string) bool {
 		}
 		f := folded(line)
 		return containsAny(f, days) || strings.Contains(f, "day") && strings.Contains(f, "week")
-	case Pattern:
-		return containsAny(folded(line), patternStems)
 	}
 	return true
 }
@@ -261,22 +265,6 @@ func hasDigit(s string) bool { return strings.ContainsFunc(s, unicode.IsDigit) }
 // days are the first three letters of the days' names, which every name
 // Schedule's day rule knows starts with.
 var days = []string{"mon", "tue", "wed", "thu", "fri", "sat", "sun"}
-
-// patternStems are the first words of patternRules' phrases, each the
-// letters before its first space or hyphen: "temp" for "temp-to-perm".
-// LooseSpacing can change what's between a phrase's words, but not its
-// first word.
-var patternStems = func() []string {
-	var stems []string
-	for _, phrase := range strings.FieldsFunc(patternRules, func(r rune) bool { return r == ',' || r == '\n' }) {
-		stem, _, _ := strings.Cut(strings.TrimSpace(phrase), " ")
-		stem, _, _ = strings.Cut(stem, "-")
-		if stem != "" && !slices.Contains(stems, stem) {
-			stems = append(stems, stem)
-		}
-	}
-	return stems
-}()
 
 func containsAny(s string, subs []string) bool {
 	return slices.ContainsFunc(subs, func(sub string) bool { return strings.Contains(s, sub) })

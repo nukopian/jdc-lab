@@ -37,12 +37,12 @@ func TestSkipLinesChangeNothing(t *testing.T) {
 		if !reflect.DeepEqual(on, off) {
 			t.Errorf("Find(%q)\nskipping: %v\n     not: %v", l, on, off)
 		}
-		if !grammars.MayHold(grammars.Pay, l) && !grammars.MayHold(grammars.Schedule, l) && !grammars.MayHold(grammars.Pattern, l) {
+		if !grammars.MayHold(grammars.Pay, l) && !grammars.MayHold(grammars.Schedule, l) {
 			skipped++
 		}
 	}
 	if skipped == 0 {
 		t.Error("no line skipped: the checks say yes to everything")
 	}
-	t.Logf("%d lines, %d skipped by every grammar", len(lines), skipped)
+	t.Logf("%d lines, %d skipped by every grammar that has a check", len(lines), skipped)
 }
