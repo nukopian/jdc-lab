@@ -93,7 +93,7 @@ document speaks of the sieve alone, and the run's figures are unchanged.
 
 **Depends on:** 2026-0111
 
-**Record:** [2026-0113](docs/changes/2026-0113-the-sieve-as-a-library.md), open: one decision open, the `SIV` diagnostics.
+**Record:** [2026-0113](docs/changes/2026-0113-the-sieve-as-a-library.md), open: its decision settled, the `SIV` diagnostics.
 
 **What:** one public package over the lab's `internal/` packages, as
 2026-0061's D1, D3 to D5 and D8 have it: plain options, the classifier

@@ -139,7 +139,8 @@ questions.
   - **Requests checked:** body bytes, ads a batch and characters an ad
     are limited. Every failure carries a fixed code: 400
     `invalid_input`; 503 `busy` or `unavailable`; and, for an ad in a
-    batch, `deadline_exceeded`.
+    batch, `deadline_exceeded`. (These string codes gave way to
+    2026-0113's `SIV` codes, its D1, on 2026-12-12.)
   - **Settings:** a flag each, with an environment variable of the same
     meaning, as `-threads` and `SIEVE_THREADS`: flags as the lab's
     commands have them, variables as container platforms set them.
