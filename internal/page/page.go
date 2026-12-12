@@ -38,42 +38,14 @@ var templates = template.Must(template.New("").Funcs(template.FuncMap{
 	"titled": titled,
 }).ParseFS(files, "page.html", "index.html"))
 
-// An Ad is one ad to show: the ad, its chunks, and why it was chosen.
-// Its page links back to Home, or to index.html, beside it, if Home is
-// empty.
+// An Ad is one ad to show: the ad, its chunks as the sieve places them
+// (see internal/sieve), and why it was chosen. Its page links back to
+// Home, or to index.html, beside it, if Home is empty.
 type Ad struct {
 	Ad     ads.Ad
 	Chunks chunk.Ad
-	// Sieved is the ad's chunks as roadmap 2026-0079's sieve places
-	// them, if it's to be shown too: then the page shows both, in tabs,
-	// the sieve's first (D11).
-	Sieved *chunk.Ad
 	Why    string
 	Home   string
-}
-
-// A placement is one way of placing an ad's lines, shown in a tab: the
-// sieve's or the chunker's.
-type placement struct {
-	ID, Label string
-	Chunks    chunk.Ad
-	Shares    Shares
-	Pct       [4]int
-	All       int
-}
-
-// placements returns the ways an ad's lines were placed, to show: the
-// sieve's first, if there's one, then the chunker's.
-func placements(a Ad) []placement {
-	of := func(id, label string, c chunk.Ad) placement {
-		s := shares(c)
-		return placement{id, label, c, s, percents(s), total(s)}
-	}
-	var ps []placement
-	if a.Sieved != nil {
-		ps = append(ps, of("sieve", "By the sieve", *a.Sieved))
-	}
-	return append(ps, of("chunker", "By the chunker", a.Chunks))
 }
 
 // Shares are how many of an ad's tokens each use takes.
@@ -105,12 +77,15 @@ func Write(w io.Writer, a Ad, title string) error {
 	if a.Home == "" {
 		a.Home = "index.html"
 	}
+	sh := shares(a.Chunks)
 	return templates.ExecuteTemplate(w, "page.html", struct {
 		Ad
-		Title      string
-		Posted     template.HTML
-		Placements []placement
-	}{a, title, Posted(a.Ad.HTML), placements(a)})
+		Title  string
+		Posted template.HTML
+		Shares Shares
+		Pct    [4]int
+		All    int
+	}{a, title, Posted(a.Ad.HTML), sh, percents(sh), total(sh)})
 }
 
 // An Entry is a line of the index: an ad, and the file of its page.

@@ -9,10 +9,10 @@ import (
 	"github.com/nukopian/jdc-lab/internal/headings"
 )
 
-// places are the names of places the chunker knows, by key (see UsePlaces).
+// places are the names of places the sieve knows, by key (see UsePlaces).
 var places map[string]bool
 
-// UsePlaces tells the chunker the names of places, such as a run's ads'
+// UsePlaces tells the sieve the names of places, such as a run's ads'
 // locations (see PlacesOf), so that a lone line naming one atop the
 // summary is read as the job's location; but not a work pattern an ad
 // gives as its location ("Hybrid", "Remote"). It's set once, as a
@@ -88,13 +88,9 @@ func placeLine(s string) bool {
 // Bradford", "Kent, Surrey".
 var placesSep = regexp.MustCompile(`\s+(?:or|and|&|-|/|\|)\s+|\s*[,/|]\s*`)
 
-// placesLine reports whether a line is no more than a place's name, as
-// placeLine has it, or the names of places, each a placeLine.
-func placesLine(s string) bool { return PlacesLine(s) }
-
-// PlacesLine reports whether a line is no more than the names of places
-// the chunker knows (see UsePlaces), as placesLine says: exported for
-// roadmap 2026-0079's sieve.
+// PlacesLine reports whether a line is no more than a place's name, as
+// placeLine has it, or the names of places, each a placeLine: places the
+// sieve knows (see UsePlaces).
 func PlacesLine(s string) bool {
 	if placeLine(s) {
 		return true

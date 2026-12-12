@@ -10,7 +10,7 @@ import (
 )
 
 // sampleLinesOrNil returns the text of every part of the first n ads of
-// the latest run, as the chunker gives them to Find, or nil where there's
+// the latest run, as the sieve gives them to Find, or nil where there's
 // no run, as in a fresh clone.
 func sampleLinesOrNil(n int) []string {
 	var lines []string

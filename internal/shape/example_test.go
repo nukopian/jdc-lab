@@ -5,6 +5,7 @@ import (
 
 	"github.com/nukopian/jdc-lab/internal/ads"
 	"github.com/nukopian/jdc-lab/internal/shape"
+	"github.com/nukopian/jdc-lab/internal/sieve"
 )
 
 // Write shows an ad at the stages asked for: here its blocks, the role
@@ -12,8 +13,7 @@ import (
 func ExampleWrite() {
 	a := ads.Ad{ID: "1", Title: "Driver", HTML: `<p><strong>The role</strong></p><p>Deliver parcels.</p>` +
 		`<p><strong>Salary:</strong> £30,000</p><p>Requirements:</p><ul><li>A licence</li></ul>`}
-	notBoilerplate := func(string) bool { return false }
-	if err := shape.Write(os.Stdout, a, notBoilerplate, "blocks", "headings", "sections"); err != nil {
+	if err := shape.Write(os.Stdout, a, sieve.Options{}.AdOf, "blocks", "headings", "sections"); err != nil {
 		panic(err)
 	}
 	// Output:

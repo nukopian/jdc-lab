@@ -1,13 +1,10 @@
-// Package service serves the chunker over HTTP (roadmap 2026-0060): a
+// Package service serves the sieve over HTTP (roadmap 2026-0060): a
 // JSON API to find a run's ads and chunk one, or chunk an ad given as a
 // title and description; and pages that use it, to find an ad, or paste
 // one, and see it beside its chunks, as internal/page draws them.
 //
-// Boilerplate is judged as cmd/chunk judges it, by the run's
-// boilerplate/repeated.tsv: the texts the boilerplate stage found
-// repeated, by their own key. That misses near-copies, and standard text
-// with the ad's own title or place written in, which the stage finds by
-// reading every ad.
+// The sieve places each ad's lines (see internal/sieve), judging each ad
+// on its own, its boilerplate included.
 //
 // The API:
 //
@@ -22,14 +19,11 @@ import (
 	"bytes"
 	"embed"
 	"encoding/json"
-	"errors"
-	"fmt"
 	"html"
 	"html/template"
 	"io"
 	"net/http"
 	"net/url"
-	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -37,9 +31,7 @@ import (
 	xhtml "golang.org/x/net/html"
 
 	"github.com/nukopian/jdc-lab/internal/ads"
-	"github.com/nukopian/jdc-lab/internal/boilerplate"
 	"github.com/nukopian/jdc-lab/internal/chunk"
-	"github.com/nukopian/jdc-lab/internal/headings"
 	"github.com/nukopian/jdc-lab/internal/page"
 	"github.com/nukopian/jdc-lab/internal/sieve"
 )
@@ -54,22 +46,19 @@ const MaxResults = 50
 // kilobytes.
 const maxBody = 1 << 20
 
-// A Service holds a run's ads and its boilerplate, to find and chunk ads.
+// A Service holds a run's ads, to find and chunk ads.
 type Service struct {
 	ads    []ads.Ad       // the first ad of each ID, in the run's order
 	byID   map[string]int // where each ID's ad is in ads
 	search []string       // each ad's title and place, in lower case, to search
 	text   []string       // each ad's title, place and text, in lower case, to search next
-	boiler map[string]bool
-	sieve  *sieve.Options // how the sieve places an ad's lines, or nil for the chunker (see Sieve)
-	pages  *sieve.Options // how the pages' sieve tab places them, with the chunker's API (see PagesSieve)
+	sieve  sieve.Options  // how the sieve places an ad's lines (see Sieve)
 }
 
-// New returns a Service for the ads as, keeping the first of each ID, and
-// boiler, the keys of the texts found to be boilerplate (see
-// boilerplate.Verdicts).
-func New(as []ads.Ad, boiler map[string]bool) *Service {
-	s := &Service{byID: map[string]int{}, boiler: boiler}
+// New returns a Service for the ads as, keeping the first of each ID,
+// placing their lines by the sieve's rules alone until Sieve is called.
+func New(as []ads.Ad) *Service {
+	s := &Service{byID: map[string]int{}}
 	for _, a := range as {
 		if _, seen := s.byID[a.ID]; seen {
 			continue
@@ -83,17 +72,8 @@ func New(as []ads.Ad, boiler map[string]bool) *Service {
 	return s
 }
 
-// Load returns a Service for the run in dir: its ads.jsonl, and its
-// boilerplate/repeated.tsv.
+// Load returns a Service for the run in dir: its ads.jsonl.
 func Load(dir string) (*Service, error) {
-	path := filepath.Join(dir, "boilerplate", "repeated.tsv")
-	boiler, err := boilerplate.Verdicts(path)
-	if errors.Is(err, os.ErrNotExist) {
-		return nil, fmt.Errorf("%s: no such file; run the pipeline first (go run ./cmd/pipeline run latest)", path)
-	}
-	if err != nil {
-		return nil, err
-	}
 	var as []ads.Ad
 	for a, err := range ads.File(filepath.Join(dir, "ads.jsonl")) {
 		if err != nil {
@@ -102,7 +82,7 @@ func Load(dir string) (*Service, error) {
 		as = append(as, a)
 	}
 	chunk.UsePlaces(chunk.PlacesOfAds(as))
-	return New(as, boiler), nil
+	return New(as), nil
 }
 
 // Len returns how many distinct ads s has.
@@ -187,46 +167,24 @@ func (s *Service) Ad(id string) (ads.Ad, bool) {
 	return s.ads[i], true
 }
 
-// Chunk returns an ad's chunks, its boilerplate judged by the run's: as
-// the sieve places them, if Sieve was called, or else the chunker. Only
-// the sieve's classifier can fail.
+// Chunk returns an ad's chunks, as the sieve places them; only its
+// classifier can fail.
 func (s *Service) Chunk(a ads.Ad) (chunk.Ad, error) {
-	bp := func(t string) bool { return s.boiler[headings.Key(t)] }
-	if s.sieve == nil {
-		return chunk.OfAd(a, bp), nil
-	}
-	return s.sieve.OfAd(a, bp)
+	return s.sieve.OfAd(a)
 }
 
-// both returns an ad's page with its chunks as the sieve places them and
-// as the chunker does, to show in tabs, the sieve's first (roadmap
-// 2026-0079, D11), whichever the service's API gives.
-func (s *Service) both(a ads.Ad, why, home string) (page.Ad, error) {
-	bp := func(t string) bool { return s.boiler[headings.Key(t)] }
-	o := sieve.Options{}
-	switch {
-	case s.sieve != nil:
-		o = *s.sieve
-	case s.pages != nil:
-		o = *s.pages
-	}
-	sv, err := o.OfAd(a, bp)
+// pageOf returns an ad's page: the ad, its chunks, and why it's shown.
+func (s *Service) pageOf(a ads.Ad, why, home string) (page.Ad, error) {
+	c, err := s.Chunk(a)
 	if err != nil {
 		return page.Ad{}, err
 	}
-	return page.Ad{Ad: a, Chunks: chunk.OfAd(a, bp), Sieved: &sv, Why: why, Home: home}, nil
+	return page.Ad{Ad: a, Chunks: c, Why: why, Home: home}, nil
 }
 
-// Sieve makes the service's API place an ad's lines by roadmap
-// 2026-0079's sieve (see internal/sieve), as o says, with its classifier
-// or not, not the chunker; its pages show both, the sieve's as o says.
-// Call it before serving.
-func (s *Service) Sieve(o sieve.Options) { s.sieve = &o }
-
-// PagesSieve has the pages' sieve tab place an ad's lines with o, where
-// the API gives the chunker's chunks: as the flags ask, not the sieve's
-// zero options.
-func (s *Service) PagesSieve(o sieve.Options) { s.pages = &o }
+// Sieve has the sieve place an ad's lines as o says, with its classifier
+// or not. Call it before serving.
+func (s *Service) Sieve(o sieve.Options) { s.sieve = o }
 
 // layout matches a tag that lays text out, which makes a pasted
 // description HTML rather than plain text.
@@ -277,8 +235,7 @@ var searchPage = template.Must(template.ParseFS(files, "search.html"))
 const pagesTitle = "Find an ad"
 
 // pastedWhy is said of a pasted ad on its page.
-const pastedWhy = "Pasted. Its boilerplate is the text the run found repeated, word for word: " +
-	"a pasted ad's standard text with its own title or place written in, or a few words changed, isn't found."
+const pastedWhy = "Pasted. Its boilerplate is what the sieve finds in the ad itself."
 
 // Handler returns the service's routes: the API, and the pages.
 func (s *Service) Handler() http.Handler {
@@ -360,7 +317,7 @@ func (s *Service) adPage(w http.ResponseWriter, r *http.Request) {
 		home = "/?q=" + url.QueryEscape(q)
 	}
 	writePage(w, func(b io.Writer) error {
-		p, err := s.both(a, "", home)
+		p, err := s.pageOf(a, "", home)
 		if err != nil {
 			return err
 		}
@@ -380,7 +337,7 @@ func (s *Service) pastePage(w http.ResponseWriter, r *http.Request) {
 	}
 	a := Pasted(r.PostForm.Get("title"), r.PostForm.Get("description"), r.PostForm.Get("location"))
 	writePage(w, func(b io.Writer) error {
-		p, err := s.both(a, pastedWhy, "/")
+		p, err := s.pageOf(a, pastedWhy, "/")
 		if err != nil {
 			return err
 		}

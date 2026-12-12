@@ -13,7 +13,7 @@ It then runs a few pairs through PyTorch and ONNX Runtime and stops if
 their logits differ by more than 1e-4.
 
 With --pairs IN OUT, it also writes, for each line of IN (JSON with
-"text" and an optional "heading", as cmd/lines and cmd/testset write),
+"text" and an optional "heading", as cmd/lines writes them),
 Python's encoding of the pair and, with --logits, the model's logits, a
 JSON line each: {"id", "input_ids", "token_type_ids", "attention_mask"
 [, "logits"]}. Go's tokenizer and classifier are held to it (D2). Each

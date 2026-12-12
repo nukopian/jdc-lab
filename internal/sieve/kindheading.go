@@ -61,7 +61,7 @@ var chunkKinds = map[sections.Kind][]sections.Kind{
 // them k's ("skills experience", "pay benefits"). A heading of the
 // desirable marks where the desirable begin, so stays to subheaded, as
 // do the essential's; and a details heading, which may be a field's
-// label, is the chunker's.
+// label, is left as chunk.Standard has it.
 func onlyNamesKind(s sections.Section, k sections.Kind, learned map[string]sections.Kind) bool {
 	own := chunkKinds[k]
 	key := headings.Key(s.Heading)

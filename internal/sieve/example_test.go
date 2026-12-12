@@ -8,7 +8,7 @@ import (
 )
 
 func ExampleOfAd() {
-	a := sieve.OfAd(ads.Ad{ID: "1", Title: "Welder", HTML: "<p>We're hiring a welder in Leeds.</p>"}, func(string) bool { return false })
+	a := sieve.OfAd(ads.Ad{ID: "1", Title: "Welder", HTML: "<p>We're hiring a welder in Leeds.</p>"})
 	for _, c := range a.Chunks {
 		fmt.Printf("%s (%s): %s\n", c.Kind, c.Use, c.Text)
 	}

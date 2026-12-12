@@ -15,7 +15,7 @@ const (
 	ByPlace = "a place atop the ad"
 	ByTitle = "the title again"
 	// ByTerms places a line of the job's terms atop the ad in the
-	// details, as the chunker's termsLine does: "Harrow - Full-Time -
+	// details, as chunk.TermsLine has it: "Harrow - Full-Time -
 	// October Start", not "Part-Time Flatbed Driver" for a Flatbed Driver.
 	ByTerms = "the job's terms atop the ad"
 )
@@ -26,8 +26,7 @@ const TitleAgain sections.Kind = "title again"
 
 // atHeader says, for each of an ad's lines, whether it's in its header
 // block: in its first section, the summary, before its first sentence,
-// a list's item or a line shorter than a sentence, as chunk.Lines flags
-// the header.
+// a list's item or a line shorter than a sentence.
 func atHeader(ss []sections.Section) []bool {
 	var at []bool
 	for i, s := range ss {
@@ -47,8 +46,8 @@ func atHeader(ss []sections.Section) []bool {
 }
 
 // placeByHeader places a line of the header block (D7): a line the facts
-// step found the job's that states its terms, as the chunker's
-// chunk.TermsLine has it, is the details; and of the lines the facts
+// step found the job's that states its terms, as chunk.TermsLine has
+// it, is the details; and of the lines the facts
 // step left, a line only of places' names is the details, the job's location;
 // and the title again, in other words or with a few more, is the title's,
 // left out, as the title chunk embeds it.

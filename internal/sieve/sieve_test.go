@@ -9,6 +9,7 @@ import (
 	"github.com/nukopian/jdc-lab/internal/ads"
 	"github.com/nukopian/jdc-lab/internal/chunk"
 	"github.com/nukopian/jdc-lab/internal/facts"
+	"github.com/nukopian/jdc-lab/internal/headings"
 	"github.com/nukopian/jdc-lab/internal/sections"
 )
 
@@ -17,16 +18,14 @@ const html = `<p>We're hiring a welder in Leeds.</p>
 <ul><li>Coded welding</li><li>A forklift licence</li></ul>
 <p><b>Salary</b>: £30,000</p>`
 
-var none = func(string) bool { return false }
-
 func TestChunksInOrderFieldsInTheDetails(t *testing.T) {
-	a := OfAd(ads.Ad{ID: "1", Title: "Welder", HTML: html}, none)
+	a := OfAd(ads.Ad{ID: "1", Title: "Welder", HTML: html})
 	var kinds []string
 	for _, c := range a.Chunks {
 		kinds = append(kinds, string(c.Kind))
 	}
 	if got := strings.Join(kinds, ","); got != "title,summary,requirements,benefits,details" {
-		t.Fatalf("chunks %s, want title,summary,requirements,benefits,details: the embedded first, then the details, as the chunker orders them", got)
+		t.Fatalf("chunks %s, want title,summary,requirements,benefits,details: the embedded first, then the details", got)
 	}
 	if su := a.Chunks[1]; su.Text != "We're hiring a welder in Leeds." || su.Use != chunk.Embed {
 		t.Errorf("summary %q (%s), want the opening, embedded", su.Text, su.Use)
@@ -60,18 +59,11 @@ func TestHeadingsGiveSixKinds(t *testing.T) {
 		"We're hiring.":      "summary",      // the opening
 		"We make frames for vans and lorries across the north.": "summary", // what the employer does, its setting (roadmap 2026-0106)
 		"Full time": "details", // a term under a details heading
-		"You will be working on a range of exciting projects for our clients.": "summary", // prose under one: the summary, as the chunker has it
+		"You will be working on a range of exciting projects for our clients.": "summary", // prose under one: the summary
 	} {
 		if got[text] != want {
 			t.Errorf("%q: %s, want %s", text, got[text], want)
 		}
-	}
-}
-
-func TestSameTotalAsTheChunker(t *testing.T) {
-	a := ads.Ad{ID: "1", Title: "Welder", HTML: html}
-	if s, c := OfAd(a, none), chunk.OfAd(a, none); s.Tokens != c.Tokens {
-		t.Errorf("the sieve's ad is %d tokens, the chunker's %d: they share the stages before placement", s.Tokens, c.Tokens)
 	}
 }
 
@@ -102,7 +94,7 @@ func TestFactsPlaceTheJobsLines(t *testing.T) {
 		{"Acme Recruitment acts as an employment agency for permanent recruitment and an employment business for temporary workers.", true, "boilerplate", ByRecruiter},
 		{"We offer temporary, contract and permanent roles across the region.", false, "boilerplate", ByRecruiter},
 		{"Temporary / Permanent", true, "details", ByRangeAtTop},
-		{"Temporary or permanent", true, "details", ByRangeAtTop + ", " + ByTerms}, // the job's terms atop the ad, as the chunker has them
+		{"Temporary or permanent", true, "details", ByRangeAtTop + ", " + ByTerms}, // the job's terms atop the ad
 		{"There is the option to make the role permanent for the right person in time.", false, "uncategorised", ""},
 		{"Coded welding experience is essential.", false, "uncategorised", ""},
 		{"This is a permanent contract with a friendly team in our busy workshop.", false, "summary", ByPattern + ", " + ByJobLine}, // one pattern, not a range
@@ -125,16 +117,23 @@ func TestFactsPlaceTheJobsLines(t *testing.T) {
 	}
 }
 
-func TestLinesAreChunkLinesInOrder(t *testing.T) {
+func TestLinesAreTheTextPartsInOrder(t *testing.T) {
 	ss := chunk.SectionsOf(ads.Ad{ID: "1", Title: "Welder", HTML: html})
-	want := chunk.Lines(ss, chunk.AdOf("1", "Welder", ss, none).Chunks, "Welder")
+	var want []string
+	for _, s := range ss {
+		for _, p := range s.Parts {
+			if p.Role == headings.Text {
+				want = append(want, p.Text)
+			}
+		}
+	}
 	got := Lines(ss, "Welder")
 	if len(got) != len(want) {
-		t.Fatalf("%d lines, chunk.Lines %d", len(got), len(want))
+		t.Fatalf("%d lines, %d text parts", len(got), len(want))
 	}
 	for i := range got {
-		if got[i].Text != want[i].Text {
-			t.Errorf("line %d: %q, chunk.Lines %q", i, got[i].Text, want[i].Text)
+		if got[i].Text != want[i] {
+			t.Errorf("line %d: %q, the text part %q", i, got[i].Text, want[i])
 		}
 	}
 }
@@ -589,7 +588,7 @@ func TestAHeadingNamingItsKindGoes(t *testing.T) {
 	t.Error("no role chunk")
 }
 
-// A field's facts are the details', as the chunker lists them: "Salary:
+// A field's facts are the details', as they list them: "Salary:
 // £55,000 - £65,000" written as a field is pay still (the sieve left
 // them out until 2026-12-09); but not in what the employer says of
 // itself or of applying.

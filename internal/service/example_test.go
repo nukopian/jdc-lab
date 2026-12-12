@@ -19,7 +19,7 @@ func ExamplePasted() {
 
 // The API chunks a pasted ad: each chunk's kind, and what's done with it.
 func ExampleService_Handler() {
-	s := service.New([]ads.Ad{{ID: "1", Title: "Chef", HTML: "<p>We cook.</p>"}}, nil)
+	s := service.New([]ads.Ad{{ID: "1", Title: "Chef", HTML: "<p>We cook.</p>"}})
 	srv := httptest.NewServer(s.Handler())
 	defer srv.Close()
 

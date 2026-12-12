@@ -1,11 +1,11 @@
-// Package sieve places an ad's lines another way than the chunker does
-// (roadmap 2026-0079): it takes out first what's surely the job's, the
-// facts, the header block and the lines under known headings, reads the
-// rest in order, and leaves what's left as boilerplate where that's sure,
-// and uncategorised otherwise. It shares every stage before placement
-// with the chunker (chunk.SectionsOf), and gives chunks as the chunker
-// does, so that every program can show either, and the two can be
-// compared on the same ads.
+// Package sieve places an ad's lines in chunks (roadmap 2026-0079): it
+// takes out first what's surely the job's, the facts, the header block
+// and the lines under known headings, reads the rest in order, and leaves
+// what's left as boilerplate where that's sure, and uncategorised
+// otherwise. It takes an ad's sections from the stages before
+// (chunk.SectionsOf), and gives its chunks as internal/chunk holds them.
+// It replaced the chunker, the lab's first way of placing lines, retired
+// by roadmap 2026-0111.
 //
 // Its steps so far:
 //
@@ -48,7 +48,7 @@ import (
 	"github.com/nukopian/jdc-lab/internal/sentences"
 )
 
-// The kinds the sieve gives that the chunker doesn't.
+// The kinds the sieve gives beyond the sections' own.
 const (
 	// Uncategorised is the kind of a line no step of the sieve could place.
 	Uncategorised sections.Kind = "uncategorised"
@@ -59,8 +59,8 @@ const (
 	Job sections.Kind = "job"
 )
 
-// A Line is one line of text of an ad, as chunk.Lines gives them, in the
-// same order, with the kind the sieve gave it and the rule that did.
+// A Line is one line of text of an ad, in the ad's order: each text part
+// of each section, with the kind the sieve gave it and the rule that did.
 type Line struct {
 	Text    string        `json:"text"`
 	Heading string        `json:"heading,omitempty"`
@@ -96,8 +96,8 @@ type Line struct {
 }
 
 // Part returns the place of the paragraph a line is or was split from,
-// among an ad's lines of text, from 0: what chunk.Lines numbers its lines
-// by, whether or not the sieve split them.
+// among an ad's lines of text, from 0, whether or not the sieve split
+// them.
 func (l Line) Part() int { return l.part }
 
 // Item reports whether a line is a list's item, not prose: roadmap
@@ -129,30 +129,28 @@ type Options struct {
 // ByClassifier is the rule of a line the classifier placed.
 const ByClassifier = "the classifier (2026-0040)"
 
-// OfAd returns an ad's chunks, from its HTML, as the sieve places them:
-// chunk.OfAd's counterpart. boilerplate says whether a text was found to
-// be boilerplate.
-func OfAd(a ads.Ad, boilerplate func(string) bool) chunk.Ad {
-	c, _ := Options{}.OfAd(a, boilerplate) // with no classifier, it can't fail
+// OfAd returns an ad's chunks, from its HTML, as the sieve places them.
+func OfAd(a ads.Ad) chunk.Ad {
+	c, _ := Options{}.OfAd(a) // with no classifier, it can't fail
 	return c
 }
 
 // OfAd returns an ad's chunks, from its HTML, as the sieve places them
 // with o; only its classifier can fail.
-func (o Options) OfAd(a ads.Ad, boilerplate func(string) bool) (chunk.Ad, error) {
-	return o.AdOf(a.ID, a.Title, chunk.SectionsOf(a), boilerplate)
+func (o Options) OfAd(a ads.Ad) (chunk.Ad, error) {
+	return o.AdOf(a.ID, a.Title, chunk.SectionsOf(a))
 }
 
 // AdOf returns an ad's chunks from its sections, as the sieve places
-// them, with its title first and its totals: chunk.AdOf's counterpart.
-func AdOf(id, title string, ss []sections.Section, boilerplate func(string) bool) chunk.Ad {
-	c, _ := Options{}.AdOf(id, title, ss, boilerplate)
+// them, with its title first and its totals.
+func AdOf(id, title string, ss []sections.Section) chunk.Ad {
+	c, _ := Options{}.AdOf(id, title, ss)
 	return c
 }
 
 // AdOf returns an ad's chunks from its sections, as the sieve places
 // them with o.
-func (o Options) AdOf(id, title string, ss []sections.Section, boilerplate func(string) bool) (chunk.Ad, error) {
+func (o Options) AdOf(id, title string, ss []sections.Section) (chunk.Ad, error) {
 	cs, err := o.Of(ss, title)
 	if err != nil {
 		return chunk.Ad{}, err
@@ -161,8 +159,7 @@ func (o Options) AdOf(id, title string, ss []sections.Section, boilerplate func(
 }
 
 // Lines returns an ad's lines of text, from its sections and its title,
-// each with the kind the sieve gave it: the lines chunk.Lines gives, in
-// its order.
+// each with the kind the sieve gave it, in the ad's order.
 func Lines(ss []sections.Section, title string) []Line {
 	ls, _ := Options{}.Lines(ss, title)
 	return ls
@@ -307,8 +304,8 @@ func atTop(ss []sections.Section, n int) []bool {
 	return top
 }
 
-// Of places an ad's sections' lines in chunks, in the order the
-// chunker gives its own: what's embedded, the summary, role,
+// Of places an ad's sections' lines in chunks, in this order: what's
+// embedded, the summary, role,
 // requirements and benefits; then the details, the lines only of facts, with the ad's fields,
 // the places atop it as its location, and the job's facts listed; then
 // what's left out, the boilerplate, the title again, and the
@@ -362,7 +359,7 @@ func chunksOf(ss []sections.Section, ls []Line, learned map[string]sections.Kind
 			k := headingKind(s, ls[at:at+linesOf(ls[at:], si)])
 			// A heading that only names its chunk's kind ("Job
 			// Responsibilities:" over the role) needn't be said again in
-			// its text, as the chunker has it (chunk.Standard); it's kept
+			// its text (chunk.Standard); it's kept
 			// unsaid, as it marks where the responsibilities or the
 			// desirable begin (see subheaded).
 			e := entry{text: s.Heading, heading: true, sub: subKind(k, s.Kind)}
@@ -382,7 +379,7 @@ func chunksOf(ss []sections.Section, ls []Line, learned map[string]sections.Kind
 			switch {
 			case p.Role == headings.Field:
 				fields = append(fields, chunk.Field{Label: p.Key, Value: p.Value})
-				// Its facts too, as the chunker lists them: a salary
+				// Its facts too, as the details list them: a salary
 				// written as a field is pay still; and a field of pay is
 				// the benefits as well, embedded, as a line of pay is
 				// (roadmap 2026-0088).

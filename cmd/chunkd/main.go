@@ -1,21 +1,18 @@
-// Command chunkd serves the chunker on this machine (see
+// Command chunkd serves the sieve on this machine (see
 // internal/service): a JSON API, and pages to find any ad of a run, or
 // paste a title and description, and see the ad beside its chunks.
 //
-//	chunkd [-run DIR] [-addr HOST:PORT] [-chunker | -classify=false | -learned=false]
+//	chunkd [-run DIR] [-addr HOST:PORT] [-classify=false] [-learned=false]
 //
 // It listens on 127.0.0.1:8060 unless -addr says otherwise, and only
 // ever on this machine, as the ads it serves aren't the lab's to publish.
 // It answers only requests for this machine by name, so no web page open
 // in a browser here can read them either.
-// Boilerplate is what the run's boilerplate/repeated.tsv says it is, so
-// run the pipeline first. Roadmap 2026-0079's sieve places the lines (see
-// internal/sieve), with roadmap 2026-0040's classifier placing what it
-// leaves, which needs ONNX Runtime and the exported model (docs/SETUP.md);
-// -classify=false runs the sieve without it, -learned=false without the
-// headings it learned from the classifier's labels (roadmap 2026-0081),
-// and -chunker places the lines by the chunker, as before the sieve. Its
-// pages show both.
+// Roadmap 2026-0079's sieve places the lines (see internal/sieve), with
+// roadmap 2026-0040's classifier placing what it leaves, which needs ONNX
+// Runtime and the exported model (docs/SETUP.md); -classify=false runs
+// the sieve without it, and -learned=false without the headings it
+// learned from the classifier's labels (roadmap 2026-0081).
 //
 // From the lab's folder:
 //
@@ -43,9 +40,8 @@ import (
 
 func main() {
 	log.SetFlags(0)
-	run := flag.String("run", "data/runs/latest", "the run whose ads and boilerplate to serve")
+	run := flag.String("run", "data/runs/latest", "the run whose ads to serve")
 	addr := flag.String("addr", "127.0.0.1:8060", "where to listen: this machine only")
-	byChunker := flag.Bool("chunker", false, "place the lines by the chunker, not roadmap 2026-0079's sieve")
 	classify := flag.Bool("classify", true, "have the classifier place what the sieve leaves (roadmap 2026-0040)")
 	learned := flag.Bool("learned", true, "the sieve places lines under the headings it learned from the classifier first (roadmap 2026-0081)")
 	flag.Parse()
@@ -58,19 +54,12 @@ func main() {
 	if err != nil {
 		log.Fatalf("chunkd: %v", err)
 	}
-	// The pages show the sieve's chunks whatever the API gives, with the
-	// learned headings as -learned says; with -chunker, without the
-	// classifier, which it then needn't have.
-	o, done, err := placing.Sieve("chunkd", *classify && !*byChunker, *learned)
+	o, done, err := placing.Sieve("chunkd", *classify, *learned)
 	if err != nil {
 		log.Fatalf("chunkd: %v", err)
 	}
 	defer done()
-	if *byChunker {
-		s.PagesSieve(o)
-	} else {
-		s.Sieve(o)
-	}
+	s.Sieve(o)
 	log.Printf("chunkd: %d ads from %s in %s; on http://%s/", s.Len(), *run, time.Since(start).Round(time.Millisecond), *addr)
 
 	srv := &http.Server{

@@ -3,7 +3,7 @@
 // docs/PIPELINE.md). A sample is a .jsonl file in data/ingestion, one for
 // each export.
 //
-//	pipeline run [-serial] [-chunker | -classify=false | -learned=false] RUN
+//	pipeline run [-serial] [-classify=false] [-learned=false] RUN
 //
 // puts every sample into one file, data/runs/RUN/ads.jsonl, and runs
 // cmd/blocks, cmd/heading-counts, cmd/sections, cmd/boilerplate and
@@ -13,10 +13,9 @@
 // timings that other stages sharing the machine don't sway. The view
 // places each ad's lines by roadmap 2026-0079's sieve, with roadmap
 // 2026-0040's classifier, which needs ONNX Runtime and the exported model
-// (docs/SETUP.md); -classify=false runs the sieve without it,
+// (docs/SETUP.md); -classify=false runs the sieve without it, and
 // -learned=false without the headings it learned from the classifier's
-// labels (roadmap 2026-0081), and -chunker has the view place the lines
-// by the chunker, as before. Each stage's tables go in data/runs/RUN/STAGE/ and its summary in
+// labels (roadmap 2026-0081). Each stage's tables go in data/runs/RUN/STAGE/ and its summary in
 // data/runs/RUN/STAGE.txt, and data/runs/RUN/samples.txt lists the
 // samples read. A run of the same name is replaced. A name can have a
 // folder, as claude/before does, to keep runs in groups. It ends with how
@@ -76,7 +75,7 @@ func main() {
 	if _, err := os.Stat("go.mod"); err != nil {
 		log.Fatal("pipeline: run it from the lab's folder")
 	}
-	const usage = "usage: pipeline run [-serial] [-chunker | -classify=false | -learned=false] RUN | pipeline compare BEFORE AFTER"
+	const usage = "usage: pipeline run [-serial] [-classify=false] [-learned=false] RUN | pipeline compare BEFORE AFTER"
 	var err error
 	switch {
 	case len(os.Args) >= 3 && os.Args[1] == "run":
@@ -84,7 +83,6 @@ func main() {
 		// of its own, parsing what follows.
 		fs := flag.NewFlagSet("run", flag.ExitOnError)
 		serial := fs.Bool("serial", false, "run the stages one at a time, for timings the others don't sway")
-		byChunker := fs.Bool("chunker", false, "have the view place lines by the chunker, not roadmap 2026-0079's sieve")
 		classify := fs.Bool("classify", true, "have the classifier place what the sieve leaves, in the view (roadmap 2026-0040)")
 		learned := fs.Bool("learned", true, "have the sieve place lines under the headings it learned first, in the view (roadmap 2026-0081)")
 		fs.Usage = func() { log.Print(usage); fs.PrintDefaults() }
@@ -93,7 +91,7 @@ func main() {
 			fs.Usage()
 			os.Exit(2)
 		}
-		err = run(fs.Arg(0), *serial, placing{chunker: *byChunker, noClassifier: !*classify, noLearned: !*learned})
+		err = run(fs.Arg(0), *serial, placing{noClassifier: !*classify, noLearned: !*learned})
 	case len(os.Args) == 4 && os.Args[1] == "compare":
 		err = compare(os.Stdout, runsDir, os.Args[2], os.Args[3])
 	default:
@@ -116,11 +114,10 @@ func checkName(name string) error {
 	return nil
 }
 
-// placing says how the view places an ad's lines: by the sieve with the
-// classifier and its learned headings, its zero value; the sieve without
-// either; or the chunker.
+// placing says how the view's sieve places an ad's lines: with the
+// classifier and its learned headings, its zero value, or without either.
 type placing struct {
-	chunker, noClassifier, noLearned bool
+	noClassifier, noLearned bool
 }
 
 // run runs every stage on every sample together, into data/runs/name:
@@ -405,11 +402,8 @@ func moved(w io.Writer, was, now string) error {
 // flagsOf returns the flags a stage's program takes in this run: the
 // view's, if it doesn't place the lines by the sieve with the classifier.
 func flagsOf(program string, p placing) []string {
-	switch {
-	case program != "view":
+	if program != "view" {
 		return nil
-	case p.chunker:
-		return []string{"-chunker"}
 	}
 	var fs []string
 	if p.noClassifier {

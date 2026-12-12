@@ -10,6 +10,7 @@ import (
 	"github.com/nukopian/jdc-lab/internal/ads"
 	"github.com/nukopian/jdc-lab/internal/blocks"
 	"github.com/nukopian/jdc-lab/internal/chunk"
+	"github.com/nukopian/jdc-lab/internal/facts"
 	"github.com/nukopian/jdc-lab/internal/headings"
 	"github.com/nukopian/jdc-lab/internal/sections"
 )
@@ -71,21 +72,13 @@ func ids(cs []Candidate, indexes []int) []string {
 func TestRender(t *testing.T) {
 	loc := "Leeds"
 	ad := ads.Ad{ID: "7", Title: "Driver", Location: &loc, LocationCanonical: &loc}
-	ss := []sections.Section{
-		{Kind: sections.Summary, Parts: []headings.Part{
-			{Role: headings.Repeat, Text: "Driver"},
-			{Role: headings.Text, Text: "We deliver *fast*."},
-			{Role: headings.Text, Text: "Brightway Logistics delivers for retailers nationwide."},
-		}},
-		{Kind: sections.Details, Heading: "Details", Parts: []headings.Part{
-			{Role: headings.Field, Text: "Salary: £30,000", Key: "salary", Value: "£30,000"},
-			{Role: headings.Text, Text: "- Days only", Item: true},
-			{Role: headings.Text, Text: "Weekends off", Item: true},
-			{Role: headings.Text, Text: "Start soon."},
-		}},
-	}
-	boiler := func(s string) bool { return s == "Brightway Logistics delivers for retailers nationwide." }
-	c := chunk.Totalled(chunk.Ad{ID: ad.ID, Title: ad.Title, Chunks: chunk.Of(ss, boiler)}, 30)
+	c := chunk.Totalled(chunk.Ad{ID: ad.ID, Title: ad.Title, Chunks: []chunk.Chunk{
+		{Kind: sections.Summary, PlacedBy: "nothing before it: summary by default", Use: chunk.Embed, Text: "Driver\nWe deliver *fast*.", Tokens: 5},
+		{Kind: sections.Details, Heading: "Details", PlacedBy: `the heading "Details": "details" in headings.txt`, Use: chunk.Metadata,
+			Text: "Details\nSalary: £30,000\n- - Days only\n- Weekends off\nStart soon.", Fields: []chunk.Field{{Label: "salary", Value: "£30,000"}},
+			Facts: []facts.Fact{{Kind: "pay", Text: "£30,000", Values: map[string]string{"currency": "GBP", "min": "30000"}}}, Tokens: 12},
+		{Kind: chunk.Boilerplate, PlacedBy: "found as boilerplate", Use: chunk.LeaveOut, Text: "summary: Brightway Logistics delivers for retailers nationwide.", Tokens: 9},
+	}}, 30)
 	var b strings.Builder
 	if err := Render(&b, ad, c, Lost{}); err != nil {
 		t.Fatal(err)

@@ -4,12 +4,13 @@ It fine-tunes BASE, an encoder such as BAAI/bge-small-en-v1.5 or
 distilbert-base-uncased, with a head for docs/KINDS.md's eight kinds, or
 with --kinds 6 the six of roadmap 2026-0079's sieve, its labels mapped
 to them, on
-TRAIN, the examples cmd/trainset writes: each line read with its
+TRAIN, the examples cmd/trainset wrote (it was retired with the chunker,
+roadmap 2026-0111; its files are kept): each line read with its
 heading, as a pair. It trains on the examples whose split is train, and
 after each pass over them measures the share of the val examples it
 places rightly, keeping the best pass's model in OUT.
 
-With --test LINES, the judged test set's lines as cmd/testset writes
+With --test LINES, the judged test set's lines as cmd/testset wrote
 them, it then places each and writes OUT/test-labels.jsonl, one
 {"id", "kind"} a line, as label_lines.py writes a model's labels, to be
 scored the same way (roadmap 2026-0040, steps 5 and 6). It never trains

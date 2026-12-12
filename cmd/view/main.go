@@ -1,15 +1,14 @@
 // Command view writes a cross-section of a sample's ads in their chunked
 // form, for reading by eye (see internal/view): about 20 ads, the same in
-// every run, each as the chunker (internal/chunk) makes it, so the view
+// every run, each as the sieve (internal/sieve) places it, so the view
 // and the chunk command show the same thing. Ads whose HTML is the same as
 // an earlier one's are left out.
 //
 // Roadmap 2026-0079's sieve places each ad's lines (see internal/sieve),
 // and roadmap 2026-0040's classifier what it leaves, which needs ONNX
 // Runtime and the exported model (docs/SETUP.md); -classify=false runs
-// the sieve without it, -learned=false without the headings it learned
-// from the classifier's labels (roadmap 2026-0081), and -chunker places
-// the lines by the chunker, as before the sieve.
+// the sieve without it, and -learned=false without the headings it
+// learned from the classifier's labels (roadmap 2026-0081).
 //
 // It writes OUTDIR/ads.md, and prints a summary: how the ads were chosen,
 // and how many of the sample's ads have text in no section, or out of the
@@ -17,7 +16,7 @@
 //
 // From the lab's folder:
 //
-//	go run ./cmd/view [-chunker | -classify=false | -learned=false] data/ingestion/ads-20261024.jsonl data/view
+//	go run ./cmd/view [-classify=false] [-learned=false] data/ingestion/ads-20261024.jsonl data/view
 //
 // or, once installed with `go install ./cmd/...`, just view.
 package main
@@ -44,28 +43,24 @@ const shown = 20
 
 func main() {
 	log.SetFlags(0)
-	byChunker := flag.Bool("chunker", false, "place the lines by the chunker, not roadmap 2026-0079's sieve")
 	classify := flag.Bool("classify", true, "have the classifier place what the sieve leaves (roadmap 2026-0040)")
 	learned := flag.Bool("learned", true, "the sieve places lines under the headings it learned from the classifier first (roadmap 2026-0081)")
 	flag.Parse()
 	if flag.NArg() != 2 {
-		log.Fatal("usage: view [-chunker | -classify=false | -learned=false] ADS.jsonl OUTDIR")
+		log.Fatal("usage: view [-classify=false] [-learned=false] ADS.jsonl OUTDIR")
 	}
 	source, dir := flag.Arg(0), flag.Arg(1)
-	place := chunk.AdOf
-	if !*byChunker {
-		o, done, err := placing.Sieve("view", *classify, *learned)
+	o, done, err := placing.Sieve("view", *classify, *learned)
+	if err != nil {
+		log.Fatalf("view: %v", err)
+	}
+	defer done()
+	place := func(id, title string, ss []sections.Section) chunk.Ad {
+		a, err := o.AdOf(id, title, ss)
 		if err != nil {
-			log.Fatalf("view: %v", err)
+			log.Fatal(err)
 		}
-		defer done()
-		place = func(id, title string, ss []sections.Section, bp func(string) bool) chunk.Ad {
-			a, err := o.AdOf(id, title, ss, bp)
-			if err != nil {
-				log.Fatal(err)
-			}
-			return a
-		}
+		return a
 	}
 	all, ix, dups, err := boilerplate.Read(source)
 	if err != nil {
@@ -98,7 +93,7 @@ func main() {
 	picked := view.Pick(cs, shown)
 
 	path := filepath.Join(dir, "ads.md")
-	if err := write(path, all, picked, place, isBoilerplate, lost); err != nil {
+	if err := write(path, all, picked, place, lost); err != nil {
 		log.Fatal(err)
 	}
 	fmt.Printf("%d ads (%d duplicates left out); %d shown in %s\n\n", len(all), dups, len(picked), path)
@@ -149,7 +144,7 @@ func candidate(c boilerplate.Divided, isBoilerplate func(string) bool) view.Cand
 }
 
 // write writes the picked ads to path, in the order picked.
-func write(path string, all []boilerplate.Divided, picked []int, place func(id, title string, ss []sections.Section, boilerplate func(string) bool) chunk.Ad, isBoilerplate func(ads.Ad) func(string) bool, lost []view.Lost) (err error) {
+func write(path string, all []boilerplate.Divided, picked []int, place func(id, title string, ss []sections.Section) chunk.Ad, lost []view.Lost) (err error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
@@ -166,7 +161,7 @@ func write(path string, all []boilerplate.Divided, picked []int, place func(id, 
 	fmt.Fprintf(w, "# %d ads in their sections\n\n", len(picked))
 	for _, i := range picked {
 		a, ss := all[i].Ad, all[i].Sections
-		c := place(a.ID, a.Title, ss, isBoilerplate(a))
+		c := place(a.ID, a.Title, ss)
 		if err := view.Render(w, a, c, lost[i]); err != nil {
 			return err
 		}

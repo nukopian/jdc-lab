@@ -1,6 +1,6 @@
 """Labels lines of job ads with their kind, by a local language model.
 
-It reads lines as cmd/lines and cmd/testset write them, one JSON object a
+It reads lines as cmd/lines writes them, one JSON object a
 line with id, title, heading and text, asks the model in MODEL (a folder
 in models/) for each one's kind, as docs/KINDS.md defines them, and
 writes one JSON object a line to OUT: the line's id, the kind, or "" if

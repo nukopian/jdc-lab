@@ -1,5 +1,5 @@
 // Package view shows ads in their chunked form, for reading by eye, as the
-// chunker makes them (internal/chunk): each chunk with its kind and
+// sieve places them (internal/sieve): each chunk with its kind and
 // heading, what's done with it, its size and what placed it, its lines,
 // and the boilerplate gathered at the end. It also shows any of an ad's
 // text that's in no section at all, or out of the ad's order.
@@ -98,8 +98,8 @@ func rank(id string) uint64 {
 	return h.Sum64()
 }
 
-// Render writes an ad's chunks to w as Markdown, as the chunker made them
-// (internal/chunk): each with its kind, heading, use, tokens and what
+// Render writes an ad's chunks to w as Markdown, as the sieve placed them
+// (internal/sieve): each with its kind, heading, use, tokens and what
 // placed it, then its lines, a list's items as a list. lost is what
 // Missing found, shown at the end when there is some.
 func Render(w io.Writer, ad ads.Ad, c chunk.Ad, lost Lost) error {

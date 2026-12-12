@@ -26,10 +26,13 @@ import (
 // Stages are the stages Write shows, in the pipeline's order.
 var Stages = []string{"posted", "blocks", "walls", "headings", "sections", "chunks"}
 
+// A Placer gives an ad's chunks from its sections, as the sieve places
+// them (see sieve.Options.AdOf).
+type Placer func(id, title string, ss []sections.Section) (chunk.Ad, error)
+
 // Write writes the ad at each of the stages named, or at all of them if none
-// is, in the pipeline's order, each under its name. boilerplate says
-// whether a text is boilerplate, as a run's verdicts do, for the chunks.
-func Write(w io.Writer, a ads.Ad, boilerplate func(string) bool, stages ...string) error {
+// is, in the pipeline's order, each under its name; place gives its chunks.
+func Write(w io.Writer, a ads.Ad, place Placer, stages ...string) error {
 	for _, s := range stages {
 		if !slices.Contains(Stages, s) {
 			return fmt.Errorf("shape: no stage %q: the stages are %s", s, strings.Join(Stages, ", "))
@@ -103,7 +106,10 @@ func Write(w io.Writer, a ads.Ad, boilerplate func(string) bool, stages ...strin
 		if _, err := io.WriteString(w, "\n## chunks: what's embedded, kept as metadata, or left out\n\n"); err != nil {
 			return err
 		}
-		c := chunk.AdOf(a.ID, a.Title, ss, boilerplate)
+		c, err := place(a.ID, a.Title, ss)
+		if err != nil {
+			return err
+		}
 		return c.WriteText(w)
 	}
 	_, err := io.WriteString(w, "\n")

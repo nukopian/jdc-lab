@@ -16,7 +16,7 @@ import (
 // headsTheRole are the keys of headings the shared stages map to the
 // summary whose lines are the role: "The Opportunity" (the maintainer,
 // on 2026-12-08: 17 of 23 lines judged under it were the role). The
-// sieve's own, so the chunker is unchanged.
+// sieve's own, so the shared stages are unchanged.
 var headsTheRole = map[string]bool{"the opportunity": true}
 
 // The rules of the headings step.
@@ -65,7 +65,7 @@ func placeByHeading(l *Line, headed bool) {
 		}
 		// Under a summary heading, a line, or under a role heading, a
 		// list's item, that opens as a task, a requirement or a benefit
-		// is that, as the chunker reads it ("Overview", then "Manage
+		// is that, by its wording ("Overview", then "Manage
 		// customer orders…").
 		if l.Section == sections.Summary || l.Section == sections.Role && l.item {
 			if k, _, ok := wording.Of(l.Text); ok && jobKinds[k] {

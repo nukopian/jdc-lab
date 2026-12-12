@@ -1,5 +1,5 @@
 // Package placing sets the sieve up as the programs' flags ask, so that
-// chunk, chunkd, lines and view do it alike: the headings it has learned,
+// chunk, chunkd, lines, shape and view do it alike: the headings it has learned,
 // from the private data store, and the classifier, from ONNX Runtime.
 package placing
 

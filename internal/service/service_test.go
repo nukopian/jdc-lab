@@ -10,8 +10,6 @@ import (
 	"testing"
 
 	"github.com/nukopian/jdc-lab/internal/ads"
-	"github.com/nukopian/jdc-lab/internal/chunk"
-	"github.com/nukopian/jdc-lab/internal/headings"
 	"github.com/nukopian/jdc-lab/internal/sieve"
 )
 
@@ -28,7 +26,7 @@ func testService() *Service {
 		{ID: "3", Title: "HGV Driver", Location: place("Hull"), HTML: "<p>Class 1 driver for trunking runs out of Hull.</p><p>" + footer + "</p>"},
 		{ID: "1", Title: "Delivery Driver (again)", HTML: "<p>The same ID, listed again.</p>"},
 	}
-	return New(as, map[string]bool{headings.Key(footer): true})
+	return New(as)
 }
 
 func TestFind(t *testing.T) {
@@ -89,11 +87,11 @@ func TestPasted(t *testing.T) {
 	}
 }
 
-// A pasted ad's chunks are what cmd/chunk makes of the same HTML.
+// A pasted ad's chunks are what the sieve makes of the same HTML.
 func TestChunkPasted(t *testing.T) {
 	s := testService()
 	a := Pasted("Driver", "<p>Drive a van around Leeds.</p><p>"+footer+"</p>", "")
-	want := chunk.OfAd(a, func(t string) bool { return t == footer })
+	want := sieve.OfAd(a)
 	if got, err := s.Chunk(a); err != nil || !reflect.DeepEqual(got, want) {
 		t.Errorf("Chunk = %+v\nwant %+v", got, want)
 	}
@@ -195,7 +193,7 @@ func TestPages(t *testing.T) {
 // as markup, and the link finds the ad.
 func TestLinkToAnyID(t *testing.T) {
 	const id = "job.a/b?c#d e"
-	h := New([]ads.Ad{{ID: id, Title: "Chef", HTML: "<p>We cook.</p>"}}, nil).Handler()
+	h := New([]ads.Ad{{ID: id, Title: "Chef", HTML: "<p>We cook.</p>"}}).Handler()
 	const link = "/ads/job.a%2Fb%3Fc%23d%20e?q=chef"
 	if w := get(t, h, "/?q=chef"); !strings.Contains(w.Body.String(), `href="`+link+`"`) {
 		t.Errorf("GET /?q=chef lacks a link to %s", link)
@@ -207,15 +205,13 @@ func TestLinkToAnyID(t *testing.T) {
 
 func TestSievePlacesTheLines(t *testing.T) {
 	a := ads.Ad{ID: "1", Title: "Welder", HTML: "<p>We're hiring a welder in Leeds.</p>"}
-	s := New([]ads.Ad{a}, nil)
-	bySieve := func(c chunk.Ad) bool {
-		return strings.HasPrefix(c.Chunks[len(c.Chunks)-1].PlacedBy, "the sieve")
-	}
-	if c, _ := s.Chunk(a); bySieve(c) {
-		t.Fatal("the sieve placed the lines before Sieve was called")
-	}
+	s := New([]ads.Ad{a})
 	s.Sieve(sieve.Options{})
-	if c, _ := s.Chunk(a); !bySieve(c) {
-		t.Errorf("after Sieve, the last chunk is %+v, want one the sieve placed", c.Chunks[len(c.Chunks)-1])
+	c, err := s.Chunk(a)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if last := c.Chunks[len(c.Chunks)-1]; !strings.HasPrefix(last.PlacedBy, "the sieve") {
+		t.Errorf("the last chunk is %+v, want one the sieve placed", last)
 	}
 }

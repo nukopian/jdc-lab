@@ -27,8 +27,7 @@ var normalOrder = []sections.Kind{Title, sections.Summary, sections.Role, sectio
 // boilerplate or anything else (roadmap 2026-0073); but for the lines of
 // pay, the details' and those the sieve put in the benefits, which open
 // the benefits, as what's offered (roadmap 2026-0087, 2026-0088). The
-// chunks are one to a kind (see together), so each kind is a part at
-// most once.
+// sieve's chunks are one to a kind, so each kind is a part at most once.
 func normalised(cs []Chunk) []Part {
 	var ps []Part
 	pay := payFacts(cs)

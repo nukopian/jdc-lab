@@ -9,7 +9,7 @@
 // Each fact has a grammar of its own, in internal/grammars, written in
 // Raku's grammar syntax, which reads much as the text it matches; Find
 // runs them all over a line. A fact found means the line holds one, not that the line is only
-// facts: whether it is, the chunker decides.
+// facts: whether it is, the sieve decides (chunk.FactLine).
 package facts
 
 import (
