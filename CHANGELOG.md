@@ -12,6 +12,12 @@ has the steps).
 
 ## Unreleased
 
+Nothing yet.
+
+## v0.14.1 (2026-12-12)
+
+grammar v0.5.6, whose phrase needs and anchored search the sieve's profile asked for: every ad 28% faster without the classifier, every output the same
+
 - grammar v0.5.6, with two changes the sieve's profile asked for,
   measured here before grammar's release. Phrase needs: a search
   rejects a line holding none of the words every match needs (grammar
@@ -27,6 +33,11 @@ has the steps).
   quicker without it, and 9% quicker than on v0.5.5 with it (613 ms to
   558 ms). The schedule grammar's check stays, as grammar's needs can't
   be as sharp for it.
+- The wash-up before v0.14.1 found the schedule grammar's check
+  untested where it folds letters to ASCII, as `:i` folds the long s:
+  its only tests went with the pattern check, and breaking it failed
+  nothing. Now tested; and PIPELINE.md's figures for the sieve without
+  the classifier given one basis.
 
 ## v0.14.0 (2026-12-12)
 
