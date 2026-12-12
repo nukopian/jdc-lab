@@ -1655,14 +1655,35 @@ embedded, of a best possible 0.707; on a work pattern, 0.589 against
 0.394. Part time, temporary and hybrid are read right nearly always,
 and filtering pays most there (part time 0.90 against 0.40); remote was
 misread, in negations and other senses, and didn't help; it's read
-afresh since (see [Facts](#facts)), and not yet tried again. Those
-figures are from the chunker's facts. Since roadmap 2026-0111 the
-listings take the sieve's, whose rules are the newer, and on
-2026-12-12 the work patterns of 5,880 of 27,094 listings (21.7%)
+afresh since (see [Facts](#facts)). Those figures are from the
+chunker's facts. Since roadmap 2026-0111 the listings take the
+sieve's, and the work patterns of 5,880 of 27,094 listings (21.7%)
 differ: `contract` 4,047 to 1,713, `hybrid` 3,040 to 2,242,
-`permanent` 7,178 to 5,970 and `remote` 180 to 761, so there are now
-enough remote ads for four queries, not one. The test hasn't been run
-again on them.
+`permanent` 7,178 to 5,970 and `remote` 180 to 761.
+
+Run again on 2026-12-12 on the sieve's facts
+([record](changes/2026-0118-facts-as-filters-on-the-sieves-facts.md)),
+over 27,094 ads: filtering on a place gave 0.647 against 0.330
+embedded, and on a work pattern 0.629 against 0.365, of a best
+possible 0.812. By pattern, filtered against embedded, and how often
+the facts that found the pattern were judged right:
+
+| Pattern | Embedded | Filtered | Facts right |
+|---|---:|---:|---|
+| part time | 0.40 | 0.78 | 41 of 44 |
+| temporary | 0.65 | 0.78 | 46 of 47 |
+| contract | 0.18 | 0.47 | 24 of 29 |
+| hybrid | 0.33 | 0.57 | 25 of 28 |
+| remote | 0.00 | 0.08 | 3 of 17 |
+
+Contract is read far better than by the chunker (25 of 46). Remote
+isn't: the sieve reads remote and hybrid line by line, without the
+chunker's weighing of the whole ad (roadmap 2026-0047), so a "remote
+location", "not suitable for remote" and "3 days office / 2 days WFH"
+are remote to it; roadmap 2026-0119 brings the rule back. The
+judgements, 167 of 2026-11-03 reused and 127 by the Claude judge by the
+same rules, its 21 disagreements with the facts reviewed by the
+maintainer before scoring, are kept in the private data store.
 
 ## Lines for a classifier
 

@@ -132,9 +132,11 @@ embeddings, and a large language model only where those fall short.
   the chunker then read: filtering on the fact found what was asked for
   far better than embedding it
   (precision at 10 of 0.66 against 0.31 for a place, 0.59 against 0.39
-  for a work pattern, judged), where the fact is read right; remote,
-  then often misread, didn't help. It's now read only where nothing is
-  required on site, and is right in 33 of 40 ads judged, from 2 of 21.
+  for a work pattern, judged), where the fact is read right. Run again
+  on the sieve's facts, it holds: 0.65 against 0.33 for a place, 0.63
+  against 0.37 for a work pattern, contract read far better; but the
+  sieve reads remote line by line, without the chunker's weighing of
+  the whole ad, and is right only 3 times in 17, which is being fixed.
 - **Embeddings** have had a first look: two small local models,
   `BAAI/bge-base-en-v1.5` and `intfloat/e5-small-v2`, compared at
   matching section headings to section types. BGE separated the types

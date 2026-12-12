@@ -55,20 +55,7 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-### 2026-0118. Facts as filters, on the sieve's facts
-
-**Serves:** metadata
-
-**Added:** 2026-12-12, from 2026-0111's measurement. **Size:** M (3)
-
-**Depends on:** 2026-0111
-
-**Record:** [2026-0118](docs/changes/2026-0118-facts-as-filters-on-the-sieves-facts.md), in progress.
-
-2026-0034's test of facts as filters, run again on the sieve's facts,
-which since 2026-0111 differ in a fifth of the listings, remote read
-four times as often and contract less than half: what filtering on
-them is worth now, and whether they're read rightly.
+Nothing.
 
 ## Next
 

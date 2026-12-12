@@ -12,6 +12,15 @@ has the steps).
 
 ## Unreleased
 
+- The test of facts as filters, run again on the sieve's facts:
+  filtering still beats embedding the fact, 0.647 against 0.330
+  precision at 10 for a place and 0.629 against 0.365 for a work
+  pattern (0.589 on the chunker's facts), contract read right 24 times
+  in 29, from 25 in 46. It found the sieve reading remote and hybrid
+  line by line, without the chunker's weighing of the whole ad, since
+  2026-12-08: remote is right 3 times in 17, as "remote location" and
+  "not suitable for remote" count (roadmap 2026-0118;
+  [record](docs/changes/2026-0118-facts-as-filters-on-the-sieves-facts.md)).
 - The chunker is retired: the sieve, the default since 2026-12-08,
   places every program's lines. `-chunker` is gone from `chunk`,
   `chunkd`, `view` and `pipeline run`, and chunkd's and `chunk -pages`'s
