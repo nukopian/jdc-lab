@@ -14,8 +14,8 @@ settled: one image, the classifier optional. D8 settled: load shed,
 deadlines passed through, a status for each ad, OpenTelemetry over
 OTLP, flags that change output in the version stamp. D9 settled: the
 library, a public HTTP handler package and a thin `sieved`, with a page
-to try it behind `-try`; chunkd stays the local viewer. D10 open: the
-go/no-go test. D11 open: how to split the item. D12 open: the `SIV`
+to try it behind `-try`; chunkd stays the local viewer. D10 settled:
+moved to idea 2026-0112. D11 open: how to split the item. D12 open: the `SIV`
 diagnostics' scope and form.
 
 **Origin:** roadmap 2026-0061
@@ -189,13 +189,18 @@ questions.
 
   Diagnostics: the sieve and `sieved` share one subsystem code, `SIV`,
   at the maintainer's wish (D12).
-- [ ] **D10.** What says go or no-go? Proposed: judged real
-  queries, in a search engine, the ad as written against the sieved
-  text. The lab's retrieval tests
-  (2026-0010 titles, 2026-0034 filters) are too narrow for it.
+- [x] **D10.** What says go or no-go? Moved out of this item, to idea
+  2026-0112, on 2026-12-12, at the maintainer's word. Whether the
+  sieved text makes search better is best measured in a search engine,
+  and doing it here would be heavy; the service's
+  design doesn't depend on the answer, so this item ships as a working
+  proof of concept, and the efficacy test follows it. The lab's own
+  retrieval tests (2026-0010 titles, 2026-0034 filters) are too narrow
+  to decide it, and a rerun of 2026-0010 with the sieved text, as a
+  smoke test, was weighed and skipped.
 - [ ] **D11.** How is the item split? It's L, so it's split before work
   starts. Proposed: the library and its API; the service and its image;
-  the openings for production; the go/no-go test.
+  the openings for production. The go/no-go test is idea 2026-0112's.
 - [ ] **D12.** What do the diagnostics' subsystem code, `SIV`, cover,
   and how are their codes formed? That the sieve and `sieved` share it
   was settled on 2026-12-12; what it covers, the codes' form and the

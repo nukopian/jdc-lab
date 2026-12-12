@@ -34,7 +34,7 @@ record, its line in the CHANGELOG ("(roadmap 2026-0007)") and any branch
 for it. A `TODO.md` task with a record takes an id from the same
 sequence, though it never appears here. Items numbered 1 to 53 before
 2026-11-09 kept their numbers as serials, so "roadmap 7" in older
-commits is 2026-0007. Last id: 2026-0111.
+commits is 2026-0007. Last id: 2026-0112.
 
 Each item has a size too, a guess at how much work it is, as a T-shirt
 size and its story points: XS 1, S 2, M 3 and L 5. An item bigger than
@@ -69,7 +69,7 @@ Nothing.
 
 **Moved:** to Later 2026-12-10, by the maintainer; to Next 2026-12-10, after the error rate, at the maintainer's word; to Later again 2026-12-10, at the maintainer's word. **Size:** L (5)
 
-**Record:** [2026-0061](docs/changes/2026-0061-the-service-grown-into-a-proof-of-concept.md), open: nine decisions settled, three open.
+**Record:** [2026-0061](docs/changes/2026-0061-the-service-grown-into-a-proof-of-concept.md), open: ten decisions settled, two open.
 
 **What:** grow 2026-0060's service towards what another system would
 call: an ad in, every element of its representation out, its chunks,
@@ -104,3 +104,17 @@ two side by side; and the sieve's `boilerplate` parameter, which it
 never uses. The chunk types and `chunk.SectionsOf`, which the sieve
 builds on, stay; whether the boilerplate stage and its `repeated.tsv`
 stay, with nothing placing lines by them, is the first thing to settle.
+
+### 2026-0112. The sieved text's efficacy, measured in a search engine
+
+**Added:** 2026-12-12, moved out of 2026-0061 (its D10). **Size:** L (5)
+
+**Depends on:** 2026-0061
+
+Whether embedding the sieved text rather than the ad as written makes
+search better, for less, measured in a search engine, with only the
+embedded text changed; real queries, drawn from the frequent, the
+middle and the long tail; pooled ads graded for each
+query, a judge's grades checked against a person's first; the rule for
+going ahead written before the results; and the difference paired by
+query, with confidence intervals.
