@@ -35,6 +35,7 @@ package sieve
 
 import (
 	"fmt"
+	"iter"
 	"regexp"
 	"slices"
 	"strings"
@@ -305,11 +306,11 @@ func atTop(ss []sections.Section, n int) []bool {
 }
 
 // Of places an ad's sections' lines in chunks, in this order: what's
-// embedded, the summary, role,
-// requirements and benefits; then the details, the lines only of facts, with the ad's fields,
-// the places atop it as its location, and the job's facts listed; then
-// what's left out, the boilerplate, the title again, and the
-// uncategorised, with the sections' headings no lines of theirs took.
+// embedded, the summary, role, requirements and benefits; then the
+// details, the lines only of facts, with the ad's fields, the places atop
+// it as its location, and the job's facts listed; then what's left out,
+// the boilerplate, the title again, and the uncategorised, with the
+// sections' headings no lines of theirs took.
 func Of(ss []sections.Section, title string) []chunk.Chunk {
 	cs, _ := Options{}.Of(ss, title)
 	return cs
@@ -342,6 +343,38 @@ func (o Options) ManyAds(ids []string, as []Sectioned) ([]chunk.Ad, error) {
 	return out, nil
 }
 
+// BlockSize is how many ads Blocks places at once: enough for the
+// classifier to batch their lines well, few enough to hold.
+const BlockSize = 2000
+
+// Blocks yields the chunks of n ads, in order, as ManyAds places them,
+// BlockSize at a time; at gives the i'th ad's ID and sections, asked for
+// only as its block is reached, so a caller needn't hold every ad's
+// sections at once. If the classifier fails, Blocks yields its error and
+// stops.
+func (o Options) Blocks(n int, at func(i int) (string, Sectioned)) iter.Seq2[chunk.Ad, error] {
+	return func(yield func(chunk.Ad, error) bool) {
+		for start := 0; start < n; start += BlockSize {
+			end := min(start+BlockSize, n)
+			ids := make([]string, end-start)
+			ss := make([]Sectioned, end-start)
+			for i := start; i < end; i++ {
+				ids[i-start], ss[i-start] = at(i)
+			}
+			cs, err := o.ManyAds(ids, ss)
+			if err != nil {
+				yield(chunk.Ad{}, err)
+				return
+			}
+			for _, c := range cs {
+				if !yield(c, nil) {
+					return
+				}
+			}
+		}
+	}
+}
+
 // chunksOf places an ad's sections' lines, ls as Lines gives them, in
 // chunks (see Of).
 func chunksOf(ss []sections.Section, ls []Line, learned map[string]sections.Kind) []chunk.Chunk {
@@ -359,9 +392,9 @@ func chunksOf(ss []sections.Section, ls []Line, learned map[string]sections.Kind
 			k := headingKind(s, ls[at:at+linesOf(ls[at:], si)])
 			// A heading that only names its chunk's kind ("Job
 			// Responsibilities:" over the role) needn't be said again in
-			// its text (chunk.Standard); it's kept
-			// unsaid, as it marks where the responsibilities or the
-			// desirable begin (see subheaded).
+			// its text (chunk.Standard); it's kept unsaid, as it marks
+			// where the responsibilities or the desirable begin (see
+			// subheaded).
 			e := entry{text: s.Heading, heading: true, sub: subKind(k, s.Kind)}
 			if k != Uncategorised && (chunk.Standard(s) || onlyNamesKind(s, k, learned) || aboutAdvertiser(s.Heading)) {
 				e.advertiser = aboutAdvertiser(s.Heading)
@@ -472,7 +505,7 @@ func chunksOf(ss []sections.Section, ls []Line, learned map[string]sections.Kind
 	for _, k := range []sections.Kind{sections.Summary, sections.Role, sections.Requirements, sections.Benefits} {
 		if ls := texts[k]; len(ls) > 0 {
 			ls = spaced(ls)
-			cs = append(cs, made(k, chunk.Embed, "the sieve, each line by its step's rule (cmd/lines -sieve gives them)", ls, nil))
+			cs = append(cs, made(k, chunk.Embed, "the sieve, each line by its step's rule (cmd/lines gives them)", ls, nil))
 		}
 	}
 	// The details list the lines' and fields' facts, and those read from
@@ -805,10 +838,10 @@ func jobsFacts(fs []facts.Fact) []facts.Fact {
 	seen := map[string]bool{}
 	var out []facts.Fact
 	for _, f := range fs {
-		key := string(f.Kind) + "\x00" + f.Text + "\x00" + fmt.Sprint(f.Values)
 		if facts.NotTheJobs(f) {
 			continue
 		}
+		key := f.Text + "\x00" + chunk.FactKey(f)
 		if !seen[key] {
 			seen[key] = true
 			out = append(out, f)

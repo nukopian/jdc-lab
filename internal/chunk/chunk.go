@@ -181,10 +181,10 @@ func placeless(fs []facts.Fact) []facts.Fact {
 	return fs
 }
 
-// listed returns a line's facts as the details list them: without where
+// lineFacts returns a line's facts as the details list them: without where
 // they were in it, and without remote and hybrid, which are read of a
 // whole sentence (see arrangements).
-func listed(fs []facts.Fact) []facts.Fact { return placeless(arrangementless(fs)) }
+func lineFacts(fs []facts.Fact) []facts.Fact { return placeless(arrangementless(fs)) }
 
 // FieldFacts returns the facts of a field's line, as the details list
 // them, for a field in a section of kind k: none in what the employer
@@ -193,7 +193,7 @@ func FieldFacts(k sections.Kind, line string) []facts.Fact {
 	if aboutTheEmployer(k) {
 		return nil
 	}
-	return listed(facts.Find(line))
+	return lineFacts(facts.Find(line))
 }
 
 // aboutTheEmployer reports whether a kind of section is about the employer
@@ -227,11 +227,6 @@ func Whole(ss []sections.Section) int {
 	}
 	return n
 }
-
-// MaxLabelledWords is the most words under a heading ending in a colon
-// for the section to be a label and its value: "IR35 Status:" over
-// "Inside IR35".
-const MaxLabelledWords = 15
 
 // MinProseWords is the fewest words a line has to be a sentence, prose,
 // not a term or a list's item: for a details section's lines to be

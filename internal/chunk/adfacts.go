@@ -21,15 +21,17 @@ import (
 // the whole ad (roadmap 2026-0047, 2026-0062, 2026-0066), and the sieve
 // took them over in roadmap 2026-0119.
 func Listed(ss []sections.Section, fs []facts.Fact) []facts.Fact {
-	lines := arrangementless(slices.Clone(fs))
-	all := slices.Concat(lines, bareTargets(ss))
-	out := givenWay(lines, all)
+	lines, bare := arrangementless(slices.Clone(fs)), bareTargets(ss)
+	all := slices.Concat(lines, bare)
+	// Each once by its values, "Full Time" and "full-time" one, after
+	// the plainer pay has given way to the fuller.
+	out := once(givenWay(lines, all))
 	seen := map[string]bool{}
 	for _, f := range out {
-		seen[valuesKey(f)] = true
+		seen[FactKey(f)] = true
 	}
-	for _, f := range slices.Concat(givenWay(bareTargets(ss), all), arrangements(ss), checks(ss)) {
-		if k := valuesKey(f); !seen[k] {
+	for _, f := range slices.Concat(givenWay(bare, all), arrangements(ss), checks(ss)) {
+		if k := FactKey(f); !seen[k] {
 			seen[k] = true
 			out = append(out, f)
 		}
@@ -210,7 +212,7 @@ func once(fs []facts.Fact) []facts.Fact {
 	seen := map[string]bool{}
 	var out []facts.Fact
 	for _, f := range fs {
-		if k := valuesKey(f); !seen[k] {
+		if k := FactKey(f); !seen[k] {
 			seen[k] = true
 			out = append(out, f)
 		}
@@ -218,8 +220,10 @@ func once(fs []facts.Fact) []facts.Fact {
 	return out
 }
 
-// valuesKey is a fact's kind and values, as one string.
-func valuesKey(f facts.Fact) string {
+// FactKey is a fact's kind and values as one string, each part apart
+// from the next by a byte no text holds, so no two differing facts share
+// one.
+func FactKey(f facts.Fact) string {
 	var b strings.Builder
 	b.WriteString(f.Kind)
 	for _, k := range slices.Sorted(maps.Keys(f.Values)) {

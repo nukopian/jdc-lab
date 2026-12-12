@@ -46,11 +46,11 @@ func atHeader(ss []sections.Section) []bool {
 }
 
 // placeByHeader places a line of the header block (D7): a line the facts
-// step found the job's that states its terms, as chunk.TermsLine has
-// it, is the details; and of the lines the facts
-// step left, a line only of places' names is the details, the job's location;
-// and the title again, in other words or with a few more, is the title's,
-// left out, as the title chunk embeds it.
+// step found the job's that states its terms, as chunk.TermsLine has it,
+// is the details; and of the lines the facts step left, a line only of
+// places' names is the details, the job's location; and the title again,
+// in other words or with a few more, is the title's, left out, as the
+// title chunk embeds it.
 func placeByHeader(l *Line, title string) {
 	switch {
 	case l.Kind == Job && chunk.TermsLine(l.Text, facts.Find(l.Text), title):

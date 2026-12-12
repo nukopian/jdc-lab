@@ -2,7 +2,7 @@
 // classifier's labels, for the maintainer to review, and writes those he
 // keeps as the sieve's list (roadmap 2026-0081).
 //
-// It reads every line of a run as `lines -sieve -learned=false` writes
+// It reads every line of a run as `lines -learned=false` writes
 // it, with the classifier and without the headings already learned,
 // whose lines the classifier would never see, and proposes each heading over the lines the classifier
 // placed that clears the bar (D2): in -ads ads or more, over -lines lines
@@ -26,7 +26,7 @@
 //
 // For example:
 //
-//	go run ./cmd/lines -sieve -learned=false data/runs/claude/sieve-classified.jsonl
+//	go run ./cmd/lines -learned=false data/runs/claude/sieve-classified.jsonl
 //	go run ./cmd/headingrules data/runs/claude/sieve-classified.jsonl data/judgements
 //	go run ./cmd/headingrules -keep data/judgements/2026-0081-headings.jsonl data/judgements/2026-0081-headings-lines.jsonl data/learned/headings.txt
 package main
@@ -78,7 +78,7 @@ func propose(path, out string, bar sieve.Bar) error {
 	}
 	for _, l := range ls {
 		if strings.Contains(l.By, sieve.ByLearned) {
-			return fmt.Errorf("%s: lines placed by learned headings, which the classifier never saw: write it with lines -sieve -learned=false", path)
+			return fmt.Errorf("%s: lines placed by learned headings, which the classifier never saw: write it with lines -learned=false", path)
 		}
 	}
 	ps := sieve.Propose(ls, bar)

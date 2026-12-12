@@ -102,35 +102,6 @@ func TestFactLineWashUp(t *testing.T) {
 	}
 }
 
-// The guess places an unmapped section by its lines' wording, or says
-// why it's left out.
-// A field stays in its section's chunk, and is listed in the details too,
-// as metadata, wherever it's written; its text isn't repeated there.
-// A fact stated in a section's prose stays there, and is listed in the
-// details too: a working pattern written into the role is metadata.
-// Salary written in the benefits stays there, and is listed in the details.
-// Facts in what the employer says of itself, or of applying, aren't the
-// job's, and aren't listed in the details.
-// AdOf makes an ad's chunks with its title, the ad's title field, as a
-// chunk of its own, first, embedded, and counted in the ad's tokens.
-// A fact stated more than once is listed in the details once: "Full Time"
-// and "Full-time" are one, and one the ad's own details list already isn't
-// listed again.
-// An ad's requirements, desirable ones too, are one chunk: each section's
-// heading a line over its list, "Desirable" where it has none.
-// An ad's chunks of one kind are one chunk, wherever its sections are:
-// two summaries are one, and the ad's own details and the details gathered
-// from its other sections are one, each fact in them listed once.
-// The employer's account of itself is boilerplate, in the boilerplate
-// chunk, each line marked "company:" (finding 6 of roadmap 2026-0071's
-// first round); none of its facts is listed in the details.
-// The company's lines of facts are the employer's, not the job's: they
-// stay with the rest of its text, in the boilerplate, and aren't taken to
-// the details.
-// Lines placed as requirements by their wording are requirements, not
-// desirable: they come before the "Desirable" sub-list.
-// A factReader hands each caller its own copy, as placeless changes what
-// it's given: no caller sees another's change.
 // A permanent job that's only offered, later or perhaps, isn't the job's
 // work pattern (WithoutOffered); and a sentence naming two kinds of
 // contract or more is an agency's range, not one job's terms
@@ -164,7 +135,3 @@ func TestPermanentOnlyOffered(t *testing.T) {
 		}
 	}
 }
-
-// A section left with no text, all of it boilerplate, lines of facts or
-// the title's field, and with no heading, isn't a chunk: there's nothing
-// to embed.

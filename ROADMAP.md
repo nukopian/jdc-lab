@@ -68,8 +68,6 @@ The service, split from 2026-0061, whose
 
 **Split from:** 2026-0061, on 2026-12-12. **Size:** L (5)
 
-**Depends on:** 2026-0111
-
 **Record:** [2026-0113](docs/changes/2026-0113-the-sieve-as-a-library.md), open: its decisions settled, the `SIV` diagnostics and refinements to them.
 
 **What:** one public package over the lab's `internal/` packages, as
@@ -139,6 +137,12 @@ as 2026-0061's D6 has it; and the figures a deployment needs: CPU and
 memory per ad, resting and at the largest batch, with and without the
 classifier; how often the classifier's verdicts repeat across ads; how
 many distinct texts the ads sieve to.
+The figures also say how much of an ad's time, without the classifier,
+reading facts takes, and so what grammar's 2026-0026 (phrase needs,
+which would let the lab drop its own checks of a phrase's first word)
+and 2026-0027 (a rejected search allocating nothing) could save:
+measured against a working copy of grammar, and handed to its
+`TODO.md` if they pay.
 
 **Why:** a durable store, the containers' limits and their batch caps
 are chosen by whoever deploys it, and these figures are what they'd

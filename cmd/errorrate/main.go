@@ -8,7 +8,7 @@
 //
 //	errorrate [-n N] [-seed N] [-name NAME] LINES CHUNKS OUTDIR
 //
-// LINES is a run's lines as the sieve places them (cmd/lines -sieve), and
+// LINES is a run's lines as the sieve places them (cmd/lines), and
 // CHUNKS the same run's ads as chunk -json writes them. For example:
 //
 //	go run ./cmd/errorrate data/runs/claude/2026-0097/sieve-lines.jsonl data/runs/claude/2026-0097/chunks.jsonl data/judgements

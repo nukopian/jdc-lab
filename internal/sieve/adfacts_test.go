@@ -1,11 +1,14 @@
 package sieve
 
 import (
+	"errors"
 	"fmt"
 	"reflect"
 	"slices"
+	"strings"
 	"testing"
 
+	"github.com/nukopian/jdc-lab/internal/facts"
 	"github.com/nukopian/jdc-lab/internal/headings"
 	"github.com/nukopian/jdc-lab/internal/sections"
 )
@@ -133,4 +136,69 @@ func TestPayBasisOfTheWholeAd(t *testing.T) {
 			t.Errorf("%s: got %q, want %q", what, got, tt.want)
 		}
 	}
+}
+
+// A fact written two ways ("Full Time", "full-time") is listed once, by
+// its values, as the chunker listed it (the wash-up of 2026-12-12).
+func TestAFactWrittenTwoWaysListedOnce(t *testing.T) {
+	ss := []sections.Section{{Kind: sections.Details, Heading: "Details", Parts: []headings.Part{
+		textPart("Full Time"), textPart("Hours: full-time"), textPart("£30,000 per annum"), textPart("Salary: £30,000 a year"),
+	}}}
+	for _, k := range []string{"pattern", "pay"} {
+		if got := listedOf(ss, k); len(got) != 1 {
+			t.Errorf("%s: listed %q, want once", k, got)
+		}
+	}
+}
+
+// Two facts of the same text whose values differ are both kept, however
+// their values would print (the wash-up of 2026-12-12).
+func TestJobsFactsKeyIsUnambiguous(t *testing.T) {
+	fs := []facts.Fact{
+		{Kind: "pay", Text: "x", Values: map[string]string{"a": "b c:d"}},
+		{Kind: "pay", Text: "x", Values: map[string]string{"a": "b", "c": "d"}},
+	}
+	if got := jobsFacts(fs); len(got) != 2 {
+		t.Errorf("jobsFacts kept %d, want both", len(got))
+	}
+}
+
+// No chunk says it was placed by a flag a program no longer has: lines'
+// -sieve went with the chunker (the wash-up of 2026-12-12).
+func TestPlacedByNamesNoRetiredFlag(t *testing.T) {
+	for _, c := range Of(role("We're hiring a welder in Leeds.", "You'll weld steel frames."), "Welder") {
+		if strings.Contains(c.PlacedBy, "-sieve") {
+			t.Errorf("%s placed by %q", c.Kind, c.PlacedBy)
+		}
+	}
+}
+
+// Blocks yields each ad's chunks in order, as ManyAds gives them, and
+// stops at the classifier's error, yielding it (the wash-up of
+// 2026-12-12, which made chunk and retrieval-set share it).
+func TestBlocksInOrder(t *testing.T) {
+	titles := []string{"Welder", "Driver", "Chef"}
+	at := func(i int) (string, Sectioned) {
+		return titles[i], Sectioned{Title: titles[i], Sections: role("We're hiring a " + titles[i] + ".")}
+	}
+	var got []string
+	for c, err := range (Options{}).Blocks(len(titles), at) {
+		if err != nil {
+			t.Fatal(err)
+		}
+		got = append(got, c.ID)
+	}
+	if !slices.Equal(got, titles) {
+		t.Errorf("got %v, want %v", got, titles)
+	}
+	failing := Options{Classify: func(_, _ []string) ([][]string, error) { return nil, errors.New("no model") }}
+	for _, err := range failing.Blocks(1, func(int) (string, Sectioned) {
+		return "1", Sectioned{Title: "Welder", Sections: []sections.Section{{Kind: sections.Unmapped, Heading: "Odds", Parts: []headings.Part{textPart("Something no rule places at all, said at length here.")}}}}
+	}) {
+		if err == nil {
+			t.Error("no error from a failing classifier")
+		}
+		return
+	}
+	t.Error("Blocks yielded nothing for a failing classifier")
 }

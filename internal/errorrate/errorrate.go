@@ -19,7 +19,7 @@ import (
 	"github.com/nukopian/jdc-lab/internal/judgepage"
 )
 
-// A Line is one of cmd/lines -sieve's records: a line of an ad, as the
+// A Line is one of cmd/lines' records: a line of an ad, as the
 // sieve placed it.
 type Line struct {
 	ID      string `json:"id"` // the ad's ID and the line's number in it: "225657272:3"

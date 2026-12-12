@@ -74,7 +74,7 @@ PIPELINE.md beside the chunker's, each pattern's facts judged.
 - **By pattern,** precision at 10, own text, and how the ads whose
   facts found the pattern were judged:
 
-  | Pattern | Embedded | Filtered | 2026-11-03 | Facts that found it, judged for of all |
+  | Pattern | Embedded | Filtered | 2026-11-03 | Facts that found it: judged for, of all |
   |---|---:|---:|---:|---|
   | part time | 0.40 | 0.78 | 0.90 | 41 of 44 |
   | temporary | 0.65 | 0.78 | 0.80 | 46 of 47 |
@@ -98,9 +98,12 @@ PIPELINE.md beside the chunker's, each pattern's facts judged.
 - **The place figures** differ from 2026-11-03's by 0.01 to 0.02, as
   the run is larger (27,094 ads, not 25,954), so the queries'
   candidates differ; not a faithful rerun of those, but consistent.
-- **Changes from the plan:** the pattern queries are 20, as on
-  2026-11-03, not 24: before this, on the chunker's facts in today's
-  run, remote had too few ads for more than one query, so 17.
+- **Changes from the plan:** the pattern queries are 20, four of each
+  pattern, as on 2026-11-03, not 24 as the plan said: the plan counted
+  wrongly. On the chunker's facts in today's run, remote had ads enough
+  for one query only, so there were 17 pattern queries and 47 in all;
+  on the sieve's, it has four, so 20, and 50 in all, as 2026-0111's
+  record says.
 - **Judging:** 294 pooled; 167 verdicts of 2026-11-03 reused, 127
   judged by the Claude judge by the same rules: 64 for, 14 against, 49
   silent. Where its verdict and the sieve's facts disagreed, 21 pairs,

@@ -745,6 +745,20 @@ xargs go run ./cmd/chunk -json < ids.txt > chunks.jsonl
 `xargs` runs it once for each batch of a few thousand IDs, so the run's
 ads are read once a batch: still a few seconds in all.
 
+### How the chunker placed lines, until 2026-0111
+
+The rest of this section is how the chunker, the sieve's forerunner,
+placed an ad's lines, kept as the account of what was measured with
+it; it was retired by roadmap 2026-0111
+([record](changes/2026-0111-the-chunker-retired.md)). The sieve, which
+places them now, is in [The sieve, which places the
+lines](#the-sieve-which-places-the-lines). Much carries over: the title
+a chunk of its own, one chunk of each kind, a heading that only names
+its kind left out, what's embedded and what's metadata, and the
+normalised description. The unmapped sections' guess and the run's
+`repeated.tsv` as the boilerplate's verdict don't: the sieve leaves a
+line no step places to the classifier, and judges each ad on its own.
+
 The ad's **title**, its title field, is a chunk of its own, first and
 embedded: titles embed well alone, and kept apart they don't dilute the
 summary. A title the ad writes again, as a "Job Title:" field, leaves
@@ -1122,7 +1136,7 @@ Two things made it cheaper, each changing no fact:
 
 Measured by `BenchmarkFindSamples` (every line of 2,000 ads of the
 latest run) and `BenchmarkAdOfSamples` (the same ads chunked, from their
-sections), on 2026-10-31:
+sections; it went with the chunker, roadmap 2026-0111), on 2026-10-31:
 
 | | `facts.Find` | chunking | allocations, chunking |
 |---|---:|---:|---:|
@@ -1665,8 +1679,9 @@ misread, in negations and other senses, and didn't help; it's read
 afresh since (see [Facts](#facts)). Those figures are from the
 chunker's facts. Since roadmap 2026-0111 the listings take the
 sieve's, and the work patterns of 5,880 of 27,094 listings (21.7%)
-differ: `contract` 4,047 to 1,713, `hybrid` 3,040 to 2,242,
-`permanent` 7,178 to 5,970 and `remote` 180 to 761.
+differed: `contract` 4,047 to 1,713, `hybrid` 3,040 to 2,242,
+`permanent` 7,178 to 5,970 and `remote` 180 to 761, until roadmap
+2026-0119 brought remote and hybrid back to 180 and 3,040.
 
 Run again on 2026-12-12 on the sieve's facts
 ([record](changes/2026-0118-facts-as-filters-on-the-sieves-facts.md)),
@@ -1684,10 +1699,11 @@ the facts that found the pattern were judged right:
 | remote | 0.00 | 0.08 | 3 of 17 |
 
 Contract is read far better than by the chunker (25 of 46). Remote
-isn't: the sieve reads remote and hybrid line by line, without the
+wasn't: the sieve read remote and hybrid line by line, without the
 chunker's weighing of the whole ad (roadmap 2026-0047), so a "remote
 location", "not suitable for remote" and "3 days office / 2 days WFH"
-are remote to it; roadmap 2026-0119 brings the rule back. The
+were remote to it; roadmap 2026-0119 brought the rule back, so the
+remote row above is from before it. The
 judgements, 167 of 2026-11-03 reused and 127 by the Claude judge by the
 same rules, its 21 disagreements with the facts reviewed by the
 maintainer before scoring, are kept in the private data store.
@@ -1858,7 +1874,7 @@ few boilerplate, details or benefits, the kinds it saw only as the
 rules' confident lines. On the CPU it places a line in 5.8 ms, so all
 the flagged lines of the samples would take about 10 minutes, where the
 chunker took 28 s: it ran on the lines the rules flagged, beside them,
-not in their place. It runs only in Python so far. Trained on the
+not in their place. It ran only in Python at first. Trained on the
 first 9,000 of the labels, it places 63% with D11, and on 29,000, 65%,
 as on all of them: more of these labels don't pay.
 
@@ -2160,10 +2176,12 @@ embedded, in 205,382 chunks**, with MiniLM-L6 as the classifier
 (roadmap 2026-0086), and 82,491 facts listed, each once in its ad,
 no sum that isn't the job's pay among them (roadmap 2026-0090, 2026-0108); 1,553
 ads have no summary. On 2026-12-12 the facts read from the whole ad
-came back (roadmap 2026-0119), every chunk's text unchanged: counted
-over the same run, 81,484 facts to 91,649, the checks 9,921 of them,
-remote 952 to 190, and a salary said twice, plain and as basic, listed
-with its basis. On 2026-12-08 the sieve
+came back (roadmap 2026-0119), every chunk's text unchanged, and the
+wash-up after it listed each fact once by its values ("Full Time" and
+"full-time" one): counted over that run, in all the chunks, 81,484
+facts to 85,691, the checks 9,921 of them, remote 952 to 190, and a
+salary said twice, plain and as basic, listed with its basis. (The
+82,491 above was counted otherwise, and can't be repeated exactly.) On 2026-12-08 the sieve
 took the embedded share from the chunker's 77.3% to 82.3%, as the
 classifier places in the job's kinds most of the lines the sieve alone
 left out. What each change since moved:

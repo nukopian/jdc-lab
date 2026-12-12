@@ -3,12 +3,14 @@ package chunk
 import (
 	"fmt"
 	"io"
+	"maps"
+	"slices"
 	"strings"
 )
 
 // WriteText writes the ad's chunks as text to read: its title and totals,
 // then each chunk with its kind, what's done with it, its size and what
-// placed it, its lines, and its fields.
+// placed it, its lines, its fields and its facts.
 func (a Ad) WriteText(w io.Writer) error {
 	share := func(n int) int {
 		if a.Tokens == 0 {
@@ -29,6 +31,13 @@ func (a Ad) WriteText(w io.Writer) error {
 		}
 		for _, f := range ch.Fields {
 			fmt.Fprintf(&b, "    field %s: %s\n", f.Label, f.Value)
+		}
+		for _, f := range ch.Facts {
+			var vs []string
+			for _, k := range slices.Sorted(maps.Keys(f.Values)) {
+				vs = append(vs, k+": "+f.Values[k])
+			}
+			fmt.Fprintf(&b, "    fact %s: %s (%s)\n", f.Kind, f.Text, strings.Join(vs, ", "))
 		}
 	}
 	fmt.Fprintln(&b)

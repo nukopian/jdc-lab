@@ -74,7 +74,7 @@ func main() {
 		log.Fatal("usage: chunk [-json | -yaml] [-sentences] [-classify=false] [-learned=false] [-run DIR] [-title TITLE] AD...\n       chunk -pages FILE [-run DIR] [-classify=false] [-learned=false]")
 	}
 	if *pages != "" && (flag.NArg() > 0 || *asJSON || *asYAML || *title != "" || *bySentence) {
-		log.Fatal("chunk: -pages takes the ads from its file, with -run only")
+		log.Fatal("chunk: -pages takes the ads from its file, with -run, -classify and -learned only")
 	}
 	if *asJSON && *asYAML {
 		log.Fatal("chunk: -json or -yaml, not both")
@@ -112,22 +112,13 @@ func main() {
 	defer w.Flush()
 	// The sieve places the ads a block at a time, so that the classifier
 	// is asked of many ads' lines at once, which it batches well.
-	const blockSize = 2000
-	var block []chunk.Ad
-	for i := range as {
-		if i%blockSize == 0 {
-			end := min(i+blockSize, len(as))
-			ids := make([]string, 0, end-i)
-			var ss []sieve.Sectioned
-			for _, b := range as[i:end] {
-				ids = append(ids, b.ID)
-				ss = append(ss, sieve.Sectioned{Title: b.Title, Sections: chunk.SectionsOf(b)})
-			}
-			if block, err = o.ManyAds(ids, ss); err != nil {
-				log.Fatal(err)
-			}
+	at := func(i int) (string, sieve.Sectioned) {
+		return as[i].ID, sieve.Sectioned{Title: as[i].Title, Sections: chunk.SectionsOf(as[i])}
+	}
+	for c, err := range o.Blocks(len(as), at) {
+		if err != nil {
+			log.Fatal(err)
 		}
-		c := block[i%blockSize]
 		if *asYAML {
 			fmt.Fprintln(w, "---")
 			if err := c.WriteYAML(w); err != nil {
@@ -261,5 +252,3 @@ func writeFile(path string, write func(io.Writer) error) (err error) {
 	}
 	return w.Flush()
 }
-
-// write writes an ad's chunks as text to read.

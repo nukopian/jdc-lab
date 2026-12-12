@@ -12,16 +12,31 @@ has the steps).
 
 ## Unreleased
 
+- The wash-up before v0.14.0 found, each fixed with a failing test
+  first:
+  - a fact written two ways ("Full Time", "full-time"; "£30,000 per
+    annum", "Salary: £30,000 a year") listed twice in an ad's details,
+    5,958 times over every ad, as the sieve listed facts once by their
+    text where the chunker had by their values;
+  - `headingrules` telling you to run `lines -sieve`, gone with the
+    chunker, and every embedded chunk saying it was placed so;
+  - a details chunk of facts alone, as the checks make, shown as
+    "(nothing under it)" on the pages and as nothing in `chunk`'s text;
+  - PIPELINE.md and the README still describing the chunker's guess at
+    unmapped sections, and `repeated.tsv` as the boilerplate's verdict,
+    as if current.
+  Every chunk's text is unchanged; the facts test's set is the same.
 - The sieve's details list again the facts the chunker read from the
   whole ad, which the sieve had never taken over, since it became the
   default on 2026-12-08: remote or hybrid weighed across the ad, so
   "remote location of the home", "not suitable for remote" and "3 days
   office / 2 days WFH" aren't remote (remote 952 to 190, hybrid 2,714
-  to 3,211); the checks a job requires, 9,921 in 6,766 ads, from none;
+  to 3,211, and the facts test's listings back to the chunker's 180
+  and 3,040); the checks a job requires, 9,921 in 6,766 ads, from none;
   on-target pay with no currency sign; and pay given way to the same
   figure with its basis, which the sieve had lost where an ad states
   its pay twice, plain first (798 ads). Every chunk's text is
-  unchanged; facts 81,484 to 91,649 (roadmap 2026-0119;
+  unchanged; facts 81,484 to 85,691 (roadmap 2026-0119;
   [record](docs/changes/2026-0119-the-ads-own-facts-back-in-the-sieve.md)).
 - The test of facts as filters, run again on the sieve's facts:
   filtering still beats embedding the fact, 0.647 against 0.330
@@ -29,8 +44,8 @@ has the steps).
   pattern (0.589 on the chunker's facts), contract read right 24 times
   in 29, from 25 in 46. It found the sieve reading remote and hybrid
   line by line, without the chunker's weighing of the whole ad, since
-  2026-12-08: remote is right 3 times in 17, as "remote location" and
-  "not suitable for remote" count (roadmap 2026-0118;
+  2026-12-08: remote was right 3 times in 17, as "remote location" and
+  "not suitable for remote" counted (roadmap 2026-0118;
   [record](docs/changes/2026-0118-facts-as-filters-on-the-sieves-facts.md)).
 - The chunker is retired: the sieve, the default since 2026-12-08,
   places every program's lines. `-chunker` is gone from `chunk`,
@@ -39,10 +54,12 @@ has the steps).
   so its `-sieve` goes; `shape` places its chunks by the sieve, as
   `chunk` does; and `retrieval-set` takes each ad's work patterns from
   the sieve's facts, with `-classify` and `-learned` as the others have
-  (the work patterns of 5,880 of 27,094 listings change, 21.7%, as the
-  sieve's facts rules are the newer: `contract` 4,047 to 1,713, `permanent`
-  7,178 to 5,970, `remote` 180 to 761; not rerun). The boilerplate stage stays, as the view's picking and
-  the retrieval test read it. The run's figures are unchanged, every
+  (the work patterns of 5,880 of 27,094 listings changed, 21.7%, as the
+  sieve's facts rules are the newer: `contract` 4,047 to 1,713,
+  `permanent` 7,178 to 5,970). So `shape` and `retrieval-set`, like
+  `chunk`, need ONNX Runtime and the model unless `-classify=false`.
+  The boilerplate stage stays, as the view's picking and the retrieval
+  test read it. The run's figures are unchanged, every
   ad's chunks byte for byte (29,240 ads), and the retrieval test's set is the same.
 - The classifier's training chain, which started from the chunker's
   lines, goes with it: `trainset`, `testset`, `labelcheck`, `testscore`

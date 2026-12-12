@@ -70,7 +70,8 @@ embeddings, and a large language model only where those fall short.
   run shows 20 ads in their chunks, the same in every run, to read by
   eye. `chunkd` serves the chunks on this machine: a page to find
   any ad, or paste one, and see it beside its chunks, and a JSON API
-  for the same, the start of a service another system could call. [docs/PIPELINE.md](docs/PIPELINE.md) says how each stage works,
+  for the same; the service another system would call is to come, as
+  `sieved`. [docs/PIPELINE.md](docs/PIPELINE.md) says how each stage works,
   what it measured, and how to improve it.
 - **Measured on two samples** of 2,000 and 5,000 ads, from different
   kinds of job, and checked on a third of 21,000. 88% of ads have
@@ -85,9 +86,7 @@ embeddings, and a large language model only where those fall short.
   its title and benefits included: the rest is facts, and boilerplate,
   applying, legal text and the employer's account of itself among it;
   the lines the classifier places, which the rules alone left out, add
-  about 6 points. Text under a heading of no known
-  kind is placed by an educated guess, mostly as the summary, and
-  right for about four sections in five. The lines the rules are
+  about 6 points. The lines the rules are
   unsure of, about one in eight, they place rightly about half the
   time, 54% on 214 judged by hand, and so does a word-count classifier,
   53%: the bar a small classifier has to clear. A small language model
@@ -109,11 +108,11 @@ embeddings, and a large language model only where those fall short.
   scored it.
   It runs from Go, its tokenizer matching Python's token for token,
   with no language model and no Python at run time: a few milliseconds
-  an ad, but about 3½ minutes of a run of every ad, against about 40 s
-  for the sieve's rules alone. Judged blind on random samples, about
-  one line in ten is on the wrong side of what's embedded (10.9%, 5.5%
-  to 16.4% at 95%): 10% of the embedded lines shouldn't be, and 19% of
-  those left out are the job's; 5% of the facts listed are wrong.
+  an ad. Judged blind on random samples, about one line in ten is on
+  the wrong side of what's embedded (10.9%, 5.5% to 16.4% at 95%): 10%
+  of the embedded lines shouldn't be, and 19% of those left out are the
+  job's; 5% of the facts listed are wrong. Measured again at v0.13.0,
+  on a fresh draw, 13.5% (7.4% to 19.5%): no measurable change.
 - **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,
   and why: the sieve as a library, then `sieved`, a service another
   system could call, its image and demo, and a cache, as a proof of

@@ -3,6 +3,8 @@ package chunk
 import (
 	"strings"
 	"testing"
+
+	"github.com/nukopian/jdc-lab/internal/facts"
 )
 
 func TestWriteText(t *testing.T) {
@@ -31,5 +33,19 @@ about 20 tokens in all; 15 embedded (75%), 0 unclassified (0%)
 `
 	if got := b.String(); got != want {
 		t.Errorf("WriteText:\n%s\nwant:\n%s", got, want)
+	}
+}
+
+// A details chunk of facts alone, as the checks read from all of an ad
+// make, shows its facts, not nothing (the wash-up of 2026-12-12).
+func TestWriteTextShowsFacts(t *testing.T) {
+	a := Ad{ID: "1", Title: "Driver", Chunks: []Chunk{{Kind: "details", Use: Metadata, PlacedBy: "the sieve",
+		Facts: []facts.Fact{{Kind: "check", Text: "enhanced DBS", Values: map[string]string{"check": "DBS", "level": "enhanced"}}}}}}
+	var b strings.Builder
+	if err := a.WriteText(&b); err != nil {
+		t.Fatal(err)
+	}
+	if want := "    fact check: enhanced DBS (check: DBS, level: enhanced)\n"; !strings.Contains(b.String(), want) {
+		t.Errorf("WriteText lacks %q:\n%s", want, b.String())
 	}
 }

@@ -103,7 +103,7 @@ func placeByLearned(l *Line, learned map[string]sections.Kind) {
 	set(l, k, ByLearned)
 }
 
-// A Labelled is a line as cmd/lines -sieve writes it, with the kind
+// A Labelled is a line as cmd/lines writes it, with the kind
 // given and the rule that gave it: what headings are learned from.
 type Labelled struct {
 	Ad      string `json:"ad"`

@@ -6,6 +6,7 @@ import (
 
 	"github.com/nukopian/jdc-lab/internal/ads"
 	"github.com/nukopian/jdc-lab/internal/chunk"
+	"github.com/nukopian/jdc-lab/internal/facts"
 	"github.com/nukopian/jdc-lab/internal/sections"
 )
 
@@ -193,5 +194,19 @@ func TestABlankLineShowsAsAGap(t *testing.T) {
 	}
 	if gaps != 1 || !got[0].Sub {
 		t.Errorf("got %+v", got)
+	}
+}
+
+// A chunk of facts alone, as the details of an ad's checks, shows its
+// facts, not "(nothing under it)" (the wash-up of 2026-12-12).
+func TestFactsAloneAreSomething(t *testing.T) {
+	c := chunk.Ad{ID: "1", Title: "Driver", Chunks: []chunk.Chunk{{Kind: sections.Details, Use: chunk.Metadata,
+		Facts: []facts.Fact{{Kind: "check", Text: "enhanced DBS", Values: map[string]string{"check": "DBS"}}}}}}
+	var b strings.Builder
+	if err := Write(&b, Ad{Ad: ads.Ad{ID: "1", Title: "Driver"}, Chunks: c}, "Ads"); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(b.String(), "(nothing under it)") || !strings.Contains(b.String(), "enhanced DBS") {
+		t.Errorf("a chunk of facts alone shows as empty")
 	}
 }

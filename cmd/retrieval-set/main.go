@@ -93,11 +93,14 @@ func main() {
 	sample := retrieval.Sample(ids, sampled)
 	titles := map[string]string{}
 	var texts []retrieval.Texts
+	sampledTexts := map[string]retrieval.Texts{} // so the facts' listings needn't make them again
 	for _, id := range sample {
 		d := byID[id]
 		src := boilerplate.SourceOf(d.Ad)
 		titles[id] = d.Ad.Title
-		texts = append(texts, retrieval.TextsOf(id, d.Sections, func(s string) bool { return ix.Boilerplate(src, s) }))
+		t := retrieval.TextsOf(id, d.Sections, func(s string) bool { return ix.Boilerplate(src, s) })
+		texts = append(texts, t)
+		sampledTexts[id] = t
 	}
 	qs := retrieval.Queries(titles, queries, least)
 
@@ -119,28 +122,27 @@ func main() {
 
 	// The sieve places the ads a block at a time, so that the classifier
 	// is asked of many ads' lines at once, which it batches well.
-	const blockSize = 2000
+	at := func(i int) (string, sieve.Sectioned) {
+		return all[i].Ad.ID, sieve.Sectioned{Title: all[i].Ad.Title, Sections: all[i].Sections}
+	}
 	var ls []retrieval.Listing
-	for start := 0; start < len(all); start += blockSize {
-		ds := all[start:min(start+blockSize, len(all))]
-		ids := make([]string, len(ds))
-		ss := make([]sieve.Sectioned, len(ds))
-		for i, d := range ds {
-			ids[i], ss[i] = d.Ad.ID, sieve.Sectioned{Title: d.Ad.Title, Sections: d.Sections}
-		}
-		sieved, err := o.ManyAds(ids, ss)
+	i := 0
+	for sieved, err := range o.Blocks(len(all), at) {
 		if err != nil {
 			log.Fatal(err)
 		}
-		for i, d := range ds {
+		d := all[i]
+		i++
+		texts, ok := sampledTexts[d.Ad.ID]
+		if !ok {
 			src := boilerplate.SourceOf(d.Ad)
-			isBoilerplate := func(s string) bool { return ix.Boilerplate(src, s) }
-			place := ""
-			if d.Ad.LocationCanonical != nil {
-				place = *d.Ad.LocationCanonical
-			}
-			ls = append(ls, retrieval.ListingOf(retrieval.TextsOf(d.Ad.ID, d.Sections, isBoilerplate), d.Ad.Title, place, sieved[i]))
+			texts = retrieval.TextsOf(d.Ad.ID, d.Sections, func(s string) bool { return ix.Boilerplate(src, s) })
 		}
+		place := ""
+		if d.Ad.LocationCanonical != nil {
+			place = *d.Ad.LocationCanonical
+		}
+		ls = append(ls, retrieval.ListingOf(texts, d.Ad.Title, place, sieved))
 	}
 	fqs := append(retrieval.PlaceQueries(ls, placeQueries, placeLeast, placeMost),
 		retrieval.PatternQueries(ls, patterns, patternEach, patternLeast)...)

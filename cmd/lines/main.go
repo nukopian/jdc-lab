@@ -18,13 +18,11 @@
 //
 //	go run ./cmd/lines data/runs/latest/sieve-lines.jsonl
 //
-// Each ad is read once, the first of its ID. An ad is held back, for
-// testing alone, when the first byte of the SHA-1 of its ID is even.
+// Each ad is read once, the first of its ID.
 package main
 
 import (
 	"bufio"
-	"crypto/sha1"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -47,14 +45,9 @@ type sieved struct {
 	ID    string `json:"id"` // the ad's ID and the line's number in it, from 1: "225657272:3"
 	Ad    string `json:"ad"`
 	Title string `json:"title"`
-	Held  bool   `json:"held"`
 	Item  bool   `json:"item,omitempty"` // a list's item, not prose
 	sieve.Line
 }
-
-// held reports whether an ad is held back for the test set: the first byte
-// of the SHA-1 of its ID even.
-func held(id string) bool { return sha1.Sum([]byte(id))[0]%2 == 0 }
 
 func main() {
 	log.SetFlags(0)
@@ -105,7 +98,7 @@ func main() {
 				if l.Sentence > 0 {
 					id += fmt.Sprintf(".%d", l.Sentence)
 				}
-				r := sieved{ID: id, Ad: a.ID, Title: a.Title, Held: held(a.ID), Item: l.Item(), Line: l}
+				r := sieved{ID: id, Ad: a.ID, Title: a.Title, Item: l.Item(), Line: l}
 				if err := enc.Encode(r); err != nil {
 					log.Fatal(err)
 				}

@@ -77,6 +77,11 @@ chunk's text unchanged, the review's six remote cases right.
     could be repeated here; the change is given as counted before and
     after on the same run, 81,484 to 91,649.
   - The facts test isn't rerun, as planned.
+  - **After it shipped,** the wash-up before v0.14.0 found the details
+    listing a fact twice where it's written two ways, as the sieve
+    lists facts once by their text, not by their values as the chunker
+    did; `chunk.Listed` now lists them once, 5,958 fewer: 81,484 facts
+    before this item, 85,691 after, every ad keeping each kind it had.
   - **A fifth loss, found by comparing with the chunker.** Asked whether
     anything else had been lost, the chunker as it stood at 1d7ee00 was
     run over every ad, and what it lists set beside the sieve's, kind by
