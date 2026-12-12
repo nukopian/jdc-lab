@@ -58,6 +58,8 @@ func TestMayHold(t *testing.T) {
 		{Schedule, "MON - FRI", true},
 		{Schedule, "M - F", true},
 		{Schedule, "We work as a team", false},
+		{Schedule, "ſunday to ſaturday", true}, // :i folds the long s to s
+		{Schedule, "A FOUR-DAY WEEK", true},
 		{Pattern, "A friendly team", true}, // grammar's phrase needs reject it instead
 	} {
 		if got := MayHold(tt.g, tt.line); got != tt.want {

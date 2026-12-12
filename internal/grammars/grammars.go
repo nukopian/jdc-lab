@@ -243,9 +243,9 @@ grammar Postcode {
 //     lines hold; without this check, reading facts took 6.5% longer.
 //
 // Pattern has no check: grammar's phrase needs (v0.5.6) reject a line
-// holding none of its phrases' longest words, and beat the check by hand
-// that was here, the phrases' first words, by 6%, as it lowercased each
-// line (grammar's roadmap 2026-0026).
+// holding none of its phrases' longest words. The check by hand that was
+// here, for the phrases' first words, lowercased each line first, so
+// reading facts is 6% quicker without it (grammar's roadmap 2026-0026).
 func MayHold(g *grammar.Grammar, line string) bool {
 	switch g {
 	case Pay, Hours, Postcode, Figure:
@@ -270,11 +270,11 @@ func containsAny(s string, subs []string) bool {
 	return slices.ContainsFunc(subs, func(sub string) bool { return strings.Contains(s, sub) })
 }
 
-// folded returns s with each letter that grammar matches to an ASCII
-// letter made that letter in lower case. A word list's FoldCase lowers a
-// letter ("İ" is "i"), and :i folds it as Unicode's simple case folding
-// does (the long s is "s"); the Kelvin sign is "k" either way. It errs
-// towards true: the long s matches :i's days, but not the word list.
+// folded returns s with each letter that Schedule's :i matches to an
+// ASCII letter made that letter in lower case, as Unicode's simple case
+// folding does: the long s is "s", the Kelvin sign "k". It lowers a
+// letter first, so "İ" is "i", which :i doesn't fold to "i": that errs
+// towards true.
 func folded(s string) string {
 	return strings.Map(func(r rune) rune {
 		if l := unicode.ToLower(r); l < unicode.MaxASCII {

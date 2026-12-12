@@ -13,7 +13,7 @@ var tricky = []string{
 	"Salary: £30,000 per annum", "Pay Rate - 13.10", "Up to ٣٠ per hour",
 	"40hrs pw", "37.5 hours per week", "NE8 1AQ",
 	"Mon-Fri 07:00-15:30", "M - F", "Monday to Friday", "MON - FRI", "Wednesday to Sunday",
-	"4 on 4 off", "8.30-3.30",
+	"4 on 4 off", "8.30-3.30", "ſunday to ſaturday", "A FOUR-DAY WEEK",
 	"Permanent", "PERM", "Temp-to-perm", "Fixed-term contract", "FTC", "WFH", "Full-time",
 	"Fully remote", "Hybrid working", "Office-based", "Site based",
 	"WOR\u212A FROM HOME", "ſite based", "Work from home", "HYBRİD", "SİTE BASED",

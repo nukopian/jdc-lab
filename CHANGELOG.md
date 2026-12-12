@@ -13,19 +13,20 @@ has the steps).
 ## Unreleased
 
 - grammar v0.5.6, with two changes the sieve's profile asked for,
-  measured here before grammar's release: phrase needs, so a search
+  measured here before grammar's release. Phrase needs: a search
   rejects a line holding none of the words every match needs (grammar
   2026-0026), as 98% of the sieve's 718,049 cue searches over 3,000 ads
-  found nothing; and a search anchored at `^`, as `wording.Of`'s is,
+  found nothing. And a search anchored at `^`, as `wording.Of`'s is, is
   tried only at the start (grammar 2026-0032). `chunk -json` over every
   ad went from 58.3 s to 41.8 s without the classifier (−28%), and from
-  238 s to 231 s with it, the classifier most of that; a run one
-  stage at a time from 43.1 s to 39.2 s, heading-counts 20% faster;
-  every output the same, byte for byte.
+  238 s to 231 s with it, the classifier most of that. A run one stage
+  at a time went from 43.1 s to 39.2 s, heading-counts 20% faster.
+  Every output is the same, byte for byte.
 - `MayHold`'s check by hand for the pattern grammar is gone, as
-  grammar's phrase needs beat it: reading facts is 9% quicker (613 ms
-  to 558 ms). The schedule grammar's check stays, as grammar's needs
-  can't be as sharp for it.
+  grammar's phrase needs beat it: on v0.5.6, reading facts is 6%
+  quicker without it, and 9% quicker than on v0.5.5 with it (613 ms to
+  558 ms). The schedule grammar's check stays, as grammar's needs can't
+  be as sharp for it.
 
 ## v0.14.0 (2026-12-12)
 
