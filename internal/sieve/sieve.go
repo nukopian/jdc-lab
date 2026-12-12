@@ -475,9 +475,13 @@ func chunksOf(ss []sections.Section, ls []Line, learned map[string]sections.Kind
 			cs = append(cs, made(k, chunk.Embed, "the sieve, each line by its step's rule (cmd/lines -sieve gives them)", ls, nil))
 		}
 	}
-	if d := texts[sections.Details]; len(d) > 0 || len(fields) > 0 || len(fs) > 0 {
-		cs = append(cs, made(sections.Details, chunk.Metadata, "the sieve: lines only of the job's facts (D4)", d, func(c *chunk.Chunk) {
-			c.Fields, c.Facts = fields, jobsFacts(fs)
+	// The details list the lines' and fields' facts, and those read from
+	// the whole ad: remote or hybrid, the checks, bare on-target pay
+	// (chunk.Listed, roadmap 2026-0119).
+	listed := chunk.Listed(ss, jobsFacts(fs))
+	if d := texts[sections.Details]; len(d) > 0 || len(fields) > 0 || len(listed) > 0 {
+		cs = append(cs, made(sections.Details, chunk.Metadata, "the sieve: lines only of the job's facts (D4); and, read from all the ad's sentences, remote or hybrid, the checks the job requires, and on-target pay with no currency sign", d, func(c *chunk.Chunk) {
+			c.Fields, c.Facts = fields, listed
 		}))
 	}
 	if b := texts[chunk.Boilerplate]; len(b) > 0 {
@@ -790,15 +794,18 @@ var needed = regexp.MustCompile(`(?i)\b(?:required|essential|must)\b`)
 var desirableVerdict = regexp.MustCompile(`(?i)\b(?:(?:is|are|be|as)\s+(?:also\s+|definitely\s+|always\s+)?(?:a\s+(?:real\s+|big\s+|huge\s+)?plus|an\s+(?:real\s+|added\s+)?(?:asset|advantage))\b|(?:a\s+plus|an\s+(?:asset|advantage))(?:\s*\)?\s*[.!]?\s*$|\s*[,;]?\s+(?:but|though|although)\b))`)
 
 // jobsFacts returns fs with each fact listed once, the first time it comes:
-// the same kind and text said twice in an ad ("Monday to Friday" atop it
-// and under "Hours") is one fact of the job (the wash-up of 2026-12-10).
+// the same kind, text and values said twice in an ad ("Monday to Friday"
+// atop it and under "Hours") is one fact of the job (the wash-up of
+// 2026-12-10). The same text read otherwise, "£48,000" plain and then as
+// a basic salary, is kept twice, for chunk.Listed to keep the fuller
+// (roadmap 2026-0119).
 // A sum that isn't the job's pay, a golden hello or a bonus on top, isn't
 // one at all (roadmap 2026-0090).
 func jobsFacts(fs []facts.Fact) []facts.Fact {
 	seen := map[string]bool{}
 	var out []facts.Fact
 	for _, f := range fs {
-		key := string(f.Kind) + "\x00" + f.Text
+		key := string(f.Kind) + "\x00" + f.Text + "\x00" + fmt.Sprint(f.Values)
 		if facts.NotTheJobs(f) {
 			continue
 		}

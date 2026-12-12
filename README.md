@@ -135,8 +135,9 @@ embeddings, and a large language model only where those fall short.
   for a work pattern, judged), where the fact is read right. Run again
   on the sieve's facts, it holds: 0.65 against 0.33 for a place, 0.63
   against 0.37 for a work pattern, contract read far better; but the
-  sieve reads remote line by line, without the chunker's weighing of
-  the whole ad, and is right only 3 times in 17, which is being fixed.
+  sieve read remote line by line, without the chunker's weighing of
+  the whole ad, right only 3 times in 17; it weighs the whole ad again
+  now, and lists the checks a job requires, which it had left out.
 - **Embeddings** have had a first look: two small local models,
   `BAAI/bge-base-en-v1.5` and `intfloat/e5-small-v2`, compared at
   matching section headings to section types. BGE separated the types

@@ -55,21 +55,7 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-### 2026-0119. The ad's own facts back in the sieve
-
-**Serves:** metadata
-
-**Added:** 2026-12-12, from 2026-0118's judging. **Size:** M (3)
-
-**Depends on:** 2026-0118
-
-**Record:** [2026-0119](docs/changes/2026-0119-the-ads-own-facts-back-in-the-sieve.md), in progress.
-
-The facts the chunker read from the whole ad, which the sieve never
-took over: remote or hybrid weighed across the ad, the checks a job
-requires, on-target pay with no currency sign, and pay given way to a
-fact that says more. Missing since 2026-12-08; remote right only 3
-times in 17.
+Nothing.
 
 ## Next
 

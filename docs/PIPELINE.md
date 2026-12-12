@@ -1017,11 +1017,18 @@ tuned on, 38 have every check right, and the 20 commonest sentences are
 all right; of 20 that name a check and have none read, 18 rightly, 9 of
 them one agency's notices
 ([record](changes/2026-0062-the-checks-a-job-requires.md)). Reading them
-adds about 8% to chunking's time.
+adds about 8% to chunking's time. The sieve didn't list them from
+2026-12-08, when it became the default, until roadmap 2026-0119
+([record](changes/2026-0119-the-ads-own-facts-back-in-the-sieve.md))
+brought back the facts read from the whole ad (`chunk.Listed`): this,
+remote and hybrid, and on-target pay with no currency sign; over every
+ad of the four samples it lists 9,921 checks in 6,766 ads.
 
 **Remote and hybrid.** Where a job is worked is read apart too, as
 facts of kind `pattern` (`facts.Arrangements`), in place of the words the
-pattern grammar finds. That grammar still says what's a line of facts,
+pattern grammar finds; from 2026-12-08 until roadmap 2026-0119 the
+sieve listed the grammar's instead, line by line, remote 952 times and
+right 3 times in 17 judged (2026-0118), and lists 190 since. That grammar still says what's a line of facts,
 so no chunk's text changes. **Remote** is with nothing required on site;
 **hybrid** is some of each:
 
@@ -2152,7 +2159,11 @@ default since 2026-12-08 and the only way since the chunker was retired
 embedded, in 205,382 chunks**, with MiniLM-L6 as the classifier
 (roadmap 2026-0086), and 82,491 facts listed, each once in its ad,
 no sum that isn't the job's pay among them (roadmap 2026-0090, 2026-0108); 1,553
-ads have no summary. On 2026-12-08 the sieve
+ads have no summary. On 2026-12-12 the facts read from the whole ad
+came back (roadmap 2026-0119), every chunk's text unchanged: counted
+over the same run, 81,484 facts to 91,649, the checks 9,921 of them,
+remote 952 to 190, and a salary said twice, plain and as basic, listed
+with its basis. On 2026-12-08 the sieve
 took the embedded share from the chunker's 77.3% to 82.3%, as the
 classifier places in the job's kinds most of the lines the sieve alone
 left out. What each change since moved:

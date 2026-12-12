@@ -12,6 +12,17 @@ has the steps).
 
 ## Unreleased
 
+- The sieve's details list again the facts the chunker read from the
+  whole ad, which the sieve had never taken over, since it became the
+  default on 2026-12-08: remote or hybrid weighed across the ad, so
+  "remote location of the home", "not suitable for remote" and "3 days
+  office / 2 days WFH" aren't remote (remote 952 to 190, hybrid 2,714
+  to 3,211); the checks a job requires, 9,921 in 6,766 ads, from none;
+  on-target pay with no currency sign; and pay given way to the same
+  figure with its basis, which the sieve had lost where an ad states
+  its pay twice, plain first (798 ads). Every chunk's text is
+  unchanged; facts 81,484 to 91,649 (roadmap 2026-0119;
+  [record](docs/changes/2026-0119-the-ads-own-facts-back-in-the-sieve.md)).
 - The test of facts as filters, run again on the sieve's facts:
   filtering still beats embedding the fact, 0.647 against 0.330
   precision at 10 for a place and 0.629 against 0.365 for a work
