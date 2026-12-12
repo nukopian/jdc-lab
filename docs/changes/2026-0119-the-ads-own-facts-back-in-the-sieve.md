@@ -8,7 +8,7 @@
 
 **Depends on:** 2026-0118
 
-**Started:** 2026-12-12, in 3fa8988
+**Started:** 2026-12-12, in 643cf02
 
 **Finished:** 2026-12-12
 
@@ -28,13 +28,13 @@ details have lacked all four. 2026-0118 found remote right only 3 times
 in 17 ("remote location of the home", "not suitable for remote", "3
 days office / 2 days WFH"); over every ad its details list no check at
 all, though the README says the lab reads them. The chunker's code was
-retired with it (2026-0111), and is in git at 8f5b5f5.
+retired with it (2026-0111), and is in git at 1d7ee00.
 
 **Steps:**
 
 1. Bring the chunker's `arrangements`, `checks`, `bareTargets`,
    `givenWay` and the listing once by values back into `internal/chunk`
-   as one exported function, `AdFacts`, with their tests from 8f5b5f5.
+   as one exported function, `AdFacts`, with their tests from 1d7ee00.
 2. The sieve's details list the line facts without remote and hybrid,
    then `AdFacts`; a details chunk is made for them if the ad has none.
 3. The 2026-0118 review's misreadings as tests: each of its six remote
@@ -78,7 +78,7 @@ chunk's text unchanged, the review's six remote cases right.
     after on the same run, 81,484 to 91,649.
   - The facts test isn't rerun, as planned.
   - **A fifth loss, found by comparing with the chunker.** Asked whether
-    anything else had been lost, the chunker as it stood at 8f5b5f5 was
+    anything else had been lost, the chunker as it stood at 1d7ee00 was
     run over every ad, and what it lists set beside the sieve's, kind by
     kind. Remote, hybrid and the checks then agreed; but in 798 ads the
     chunker listed a base salary the sieve didn't. An ad stating its pay

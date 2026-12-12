@@ -12,7 +12,7 @@ the chunker, its figures kept as dated history.
 
 **Depends on:** nothing
 
-**Started:** 2026-12-12, in 8f5b5f5
+**Started:** 2026-12-12, in 1d7ee00
 
 **Finished:** 2026-12-12
 
@@ -138,7 +138,7 @@ unchanged.
   figures are unchanged: `pipeline compare claude/before claude/after`
   finds every stage unchanged, and every ad's chunks, 29,240 by `chunk
   -json` with the classifier, are byte for byte the same. The commit
-  that retired it (7b09635) took out 4,615 lines and added 348.
+  that retired it (1bf66d4) took out 4,615 lines and added 348.
 - **D2 was larger than assumed.** The retrieval test's set (2026-0010)
   is identical, and so are the place queries; but the work patterns of
   5,880 of 27,094 listings (21.7%) differ, not a few: `contract` 4,047
