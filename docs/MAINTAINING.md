@@ -389,8 +389,8 @@ PIPELINE.md's figures.
   what comes next updates the README's
   [Where it stands](../README.md#where-it-stands) too, so that it's
   never behind, and a change that ships, starts or drops a feature
-  updates [ROADMAP.md](../ROADMAP.md). Rebuild the PDFs and read the
-  pages that changed (the CHANGELOG and change records have none).
+  updates [ROADMAP.md](../ROADMAP.md). The PDFs are built by Iain by
+  hand when he wants them, never by Claude unless he asks.
 - **Messages:** commits follow
   [Conventional Commits](https://www.conventionalcommits.org) (`feat:`,
   `fix:`, `docs:`, `chore:`, `build(deps):` and so on), and are signed.
