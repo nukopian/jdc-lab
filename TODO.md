@@ -18,7 +18,7 @@ Raku, so `token a { x } token b { y }` on one line is now a compile
 error. A `#` inside a character class is now the character, not a
 comment. The lab's tests and `go vet` passed against grammar's checkout
 on 2026-12-13, so neither should touch it. The rest is grammar's
-how-to guide. It needs scalar v0.6.5, which the lab may already have.
+how-to guide. It needs scalar v0.6.5, which the lab already asks for.
 
 **When:** in the next release's wash-up (MAINTAINING's step 0), after
 `pipeline run claude/before` saves the run, so `pipeline compare` shows
