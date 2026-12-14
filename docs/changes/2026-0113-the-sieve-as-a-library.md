@@ -228,8 +228,10 @@ the library's documentation and examples say how to call it.
      whose action says sending it again gives the same answer, after
      the classifier was asked again of every ad alone: 51 calls for 50
      ads. It now fails the batch once as `SIV500E`, the sieve's fault;
-     only a panic places each ad alone. `SIV422E`, unused, is gone
-     before any release had it.
+     only a panic places each ad alone. `SIV422E` stays, at the
+     maintainer's word, for what it says: an ad with no text, neither a
+     title nor a word in its description, which came back `ok` and
+     empty, fails alone with it now.
   4. **An artefact asked for twice came back twice:** 14 chunks for 7.
   5. **The manifest refused binary mode** (`sha256sum -b`, `shasum
      -b`), whose `*` it meant to read; took the last of a file named
@@ -247,7 +249,8 @@ the library's documentation and examples say how to call it.
      it has its turn, not before it waits; PIPELINE.md's link to the
      item's roadmap entry, gone since it shipped, points at this record.
 
-  Left, and why:
+  Left, and why (the first two and the wire format are open decisions
+  in [2026-0114's record](2026-0114-sieved-the-service.md), D1 to D5):
   - **A classifier call, once started, runs to its end,** so a batch
     can come back placed after its deadline. Stopping between the
     classifier's batches means changing `internal/classifier`, which

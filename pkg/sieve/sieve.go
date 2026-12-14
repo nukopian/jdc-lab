@@ -295,8 +295,12 @@ func failed(id string, st Status, d *Diagnostic) AdResult {
 	return AdResult{ID: id, Status: st, Code: d.Code.String(), Message: d.Message}
 }
 
-// result is an ad's result, with the artefacts wanted.
+// result is an ad's result, with the artefacts wanted, or Unparseable
+// if it has no text to place.
 func result(ca chunk.Ad, want []Artefact) AdResult {
+	if len(ca.Chunks) == 0 {
+		return failed(ca.ID, Failed, Unparseable.With(ca.ID))
+	}
 	r := AdResult{ID: ca.ID, Status: OK}
 	for _, w := range Artefacts {
 		if !slices.Contains(want, w) {

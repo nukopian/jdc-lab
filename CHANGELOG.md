@@ -26,7 +26,8 @@ has the steps).
   classifier's labels, which would have let a cache serve stale
   answers; a failing classifier was blamed on each ad, as `SIV422E`,
   after being asked again of every ad alone; and an artefact asked for
-  twice came back twice. Each is fixed, with a test (roadmap 2026-0113; [record](docs/changes/2026-0113-the-sieve-as-a-library.md)).
+  twice came back twice. Each is fixed, with a test. An ad with no
+  text, which came back `ok` and empty, now fails alone, as `SIV422E` (roadmap 2026-0113; [record](docs/changes/2026-0113-the-sieve-as-a-library.md)).
 - grammar v0.6.1, taken up so that `GOWORK=off` builds, CI and a fresh
   clone run the grammar the lab already ran locally. v0.6.0's one
   breaking change, a rule ending its line or followed by `;` or `}`,

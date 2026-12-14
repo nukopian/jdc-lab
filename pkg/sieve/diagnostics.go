@@ -100,6 +100,12 @@ var (
 		Meaning:  "The batch can't be read as it stands: no ads, an artefact the sieve doesn't know, or an ad with no id.",
 		Action:   "Correct the request, as the message says, and send it again.",
 	})
+	Unparseable = register(Code{
+		Name: "Unparseable", Number: 422, Severity: Error,
+		Template: "Ad %s has no text to place",
+		Meaning:  "The ad has neither a title nor a word in its description, so there is nothing to place. The others in the batch are unaffected.",
+		Action:   "Send the ad with its title and description; sent as it is, it gives the same answer.",
+	})
 	InternalError = register(Code{
 		Name: "InternalError", Number: 500, Severity: Error,
 		Template: "Ad %s could not be placed: %v",

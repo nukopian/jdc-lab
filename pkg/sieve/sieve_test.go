@@ -304,3 +304,24 @@ func (c cancelling) Rank(ctx context.Context, _, _ []string) ([][]string, error)
 }
 
 func (cancelling) ID() string { return "cancelling" }
+
+// An ad with no text, neither a title nor a word in its description,
+// has nothing to place: it fails alone, as the caller's error.
+func TestParseNoText(t *testing.T) {
+	res, err := rulesAlone(t).Parse(context.Background(), sieve.Request{
+		Ads:  []sieve.Ad{{ID: "e"}, {ID: "h", HTML: "<p> </p><br>"}, ad("1"), {ID: "t", Title: "Chef"}},
+		Want: sieve.Artefacts,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, a := range res.Ads {
+		empty := a.ID == "e" || a.ID == "h"
+		switch {
+		case empty && (a.Status != sieve.Failed || a.Code != sieve.Unparseable.String()):
+			t.Errorf("ad %s with no text: %s %s, want failed, %v", a.ID, a.Status, a.Code, sieve.Unparseable)
+		case !empty && a.Status != sieve.OK:
+			t.Errorf("ad %s: %s %s, want OK", a.ID, a.Status, a.Code)
+		}
+	}
+}

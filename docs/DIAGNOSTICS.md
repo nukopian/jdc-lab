@@ -23,6 +23,16 @@ The batch can't be read as it stands: no ads, an artefact the sieve doesn't know
 
 **What to do:** Correct the request, as the message says, and send it again.
 
+## SIV422E
+
+**Message:** Ad … has no text to place
+
+**HTTP status:** 422 Unprocessable Entity
+
+The ad has neither a title nor a word in its description, so there is nothing to place. The others in the batch are unaffected.
+
+**What to do:** Send the ad with its title and description; sent as it is, it gives the same answer.
+
 ## SIV500E
 
 **Message:** Ad … could not be placed: …
