@@ -12,7 +12,12 @@ has the steps).
 
 ## Unreleased
 
-Nothing yet.
+- grammar v0.6.1, taken up so that `GOWORK=off` builds, CI and a fresh
+  clone run the grammar the lab already ran locally. v0.6.0's one
+  breaking change, a rule ending its line or followed by `;` or `}`,
+  touches none of the lab's grammars. Every pipeline stage's output is
+  the same, and every ad's chunks with it: 81.3% embedded, 205,823
+  chunks, 86,694 facts.
 
 ## v0.14.1 (2026-12-12)
 
