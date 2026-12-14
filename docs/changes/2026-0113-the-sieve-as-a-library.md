@@ -123,7 +123,10 @@ the decisions behind it (D1, D3 to D5, D8)
      with that shape in mind, not with a cluster's machinery.
 
   It's built in the lab first, as D1 has it, and moves to a repository
-  of its own whole, the service with it (idea 2026-0117).
+  of its own whole, the service with it (idea 2026-0117). No
+  repository is made before then, the module's or a deployer's: its
+  import path changes when it moves, so nothing should import it
+  before 0117, which costs nothing while the rules still change daily.
 
 ## The plan
 
