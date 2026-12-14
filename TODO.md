@@ -1,0 +1,34 @@
+# TODO
+
+## The sieve as a library (roadmap 2026-0113)
+
+**From:** jdc-lab's session, 2026-12-14 (jdc-lab 94028ae, work uncommitted)
+**Waiting on:** nothing
+
+**What:** the four steps of the plan in
+[2026-0113's record](docs/changes/2026-0113-the-sieve-as-a-library.md#the-plan):
+types and diagnostics in `pkg/sieve`; `sieve.New` and `Parse`; the
+classifier public in `pkg/sieve/onnx`, with options from the
+environment; chunkd on the library, with docs.
+
+**Why:** the library half of the one public module, library and
+service, that 0113's D3 settled; `sieved` (0114) builds on it.
+
+**What's known:** the decisions are in 0113's record (D1 to D3) and
+2026-0061's (D3 to D8: the contract, the classifier passed in, the
+version stamp, deadlines, a status for each ad, OpenTelemetry's API
+only). The sieve today: `internal/sieve`'s `Options` (`Classify`,
+`Learned`, `Sentences`) and `ManyAds`; `internal/placing` wires the
+classifier and learned headings from flags; `internal/service` is
+chunkd; `chunk.Ad` has the chunks and `Normalised`, the text. The
+artefacts: `models/classifier-minilm-l6-six/model.onnx` and
+`data/learned/headings.txt`.
+
+**Steps:** one commit each, ticking the record's What happened as you
+go: 1 types and diagnostics; 2 the sieve; 3 the classifier public and
+options from the environment; 4 chunkd on it, checked over 500 ads
+before and after, with PIPELINE.md, the README's Layout, CLAUDE.md's
+and CLAUDE.layout.md's layouts (`pkg/`) and the CHANGELOG.
+
+**Done when** the record's Done when holds, the item moves out of Now
+in the commit that adds its CHANGELOG line, and this task goes.

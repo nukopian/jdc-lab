@@ -55,20 +55,13 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-Nothing.
-
-## Next
-
-The service, split from 2026-0061, whose
-[record](docs/changes/2026-0061-the-service-grown-into-a-proof-of-concept.md) keeps the decisions behind each piece.
-
 ### 2026-0113. The sieve as a library
 
 **Serves:** deployment
 
 **Split from:** 2026-0061, on 2026-12-12. **Size:** L (5)
 
-**Record:** [2026-0113](docs/changes/2026-0113-the-sieve-as-a-library.md), open: its decisions settled, the `SIV` diagnostics and refinements to them, and one public module, library and service together (D3).
+**Record:** [2026-0113](docs/changes/2026-0113-the-sieve-as-a-library.md), in progress since 2026-12-14: its decisions settled, the `SIV` diagnostics and refinements to them, and one public module, library and service together (D3).
 
 **What:** the library half of one public module that is both the
 library and the service (its D3), over the lab's `internal/` packages,
@@ -85,6 +78,11 @@ its own (2026-0117).
 
 **Done when** chunkd runs on the library with its pages unchanged, and
 the library's documentation and examples say how to call it.
+
+## Next
+
+The service, split from 2026-0061, whose
+[record](docs/changes/2026-0061-the-service-grown-into-a-proof-of-concept.md) keeps the decisions behind each piece.
 
 ### 2026-0114. sieved, the service
 

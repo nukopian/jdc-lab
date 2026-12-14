@@ -1,6 +1,6 @@
 # 2026-0113. The sieve as a library
 
-**Status:** open
+**Status:** in progress
 
 **Decisions:** D1 settled: diagnostics coded `SIVnnnS`, numbered in
 blocks, HTTP's number where the meaning agrees, IBM's severity letters.
@@ -15,7 +15,7 @@ the decisions behind it (D1, D3 to D5, D8)
 
 **Depends on:** 2026-0111
 
-**Started:** not yet; its questions are settled.
+**Started:** 2026-12-14
 
 ## Decisions
 
@@ -130,7 +130,42 @@ the decisions behind it (D1, D3 to D5, D8)
 
 ## The plan
 
-To be written when work starts.
+The library half of the module D3 describes, built in the lab under
+`pkg/`, the folder for what other modules may import, so that the
+module moves out whole at idea 2026-0117. Four steps, each committed
+when it passes:
+
+1. **Types and diagnostics,** in `pkg/sieve`: the request (a batch of
+   ads, each an id, a title and its HTML, and the artefacts wanted:
+   `text`, `chunks`, `facts`), the result (for each ad its status, a
+   `SIV` code when it failed, and only the artefacts asked for), and the
+   version stamp. The `SIV` registry, as D1 and D2 have it: one Go file,
+   a `Diagnostic` type implementing `error`, `docs/DIAGNOSTICS.md`
+   generated from it, and a test that every code used is registered and
+   every code registered is used.
+2. **The sieve,** `sieve.New(Options)` and `Parse(ctx, Request)`: plain
+   options, the classifier and the embedder as interfaces passed in
+   (2026-0061's D4), rules alone without a classifier; the batch placed
+   together, as `internal/sieve`'s blocks are; the context's deadline
+   honoured between ads, ads not reached `SIV504E`; the version stamp
+   made from a manifest of the artefacts' checksums (the learned
+   headings, the classifier's model), checked when the sieve is built;
+   OpenTelemetry's API only, a span for each batch with counts and
+   timings, never an ad's text. Its tests sit in `sieve_test`, and one
+   checks the output depends only on the input and the version stamp.
+3. **The classifier, public:** `pkg/sieve/onnx`, an adapter over
+   `internal/classifier` that satisfies the classifier interface, so a
+   caller outside the lab can have it, with ONNX Runtime; and a package
+   that builds the options from the environment, as `internal/placing`
+   does from flags, which `placing` then uses.
+4. **chunkd on the library,** its pages and `/api` answers unchanged,
+   checked over 500 ads before and after; the package's documentation
+   and runnable examples say how to call it. PIPELINE.md gets a section
+   on the library, the README's Layout a row for `pkg/`, and the
+   CHANGELOG a line.
+
+**Done when** chunkd runs on the library with its pages unchanged, and
+the library's documentation and examples say how to call it.
 
 ## What happened
 
