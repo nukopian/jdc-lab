@@ -112,6 +112,18 @@ var (
 		Meaning:  "The deadline came before this ad was placed, so the sieve stopped; the ads before it were placed.",
 		Action:   "Send the ads not reached again, or allow more time.",
 	})
+	ChecksumMismatch = register(Code{
+		Name: "ChecksumMismatch", Number: 601, Severity: Terminating,
+		Template: "Artefact %s has checksum %s, not the manifest's %s",
+		Meaning:  "An artefact differs from the one its manifest names, so the version stamp would not say what shaped the answers.",
+		Action:   "Supply the artefact the manifest names, or the manifest that goes with it.",
+	})
+	ArtefactMissing = register(Code{
+		Name: "ArtefactMissing", Number: 602, Severity: Terminating,
+		Template: "Artefact %s can't be read: %v",
+		Meaning:  "An artefact, or the manifest of checksums beside it, is missing, can't be read, or isn't in the manifest.",
+		Action:   "Supply it at the path given, with its line in the manifest, or build the sieve without it.",
+	})
 	NoClassifier = register(Code{
 		Name: "NoClassifier", Number: 610, Severity: Warning,
 		Template: "No classifier: placing by rules alone",

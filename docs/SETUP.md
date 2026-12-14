@@ -223,6 +223,18 @@ tests do, write Python's logits for them too:
 python python/bin/export_classifier.py models/classifier-minilm-l6-six --pairs data/judgements/2026-0040-test-lines.jsonl models/classifier-minilm-l6-six/test-check.jsonl --logits
 ```
 
+The sieve as a library (`pkg/sieve/onnx`) loads the classifier only
+once its files match a manifest of their checksums, which names the
+model in every answer's version stamp. Write it after each export:
+
+```
+cd models/classifier-minilm-l6-six && shasum -a 256 model.onnx vocab.txt labels.txt > SHA256SUMS; cd -
+```
+
+A program built on the library finds the classifier's folder at
+`$SIEVE_CLASSIFIER` and the learned headings at `$SIEVE_LEARNED`; with
+neither set, it places lines by rules alone.
+
 ## Go
 
 [gvm](https://github.com/moovweb/gvm) keeps several Go versions side by

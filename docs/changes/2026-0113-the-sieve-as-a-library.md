@@ -184,3 +184,14 @@ the library's documentation and examples say how to call it.
   that two sieves built alike answer alike. OpenTelemetry's API, v1.48,
   is the one new dependency. The embedder stays out until the vectors
   artefact needs it, rather than an option nothing reads.
+- **Step 3, 2026-12-14:** `pkg/sieve/onnx` gives the classifier to a
+  caller outside the lab: it loads only once `model.onnx`, `vocab.txt`
+  and `labels.txt` match their manifest, `SHA256SUMS`, as
+  `sha256sum` writes it (`SIV601T` or `SIV602T` if not), and its id in
+  the version stamp is its folder and the model's checksum. One call
+  runs at a time. `OptionsFromEnv` reads `$SIEVE_CLASSIFIER` and
+  `$SIEVE_LEARNED`. Changed from the plan: `internal/placing` doesn't
+  use it, as it builds `internal/sieve`'s options, not the library's,
+  for programs that still use `internal/sieve` directly; it goes when
+  they move to the library. With the classifier, the library's chunks
+  are tested to be the lab's sieve's, as on rules alone.

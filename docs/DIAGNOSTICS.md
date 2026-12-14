@@ -43,6 +43,26 @@ The deadline came before this ad was placed, so the sieve stopped; the ads befor
 
 **What to do:** Send the ads not reached again, or allow more time.
 
+## SIV601T
+
+**Message:** Artefact … has checksum …, not the manifest's …
+
+**HTTP status:** none
+
+An artefact differs from the one its manifest names, so the version stamp would not say what shaped the answers.
+
+**What to do:** Supply the artefact the manifest names, or the manifest that goes with it.
+
+## SIV602T
+
+**Message:** Artefact … can't be read: …
+
+**HTTP status:** none
+
+An artefact, or the manifest of checksums beside it, is missing, can't be read, or isn't in the manifest.
+
+**What to do:** Supply it at the path given, with its line in the manifest, or build the sieve without it.
+
 ## SIV610W
 
 **Message:** No classifier: placing by rules alone
