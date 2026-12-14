@@ -58,6 +58,13 @@ Places worth a hard look, noticed while building it:
 5. Rerun the checks: `scripts/test-all.sh`, `GOWORK=off go test ./...`,
    `pipeline compare` against `claude/before`, and the 500 ads.
 
+**The day's log:** Iain keeps a log of the day's work outside the
+repository; the memory note `sieving-out-chunks-doc` says where, and
+how to edit it. Add a row for the wash-up's results, findings and
+fixes, with any figure that moved, and go on adding a row after each
+piece of work, or hourly, until Iain says stop. Leave its wrap-up
+section alone until he says to close it.
+
 **Done when** each finding is fixed with its test, or recorded as left
 and why, in 0113's record under What happened; the most egregious are
 in the CHANGELOG's line for 0113, with what each would have broken;
