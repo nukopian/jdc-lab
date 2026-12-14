@@ -70,8 +70,9 @@ embeddings, and a large language model only where those fall short.
   run shows 20 ads in their chunks, the same in every run, to read by
   eye. `chunkd` serves the chunks on this machine: a page to find
   any ad, or paste one, and see it beside its chunks, and a JSON API
-  for the same; the service another system would call is to come, as
-  `sieved`. [docs/PIPELINE.md](docs/PIPELINE.md) says how each stage works,
+  for the same, built on the sieve as a Go library, `pkg/sieve`, which
+  another module can import; the service another system would call is
+  to come, as `sieved`. [docs/PIPELINE.md](docs/PIPELINE.md) says how each stage works,
   what it measured, and how to improve it.
 - **Measured on two samples** of 2,000 and 5,000 ads, from different
   kinds of job, and checked on a third of 21,000. 88% of ads have

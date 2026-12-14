@@ -1,6 +1,6 @@
 # 2026-0113. The sieve as a library
 
-**Status:** in progress
+**Status:** unreleased
 
 **Decisions:** D1 settled: diagnostics coded `SIVnnnS`, numbered in
 blocks, HTTP's number where the meaning agrees, IBM's severity letters.
@@ -195,3 +195,22 @@ the library's documentation and examples say how to call it.
   for programs that still use `internal/sieve` directly; it goes when
   they move to the library. With the classifier, the library's chunks
   are tested to be the lab's sieve's, as on rules alone.
+- **Step 4, 2026-12-14:** chunkd's pages read more than the library
+  gave, so, at the maintainer's word, its `Chunk` gained what placed
+  it, its fields and facts and its unmapped tokens, and its result the
+  ad's totals, with the chunks. `internal/service` places an ad through
+  the library and draws the pages from its types; `placing.Library`
+  builds the library's sieve from chunkd's flags. Over 500 random ads,
+  with the classifier, chunkd's API answers and pages were compared,
+  byte for byte, with the build before: 9 differed at first, as the
+  library's ad had one location and the lab's sieve reads two, the
+  place as written and its canonical form, so `Ad` takes `Locations`;
+  then none differed, pasted ads too. The service's test that a pasted
+  ad's chunks equal `internal/sieve`'s, field for field, passes.
+
+**Outcome against Done when:** met. chunkd runs on the library with
+its pages unchanged, and the package's documentation, its runnable
+example and PIPELINE.md's section say how to call it. Left for later
+items: the other programs still call `internal/sieve` directly, and
+`internal/placing` builds both; the embedder comes with the vectors
+artefact; `sieved` is 2026-0114.

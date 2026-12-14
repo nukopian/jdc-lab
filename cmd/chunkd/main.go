@@ -54,12 +54,12 @@ func main() {
 	if err != nil {
 		log.Fatalf("chunkd: %v", err)
 	}
-	o, done, err := placing.Sieve("chunkd", *classify, *learned)
+	sv, done, err := placing.Library("chunkd", *classify, *learned)
 	if err != nil {
 		log.Fatalf("chunkd: %v", err)
 	}
 	defer done()
-	s.Sieve(o)
+	s.Sieve(sv)
 	log.Printf("chunkd: %d ads from %s in %s; on http://%s/", s.Len(), *run, time.Since(start).Round(time.Millisecond), *addr)
 
 	srv := &http.Server{

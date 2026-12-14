@@ -1674,6 +1674,46 @@ differently, embedded or not, each with both verdicts, to judge again:
 go run ./cmd/errorrate -review -name 2026-0097-second data/judgements/2026-0097-second-lines.jsonl data/judgements/2026-0097-second-judged.jsonl data/runs/claude/2026-0097/judge-out-second.jsonl data/judgements
 ```
 
+### The sieve as a library
+
+**Packages** `pkg/sieve` and `pkg/sieve/onnx`.
+
+[Roadmap 2026-0113](changes/2026-0113-the-sieve-as-a-library.md) makes
+the sieve a library another Go module can import: the half of one
+public module that will be the service, `sieved`, too (its D3). A
+caller builds a sieve once, and sends it batches of ads, naming the
+artefacts it wants back: `text`, the job description to embed, made
+from the embedded chunks in one place for every caller; `chunks`, each
+with what placed it, its fields and facts, and the ad's token totals;
+or `facts`. Each ad has its own status, so one bad ad, a panic
+included, fails alone, and an ad the deadline stops is marked so that
+it can be sent again.
+
+```go
+s, err := sieve.New(sieve.Options{Classifier: c, Learned: headings})
+res, err := s.Parse(ctx, sieve.Request{Ads: ads, Want: []sieve.Artefact{sieve.Text}})
+```
+
+Without a classifier it runs on rules alone, in plain Go;
+`pkg/sieve/onnx` has the lab's, run by ONNX Runtime, loaded only once
+its files match their manifest of checksums, `SHA256SUMS`
+([SETUP.md](SETUP.md)). `onnx.OptionsFromEnv` reads the classifier's
+folder from `$SIEVE_CLASSIFIER` and the learned headings from
+`$SIEVE_LEARNED`, as a service would. Every answer carries a version
+stamp, the module's version, or its commit in the lab, with the
+learned headings' and the model's checksums, so the same ad and the
+same stamp always give the same answer. Failures are diagnostics coded
+`SIVnnnS`, listed in [DIAGNOSTICS.md](DIAGNOSTICS.md), which is
+generated from their registry. The library traces each batch through
+OpenTelemetry's API, which does nothing until a program installs its
+SDK.
+
+`chunkd` runs on it. Over 500 random ads, with the classifier, its
+pages and API answers were the same, byte for byte, before and after
+(2026-12-14), and its tests check the library's chunks are the lab's
+sieve's, with the classifier and without. The other programs still
+call `internal/sieve` directly.
+
 ## Testing retrieval
 
 **Package** `internal/retrieval`, **programs** `cmd/retrieval-set`,

@@ -218,8 +218,11 @@ func (s *Sieve) place(ctx context.Context, as []Ad) (out []chunk.Ad, err error) 
 	ss := make([]isieve.Sectioned, len(as))
 	for i, a := range as {
 		ad := ads.Ad{ID: a.ID, Title: a.Title, HTML: a.HTML}
-		if a.Location != "" {
-			ad.Location = &a.Location
+		if len(a.Locations) > 0 {
+			ad.Location = &a.Locations[0]
+		}
+		if len(a.Locations) > 1 {
+			ad.LocationCanonical = &a.Locations[1]
 		}
 		ids[i] = a.ID
 		ss[i] = isieve.Sectioned{Title: a.Title, Sections: chunk.SectionsOf(ad)}
@@ -243,8 +246,17 @@ func result(ca chunk.Ad, want []Artefact) AdResult {
 			}
 			r.Text = strings.Join(ps, "\n\n")
 		case Chunks:
+			r.Tokens, r.Embedded, r.Unmapped = ca.Tokens, ca.Embedded, ca.Unclassified
 			for _, c := range ca.Chunks {
-				r.Chunks = append(r.Chunks, Chunk{Kind: string(c.Kind), Heading: c.Heading, Use: Use(c.Use), Text: c.Text, Tokens: c.Tokens})
+				pc := Chunk{Kind: string(c.Kind), Heading: c.Heading, PlacedBy: c.PlacedBy, Use: Use(c.Use),
+					Text: c.Text, Unmapped: c.Unmapped, Tokens: c.Tokens}
+				for _, f := range c.Fields {
+					pc.Fields = append(pc.Fields, Field{Label: f.Label, Value: f.Value})
+				}
+				for _, f := range c.Facts {
+					pc.Facts = append(pc.Facts, Fact{Kind: f.Kind, Text: f.Text, Values: f.Values})
+				}
+				r.Chunks = append(r.Chunks, pc)
 			}
 		case Facts:
 			for _, c := range ca.Chunks {

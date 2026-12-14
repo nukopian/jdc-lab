@@ -30,8 +30,10 @@ type Ad struct {
 	Title string `json:"title"`
 	// HTML is the ad's description, as written.
 	HTML string `json:"html"`
-	// Location is where the job is, as the ad gives it, if it does.
-	Location string `json:"location,omitempty"`
+	// Locations are where the job is, if the ad says: its place as
+	// written, then any canonical form of it, as "Poole, Dorset" and
+	// "Poole". The sieve reads a line naming one as the job's place.
+	Locations []string `json:"locations,omitempty"`
 }
 
 // A Request is a batch of ads, and the artefacts wanted for each. A
@@ -63,15 +65,21 @@ type Result struct {
 }
 
 // An AdResult is one ad's answer: its status, a diagnostic's code and
-// message if it wasn't OK, and the artefacts asked for if it was.
+// message if it wasn't OK, and the artefacts asked for if it was. With
+// the chunks come the ad's totals: about how many tokens the whole ad
+// is, how many of them its embedded chunks are, and how many are text
+// under headings of no known kind, what's left to map.
 type AdResult struct {
-	ID      string  `json:"id"`
-	Status  Status  `json:"status"`
-	Code    string  `json:"code,omitempty"`
-	Message string  `json:"message,omitempty"`
-	Text    string  `json:"text,omitempty"`
-	Chunks  []Chunk `json:"chunks,omitempty"`
-	Facts   []Fact  `json:"facts,omitempty"`
+	ID       string  `json:"id"`
+	Status   Status  `json:"status"`
+	Code     string  `json:"code,omitempty"`
+	Message  string  `json:"message,omitempty"`
+	Text     string  `json:"text,omitempty"`
+	Chunks   []Chunk `json:"chunks,omitempty"`
+	Facts    []Fact  `json:"facts,omitempty"`
+	Tokens   int     `json:"tokens,omitempty"`
+	Embedded int     `json:"embedded_tokens,omitempty"`
+	Unmapped int     `json:"unmapped_tokens,omitempty"`
 }
 
 // A Use says what is done with a chunk.
@@ -84,14 +92,32 @@ const (
 )
 
 // A Chunk is one part of an ad: its kind, such as "summary" or
-// "boilerplate", its heading, if it has one, what is done with it, its
-// text, a line each, and about how many tokens the text is.
+// "boilerplate", its heading, if it has one, what placed it there,
+// what is done with it, and its text, a line each. The details chunk
+// has the fields and facts the ad states, too.
 type Chunk struct {
 	Kind    string `json:"kind"`
 	Heading string `json:"heading,omitempty"`
-	Use     Use    `json:"use"`
-	Text    string `json:"text"`
-	Tokens  int    `json:"tokens"`
+	// PlacedBy says what gave the chunk its kind: the rule, or the
+	// classifier, so that an answer can be explained.
+	PlacedBy string  `json:"placed_by"`
+	Use      Use     `json:"use"`
+	Text     string  `json:"text"`
+	Fields   []Field `json:"fields,omitempty"`
+	Facts    []Fact  `json:"facts,omitempty"`
+	// Unmapped is how many of the chunk's tokens are text under headings
+	// of no known kind.
+	Unmapped int `json:"unmapped_tokens,omitempty"`
+	// Tokens is about how many tokens the text is: four for every three
+	// words, as models' tokenizers make of English.
+	Tokens int `json:"tokens"`
+}
+
+// A Field is a label and its value, as an ad states them: "salary",
+// "£30,000".
+type Field struct {
+	Label string `json:"label"`
+	Value string `json:"value"`
 }
 
 // A Fact is a fact an ad states: its kind, such as "pay" or "pattern",

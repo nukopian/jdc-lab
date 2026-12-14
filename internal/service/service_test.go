@@ -2,6 +2,7 @@ package service
 
 import (
 	"encoding/json"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -11,6 +12,7 @@ import (
 
 	"github.com/nukopian/jdc-lab/internal/ads"
 	"github.com/nukopian/jdc-lab/internal/sieve"
+	psieve "github.com/nukopian/jdc-lab/pkg/sieve"
 )
 
 const footer = "Acme Recruitment is acting as an employment agency in relation to this vacancy."
@@ -206,7 +208,11 @@ func TestLinkToAnyID(t *testing.T) {
 func TestSievePlacesTheLines(t *testing.T) {
 	a := ads.Ad{ID: "1", Title: "Welder", HTML: "<p>We're hiring a welder in Leeds.</p>"}
 	s := New([]ads.Ad{a})
-	s.Sieve(sieve.Options{})
+	rules, err := psieve.New(psieve.Options{Logger: slog.New(slog.DiscardHandler)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.Sieve(rules)
 	c, err := s.Chunk(a)
 	if err != nil {
 		t.Fatal(err)

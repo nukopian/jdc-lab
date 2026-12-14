@@ -17,11 +17,14 @@ package service
 
 import (
 	"bytes"
+	"context"
 	"embed"
 	"encoding/json"
+	"fmt"
 	"html"
 	"html/template"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"path/filepath"
@@ -32,8 +35,10 @@ import (
 
 	"github.com/nukopian/jdc-lab/internal/ads"
 	"github.com/nukopian/jdc-lab/internal/chunk"
+	"github.com/nukopian/jdc-lab/internal/facts"
 	"github.com/nukopian/jdc-lab/internal/page"
-	"github.com/nukopian/jdc-lab/internal/sieve"
+	"github.com/nukopian/jdc-lab/internal/sections"
+	psieve "github.com/nukopian/jdc-lab/pkg/sieve"
 )
 
 // PastedID is the ID a pasted ad is given.
@@ -52,13 +57,17 @@ type Service struct {
 	byID   map[string]int // where each ID's ad is in ads
 	search []string       // each ad's title and place, in lower case, to search
 	text   []string       // each ad's title, place and text, in lower case, to search next
-	sieve  sieve.Options  // how the sieve places an ad's lines (see Sieve)
+	sieve  *psieve.Sieve  // how the library places an ad's lines (see Sieve)
 }
 
 // New returns a Service for the ads as, keeping the first of each ID,
 // placing their lines by the sieve's rules alone until Sieve is called.
 func New(as []ads.Ad) *Service {
-	s := &Service{byID: map[string]int{}}
+	rules, err := psieve.New(psieve.Options{Logger: slog.New(slog.DiscardHandler)})
+	if err != nil {
+		panic(err) // the zero options always build
+	}
+	s := &Service{byID: map[string]int{}, sieve: rules}
 	for _, a := range as {
 		if _, seen := s.byID[a.ID]; seen {
 			continue
@@ -167,10 +176,35 @@ func (s *Service) Ad(id string) (ads.Ad, bool) {
 	return s.ads[i], true
 }
 
-// Chunk returns an ad's chunks, as the sieve places them; only its
+// Chunk returns an ad's chunks, as the library places them; only its
 // classifier can fail.
 func (s *Service) Chunk(a ads.Ad) (chunk.Ad, error) {
-	return s.sieve.OfAd(a)
+	in := psieve.Ad{ID: a.ID, Title: a.Title, HTML: a.HTML, Locations: a.Locations()}
+	res, err := s.sieve.Parse(context.Background(), psieve.Request{Ads: []psieve.Ad{in}, Want: []psieve.Artefact{psieve.Chunks}})
+	if err != nil {
+		return chunk.Ad{}, err
+	}
+	r := res.Ads[0]
+	if r.Status != psieve.OK {
+		return chunk.Ad{}, fmt.Errorf("%s %s", r.Code, r.Message)
+	}
+	return chunk.Totalled(chunk.Ad{ID: a.ID, Title: a.Title, Chunks: chunksOf(r.Chunks)}, r.Tokens), nil
+}
+
+// chunksOf gives the library's chunks as the lab's, for its pages.
+func chunksOf(cs []psieve.Chunk) []chunk.Chunk {
+	out := make([]chunk.Chunk, len(cs))
+	for i, c := range cs {
+		out[i] = chunk.Chunk{Kind: sections.Kind(c.Kind), Heading: c.Heading, PlacedBy: c.PlacedBy, Use: string(c.Use),
+			Text: c.Text, Unmapped: c.Unmapped, Tokens: c.Tokens}
+		for _, f := range c.Fields {
+			out[i].Fields = append(out[i].Fields, chunk.Field{Label: f.Label, Value: f.Value})
+		}
+		for _, f := range c.Facts {
+			out[i].Facts = append(out[i].Facts, facts.Fact{Kind: f.Kind, Text: f.Text, Values: f.Values})
+		}
+	}
+	return out
 }
 
 // pageOf returns an ad's page: the ad, its chunks, and why it's shown.
@@ -182,9 +216,9 @@ func (s *Service) pageOf(a ads.Ad, why, home string) (page.Ad, error) {
 	return page.Ad{Ad: a, Chunks: c, Why: why, Home: home}, nil
 }
 
-// Sieve has the sieve place an ad's lines as o says, with its classifier
+// Sieve has the library's sieve place an ad's lines, with its classifier
 // or not. Call it before serving.
-func (s *Service) Sieve(o sieve.Options) { s.sieve = o }
+func (s *Service) Sieve(sv *psieve.Sieve) { s.sieve = sv }
 
 // layout matches a tag that lays text out, which makes a pasted
 // description HTML rather than plain text.

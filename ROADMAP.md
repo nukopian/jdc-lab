@@ -55,29 +55,7 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-### 2026-0113. The sieve as a library
-
-**Serves:** deployment
-
-**Split from:** 2026-0061, on 2026-12-12. **Size:** L (5)
-
-**Record:** [2026-0113](docs/changes/2026-0113-the-sieve-as-a-library.md), in progress since 2026-12-14: its decisions settled, the `SIV` diagnostics and refinements to them, and one public module, library and service together (D3).
-
-**What:** the library half of one public module that is both the
-library and the service (its D3), over the lab's `internal/` packages,
-as 2026-0061's D1, D3 to D5 and D8 have it: plain options, the classifier
-and the embedder passed in; batches of ads, the caller naming the
-artefacts it wants, a status for each ad; the version stamp, from
-artefacts checked against a manifest of their checksums; OpenTelemetry's
-API only. Its tests sit in an external test package, and one checks the
-output depends only on the input and the version; chunkd's pages use it.
-
-**Why:** the service, and any caller that wants the sieve in its own
-process, build on it; it's the API that later moves to a repository of
-its own (2026-0117).
-
-**Done when** chunkd runs on the library with its pages unchanged, and
-the library's documentation and examples say how to call it.
+Nothing.
 
 ## Next
 
