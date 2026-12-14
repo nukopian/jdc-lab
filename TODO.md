@@ -14,6 +14,13 @@ environment; chunkd on the library, with docs.
 **Why:** the library half of the one public module, library and
 service, that 0113's D3 settled; `sieved` (0114) builds on it.
 
+**Open, for step 4:** chunkd's pages read more than the library gives
+(each chunk's `placed_by`, fields and facts, the token totals, the
+normalised parts). Proposed: the library's `Chunk` gains `PlacedBy`,
+`Fields` and its own `Facts`, and `AdResult` the token totals, and the
+pages are drawn from the library's types, their output unchanged.
+Waiting on Iain's word.
+
 **What's known:** the decisions are in 0113's record (D1 to D3) and
 2026-0061's (D3 to D8: the contract, the classifier passed in, the
 version stamp, deadlines, a status for each ad, OpenTelemetry's API
@@ -25,8 +32,7 @@ artefacts: `models/classifier-minilm-l6-six/model.onnx` and
 `data/learned/headings.txt`.
 
 **Steps:** one commit each, ticking the record's What happened as you
-go: 1 types and diagnostics; 2 the sieve; 3 the classifier public and
-options from the environment; 4 chunkd on it, checked over 500 ads
+go. Steps 1 to 3 are done (b9035b2, 64c593d). Left: 4, chunkd on it, checked over 500 ads
 before and after, with PIPELINE.md, the README's Layout, CLAUDE.md's
 and CLAUDE.layout.md's layouts (`pkg/`) and the CHANGELOG.
 
