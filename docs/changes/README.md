@@ -88,12 +88,14 @@ Why, What's known, Steps, Done when.
 
 Newest first.
 
+- [sieved, the service](2026-0114-sieved-the-service.md)
+  (roadmap 2026-0114), open
 - [The ad's own facts back in the sieve](2026-0119-the-ads-own-facts-back-in-the-sieve.md)
   (roadmap 2026-0119), shipped in v0.14.0
 - [Facts as filters, on the sieve's facts](2026-0118-facts-as-filters-on-the-sieves-facts.md)
   (roadmap 2026-0118), shipped in v0.14.0
 - [The sieve as a library](2026-0113-the-sieve-as-a-library.md)
-  (roadmap 2026-0113), open
+  (roadmap 2026-0113), unreleased
 - [The chunker retired](2026-0111-the-chunker-retired.md)
   (roadmap 2026-0111), shipped in v0.14.0
 - [The service grown into a proof of concept](2026-0061-the-service-grown-into-a-proof-of-concept.md)
