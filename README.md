@@ -165,8 +165,9 @@ apart. Everything in the repository, folder by folder:
 | `python/notebooks/`, `python/tests/` | Jupyter notebooks for exploration, and tests |
 | `python/pyproject.toml` | Settings for pytest and ruff |
 | `cmd/`, `internal/` | Go programs and packages |
+| `pkg/` | Go packages other modules may import: the sieve as a library (roadmap 2026-0113) |
 | `perl/bin/`, `perl/lib/`, `perl/t/` | Optional Perl programs, the lab's Perl modules, and their tests |
-| `docs/` | [PIPELINE.md](docs/PIPELINE.md), [KINDS.md](docs/KINDS.md), what each kind of line is, [SETUP.md](docs/SETUP.md) and [MAINTAINING.md](docs/MAINTAINING.md), and the PDFs' style sheet |
+| `docs/` | [PIPELINE.md](docs/PIPELINE.md), [KINDS.md](docs/KINDS.md), what each kind of line is, [DIAGNOSTICS.md](docs/DIAGNOSTICS.md), the sieve's message codes, [SETUP.md](docs/SETUP.md) and [MAINTAINING.md](docs/MAINTAINING.md), and the PDFs' style sheet |
 | `docs/changes/` | A [record](docs/changes/README.md) of each planned change: the plan, and what happened |
 | `scripts/` | Scripts for the repository itself: running every language's tests, and building the PDFs |
 | `.github/workflows/` | CI on every push: the Go checks and tests, and the secret scan |

@@ -1,0 +1,127 @@
+package sieve
+
+import (
+	"fmt"
+	"net/http"
+)
+
+// A Severity says how bad a diagnostic is, as a letter, in the style of
+// IBM's mainframe messages.
+type Severity byte
+
+const (
+	Information Severity = 'I' // nothing wrong
+	Warning     Severity = 'W' // done, with a caveat
+	Error       Severity = 'E' // this request or ad failed; the sieve is fine
+	Severe      Severity = 'S' // the sieve lost a function, and carries on
+	Terminating Severity = 'T' // the process can't go on
+)
+
+// A Code is one kind of diagnostic: its number, severity and meaning,
+// registered once and never used for anything else.
+//
+// The numbers come in blocks, by subject, using HTTP's number where
+// the meaning agrees: 000 to 099 starting and stopping, 200 to 299
+// success, 400 to 499 the caller's errors, 500 to 599 the sieve's own,
+// 600 to 699 artefacts and configuration, 700 to 799 the sieve's
+// processing, banded by stage, 800 to 899 telemetry, and 900 to 999
+// defects.
+type Code struct {
+	// Name is the variable the code is held in, as Go code names it.
+	Name     string
+	Number   int
+	Severity Severity
+	// Status is the HTTP status a request that fails with the code
+	// answers with: the code's number where that's a status, or 0 for a
+	// code that never sets one.
+	Status int
+	// Template is the message, its inserts in fmt's verbs: ids, counts
+	// and sizes, never an ad's text.
+	Template string
+	// Meaning and Action say what the code means and what to do about
+	// it, for the manual of codes.
+	Meaning, Action string
+}
+
+// String gives the code as SIVnnnS, such as SIV504E.
+func (c Code) String() string {
+	return fmt.Sprintf("SIV%03d%c", c.Number, c.Severity)
+}
+
+// With gives a diagnostic of the code, its message made from the
+// template and args.
+func (c Code) With(args ...any) *Diagnostic {
+	return &Diagnostic{Code: c, Message: fmt.Sprintf(c.Template, args...)}
+}
+
+// Wrap gives a diagnostic of the code with err as its cause, for
+// errors.Unwrap: the errors of the sieve's dependencies never surface
+// as they are.
+func (c Code) Wrap(err error, args ...any) *Diagnostic {
+	d := c.With(args...)
+	d.Err = err
+	return d
+}
+
+// A Diagnostic is a code and its message: an error, whose code a
+// caller finds with errors.As.
+type Diagnostic struct {
+	Code    Code
+	Message string
+	// Err is what caused it, if anything did.
+	Err error
+}
+
+func (d *Diagnostic) Error() string { return d.Code.String() + " " + d.Message }
+
+func (d *Diagnostic) Unwrap() error { return d.Err }
+
+var registry []Code
+
+// register adds a code to the registry, its status the code's number
+// where that's an HTTP status, and gives it back.
+func register(c Code) Code {
+	if c.Status == 0 && c.Number >= 400 && c.Number < 600 && http.StatusText(c.Number) != "" {
+		c.Status = c.Number
+	}
+	registry = append(registry, c)
+	return c
+}
+
+// Codes gives every registered code, in the order registered.
+func Codes() []Code { return append([]Code(nil), registry...) }
+
+// The codes. Add one with register, beside those of its block, and
+// regenerate docs/DIAGNOSTICS.md (go test ./pkg/sieve -update).
+var (
+	InvalidRequest = register(Code{
+		Name: "InvalidRequest", Number: 400, Severity: Error,
+		Template: "Invalid request: %s",
+		Meaning:  "The batch can't be read as it stands: no ads, an artefact the sieve doesn't know, or an ad with no id.",
+		Action:   "Correct the request, as the message says, and send it again.",
+	})
+	Unparseable = register(Code{
+		Name: "Unparseable", Number: 422, Severity: Error,
+		Template: "Ad %s could not be placed: %v",
+		Meaning:  "The sieve failed on this ad; the others in the batch are unaffected.",
+		Action:   "Report the ad's id; sending it again gives the same answer.",
+	})
+	DeadlineReached = register(Code{
+		Name: "DeadlineReached", Number: 504, Severity: Error,
+		Template: "Ad %s not reached before the deadline",
+		Meaning:  "The deadline came before this ad was placed, so the sieve stopped; the ads before it were placed.",
+		Action:   "Send the ads not reached again, or allow more time.",
+	})
+	NoClassifier = register(Code{
+		Name: "NoClassifier", Number: 610, Severity: Warning,
+		Template: "No classifier: placing by rules alone",
+		Meaning:  "The sieve was built without a classifier, so lines the rules can't place are left uncategorised.",
+		Action:   "None, if rules alone are wanted; otherwise pass a classifier in.",
+	})
+	PanicRecovered = register(Code{
+		Name: "PanicRecovered", Number: 900, Severity: Severe,
+		Template: "Ad %s: a panic, recovered: %v",
+		Meaning:  "A defect in the sieve: placing this ad panicked. The ad failed, and the sieve carries on.",
+		Action:   "Report it, with the ad's id: it is always a bug.",
+	})
+)

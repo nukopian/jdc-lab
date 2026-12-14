@@ -169,4 +169,18 @@ the library's documentation and examples say how to call it.
 
 ## What happened
 
-Nothing yet.
+- **Steps 1 and 2, 2026-12-14,** in one commit, as the registry's test
+  (every code registered is used) needs `Parse` to use the codes.
+  `pkg/sieve` has the types, the `SIV` registry with seven codes, of
+  which the two for artefacts, `SIV601T` and `SIV602T`, wait for step
+  3, which first uses them, and `New` and `Parse`. A batch is placed
+  together, so the classifier is asked of all its lines at once; if it
+  fails, each ad is placed alone, so only a bad ad fails, a panic
+  included (`SIV900S`). The deadline is checked before the batch and
+  passed to the classifier: an ad not reached is `SIV504E`. The
+  version stamp is the module's version, or `devel` and its commit in
+  the lab, with a checksum of the learned headings and the classifier's
+  id. A test checks the library's chunks are the lab's sieve's; another
+  that two sieves built alike answer alike. OpenTelemetry's API, v1.48,
+  is the one new dependency. The embedder stays out until the vectors
+  artefact needs it, rather than an option nothing reads.
