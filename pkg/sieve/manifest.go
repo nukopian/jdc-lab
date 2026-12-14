@@ -13,13 +13,14 @@ import (
 
 // ManifestFile is the name of the manifest in an artefact's folder: a
 // checksum and a file a line, as sha256sum and shasum -a 256 write
-// them.
+// them, in text mode or binary ("*" before the file).
 const ManifestFile = "SHA256SUMS"
 
 // Checked checks the files in dir against its manifest, and gives the
 // checksum the manifest has for each, by name. A file missing, the
 // manifest included, is ArtefactMissing; one whose checksum differs is
-// ChecksumMismatch. Each of want must be in the manifest.
+// ChecksumMismatch. Each of want must be in the manifest; a file named
+// twice, or outside dir, is refused, as ArtefactMissing.
 func Checked(dir string, want ...string) (map[string]string, error) {
 	path := filepath.Join(dir, ManifestFile)
 	f, err := os.Open(path)
@@ -30,11 +31,25 @@ func Checked(dir string, want ...string) (map[string]string, error) {
 	sums := map[string]string{}
 	sc := bufio.NewScanner(f)
 	for sc.Scan() {
-		sum, name, ok := strings.Cut(sc.Text(), "  ")
-		if !ok {
-			return nil, ArtefactMissing.With(path, fmt.Errorf("%q isn't a checksum and a file", sc.Text()))
+		if sc.Text() == "" {
+			continue
 		}
-		sums[strings.TrimPrefix(name, "*")] = sum
+		// The checksum, a space, then a space (text mode) or "*"
+		// (binary mode) before the file.
+		sum, name, ok := strings.Cut(sc.Text(), " ")
+		ok = ok && sum != "" && len(name) > 1 && (name[0] == ' ' || name[0] == '*')
+		if ok {
+			name = name[1:]
+		}
+		switch {
+		case !ok:
+			return nil, ArtefactMissing.With(path, fmt.Errorf("%q isn't a checksum and a file", sc.Text()))
+		case !filepath.IsLocal(name):
+			return nil, ArtefactMissing.With(path, fmt.Errorf("%q is outside its folder", name))
+		case sums[name] != "":
+			return nil, ArtefactMissing.With(path, fmt.Errorf("%q is named twice", name))
+		}
+		sums[name] = strings.ToLower(sum)
 	}
 	if err := sc.Err(); err != nil {
 		return nil, ArtefactMissing.Wrap(err, path, err)

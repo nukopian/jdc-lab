@@ -15,12 +15,18 @@ has the steps).
 - The sieve as a library, `pkg/sieve`, which another Go module can
   import: a batch of ads in, and for each its status and only the
   artefacts asked for (the text to embed, the chunks with what placed
-  each, the facts) out, under one version stamp. One bad ad fails
-  alone; ads a deadline stops are marked to send again. Failures are
-  `SIV` diagnostics, listed in docs/DIAGNOSTICS.md. The classifier is
-  passed in, `pkg/sieve/onnx`'s checked against a manifest of
+  each, the facts) out, under one version stamp. An ad that panics
+  fails alone; ads a deadline stops are marked to send again. Failures
+  are `SIV` diagnostics, listed in docs/DIAGNOSTICS.md. The classifier
+  is passed in, `pkg/sieve/onnx`'s checked against a manifest of
   checksums. chunkd runs on it, its pages and answers unchanged over
-  500 ads (roadmap 2026-0113; [record](docs/changes/2026-0113-the-sieve-as-a-library.md)).
+  500 ads. A wash-up before `sieved` found the worst faults: the
+  version stamp was the same under `go run` and in tests whatever the
+  code, and blind to grammar's and scalar's versions and to the
+  classifier's labels, which would have let a cache serve stale
+  answers; a failing classifier was blamed on each ad, as `SIV422E`,
+  after being asked again of every ad alone; and an artefact asked for
+  twice came back twice. Each is fixed, with a test (roadmap 2026-0113; [record](docs/changes/2026-0113-the-sieve-as-a-library.md)).
 - grammar v0.6.1, taken up so that `GOWORK=off` builds, CI and a fresh
   clone run the grammar the lab already ran locally. v0.6.0's one
   breaking change, a rule ending its line or followed by `;` or `}`,

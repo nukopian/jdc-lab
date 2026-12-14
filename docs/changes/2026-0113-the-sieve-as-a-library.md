@@ -208,6 +208,71 @@ the library's documentation and examples say how to call it.
   then none differed, pasted ads too. The service's test that a pasted
   ad's chunks equal `internal/sieve`'s, field for field, passes.
 
+- **The wash-up, 2026-12-14,** before `sieved` builds on the API: an
+  audit of the library and what it touched, with a reviewer given the
+  code alone, each finding reproduced and given a failing test before
+  its fix. Over 500 ads chunkd's pages and answers were the same, byte
+  for byte, before and after, and every pipeline stage was unchanged.
+  Fixed, worst first:
+  1. **The version stamp didn't change with the code.** Under `go run`
+     and in tests it was `sieve devel` whatever the code, and it named
+     neither grammar's nor scalar's version, though an importer's build
+     may choose newer ones, nor a replaced module's. A cache keyed on it
+     (2026-0116) would have served stale answers. It now names all
+     three modules, and the checksum of the program itself where any of
+     them isn't a release.
+  2. **The classifier's id named its model alone,** so labels in
+     another order, which change every answer, kept the stamp. It now
+     covers all three files' checksums.
+  3. **A failing classifier was blamed on each ad,** as `SIV422E`,
+     whose action says sending it again gives the same answer, after
+     the classifier was asked again of every ad alone: 51 calls for 50
+     ads. It now fails the batch once as `SIV500E`, the sieve's fault;
+     only a panic places each ad alone. `SIV422E`, unused, is gone
+     before any release had it.
+  4. **An artefact asked for twice came back twice:** 14 chunks for 7.
+  5. **The manifest refused binary mode** (`sha256sum -b`, `shasum
+     -b`), whose `*` it meant to read; took the last of a file named
+     twice, so a wrong first line passed; and read a file outside its
+     folder. Each is refused or read now, blank lines and upper-case
+     sums too.
+  6. **A recovered panic lost its stack,** so "report it" had nothing to
+     report: it's logged with the code now.
+  7. **Bad learned headings were `SIV400E`,** the caller's error, at
+     `New`, with "learned headings" said twice: `SIV602T` now.
+  8. **`TestCodesUsed` counted comments,** so `PanicRecovered` passed
+     with its one use deleted; it reads the code's identifiers now.
+  9. `SIV504E`'s meaning said the ads before it were placed, but a batch
+     is reached or not as one; the classifier checks the deadline once
+     it has its turn, not before it waits; PIPELINE.md's link to the
+     item's roadmap entry, gone since it shipped, points at this record.
+
+  Left, and why:
+  - **A classifier call, once started, runs to its end,** so a batch
+    can come back placed after its deadline. Stopping between the
+    classifier's batches means changing `internal/classifier`, which
+    other programs use; `sieved` (2026-0114) owns the deadline, and
+    decides whether a late answer is kept.
+  - **A caller gone and a deadline reached are both `SIV504E`.** Only
+    the service sees a caller go; 2026-0114 can give it a code.
+  - **The classifier's lock, one call at a time, costs nothing
+    measurable:** 64 ads took 1.0 s one after another, and 0.9 s with
+    2, 4 or 8 at once, the same with a read lock in its place, as ONNX
+    Runtime already uses every core. About 60 ads a second, with the
+    classifier, on this machine. It stays, so that `Close` waits.
+  - **Checking the manifest reads every artefact,** the model's 91 MB
+    in about 0.3 s, once a process: kept. A file changed between its
+    check and its load isn't caught; the artefacts are mounted
+    read-only (2026-0061's D7).
+  - **chunkd's `Chunk` ignores the request's context, and flattens the
+    diagnostic to text:** chunkd is the lab's viewer; `sieved` is the
+    pattern to copy.
+  - **The wire format, for 2026-0114 to settle before callers use it:**
+    an ad's token totals are left out when zero, so zero reads as not
+    asked for; `Use`'s `"leave out"` has a space where `Status` has
+    `not_reached`; and facts come both in the details chunk and flat,
+    which suits chunkd's pages and a caller wanting facts alone.
+
 **Outcome against Done when:** met. chunkd runs on the library with
 its pages unchanged, and the package's documentation, its runnable
 example and PIPELINE.md's section say how to call it. Left for later

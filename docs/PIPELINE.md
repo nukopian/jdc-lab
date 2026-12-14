@@ -1257,7 +1257,7 @@ browser here could otherwise read the ads, which aren't the lab's to
 publish. The service another system would call is `sieved`
 ([roadmap 2026-0114](../ROADMAP.md#2026-0114-sieved-the-service)), on
 the sieve as a library
-([2026-0113](../ROADMAP.md#2026-0113-the-sieve-as-a-library)), as
+([2026-0113](changes/2026-0113-the-sieve-as-a-library.md)), as
 2026-0061's [record](changes/2026-0061-the-service-grown-into-a-proof-of-concept.md)
 decided; chunkd stays the lab's viewer.
 
@@ -1685,9 +1685,10 @@ caller builds a sieve once, and sends it batches of ads, naming the
 artefacts it wants back: `text`, the job description to embed, made
 from the embedded chunks in one place for every caller; `chunks`, each
 with what placed it, its fields and facts, and the ad's token totals;
-or `facts`. Each ad has its own status, so one bad ad, a panic
-included, fails alone, and an ad the deadline stops is marked so that
-it can be sent again.
+or `facts`. Each ad has its own status, so an ad that panics fails
+alone, and the ads of a batch the deadline stops are marked so that
+they can be sent again. A failing classifier fails the batch, as the
+sieve's fault, not the ads'.
 
 ```go
 s, err := sieve.New(sieve.Options{Classifier: c, Learned: headings})
@@ -1700,9 +1701,11 @@ its files match their manifest of checksums, `SHA256SUMS`
 ([SETUP.md](SETUP.md)). `onnx.OptionsFromEnv` reads the classifier's
 folder from `$SIEVE_CLASSIFIER` and the learned headings from
 `$SIEVE_LEARNED`, as a service would. Every answer carries a version
-stamp, the module's version, or its commit in the lab, with the
-learned headings' and the model's checksums, so the same ad and the
-same stamp always give the same answer. Failures are diagnostics coded
+stamp: the module's version and grammar's and scalar's, with the
+checksum of the program itself where any of them isn't a release (in
+the lab, under `go run` and in tests), and checksums of the learned
+headings and the classifier's files, so the same ad and the same stamp
+always give the same answer. Failures are diagnostics coded
 `SIVnnnS`, listed in [DIAGNOSTICS.md](DIAGNOSTICS.md), which is
 generated from their registry. The library traces each batch through
 OpenTelemetry's API, which does nothing until a program installs its

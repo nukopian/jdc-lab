@@ -10,7 +10,8 @@
 //
 // Callers send a batch of ads and name the artefacts they want back:
 // the text to embed, the chunks it was made from, or the facts. Each ad
-// in a batch has its own status, so one bad ad doesn't fail the rest.
+// in a batch has its own status, so an ad that panics doesn't fail the
+// rest.
 // Every answer carries a version stamp naming everything that shaped
 // it, so the same ad and the same stamp always give the same answer.
 //

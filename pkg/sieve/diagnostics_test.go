@@ -1,10 +1,12 @@
 package sieve_test
 
 import (
-	"bytes"
 	"errors"
 	"flag"
 	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -41,24 +43,34 @@ func TestCodes(t *testing.T) {
 	}
 }
 
-// Every code registered is used, outside the tests, somewhere in pkg/.
-// (Every code used is registered, as a Code is made only by register.)
+// Every code registered is used, outside the tests, somewhere in pkg/:
+// named in Go code, as an identifier, beyond its declaration, so that a
+// comment or a string naming it doesn't count. (Every code used is
+// registered, as a Code is made only by register.)
 func TestCodesUsed(t *testing.T) {
-	var src bytes.Buffer
+	uses := map[string]int{}
+	fset := token.NewFileSet()
 	err := filepath.WalkDir("..", func(path string, d os.DirEntry, err error) error {
 		if err != nil || d.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
 			return err
 		}
-		b, err := os.ReadFile(path)
-		src.Write(b)
-		return err
+		f, err := parser.ParseFile(fset, path, nil, 0)
+		if err != nil {
+			return err
+		}
+		ast.Inspect(f, func(n ast.Node) bool {
+			if id, ok := n.(*ast.Ident); ok {
+				uses[id.Name]++
+			}
+			return true
+		})
+		return nil
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, c := range sieve.Codes() {
-		// One use is the code's declaration, and one its name's string.
-		if n := len(regexp.MustCompile(`\b`+c.Name+`\b`).FindAll(src.Bytes(), -1)); n < 3 {
+		if uses[c.Name] < 2 { // one is its declaration
 			t.Errorf("%v (%s) registered, but never used", c, c.Name)
 		}
 	}
@@ -66,12 +78,12 @@ func TestCodesUsed(t *testing.T) {
 
 func TestDiagnostic(t *testing.T) {
 	cause := errors.New("cause")
-	err := fmt.Errorf("parsing: %w", sieve.Unparseable.Wrap(cause, "42", cause))
+	err := fmt.Errorf("parsing: %w", sieve.InternalError.Wrap(cause, "42", cause))
 	var d *sieve.Diagnostic
-	if !errors.As(err, &d) || d.Code != sieve.Unparseable || !errors.Is(err, cause) {
+	if !errors.As(err, &d) || d.Code != sieve.InternalError || !errors.Is(err, cause) {
 		t.Fatalf("%v: the diagnostic or its cause not found", err)
 	}
-	if want := "SIV422E Ad 42 could not be placed: cause"; d.Error() != want {
+	if want := "SIV500E Ad 42 could not be placed: cause"; d.Error() != want {
 		t.Errorf("%q, want %q", d.Error(), want)
 	}
 }
@@ -100,7 +112,7 @@ don't edit it by hand.
 			status = fmt.Sprintf("%d %s", c.Status, http.StatusText(c.Status))
 		}
 		fmt.Fprintf(&b, "\n## %v\n\n**Message:** %s\n\n**HTTP status:** %s\n\n%s\n\n**What to do:** %s\n",
-			c, strings.ReplaceAll(c.Template, "%s", "…"), status, c.Meaning, c.Action)
+			c, c.Template, status, c.Meaning, c.Action)
 	}
 	got := regexp.MustCompile(`%[a-z]`).ReplaceAllString(b.String(), "…")
 	if *update {

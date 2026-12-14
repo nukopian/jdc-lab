@@ -2,15 +2,19 @@ package sieve
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
+	"os"
 	"runtime/debug"
 	"slices"
 	"strings"
+	"sync"
 
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
@@ -62,11 +66,11 @@ func New(o Options) (*Sieve, error) {
 		o.Logger = slog.Default()
 	}
 	s := &Sieve{o: o}
-	stamp := []string{"sieve " + buildVersion()}
+	stamp := []string{"sieve " + version()}
 	if o.Learned != nil {
 		m, err := isieve.ReadLearned(bytes.NewReader(o.Learned))
 		if err != nil {
-			return nil, InvalidRequest.Wrap(err, "learned headings: "+err.Error())
+			return nil, ArtefactMissing.Wrap(err, "Options.Learned", err)
 		}
 		s.learned = m
 		sum := sha256.Sum256(o.Learned)
@@ -82,35 +86,74 @@ func New(o Options) (*Sieve, error) {
 	return s, nil
 }
 
+// version is buildVersion, worked out once.
+var version = sync.OnceValue(buildVersion)
+
 // Version is the stamp every answer of the sieve carries: the sieve's
 // version, and the learned headings' and the classifier's, if it has
 // them. The same ad and the same stamp always give the same answer.
 func (s *Sieve) Version() string { return s.version }
 
-// buildVersion is the module's version, if the sieve is built as a
-// dependency, or its commit, if it's built in its own repository.
+// The modules whose code shapes the sieve's answers.
+const (
+	modSieve   = "github.com/nukopian/jdc-lab"
+	modGrammar = "github.com/nukopian/grammar"
+	modScalar  = "github.com/nukopian/scalar"
+)
+
+// buildVersion names the code the sieve runs: its module's version,
+// and grammar's and scalar's, as the build has them. Where one isn't a
+// version a release can be told by, as in a build with uncommitted
+// changes, a workspace's, a replacement's, or one go run or go test
+// made, it adds the checksum of the program itself, so that the stamp
+// changes whenever the code might have.
 func buildVersion() string {
 	bi, ok := debug.ReadBuildInfo()
 	if !ok {
-		return "devel"
+		return "devel; build " + programSum()
+	}
+	versions := map[string]string{}
+	if bi.Main.Path == modSieve {
+		versions[modSieve] = bi.Main.Version
 	}
 	for _, d := range bi.Deps {
-		if d.Path == "github.com/nukopian/jdc-lab" {
-			return d.Version
+		if d.Replace != nil {
+			d = d.Replace
 		}
+		versions[d.Path] = d.Version
 	}
-	v := "devel"
-	for _, s := range bi.Settings {
-		switch s.Key {
-		case "vcs.revision":
-			v += "+" + s.Value[:min(12, len(s.Value))]
-		case "vcs.modified":
-			if s.Value == "true" {
-				v += "-dirty"
-			}
+	var parts []string
+	exact := true
+	for _, m := range []struct{ name, path string }{{"", modSieve}, {"grammar ", modGrammar}, {"scalar ", modScalar}} {
+		v := versions[m.path]
+		if v == "" || v == "(devel)" || strings.Contains(v, "+dirty") {
+			exact = false
+			v = cmp.Or(v, "(devel)")
 		}
+		parts = append(parts, m.name+v)
 	}
-	return v
+	if !exact {
+		parts = append(parts, "build "+programSum())
+	}
+	return strings.Join(parts, "; ")
+}
+
+// programSum is the checksum of the program running, or "unknown".
+func programSum() string {
+	path, err := os.Executable()
+	if err != nil {
+		return "unknown"
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return "unknown"
+	}
+	defer f.Close()
+	h := sha256.New()
+	if _, err := io.Copy(h, f); err != nil {
+		return "unknown"
+	}
+	return "sha256:" + hex.EncodeToString(h.Sum(nil)[:6])
 }
 
 var tracer = otel.Tracer("github.com/nukopian/jdc-lab/pkg/sieve")
@@ -135,15 +178,27 @@ func (s *Sieve) Parse(ctx context.Context, r Request) (Result, error) {
 		return res, nil
 	}
 	cas, err := s.place(ctx, r.Ads)
-	if err != nil {
-		// One ad may have failed the batch: place each alone, so that
-		// only it fails.
+	d, _ := errors.AsType[*Diagnostic](err)
+	switch {
+	case err == nil:
+		for i, ca := range cas {
+			res.Ads[i] = result(ca, r.Want)
+		}
+	case ctx.Err() != nil:
+		for i, a := range r.Ads {
+			res.Ads[i] = failed(a.ID, NotReached, DeadlineReached.Wrap(ctx.Err(), a.ID))
+		}
+	case d != nil && d.Code == PanicRecovered:
+		// One ad may have panicked: place each alone, so that only it
+		// fails.
 		for i, a := range r.Ads {
 			res.Ads[i] = s.alone(ctx, a, r.Want)
 		}
-	} else {
-		for i, ca := range cas {
-			res.Ads[i] = result(ca, r.Want)
+	default:
+		// The classifier failed: the sieve's fault, not the ads'.
+		span.SetStatus(codes.Error, err.Error())
+		for i, a := range r.Ads {
+			res.Ads[i] = failed(a.ID, Failed, d)
 		}
 	}
 	n := map[Status]int{}
@@ -189,23 +244,25 @@ func (s *Sieve) alone(ctx context.Context, a Ad, want []Artefact) AdResult {
 	case ctx.Err() != nil:
 		return failed(a.ID, NotReached, DeadlineReached.Wrap(ctx.Err(), a.ID))
 	default:
-		if d, ok := errors.AsType[*Diagnostic](err); ok {
-			return failed(a.ID, Failed, d)
-		}
-		return failed(a.ID, Failed, Unparseable.Wrap(err, a.ID, err))
+		d, _ := errors.AsType[*Diagnostic](err)
+		return failed(a.ID, Failed, d)
 	}
 }
 
 // place places the ads' lines together, so that the classifier is
-// asked of all their lines left at once. A panic is a PanicRecovered.
+// asked of all their lines left at once. Its error is a diagnostic: a
+// panic is a PanicRecovered, logged with its stack, and the
+// classifier's failure an InternalError.
 func (s *Sieve) place(ctx context.Context, as []Ad) (out []chunk.Ad, err error) {
+	id := as[0].ID
+	if len(as) > 1 {
+		id = fmt.Sprintf("%s and %d more", id, len(as)-1)
+	}
 	defer func() {
 		if p := recover(); p != nil {
-			id := as[0].ID
-			if len(as) > 1 {
-				id = fmt.Sprintf("%s and %d more", id, len(as)-1)
-			}
-			err = PanicRecovered.With(id, p)
+			d := PanicRecovered.With(id, p)
+			s.o.Logger.Error(d.Message, "code", d.Code.String(), "stack", string(debug.Stack()))
+			err = d
 		}
 	}()
 	o := isieve.Options{Learned: s.learned}
@@ -227,7 +284,11 @@ func (s *Sieve) place(ctx context.Context, as []Ad) (out []chunk.Ad, err error) 
 		ids[i] = a.ID
 		ss[i] = isieve.Sectioned{Title: a.Title, Sections: chunk.SectionsOf(ad)}
 	}
-	return o.ManyAds(ids, ss)
+	out, err = o.ManyAds(ids, ss)
+	if err != nil {
+		return nil, InternalError.Wrap(err, id, err)
+	}
+	return out, nil
 }
 
 func failed(id string, st Status, d *Diagnostic) AdResult {
@@ -237,7 +298,10 @@ func failed(id string, st Status, d *Diagnostic) AdResult {
 // result is an ad's result, with the artefacts wanted.
 func result(ca chunk.Ad, want []Artefact) AdResult {
 	r := AdResult{ID: ca.ID, Status: OK}
-	for _, w := range want {
+	for _, w := range Artefacts {
+		if !slices.Contains(want, w) {
+			continue
+		}
 		switch w {
 		case Text:
 			ps := make([]string, 0, len(ca.Normalised))

@@ -2,8 +2,11 @@ package onnx_test
 
 import (
 	"context"
+	"crypto/sha256"
+	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -92,5 +95,52 @@ func TestOptionsFromEnv(t *testing.T) {
 	t.Setenv(onnx.EnvLearned, filepath.Join(t.TempDir(), "none.txt"))
 	if _, _, err := onnx.OptionsFromEnv(); err == nil {
 		t.Error("learned headings missing: no error")
+	}
+}
+
+// The id changes with any of the classifier's files, not the model
+// alone: labels in another order give other answers.
+func TestIDCoversEveryFile(t *testing.T) {
+	c := load(t)
+	moved := filepath.Join(t.TempDir(), filepath.Base(dir))
+	if err := os.Mkdir(moved, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	labels, err := os.ReadFile(filepath.Join(dir, "labels.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ls := strings.Fields(string(labels))
+	slices.Reverse(ls)
+	reversed := strings.Join(ls, "\n") + "\n"
+	sums, err := os.ReadFile(filepath.Join(dir, sieve.ManifestFile))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var manifest strings.Builder
+	for line := range strings.Lines(string(sums)) {
+		if strings.HasSuffix(strings.TrimSpace(line), "labels.txt") {
+			line = fmt.Sprintf("%x  labels.txt\n", sha256.Sum256([]byte(reversed)))
+		}
+		manifest.WriteString(line)
+	}
+	for name, body := range map[string]string{"labels.txt": reversed, sieve.ManifestFile: manifest.String()} {
+		if err := os.WriteFile(filepath.Join(moved, name), []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, name := range []string{"model.onnx", "vocab.txt"} {
+		abs, _ := filepath.Abs(filepath.Join(dir, name))
+		if err := os.Symlink(abs, filepath.Join(moved, name)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	c2, err := onnx.Load(moved)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c2.Close()
+	if c.ID() == c2.ID() {
+		t.Errorf("labels reordered, id unchanged: %q", c.ID())
 	}
 }

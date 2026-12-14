@@ -40,3 +40,36 @@ func TestChecked(t *testing.T) {
 		t.Errorf("a file changed: %v, want %v", err, sieve.ChecksumMismatch)
 	}
 }
+
+// The manifest is read as sha256sum and shasum write it, in text or
+// binary mode; a file named twice, or outside the folder, is refused,
+// as either line could be the one meant.
+func TestCheckedManifestForms(t *testing.T) {
+	const sum = "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7" // of "a\n"
+	for name, c := range map[string]struct {
+		manifest string
+		ok       bool
+	}{
+		"text mode":         {sum + "  a.txt\n", true},
+		"binary mode":       {sum + " *a.txt\n", true},
+		"in a folder":       {sum + "  sub/a.txt\n", true},
+		"named twice":       {"0000  sub/a.txt\n" + sum + "  sub/a.txt\n", false},
+		"named twice alike": {sum + "  sub/a.txt\n" + sum + " *sub/a.txt\n", false},
+		"outside":           {sum + "  ../a.txt\n", false},
+	} {
+		dir := t.TempDir()
+		for _, f := range []string{"a.txt", "sub/a.txt", "../a.txt"} {
+			os.MkdirAll(filepath.Join(dir, filepath.Dir(f)), 0o755)
+			if err := os.WriteFile(filepath.Join(dir, f), []byte("a\n"), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := os.WriteFile(filepath.Join(dir, sieve.ManifestFile), []byte(c.manifest), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		_, err := sieve.Checked(dir)
+		if (err == nil) != c.ok {
+			t.Errorf("%s: %v, want ok %t", name, err, c.ok)
+		}
+	}
+}

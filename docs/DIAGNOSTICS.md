@@ -23,15 +23,15 @@ The batch can't be read as it stands: no ads, an artefact the sieve doesn't know
 
 **What to do:** Correct the request, as the message says, and send it again.
 
-## SIV422E
+## SIV500E
 
 **Message:** Ad … could not be placed: …
 
-**HTTP status:** 422 Unprocessable Entity
+**HTTP status:** 500 Internal Server Error
 
-The sieve failed on this ad; the others in the batch are unaffected.
+The sieve, or something it runs, such as its classifier, failed while placing the batch, so none of its ads were placed. It is not the caller's fault.
 
-**What to do:** Report the ad's id; sending it again gives the same answer.
+**What to do:** Send the ads again; if they fail again, report the message.
 
 ## SIV504E
 
@@ -39,7 +39,7 @@ The sieve failed on this ad; the others in the batch are unaffected.
 
 **HTTP status:** 504 Gateway Timeout
 
-The deadline came before this ad was placed, so the sieve stopped; the ads before it were placed.
+The deadline came before this ad was placed, so the sieve stopped. A batch is placed together, so its ads are reached or not as one.
 
 **What to do:** Send the ads not reached again, or allow more time.
 

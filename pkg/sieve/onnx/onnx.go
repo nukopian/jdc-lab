@@ -10,6 +10,7 @@ package onnx
 
 import (
 	"context"
+	"crypto/sha256"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -45,21 +46,30 @@ func Load(dir string) (*Classifier, error) {
 	if err != nil {
 		return nil, sieve.ArtefactMissing.Wrap(err, dir, err)
 	}
-	return &Classifier{c: c, id: fmt.Sprintf("%s sha256:%.12s", filepath.Base(dir), sums["model.onnx"])}, nil
+	// The id covers every file, as any of them changes the answers:
+	// labels in another order, or another vocabulary, as much as the
+	// model.
+	h := sha256.New()
+	for _, f := range files {
+		fmt.Fprintf(h, "%s  %s\n", sums[f], f)
+	}
+	return &Classifier{c: c, id: fmt.Sprintf("%s sha256:%.12x", filepath.Base(dir), h.Sum(nil))}, nil
 }
 
 // Rank gives, for each text read with its heading, the kinds likeliest
-// first. It stops before it starts if ctx is done.
+// first. It doesn't start if ctx is done by its turn; once started, it
+// runs to the end.
 func (c *Classifier) Rank(ctx context.Context, headings, texts []string) ([][]string, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	c.mu.Lock()
-	defer c.mu.Unlock()
 	return c.c.Ranked(headings, texts)
 }
 
-// ID names the model: its folder's name, and its checksum's start.
+// ID names the classifier: its folder's name, and the start of a
+// checksum of its files' checksums.
 func (c *Classifier) ID() string { return c.id }
 
 // Close frees the classifier's session, once its calls are done.

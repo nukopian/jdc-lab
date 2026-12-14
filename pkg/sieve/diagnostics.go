@@ -100,16 +100,16 @@ var (
 		Meaning:  "The batch can't be read as it stands: no ads, an artefact the sieve doesn't know, or an ad with no id.",
 		Action:   "Correct the request, as the message says, and send it again.",
 	})
-	Unparseable = register(Code{
-		Name: "Unparseable", Number: 422, Severity: Error,
+	InternalError = register(Code{
+		Name: "InternalError", Number: 500, Severity: Error,
 		Template: "Ad %s could not be placed: %v",
-		Meaning:  "The sieve failed on this ad; the others in the batch are unaffected.",
-		Action:   "Report the ad's id; sending it again gives the same answer.",
+		Meaning:  "The sieve, or something it runs, such as its classifier, failed while placing the batch, so none of its ads were placed. It is not the caller's fault.",
+		Action:   "Send the ads again; if they fail again, report the message.",
 	})
 	DeadlineReached = register(Code{
 		Name: "DeadlineReached", Number: 504, Severity: Error,
 		Template: "Ad %s not reached before the deadline",
-		Meaning:  "The deadline came before this ad was placed, so the sieve stopped; the ads before it were placed.",
+		Meaning:  "The deadline came before this ad was placed, so the sieve stopped. A batch is placed together, so its ads are reached or not as one.",
 		Action:   "Send the ads not reached again, or allow more time.",
 	})
 	ChecksumMismatch = register(Code{

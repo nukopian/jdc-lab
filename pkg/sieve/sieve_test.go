@@ -149,13 +149,15 @@ func TestParseDeadline(t *testing.T) {
 }
 
 // classifier is a classifier that calls each line the role, unless it
-// fails or panics on the ad whose text holds bad.
+// fails or panics on the ad whose text holds bad. It counts its calls.
 type classifier struct {
 	bad   string
 	panic bool
+	calls *int
 }
 
 func (c classifier) Rank(_ context.Context, _, texts []string) ([][]string, error) {
+	*c.calls++
 	out := make([][]string, len(texts))
 	for i, t := range texts {
 		if c.bad != "" && strings.Contains(t, c.bad) {
@@ -171,33 +173,71 @@ func (c classifier) Rank(_ context.Context, _, texts []string) ([][]string, erro
 
 func (classifier) ID() string { return "test" }
 
-// One bad ad fails alone; the others in its batch are placed.
-func TestParseOneBad(t *testing.T) {
+func badAd() sieve.Ad {
 	bad := ad("bad")
 	bad.HTML = "<p>Intro line about the job here today.</p><p><strong>Zzyzx Corner</strong></p><p>We value zzyzx in all that the team does every day.</p>"
-	for _, c := range []classifier{{bad: "zzyzx"}, {bad: "zzyzx", panic: true}} {
-		s, err := sieve.New(sieve.Options{Classifier: c})
-		if err != nil {
-			t.Fatal(err)
+	return bad
+}
+
+// An ad that panics fails alone; the others in its batch are placed,
+// and the panic's stack is logged, to be reported.
+func TestParseOneBad(t *testing.T) {
+	var log strings.Builder
+	s, err := sieve.New(sieve.Options{Classifier: classifier{bad: "zzyzx", panic: true, calls: new(int)},
+		Logger: slog.New(slog.NewTextHandler(&log, nil))})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(s.Version(), "classifier test") {
+		t.Errorf("version %q doesn't name the classifier", s.Version())
+	}
+	res, err := s.Parse(context.Background(), sieve.Request{Ads: []sieve.Ad{ad("1"), badAd(), ad("2")}, Want: sieve.Artefacts})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, a := range res.Ads {
+		switch {
+		case a.ID == "bad" && (a.Status != sieve.Failed || a.Code != sieve.PanicRecovered.String()):
+			t.Errorf("the bad ad %s %s, want failed, %v", a.Status, a.Code, sieve.PanicRecovered)
+		case a.ID != "bad" && a.Status != sieve.OK:
+			t.Errorf("ad %s %s %s, want OK", a.ID, a.Status, a.Message)
 		}
-		if !strings.Contains(s.Version(), "classifier test") {
-			t.Errorf("version %q doesn't name the classifier", s.Version())
+	}
+	if !strings.Contains(log.String(), sieve.PanicRecovered.String()) || !strings.Contains(log.String(), "goroutine") {
+		t.Errorf("the panic's code and stack not logged: %q", log.String())
+	}
+}
+
+// A classifier that fails fails the batch, as the sieve's fault, not
+// the ads': it isn't asked again of each ad alone.
+func TestParseClassifierFails(t *testing.T) {
+	calls := 0
+	s, err := sieve.New(sieve.Options{Classifier: classifier{bad: "zzyzx", calls: &calls}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	res, err := s.Parse(context.Background(), sieve.Request{Ads: []sieve.Ad{ad("1"), badAd(), ad("2")}, Want: sieve.Artefacts})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, a := range res.Ads {
+		if a.Status != sieve.Failed || a.Code != sieve.InternalError.String() {
+			t.Errorf("ad %s %s %s, want failed, %v", a.ID, a.Status, a.Code, sieve.InternalError)
 		}
-		res, err := s.Parse(context.Background(), sieve.Request{Ads: []sieve.Ad{ad("1"), bad, ad("2")}, Want: sieve.Artefacts})
-		if err != nil {
-			t.Fatal(err)
-		}
-		want := sieve.Unparseable
-		if c.panic {
-			want = sieve.PanicRecovered
-		}
-		for _, a := range res.Ads {
-			switch {
-			case a.ID == "bad" && (a.Status != sieve.Failed || a.Code != want.String()):
-				t.Errorf("panic %t: the bad ad %s %s, want failed, %v", c.panic, a.Status, a.Code, want)
-			case a.ID != "bad" && a.Status != sieve.OK:
-				t.Errorf("panic %t: ad %s %s %s, want OK", c.panic, a.ID, a.Status, a.Message)
-			}
+	}
+	if calls != 1 {
+		t.Errorf("the classifier asked %d times, want once", calls)
+	}
+}
+
+// The stamp names what shapes the answers: the sieve's version and its
+// grammar's and scalar's, and, where those aren't released versions, as
+// in a test binary, the build's own checksum.
+func TestVersion(t *testing.T) {
+	v := rulesAlone(t).Version()
+	for _, want := range []string{"sieve ", "grammar ", "scalar ", "build sha256:"} {
+		if !strings.Contains(v, want) {
+			t.Errorf("version %q has no %q", v, want)
 		}
 	}
 }
@@ -210,7 +250,57 @@ func TestNewLearned(t *testing.T) {
 	if !strings.Contains(s.Version(), "learned sha256:") {
 		t.Errorf("version %q doesn't name the learned headings", s.Version())
 	}
-	if _, err := sieve.New(sieve.Options{Logger: quiet, Learned: []byte("not a heading\n")}); err == nil {
-		t.Error("learned headings that aren't: no error")
+	_, err = sieve.New(sieve.Options{Logger: quiet, Learned: []byte("not a heading\n")})
+	if d, ok := errors.AsType[*sieve.Diagnostic](err); !ok || d.Code != sieve.ArtefactMissing || strings.Count(d.Message, "learned headings") != 1 {
+		t.Errorf("learned headings that aren't: %v, want %v, naming them once", err, sieve.ArtefactMissing)
 	}
 }
+
+// An artefact named twice comes back once.
+func TestParseWantTwice(t *testing.T) {
+	r := sieve.Request{Ads: []sieve.Ad{ad("1")}, Want: []sieve.Artefact{sieve.Chunks, sieve.Facts}}
+	once, err := rulesAlone(t).Parse(context.Background(), r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.Want = append(r.Want, sieve.Facts, sieve.Chunks)
+	twice, err := rulesAlone(t).Parse(context.Background(), r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a, b := once.Ads[0], twice.Ads[0]; len(a.Chunks) != len(b.Chunks) || len(a.Facts) != len(b.Facts) {
+		t.Errorf("asked twice, %d chunks and %d facts; once, %d and %d", len(b.Chunks), len(b.Facts), len(a.Chunks), len(a.Facts))
+	}
+}
+
+// A deadline reached while the batch is placed leaves every ad in it
+// not reached, to be sent again.
+func TestParseDeadlineMidBatch(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	s, err := sieve.New(sieve.Options{Classifier: cancelling{cancel}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	bad := ad("2")
+	bad.HTML = "<p>Intro line about the job here today.</p><p><strong>Zzyzx Corner</strong></p><p>We value zzyzx in all that the team does every day.</p>"
+	res, err := s.Parse(ctx, sieve.Request{Ads: []sieve.Ad{ad("1"), bad}, Want: sieve.Artefacts})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, a := range res.Ads {
+		if a.Status != sieve.NotReached || a.Code != sieve.DeadlineReached.String() {
+			t.Errorf("ad %s: %s %s, want not reached, %v", a.ID, a.Status, a.Code, sieve.DeadlineReached)
+		}
+	}
+}
+
+// cancelling is a classifier whose deadline comes as it's asked.
+type cancelling struct{ cancel func() }
+
+func (c cancelling) Rank(ctx context.Context, _, _ []string) ([][]string, error) {
+	c.cancel()
+	return nil, ctx.Err()
+}
+
+func (cancelling) ID() string { return "cancelling" }
