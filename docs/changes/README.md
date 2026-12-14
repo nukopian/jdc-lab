@@ -95,7 +95,7 @@ Newest first.
 - [Facts as filters, on the sieve's facts](2026-0118-facts-as-filters-on-the-sieves-facts.md)
   (roadmap 2026-0118), shipped in v0.14.0
 - [The sieve as a library](2026-0113-the-sieve-as-a-library.md)
-  (roadmap 2026-0113), unreleased
+  (roadmap 2026-0113), shipped in v0.15.0
 - [The chunker retired](2026-0111-the-chunker-retired.md)
   (roadmap 2026-0111), shipped in v0.14.0
 - [The service grown into a proof of concept](2026-0061-the-service-grown-into-a-proof-of-concept.md)

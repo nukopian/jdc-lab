@@ -1,6 +1,6 @@
 # 2026-0113. The sieve as a library
 
-**Status:** unreleased
+**Status:** shipped in v0.15.0
 
 **Decisions:** D1 settled: diagnostics coded `SIVnnnS`, numbered in
 blocks, HTTP's number where the meaning agrees, IBM's severity letters.
