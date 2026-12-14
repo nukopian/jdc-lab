@@ -2,7 +2,7 @@
 
 ## A wash-up of the sieve as a library, before sieved
 
-**From:** jdc-lab's session, 2026-12-14 (jdc-lab 008b2ec42d1dc2b44f73e08e5a6f8ec9de3a0e6b)
+**From:** jdc-lab's session, 2026-12-14 (jdc-lab 008b2ec217ec3f55cd9bc8d32161355249b7618e)
 **Waiting on:** nothing; do it before starting roadmap 2026-0114
 
 **What:** a wash-up of roadmap 2026-0113's work, as the practice's
