@@ -70,7 +70,7 @@ The service, split from 2026-0061, whose
 
 **Depends on:** 2026-0113
 
-**Record:** [2026-0114](docs/changes/2026-0114-sieved-the-service.md), open: five decisions open, from 2026-0113's wash-up: deadlines inside a classifier call, a caller gone, and three of the wire format's details.
+**Record:** [2026-0114](docs/changes/2026-0114-sieved-the-service.md), open: five decisions from 2026-0113's wash-up, all settled: the classifier stopped between its batches at a deadline, `SIV499I` for a caller gone, and three of the wire format's details.
 
 **What:** the service half of the module 2026-0113 starts, one version
 with the library (2026-0113's D3): a public HTTP handler package and a
