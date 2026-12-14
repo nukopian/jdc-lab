@@ -5,7 +5,9 @@
 **Decisions:** D1 settled: diagnostics coded `SIVnnnS`, numbered in
 blocks, HTTP's number where the meaning agrees, IBM's severity letters.
 D2 settled: each code's HTTP status in the registry, dependencies'
-errors wrapped, the 700s banded by stage.
+errors wrapped, the 700s banded by stage. D3 settled: one public
+module, library and service together, one version; a deployer's
+repository imports it.
 
 **Origin:** roadmap 2026-0113, split from 2026-0061, whose
 [record](2026-0061-the-service-grown-into-a-proof-of-concept.md) keeps
@@ -93,6 +95,35 @@ the decisions behind it (D1, D3 to D5, D8)
      and order to be settled with the first codes there, so a code's
      number says which stage spoke, and a stage's codes don't scatter
      as they're added in turn.
+- [x] **D3.** Is the library a module of its own, which the lab and the
+  service each import, or is the service's own module the library? The
+  service's, on 2026-12-14, at the maintainer's word: one public Go
+  module is both, as deployed Go services often are, serving some
+  callers over HTTP and others in their own process. It refines
+  2026-0061's D1 and D9 without undoing them:
+  1. **One module, laid out as a service that is also a library:** the
+     sieve's core, built with plain options and its classifier and
+     embedder passed in; the request and result types, shared by
+     importers and HTTP callers alike; the HTTP handler package; a
+     package that builds the classifier and options from the
+     environment, as `internal/placing` does from flags; and the thin
+     `sieved` command. The rules, grammars and stages stay internal.
+  2. **One semantic version covers the library and the API.** A change
+     an importer would notice, or an HTTP caller, is a major or minor
+     release; a change to the output alone is in the version stamp.
+  3. **Public, so the lab can import it.** A public module can't
+     require a private one, so a private home would leave the lab a
+     copy to drift. Nothing in it describes how anyone deploys it, and
+     the classifier's model and the learned headings stay out, mounted
+     read-only as 2026-0061's D7 has it.
+  4. **A deployer keeps a thin repository of its own** that imports the
+     module: its workers calling the sieve in process, its own
+     telemetry behind OpenTelemetry's API, and its deployment. Nothing
+     of that comes back into the module. The proof of concept is built
+     with that shape in mind, not with a cluster's machinery.
+
+  It's built in the lab first, as D1 has it, and moves to a repository
+  of its own whole, the service with it (idea 2026-0117).
 
 ## The plan
 

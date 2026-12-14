@@ -68,10 +68,11 @@ The service, split from 2026-0061, whose
 
 **Split from:** 2026-0061, on 2026-12-12. **Size:** L (5)
 
-**Record:** [2026-0113](docs/changes/2026-0113-the-sieve-as-a-library.md), open: its decisions settled, the `SIV` diagnostics and refinements to them.
+**Record:** [2026-0113](docs/changes/2026-0113-the-sieve-as-a-library.md), open: its decisions settled, the `SIV` diagnostics and refinements to them, and one public module, library and service together (D3).
 
-**What:** one public package over the lab's `internal/` packages, as
-2026-0061's D1, D3 to D5 and D8 have it: plain options, the classifier
+**What:** the library half of one public module that is both the
+library and the service (its D3), over the lab's `internal/` packages,
+as 2026-0061's D1, D3 to D5 and D8 have it: plain options, the classifier
 and the embedder passed in; batches of ads, the caller naming the
 artefacts it wants, a status for each ad; the version stamp, from
 artefacts checked against a manifest of their checksums; OpenTelemetry's
@@ -93,8 +94,9 @@ the library's documentation and examples say how to call it.
 
 **Depends on:** 2026-0113
 
-**What:** a public HTTP handler package and a thin command, `sieved`,
-as 2026-0061's D3, D8 and D9 have them: `/v1/parse`, `/health` and
+**What:** the service half of the module 2026-0113 starts, one version
+with the library (2026-0113's D3): a public HTTP handler package and a
+thin command, `sieved`, as 2026-0061's D3, D8 and D9 have them: `/v1/parse`, `/health` and
 `/v1/ready`; load shed, deadlines passed through, limits and fixed
 error codes; flags with environment variables; a graceful shutdown;
 OpenTelemetry's SDK over OTLP, off when unconfigured; a page to try it
@@ -182,6 +184,6 @@ query, with confidence intervals.
 **Depends on:** 2026-0113
 
 Once the library's API has stood unchanged for a release or two, with
-no caller waiting on a change, move the sieve, its packages and the
-handler package to a repository of its own, as grammar and scalar are,
-and have the lab use it as any caller would.
+no caller waiting on a change, move the module, library and service
+together (2026-0113's D3), to a public repository of its own, as
+grammar and scalar are, and have the lab use it as any caller would.
