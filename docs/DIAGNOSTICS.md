@@ -13,6 +13,96 @@ don't edit it by hand.
 | S | Severe: the sieve lost a function, and carries on |
 | T | Terminating: the process can't go on |
 
+## SIV001I
+
+**Message:** sieved started, listening on …; version …
+
+**HTTP status:** none
+
+The service is listening. It isn't ready until it has warmed up (SIV002I).
+
+**What to do:** None.
+
+## SIV002I
+
+**Message:** Ready, warmed up in …
+
+**HTTP status:** none
+
+The service has placed an ad of its own through the sieve, its classifier included, and now answers /v1/parse.
+
+**What to do:** None.
+
+## SIV003I
+
+**Message:** Stopping on …: not ready, draining the requests in progress for up to …
+
+**HTTP status:** none
+
+The service had a signal to stop. It answers /v1/ready with 503 at once, so no new work is sent, and finishes what it has.
+
+**What to do:** None.
+
+## SIV004I
+
+**Message:** Stopped
+
+**HTTP status:** none
+
+The requests in progress are answered, and the classifier's session is freed.
+
+**What to do:** None.
+
+## SIV010E
+
+**Message:** Not ready: …
+
+**HTTP status:** 503 Service Unavailable
+
+The service is starting, and hasn't yet warmed up, or is stopping, so it takes no work.
+
+**What to do:** Send the request to another instance, or again once /v1/ready answers 200.
+
+## SIV020T
+
+**Message:** Can't listen on …: …
+
+**HTTP status:** none
+
+The address can't be listened on: it is taken, or not this machine's.
+
+**What to do:** Choose another address, with -listen or SIEVE_LISTEN, or stop what holds it.
+
+## SIV021T
+
+**Message:** Warm-up failed: …
+
+**HTTP status:** none
+
+An ad the service places to warm up, before it says it is ready, didn't come back placed, so the sieve or its classifier is broken.
+
+**What to do:** Read the message, and the code it gives; check the classifier's files and ONNX Runtime (docs/SETUP.md).
+
+## SIV030W
+
+**Message:** Requests still in progress after …: closed unanswered
+
+**HTTP status:** none
+
+The service had to stop before every request in progress was answered, as its drain time ran out.
+
+**What to do:** Allow a longer drain with -drain or SIEVE_DRAIN, no shorter than -deadline.
+
+## SIV200I
+
+**Message:** Parsed … ads: … ok, … failed, … not reached, in …
+
+**HTTP status:** none
+
+A batch was answered. Each ad's own status is in the answer.
+
+**What to do:** None.
+
 ## SIV400E
 
 **Message:** Invalid request: …
@@ -22,6 +112,16 @@ don't edit it by hand.
 The batch can't be read as it stands: no ads, an artefact the sieve doesn't know, or an ad with no id.
 
 **What to do:** Correct the request, as the message says, and send it again.
+
+## SIV413E
+
+**Message:** The body is larger than the … bytes a request may hold
+
+**HTTP status:** 413 Request Entity Too Large
+
+The request's body is more than the service takes, so it wasn't read.
+
+**What to do:** Send the ads in smaller batches.
 
 ## SIV422E
 
@@ -52,6 +152,16 @@ The caller stopped waiting, by hanging up or by cancelling, before this ad was p
 The sieve, or something it runs, such as its classifier, failed while placing the batch, so none of its ads were placed. It is not the caller's fault.
 
 **What to do:** Send the ads again; if they fail again, report the message.
+
+## SIV503E
+
+**Message:** Busy: all … slots in use
+
+**HTTP status:** 503 Service Unavailable
+
+The service has as many requests in progress as it works on at once, and none finished within the short wait allowed, so it shed this one rather than queue it. The answer carries Retry-After.
+
+**What to do:** Send it again after Retry-After's seconds, with backoff and jitter, or to another instance.
 
 ## SIV504E
 
@@ -102,6 +212,16 @@ A setting, given by a flag or an environment variable, can't be read, or is out 
 The sieve was built without a classifier, so lines the rules can't place are left uncategorised.
 
 **What to do:** None, if rules alone are wanted; otherwise pass a classifier in.
+
+## SIV801W
+
+**Message:** Telemetry: …
+
+**HTTP status:** none
+
+OpenTelemetry's SDK couldn't start, or couldn't send its traces or metrics, as to an OTLP endpoint not there. The sieve's answers are unaffected.
+
+**What to do:** Check the OTEL_EXPORTER_OTLP_* settings and the collector they name.
 
 ## SIV900S
 

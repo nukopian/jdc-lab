@@ -22,7 +22,9 @@
 //
 //	curl 'http://127.0.0.1:8060/api/ads?q=driver+leeds'
 //	curl http://127.0.0.1:8060/api/ads/225682916
-//	curl -d '{"title": "Chef", "description": "We cook for 200 covers."}' http://127.0.0.1:8060/api/chunk
+//
+// The service another system calls is sieved, whose POST /v1/parse took
+// the place of chunkd's POST /api/chunk.
 package main
 
 import (
@@ -54,7 +56,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("chunkd: %v", err)
 	}
-	sv, done, err := placing.Library("chunkd", *classify, *learned)
+	sv, done, err := placing.Library("chunkd", *classify, *learned, s.Places())
 	if err != nil {
 		log.Fatalf("chunkd: %v", err)
 	}

@@ -17,14 +17,14 @@ func ExamplePasted() {
 	// Output: pasted <p>We cook for 200 covers.</p><p>Fresh fish daily.</p>
 }
 
-// The API chunks a pasted ad: each chunk's kind, and what's done with it.
+// The API gives an ad of the run and its chunks: each chunk's kind, and
+// what's done with it.
 func ExampleService_Handler() {
-	s := service.New([]ads.Ad{{ID: "1", Title: "Chef", HTML: "<p>We cook.</p>"}})
+	s := service.New([]ads.Ad{{ID: "1", Title: "Driver", HTML: "<p>We deliver parcels across the north of England every day.</p>"}})
 	srv := httptest.NewServer(s.Handler())
 	defer srv.Close()
 
-	body := `{"title": "Driver", "description": "We deliver parcels across the north of England every day."}`
-	resp, err := srv.Client().Post(srv.URL+"/api/chunk", "application/json", strings.NewReader(body))
+	resp, err := srv.Client().Get(srv.URL + "/api/ads/1")
 	if err != nil {
 		fmt.Println(err)
 		return

@@ -1,6 +1,6 @@
 # 2026-0114. sieved, the service
 
-**Status:** in progress
+**Status:** shipped, unreleased
 
 **Decisions:** D1 settled: at a deadline, the classifier stops between
 its batches. D2 settled: a caller gone is `SIV499I`, apart from a
@@ -17,6 +17,8 @@ the decisions behind it (D3, D8, D9); these questions came from
 **Depends on:** 2026-0113
 
 **Started:** 2026-12-15
+
+**Finished:** 2026-12-15
 
 ## Decisions
 
@@ -182,3 +184,48 @@ PIPELINE.md and SETUP.md say how to run it.
   can't be read, which `sieved`'s flags will use too. Over the same 500
   random ads, chunkd's API answers and pages, and a pasted ad's, were
   the same, byte for byte, before and after.
+- **Step 3, 2026-12-15:** `pkg/sieve/server` and `cmd/sieved`, as
+  planned. New codes: `SIV001I` to `SIV004I` for starting, ready,
+  stopping and stopped; `SIV010E`, not ready, 503; `SIV020T`, can't
+  listen; `SIV021T`, the warm-up failed; `SIV030W`, the drain ran out;
+  `SIV200I`, a batch answered; `SIV413E`, a body too large; `SIV503E`,
+  busy; `SIV801W`, telemetry failed. A request's body is read strictly:
+  an unknown field is `SIV400E`, so a misspelt `want` fails loudly
+  rather than giving nothing. A caller gone gets no answer, as no one
+  is left to read it, and is logged `SIV499I`. The handler extracts a
+  caller's `traceparent` through OpenTelemetry's global propagator, so
+  it needs no instrumentation library of its own. Its tests shed load,
+  reach the deadline, lose a caller and follow a traceparent; the
+  command's start it on a free port, stop it with a request in
+  progress, and check the request is answered before the classifier is
+  freed, and that the logs come in order: started, ready, stopping, the
+  batch answered while draining, stopped. The OpenTelemetry SDK and
+  its OTLP exporters over HTTP are new dependencies; govulncheck finds
+  nothing.
+- **The places, a change to the plan, at the maintainer's word:** over
+  the same 500 random ads, in batches of 50, with the classifier and
+  learned headings, `sieved`'s chunks matched chunkd's for 485. The 15
+  others each had a lone line naming a place atop the ad, which chunkd
+  read as the location, as it set the run's place names for the
+  process (`chunk.UsePlaces`), and `sieved`, knowing only each ad's own
+  locations, kept in the summary. The process-wide places also reached
+  the library unseen, so its answers depended on something its version
+  stamp didn't name. So the places became an option: `chunk.Places`,
+  threaded through `internal/sieve`'s options (nil there keeps the
+  lab's programs on the process-wide places, unchanged), and
+  `Options.Places` in the library, a name a line, in the stamp, never
+  the process-wide ones; `$SIEVE_PLACES` and `-places` in `sieved`; and
+  `chunk -places`, which writes a run's. chunkd passes its run's places
+  in. Given them, all 500 matched, every chunk and total, in about
+  4.9 s, about 100 ads a second; chunkd's pages and answers were still
+  the same, byte for byte.
+- **gofmt:** step 2's commit failed CI, on a test file's imports out of
+  order, as `test-all.sh` didn't run gofmt. It does now, over the files
+  git would take.
+
+**Outcome against Done when:** met. `sieved` answers `/v1/parse` for a
+batch with the same chunks as chunkd gives, given the run's places; its
+tests shed load and stop it cleanly with a request in progress; and
+PIPELINE.md and SETUP.md say how to run it. Left for 2026-0115: the
+image, and a readiness grace before the drain, if a load balancer in
+the demo needs one, as the listener closes at the signal.

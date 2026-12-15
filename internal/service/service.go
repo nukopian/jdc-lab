@@ -1,7 +1,7 @@
-// Package service serves the sieve over HTTP (roadmap 2026-0060): a
-// JSON API to find a run's ads and chunk one, or chunk an ad given as a
-// title and description; and pages that use it, to find an ad, or paste
-// one, and see it beside its chunks, as internal/page draws them.
+// Package service serves chunkd's pages and API (roadmap 2026-0060): a
+// JSON API to find a run's ads and chunk one, and pages to find an ad,
+// or paste one, and see it beside its chunks, as internal/page draws
+// them. The service another system calls is sieved (cmd/sieved).
 //
 // The sieve places each ad's lines (see internal/sieve), judging each ad
 // on its own, its boilerplate included.
@@ -10,7 +10,6 @@
 //
 //	GET  /api/ads?q=words   the ad of that ID, the ads whose title and place have every word, then those whose text has
 //	GET  /api/ads/{id}      an ad and its chunks
-//	POST /api/chunk         a {"title", "description", "location"} ad and its chunks
 //
 // and the pages, GET /, GET /ads/{id} and POST /paste.
 package service
@@ -58,16 +57,19 @@ type Service struct {
 	search []string       // each ad's title and place, in lower case, to search
 	text   []string       // each ad's title, place and text, in lower case, to search next
 	sieve  *psieve.Sieve  // how the library places an ad's lines (see Sieve)
+	places []byte         // the places the ads are in, a line each, for the library
 }
 
 // New returns a Service for the ads as, keeping the first of each ID,
-// placing their lines by the sieve's rules alone until Sieve is called.
+// placing their lines by the sieve's rules alone, knowing the places the
+// ads are in, until Sieve is called.
 func New(as []ads.Ad) *Service {
-	rules, err := psieve.New(psieve.Options{Logger: slog.New(slog.DiscardHandler)})
+	places := []byte(strings.Join(chunk.PlacesOfAds(as), "\n"))
+	rules, err := psieve.New(psieve.Options{Places: places, Logger: slog.New(slog.DiscardHandler)})
 	if err != nil {
-		panic(err) // the zero options always build
+		panic(err) // rules and places always build
 	}
-	s := &Service{byID: map[string]int{}, sieve: rules}
+	s := &Service{byID: map[string]int{}, sieve: rules, places: places}
 	for _, a := range as {
 		if _, seen := s.byID[a.ID]; seen {
 			continue
@@ -90,9 +92,12 @@ func Load(dir string) (*Service, error) {
 		}
 		as = append(as, a)
 	}
-	chunk.UsePlaces(chunk.PlacesOfAds(as))
 	return New(as), nil
 }
+
+// Places are the places s's ads are in, a line each, as the library's
+// sieve takes them (pkg/sieve's Options.Places).
+func (s *Service) Places() []byte { return s.places }
 
 // Len returns how many distinct ads s has.
 func (s *Service) Len() int { return len(s.ads) }
@@ -225,7 +230,7 @@ func (s *Service) pageOf(a ads.Ad, why, home string) (page.Ad, error) {
 }
 
 // Sieve has the library's sieve place an ad's lines, with its classifier
-// or not. Call it before serving.
+// or not, and the places of Places. Call it before serving.
 func (s *Service) Sieve(sv *psieve.Sieve) { s.sieve = sv }
 
 // layout matches a tag that lays text out, which makes a pasted
@@ -261,13 +266,6 @@ type Response struct {
 	Chunks chunk.Ad `json:"chunks"`
 }
 
-// A Request is an ad to chunk, as the API takes it.
-type Request struct {
-	Title       string `json:"title"`
-	Description string `json:"description"`
-	Location    string `json:"location"`
-}
-
 //go:embed search.html
 var files embed.FS
 
@@ -284,7 +282,6 @@ func (s *Service) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/ads", s.apiFind)
 	mux.HandleFunc("GET /api/ads/{id}", s.apiAd)
-	mux.HandleFunc("POST /api/chunk", s.apiChunk)
 	mux.HandleFunc("GET /{$}", s.findPage)
 	mux.HandleFunc("GET /ads/{id}", s.adPage)
 	mux.HandleFunc("POST /paste", s.pastePage)
@@ -320,20 +317,6 @@ func (s *Service) writeChunks(w http.ResponseWriter, a ads.Ad) {
 		return
 	}
 	writeJSON(w, http.StatusOK, Response{a, c})
-}
-
-func (s *Service) apiChunk(w http.ResponseWriter, r *http.Request) {
-	var req Request
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBody)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "a JSON object with a title and description: "+err.Error())
-		return
-	}
-	if strings.TrimSpace(req.Description) == "" {
-		writeError(w, http.StatusBadRequest, "no description")
-		return
-	}
-	a := Pasted(req.Title, req.Description, req.Location)
-	s.writeChunks(w, a)
 }
 
 func (s *Service) findPage(w http.ResponseWriter, r *http.Request) {

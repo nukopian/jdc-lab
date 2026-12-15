@@ -71,8 +71,10 @@ embeddings, and a large language model only where those fall short.
   eye. `chunkd` serves the chunks on this machine: a page to find
   any ad, or paste one, and see it beside its chunks, and a JSON API
   for the same, built on the sieve as a Go library, `pkg/sieve`, which
-  another module can import; the service another system would call is
-  to come, as `sieved`. [docs/PIPELINE.md](docs/PIPELINE.md) says how each stage works,
+  another module can import. `sieved` is the service another system
+  calls: a batch of ads in, each ad's text, chunks or facts out, with
+  load shed, deadlines, coded errors and OpenTelemetry, and a page to
+  try it. [docs/PIPELINE.md](docs/PIPELINE.md) says how each stage works,
   what it measured, and how to improve it.
 - **Measured on two samples** of 2,000 and 5,000 ads, from different
   kinds of job, and checked on a third of 21,000. 88% of ads have
@@ -115,9 +117,8 @@ embeddings, and a large language model only where those fall short.
   job's; 5% of the facts listed are wrong. Measured again at v0.13.0,
   on a fresh draw, 13.5% (7.4% to 19.5%): no measurable change.
 - **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,
-  and why: the sieve as a library, then `sieved`, a service another
-  system could call, its image and demo, and a cache, as a proof of
-  concept.
+  and why: `sieved`'s image and demo, and a cache, to finish the
+  proof of concept.
 - **Retrieval** has had a first test: with job titles as queries, an
   ad without its boilerplate is found as well as the whole ad, for 16%
   fewer tokens, and the summary alone nearly as well, for a quarter of
@@ -166,7 +167,7 @@ apart. Everything in the repository, folder by folder:
 | `python/notebooks/`, `python/tests/` | Jupyter notebooks for exploration, and tests |
 | `python/pyproject.toml` | Settings for pytest and ruff |
 | `cmd/`, `internal/` | Go programs and packages |
-| `pkg/` | Go packages other modules may import: the sieve as a library (roadmap 2026-0113) |
+| `pkg/` | Go packages other modules may import: the sieve as a library (roadmap 2026-0113), and its HTTP handler, which `cmd/sieved` serves (2026-0114) |
 | `perl/bin/`, `perl/lib/`, `perl/t/` | Optional Perl programs, the lab's Perl modules, and their tests |
 | `docs/` | [PIPELINE.md](docs/PIPELINE.md), [KINDS.md](docs/KINDS.md), what each kind of line is, [DIAGNOSTICS.md](docs/DIAGNOSTICS.md), the sieve's message codes, [SETUP.md](docs/SETUP.md) and [MAINTAINING.md](docs/MAINTAINING.md), and the PDFs' style sheet |
 | `docs/changes/` | A [record](docs/changes/README.md) of each planned change: the plan, and what happened |
@@ -202,4 +203,5 @@ committing. [PIPELINE.md](docs/PIPELINE.md) describes how the lab
 turns a job ad into blocks, headings, sections and boilerplate, what
 each stage decides, and what it has measured so far. To try the
 sieve on any ad, `go run ./cmd/chunkd` and open
-<http://127.0.0.1:8060/>.
+<http://127.0.0.1:8060/>; to try the service, `go run ./cmd/sieved -try`
+and open <http://127.0.0.1:8080/>.

@@ -6,6 +6,7 @@
 //
 //	chunk [-json | -yaml] [-sentences] [-classify=false] [-learned=false] [-run DIR] [-title TITLE] AD...
 //	chunk -pages FILE [-run DIR] [-classify=false] [-learned=false]
+//	chunk -places [-run DIR]
 //
 // An AD is an ad's ID in the run's ads, or a file of an ad's HTML, or "-"
 // for HTML on standard input; -title gives a file's title, which the
@@ -22,6 +23,9 @@
 // places the lines under the headings
 // it learned from the classifier's labels, reviewed, before the
 // classifier (roadmap 2026-0081); -learned=false leaves them to it.
+//
+// With -places, it prints the places the run's ads are in, a line each,
+// as the sieve knows them, and as sieved's -places takes them.
 //
 // With -pages, it writes the ads FILE lists as web pages, each ad as
 // posted beside its chunks (see internal/page), into FILE's folder: a
@@ -69,9 +73,24 @@ func main() {
 	bySentence := flag.Bool("sentences", false, "a paragraph of sentences placed sentence by sentence (D14)")
 	classify := flag.Bool("classify", true, "have the classifier place what the sieve leaves (roadmap 2026-0040)")
 	learned := flag.Bool("learned", true, "the sieve places lines under the headings it learned from the classifier first (roadmap 2026-0081)")
+	listPlaces := flag.Bool("places", false, "print the places the run's ads are in, a line each, for sieved's -places")
 	flag.Parse()
+	if *listPlaces {
+		places, err := chunk.PlacesOf(filepath.Join(*run, "ads.jsonl"))
+		if err != nil {
+			log.Fatal(err)
+		}
+		w := bufio.NewWriter(os.Stdout)
+		for _, p := range places {
+			fmt.Fprintln(w, p)
+		}
+		if err := w.Flush(); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 	if *pages == "" && flag.NArg() == 0 {
-		log.Fatal("usage: chunk [-json | -yaml] [-sentences] [-classify=false] [-learned=false] [-run DIR] [-title TITLE] AD...\n       chunk -pages FILE [-run DIR] [-classify=false] [-learned=false]")
+		log.Fatal("usage: chunk [-json | -yaml] [-sentences] [-classify=false] [-learned=false] [-run DIR] [-title TITLE] AD...\n       chunk -pages FILE [-run DIR] [-classify=false] [-learned=false]\n       chunk -places [-run DIR]")
 	}
 	if *pages != "" && (flag.NArg() > 0 || *asJSON || *asYAML || *title != "" || *bySentence) {
 		log.Fatal("chunk: -pages takes the ads from its file, with -run, -classify and -learned only")

@@ -43,14 +43,15 @@ func TestCodes(t *testing.T) {
 	}
 }
 
-// Every code registered is used, outside the tests, somewhere in pkg/:
+// Every code registered is used, outside the tests, somewhere in pkg/
+// or cmd/sieved, which move with the sieve to a repository of its own:
 // named in Go code, as an identifier, beyond its declaration, so that a
 // comment or a string naming it doesn't count. (Every code used is
 // registered, as a Code is made only by register.)
 func TestCodesUsed(t *testing.T) {
 	uses := map[string]int{}
 	fset := token.NewFileSet()
-	err := filepath.WalkDir("..", func(path string, d os.DirEntry, err error) error {
+	walk := func(path string, d os.DirEntry, err error) error {
 		if err != nil || d.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
 			return err
 		}
@@ -65,9 +66,11 @@ func TestCodesUsed(t *testing.T) {
 			return true
 		})
 		return nil
-	})
-	if err != nil {
-		t.Fatal(err)
+	}
+	for _, dir := range []string{"..", "../../cmd/sieved"} {
+		if err := filepath.WalkDir(dir, walk); err != nil {
+			t.Fatal(err)
+		}
 	}
 	for _, c := range sieve.Codes() {
 		if uses[c.Name] < 2 { // one is its declaration

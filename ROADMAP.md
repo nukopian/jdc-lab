@@ -55,29 +55,7 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-### 2026-0114. sieved, the service
-
-**Serves:** deployment
-
-**Split from:** 2026-0061, on 2026-12-12. **Size:** L (5)
-
-**Depends on:** 2026-0113
-
-**Record:** [2026-0114](docs/changes/2026-0114-sieved-the-service.md), in progress since 2026-12-15: five decisions from 2026-0113's wash-up, all settled: the classifier stopped between its batches at a deadline, `SIV499I` for a caller gone, and three of the wire format's details.
-
-**What:** the service half of the module 2026-0113 starts, one version
-with the library (2026-0113's D3): a public HTTP handler package and a
-thin command, `sieved`, as 2026-0061's D3, D8 and D9 have them: `/v1/parse`, `/health` and
-`/v1/ready`; load shed, deadlines passed through, limits and fixed
-error codes; flags with environment variables; a graceful shutdown;
-OpenTelemetry's SDK over OTLP, off when unconfigured; a page to try it
-behind `-try`. chunkd's `POST /api/chunk` goes.
-
-**Why:** anything that isn't Go, and the demo, call the sieve over HTTP.
-
-**Done when** `sieved` answers `/v1/parse` for a batch with the same
-chunks as chunkd gives, sheds load and stops cleanly under test, and
-PIPELINE.md and SETUP.md say how to run it.
+Nothing.
 
 ## Next
 

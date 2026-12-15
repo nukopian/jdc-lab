@@ -48,6 +48,11 @@ type Options struct {
 	// kind, a line each. The sieve places the lines under them before
 	// the classifier is asked.
 	Learned []byte
+	// Places, if set, are the names of places the sieve knows, a line
+	// each, as a run's ads' locations give them: a lone line naming
+	// one atop an ad is read as the job's location, and placed in the
+	// details. Without them, it knows only each ad's own locations.
+	Places []byte
 	// Logger takes the sieve's warnings; nil means slog.Default().
 	Logger *slog.Logger
 }
@@ -57,6 +62,7 @@ type Options struct {
 type Sieve struct {
 	o       Options
 	learned map[string]sections.Kind
+	places  chunk.Places
 	version string
 }
 
@@ -65,7 +71,7 @@ func New(o Options) (*Sieve, error) {
 	if o.Logger == nil {
 		o.Logger = slog.Default()
 	}
-	s := &Sieve{o: o}
+	s := &Sieve{o: o, places: chunk.Places{}} // empty, not nil: never the lab's process-wide places
 	stamp := []string{"sieve " + version()}
 	if o.Learned != nil {
 		m, err := isieve.ReadLearned(bytes.NewReader(o.Learned))
@@ -75,6 +81,11 @@ func New(o Options) (*Sieve, error) {
 		s.learned = m
 		sum := sha256.Sum256(o.Learned)
 		stamp = append(stamp, "learned sha256:"+hex.EncodeToString(sum[:6]))
+	}
+	if o.Places != nil {
+		s.places = chunk.NewPlaces(strings.Split(string(o.Places), "\n"))
+		sum := sha256.Sum256(o.Places)
+		stamp = append(stamp, "places sha256:"+hex.EncodeToString(sum[:6]))
 	}
 	if o.Classifier != nil {
 		stamp = append(stamp, "classifier "+o.Classifier.ID())
@@ -265,7 +276,7 @@ func (s *Sieve) place(ctx context.Context, as []Ad) (out []chunk.Ad, err error) 
 			err = d
 		}
 	}()
-	o := isieve.Options{Learned: s.learned}
+	o := isieve.Options{Learned: s.learned, Places: s.places}
 	if c := s.o.Classifier; c != nil {
 		o.Classify = func(headings, texts []string) ([][]string, error) {
 			return c.Rank(ctx, headings, texts)

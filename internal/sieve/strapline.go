@@ -152,7 +152,7 @@ func markAt(s string, marks []string) string {
 // short, left out too. The rest are left to
 // the steps that follow, which place the job's terms in the details and
 // the rest of the ad's opening in the summary.
-func splitStraplines(ls []Line, title string) []Line {
+func splitStraplines(ls []Line, title string, places chunk.Places) []Line {
 	var out []Line
 	for _, l := range ls {
 		ps := []piece(nil)
@@ -178,7 +178,7 @@ func splitStraplines(ls []Line, title string) []Line {
 				t.Kind, t.By = sections.Benefits, ByStraplinePay
 			case p.mark == " + ":
 				t.Kind, t.By = sections.Benefits, ByStraplinePerk
-			case chunk.PlacesLine(p.text):
+			case places.Line(p.text):
 				t.Kind, t.By = sections.Details, ByPlace
 			case len(strings.Fields(p.text)) <= straplineTermWords && straplineTerms.MatchString(p.text):
 				t.Kind, t.By = sections.Details, ByStraplineTerms

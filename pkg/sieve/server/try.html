@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try the sieve</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 72rem; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+  p.lead { margin: 0 0 1.5rem; color: #555; }
+  label { display: block; font-weight: 600; margin: .75rem 0 .25rem; }
+  input, textarea { width: 100%; box-sizing: border-box; font: inherit; padding: .4rem; border: 1px solid #bbb; border-radius: 4px; }
+  textarea { min-height: 14rem; font-family: ui-monospace, monospace; font-size: 13px; }
+  button { margin-top: 1rem; font: inherit; padding: .5rem 1.25rem; border: 0; border-radius: 4px; background: #2457a6; color: #fff; cursor: pointer; }
+  button:disabled { background: #888; }
+  #out { margin-top: 2rem; }
+  #status { color: #555; }
+  .error { color: #a12020; }
+  h2 { font-size: 1.1rem; margin: 1.5rem 0 .5rem; }
+  pre { white-space: pre-wrap; background: #f6f6f6; padding: .75rem; border-radius: 4px; margin: 0; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; vertical-align: top; padding: .4rem .5rem; border-bottom: 1px solid #ddd; }
+  td pre { background: none; padding: 0; }
+  .use-embed { color: #1d6b2f; } .use-metadata { color: #2457a6; } .use-leave_out { color: #888; }
+  small { color: #666; }
+</style>
+</head>
+<body>
+<h1>Try the sieve</h1>
+<p class="lead">Paste a job ad's title and description, as text or HTML, and see the text the sieve would embed, the chunks it made it from, and the facts it found. The ad is sent to <code>POST /v1/parse</code> and kept nowhere.</p>
+<form id="form">
+  <label for="title">Title</label>
+  <input id="title" required>
+  <label for="location">Location <small>(optional)</small></label>
+  <input id="location">
+  <label for="html">Description</label>
+  <textarea id="html" required></textarea>
+  <button id="go">Sieve it</button>
+</form>
+<div id="out"></div>
+<script>
+"use strict";
+const out = document.getElementById("out");
+
+// el makes an element with text, never HTML, so nothing in an ad runs.
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+
+// asHTML gives a description as HTML: as it is if it has tags, or each
+// line that isn't blank a paragraph, escaped.
+function asHTML(text) {
+  if (/<\/?(p|br|ul|ol|li|div|strong|b|h[1-6])\b/i.test(text)) return text;
+  return text.split("\n").map(l => l.trim()).filter(Boolean)
+    .map(l => "<p>" + l.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") + "</p>").join("");
+}
+
+document.getElementById("form").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const go = document.getElementById("go");
+  go.disabled = true;
+  out.replaceChildren(el("p", "Sieving…", "status"));
+  const ad = { id: "pasted", title: document.getElementById("title").value, html: asHTML(document.getElementById("html").value) };
+  const loc = document.getElementById("location").value.trim();
+  if (loc) ad.locations = [loc];
+  try {
+    const r = await fetch("/v1/parse", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ads: [ad], want: ["text", "chunks", "facts"] }),
+    });
+    const body = await r.json();
+    if (!r.ok) throw new Error(body.code + " " + body.message);
+    show(body);
+  } catch (e) {
+    out.replaceChildren(el("p", String(e.message || e), "error"));
+  } finally {
+    go.disabled = false;
+  }
+});
+
+function show(res) {
+  const a = res.ads[0];
+  out.replaceChildren();
+  if (a.status !== "ok") {
+    out.append(el("p", a.status + ": " + a.code + " " + a.message, "error"));
+    return;
+  }
+  const t = a.totals;
+  out.append(el("p", `About ${t.tokens} tokens, ${t.embedded_tokens} of them embedded (${Math.round(100 * t.embedded_tokens / Math.max(t.tokens, 1))} percent).`, "status"));
+  out.append(el("h2", "The text to embed"), el("pre", a.text));
+
+  out.append(el("h2", "Chunks"));
+  const table = el("table");
+  const head = el("tr");
+  for (const h of ["Kind", "Use", "Text", "Tokens"]) head.append(el("th", h));
+  table.append(head);
+  for (const c of a.chunks) {
+    const tr = el("tr");
+    const kind = el("td", c.kind);
+    kind.title = c.placed_by;
+    const text = el("td");
+    if (c.heading) text.append(el("strong", c.heading));
+    text.append(el("pre", c.text));
+    tr.append(kind, el("td", c.use.replace("_", " "), "use-" + c.use), text, el("td", String(c.tokens)));
+    table.append(tr);
+  }
+  out.append(table);
+
+  out.append(el("h2", "Facts"));
+  if (!a.facts || a.facts.length === 0) {
+    out.append(el("p", "None found."));
+  } else {
+    const ft = el("table");
+    const fh = el("tr");
+    for (const h of ["Kind", "As stated", "Values"]) fh.append(el("th", h));
+    ft.append(fh);
+    for (const f of a.facts) {
+      const tr = el("tr");
+      const vals = Object.entries(f.values || {}).map(([k, v]) => k + ": " + v).join(", ");
+      tr.append(el("td", f.kind), el("td", f.text), el("td", vals));
+      ft.append(tr);
+    }
+    out.append(ft);
+  }
+  out.append(el("p", "Version: " + res.version, "status"));
+}
+</script>
+</body>
+</html>

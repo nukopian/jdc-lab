@@ -5,10 +5,12 @@ import (
 	"encoding/json"
 	"errors"
 	"log/slog"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/nukopian/jdc-lab/internal/ads"
+	"github.com/nukopian/jdc-lab/internal/chunk"
 	isieve "github.com/nukopian/jdc-lab/internal/sieve"
 	"github.com/nukopian/jdc-lab/pkg/sieve"
 )
@@ -419,5 +421,42 @@ func TestParseUse(t *testing.T) {
 	}
 	if !left || sieve.LeaveOut != "leave_out" {
 		t.Errorf("left out: %v, as %q; want a chunk left out, as leave_out", left, sieve.LeaveOut)
+	}
+}
+
+// The places the sieve knows are an option, in the version stamp: a
+// line naming only places atop an ad is its location, placed in the
+// details, when the sieve knows them, and the opening when it doesn't;
+// the lab's process-wide places never reach the library.
+func TestParsePlaces(t *testing.T) {
+	a := sieve.Ad{ID: "1", Title: "Legionella Plumber", HTML: `<p>Plumber Legionella Remedial</p><p>Leeds / Bradford</p>` +
+		`<p>We're looking for an experienced plumber to join our busy team.</p>`}
+	chunk.UsePlaces([]string{"Leeds", "Bradford"}) // as chunkd sets them
+	defer chunk.UsePlaces(nil)
+	for _, c := range []struct {
+		places  []byte
+		details bool
+	}{
+		{nil, false},
+		{[]byte("Leeds\nBradford\n"), true},
+	} {
+		s, err := sieve.New(sieve.Options{Places: c.places, Logger: quiet})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(s.Version(), "places sha256:") != (c.places != nil) {
+			t.Errorf("places %q: version %q", c.places, s.Version())
+		}
+		res, err := s.Parse(context.Background(), sieve.Request{Ads: []sieve.Ad{a}, Want: []sieve.Artefact{sieve.Chunks}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		details := false
+		for _, ch := range res.Ads[0].Chunks {
+			details = details || ch.Kind == "details" && slices.Contains(ch.Fields, sieve.Field{Label: "location", Value: "Leeds / Bradford"})
+		}
+		if details != c.details {
+			t.Errorf("places %q: %+v; want the places in the details: %v", c.places, res.Ads[0].Chunks, c.details)
+		}
 	}
 }

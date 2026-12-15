@@ -125,6 +125,17 @@ type Options struct {
 	// classifier is asked: each heading's key and its kind (roadmap
 	// 2026-0081, see learn.go and LoadLearned).
 	Learned map[string]sections.Kind
+	// Places are the places the sieve knows; nil, those chunk.UsePlaces
+	// set, as the lab's programs have them.
+	Places chunk.Places
+}
+
+// places are the places the sieve knows, as o has them.
+func (o Options) places() chunk.Places {
+	if o.Places == nil {
+		return chunk.UsedPlaces()
+	}
+	return o.Places
 }
 
 // ByClassifier is the rule of a line the classifier placed.
@@ -191,7 +202,7 @@ type Sectioned struct {
 func (o Options) ManyLines(as []Sectioned) ([][]Line, error) {
 	lss := make([][]Line, len(as))
 	for i, a := range as {
-		lss[i] = placed(a.Sections, a.Title)
+		lss[i] = placed(a.Sections, a.Title, o.places())
 		if o.Learned != nil {
 			for j := range lss[i] {
 				placeByLearned(&lss[i][j], o.Learned)
@@ -215,8 +226,8 @@ func (o Options) ManyLines(as []Sectioned) ([][]Line, error) {
 }
 
 // placed returns an ad's lines as the sieve's steps place them, before
-// the classifier.
-func placed(ss []sections.Section, title string) []Line {
+// the classifier, knowing places.
+func placed(ss []sections.Section, title string, places chunk.Places) []Line {
 	var ls []Line
 	part := 0
 	for si, s := range ss {
@@ -228,7 +239,7 @@ func placed(ss []sections.Section, title string) []Line {
 			part++
 		}
 	}
-	ls = splitStraplines(ls, title)
+	ls = splitStraplines(ls, title, places)
 	pastLists(ls)
 	top, header := atTop(ss, part), atHeader(ss)
 	for i := range ls {
@@ -237,7 +248,7 @@ func placed(ss []sections.Section, title string) []Line {
 		}
 		placeByFacts(&ls[i], top[ls[i].part])
 		if header[ls[i].part] {
-			placeByHeader(&ls[i], title)
+			placeByHeader(&ls[i], title, places)
 		}
 		placeByWhatItSays(&ls[i], title)
 		placeBySubject(&ls[i], title)

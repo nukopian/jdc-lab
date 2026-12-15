@@ -1240,23 +1240,24 @@ every one, then those whose text has, as an employer's name is only
 there; a search of every ad takes about 10 ms. It shows an ad as
 `chunk -pages` does, beside its chunks; or takes a title, a place and a
 description, pasted as HTML or as plain text, a paragraph a line, and
-shows that the same way. Its JSON API does the same for programs:
+shows that the same way. Its JSON API finds and shows the run's ads
+for programs:
 
 ```
 curl 'http://127.0.0.1:8060/api/ads?q=driver+leeds'
 curl http://127.0.0.1:8060/api/ads/<ad id>
-curl -d '{"title": "Chef", "description": "We cook for 200 covers."}' http://127.0.0.1:8060/api/chunk
 ```
 
 Each answers with the ad and its chunks, as `chunk -json` writes them;
 the sieve judges each ad on its own, its boilerplate included, so a
-pasted ad's chunks are what `chunk` makes of the same HTML. `-run` serves another
+pasted ad's chunks are what `chunk` makes of the same HTML. Its
+`POST /api/chunk`, for an ad of a program's own, gave way to `sieved`'s
+`POST /v1/parse` (below). `-run` serves another
 run, and `-addr` another port; it listens on this machine only, and
 refuses a request for any other host's name, as a web page open in a
 browser here could otherwise read the ads, which aren't the lab's to
-publish. The service another system would call is `sieved`
-([roadmap 2026-0114](../ROADMAP.md#2026-0114-sieved-the-service)), on
-the sieve as a library
+publish. The service another system calls is
+[`sieved`](#sieved-the-service), on the sieve as a library
 ([2026-0113](changes/2026-0113-the-sieve-as-a-library.md)), as
 2026-0061's [record](changes/2026-0061-the-service-grown-into-a-proof-of-concept.md)
 decided; chunkd stays the lab's viewer.
@@ -1694,7 +1695,10 @@ happens, so the work ends within a few milliseconds of the caller's
 waiting. A failing classifier fails the batch, as the sieve's fault,
 not the ads'. A chunk's use is `embed`, `metadata` or `leave_out`, a
 name a client's code can take as it stands; the lab's runs and pages
-still say "leave out".
+still say "leave out". The places it knows, a name a line, are an
+option too, so that a lone line naming one atop an ad is read as its
+location: without them, it knows only each ad's own locations, and the
+lab's programs' places, set for a run, never reach it.
 
 ```go
 s, err := sieve.New(sieve.Options{Classifier: c, Learned: headings})
@@ -1706,7 +1710,8 @@ Without a classifier it runs on rules alone, in plain Go;
 its files match their manifest of checksums, `SHA256SUMS`
 ([SETUP.md](SETUP.md)). `onnx.OptionsFromEnv` reads the classifier's
 folder from `$SIEVE_CLASSIFIER` and the learned headings from
-`$SIEVE_LEARNED`, and the classifier's threads from `$SIEVE_THREADS`,
+`$SIEVE_LEARNED`, the places it knows from `$SIEVE_PLACES`, and the
+classifier's threads from `$SIEVE_THREADS`,
 as ONNX Runtime otherwise takes every core of the machine, not a
 container's share. Every answer carries a version
 stamp: the module's version and grammar's and scalar's, with the
@@ -1725,6 +1730,57 @@ pages and API answers were the same, byte for byte, before and after
 (2026-12-15), and its tests check the library's chunks are the lab's
 sieve's, with the classifier and without. The other programs still
 call `internal/sieve` directly.
+
+### sieved, the service
+
+**Package** `pkg/sieve/server`, **program** `cmd/sieved`.
+
+[Roadmap 2026-0114](changes/2026-0114-sieved-the-service.md) serves the
+library over HTTP, for anything that isn't Go, and for the demo.
+`pkg/sieve/server` is an `http.Handler` a deployer's own program can
+mount; `sieved` is the thin command that serves it:
+
+```
+go run ./cmd/chunk -places > data/runs/latest/places.txt
+go run ./cmd/sieved -classifier models/classifier-minilm-l6-six -learned data/learned/headings.txt -places data/runs/latest/places.txt -try
+```
+
+then open <http://127.0.0.1:8080/> to paste an ad and see its text,
+chunks and facts, or ask it:
+
+```
+curl -d '{"ads": [{"id": "1", "title": "Chef", "html": "<p>We cook for 200 covers.</p>"}], "want": ["text", "facts"]}' http://127.0.0.1:8080/v1/parse
+```
+
+`POST /v1/parse` takes the library's request and gives its result: 200,
+with a status for each ad, once the batch could be read, and otherwise
+the code's own status and `{"code", "message"}`. `GET /health` answers
+204 while the process lives, and `GET /v1/ready` 200 once it has
+loaded its artefacts, checked, and placed an ad of its own to warm up;
+503 before then, and from the moment it is told to stop. It sheds load
+rather than queueing it: past `-max-in-flight` requests at once, by
+default as many as the CPUs it may use, a request waits at most
+`-wait`, 100 ms, then answers 503, `SIV503E`, with `Retry-After`. Each
+request is worked on for at most `-deadline`, 2 s, and stops sooner if
+its caller hangs up; a batch holds at most 50 ads, an ad 100,000
+characters, a body 8 MiB, each a flag. Every flag has an environment
+variable, as `SIEVE_LISTEN` for `-listen`, and a flag given wins.
+Started bare, it listens on 127.0.0.1:8080 and places by rules alone.
+On SIGINT or SIGTERM it stops saying it's ready, finishes what it has
+for up to `-drain`, 10 s, and frees the classifier last. Its logs are
+JSON, each with its `SIV` code; with an `OTEL_EXPORTER_OTLP_ENDPOINT`
+it sends traces and metrics by OTLP over HTTP, and a caller's
+`traceparent` joins its spans to the caller's trace.
+
+Given the run's places, its chunks are chunkd's: over the same 500
+random ads, in batches of 50, with the classifier and learned headings,
+every chunk and total matched (2026-12-15), in about 4.9 s on this
+machine, about 100 ads a second. Without the places, 15 differed, each
+a lone line naming a place atop the ad, which chunkd read as its
+location and `sieved` as its opening; so the places became an option of
+the library, in the version stamp, and `chunk -places` writes a run's.
+Its tests shed load, reach the deadline, lose a caller, and stop with a
+request in progress, which is answered before the classifier is freed.
 
 ## Testing retrieval
 

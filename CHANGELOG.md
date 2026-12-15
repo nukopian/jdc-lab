@@ -12,17 +12,35 @@ has the steps).
 
 ## Unreleased
 
-- **The sieve's library, readied for `sieved`** (roadmap 2026-0114;
-  [record](docs/changes/2026-0114-sieved-the-service.md)): the
-  classifier stops between its batches once the deadline comes or the
-  caller goes, rather than running to its end; an ad not reached
-  because the caller went is `SIV499I`, apart from the deadline's
-  `SIV504E`; an ad's token totals come in a `totals` object, there
-  only with the chunks, so zero no longer reads as not asked for; a
-  chunk's use is `leave_out` on the wire, not "leave out"; and the
-  classifier's threads are a setting, `$SIEVE_THREADS` or
-  `onnx.Threads`, its bad values `SIV620T`. chunkd's pages and answers
-  are unchanged over 500 ads.
+- **`sieved`, the sieve as a service** (roadmap 2026-0114;
+  [record](docs/changes/2026-0114-sieved-the-service.md)):
+  `POST /v1/parse` takes a batch of ads and gives each ad's text,
+  chunks or facts, with a status for each; `GET /health` and
+  `GET /v1/ready` say whether it lives and takes work. It sheds load
+  with 503 and `Retry-After` rather than queueing, stops each request
+  at its deadline or when its caller goes, limits what a request may
+  hold, and stops cleanly, finishing what it has. Every setting is a
+  flag and an environment variable; its logs are JSON with `SIV` codes;
+  it sends traces and metrics by OTLP over HTTP only when configured.
+  `-try` serves a page to paste an ad into. The handler is a package of
+  its own, `pkg/sieve/server`, for a deployer's own program. Given the
+  run's places, its chunks are chunkd's over 500 random ads. chunkd's
+  `POST /api/chunk` is gone, in its favour.
+- **The library, readied for it:** the classifier stops between its
+  batches once the deadline comes or the caller goes, rather than
+  running to its end; an ad not reached because the caller went is
+  `SIV499I`, apart from the deadline's `SIV504E`; an ad's token totals
+  come in a `totals` object, there only with the chunks, so zero no
+  longer reads as not asked for; a chunk's use is `leave_out` on the
+  wire, not "leave out"; the classifier's threads are a setting,
+  `$SIEVE_THREADS` or `onnx.Threads`; and the places the sieve knows
+  are an option, `Options.Places` or `$SIEVE_PLACES`, in the version
+  stamp, which `chunk -places` writes from a run. Before, the lab's
+  process-wide places reached the library unseen, so its answers
+  depended on something its version stamp didn't name. chunkd's pages
+  and answers are unchanged over 500 ads.
+- **`test-all.sh` checks Go's formatting,** as CI does: a test file
+  gofmt would have changed passed here and failed CI.
 
 ## v0.15.0 (2026-12-14)
 

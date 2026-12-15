@@ -39,13 +39,14 @@ func Sieve(prog string, classify, learned bool) (o sieve.Options, done func(), e
 }
 
 // Library returns the library's sieve for program prog, as Sieve's
-// options have it: with the learned headings if learned is set, saying
-// so where there are none to read, and the classifier if classify is
-// set, its files checked against their manifest. Close the classifier
-// with done, when the sieve is no longer used.
-func Library(prog string, classify, learned bool) (s *psieve.Sieve, done func(), err error) {
+// options have it: knowing places, a line each; with the learned
+// headings if learned is set, saying so where there are none to read;
+// and the classifier if classify is set, its files checked against their
+// manifest. Close the classifier with done, when the sieve is no longer
+// used.
+func Library(prog string, classify, learned bool, places []byte) (s *psieve.Sieve, done func(), err error) {
 	done = func() {}
-	var o psieve.Options
+	o := psieve.Options{Places: places}
 	if learned {
 		o.Learned, err = os.ReadFile(sieve.LearnedFile)
 		if errors.Is(err, fs.ErrNotExist) {

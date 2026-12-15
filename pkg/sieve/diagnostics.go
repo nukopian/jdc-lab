@@ -94,11 +94,71 @@ func Codes() []Code { return append([]Code(nil), registry...) }
 // The codes. Add one with register, beside those of its block, and
 // regenerate docs/DIAGNOSTICS.md (go test ./pkg/sieve -update).
 var (
+	Started = register(Code{
+		Name: "Started", Number: 1, Severity: Information,
+		Template: "sieved started, listening on %s; version %s",
+		Meaning:  "The service is listening. It isn't ready until it has warmed up (SIV002I).",
+		Action:   "None.",
+	})
+	Ready = register(Code{
+		Name: "Ready", Number: 2, Severity: Information,
+		Template: "Ready, warmed up in %s",
+		Meaning:  "The service has placed an ad of its own through the sieve, its classifier included, and now answers /v1/parse.",
+		Action:   "None.",
+	})
+	Stopping = register(Code{
+		Name: "Stopping", Number: 3, Severity: Information,
+		Template: "Stopping on %s: not ready, draining the requests in progress for up to %s",
+		Meaning:  "The service had a signal to stop. It answers /v1/ready with 503 at once, so no new work is sent, and finishes what it has.",
+		Action:   "None.",
+	})
+	Stopped = register(Code{
+		Name: "Stopped", Number: 4, Severity: Information,
+		Template: "Stopped",
+		Meaning:  "The requests in progress are answered, and the classifier's session is freed.",
+		Action:   "None.",
+	})
+	NotReady = register(Code{
+		Name: "NotReady", Number: 10, Severity: Error, Status: http.StatusServiceUnavailable,
+		Template: "Not ready: %s",
+		Meaning:  "The service is starting, and hasn't yet warmed up, or is stopping, so it takes no work.",
+		Action:   "Send the request to another instance, or again once /v1/ready answers 200.",
+	})
+	CantListen = register(Code{
+		Name: "CantListen", Number: 20, Severity: Terminating,
+		Template: "Can't listen on %s: %v",
+		Meaning:  "The address can't be listened on: it is taken, or not this machine's.",
+		Action:   "Choose another address, with -listen or SIEVE_LISTEN, or stop what holds it.",
+	})
+	WarmUpFailed = register(Code{
+		Name: "WarmUpFailed", Number: 21, Severity: Terminating,
+		Template: "Warm-up failed: %v",
+		Meaning:  "An ad the service places to warm up, before it says it is ready, didn't come back placed, so the sieve or its classifier is broken.",
+		Action:   "Read the message, and the code it gives; check the classifier's files and ONNX Runtime (docs/SETUP.md).",
+	})
+	ShutdownTimedOut = register(Code{
+		Name: "ShutdownTimedOut", Number: 30, Severity: Warning,
+		Template: "Requests still in progress after %s: closed unanswered",
+		Meaning:  "The service had to stop before every request in progress was answered, as its drain time ran out.",
+		Action:   "Allow a longer drain with -drain or SIEVE_DRAIN, no shorter than -deadline.",
+	})
+	Parsed = register(Code{
+		Name: "Parsed", Number: 200, Severity: Information,
+		Template: "Parsed %d ads: %d ok, %d failed, %d not reached, in %s",
+		Meaning:  "A batch was answered. Each ad's own status is in the answer.",
+		Action:   "None.",
+	})
 	InvalidRequest = register(Code{
 		Name: "InvalidRequest", Number: 400, Severity: Error,
 		Template: "Invalid request: %s",
 		Meaning:  "The batch can't be read as it stands: no ads, an artefact the sieve doesn't know, or an ad with no id.",
 		Action:   "Correct the request, as the message says, and send it again.",
+	})
+	BodyTooLarge = register(Code{
+		Name: "BodyTooLarge", Number: 413, Severity: Error,
+		Template: "The body is larger than the %d bytes a request may hold",
+		Meaning:  "The request's body is more than the service takes, so it wasn't read.",
+		Action:   "Send the ads in smaller batches.",
 	})
 	Unparseable = register(Code{
 		Name: "Unparseable", Number: 422, Severity: Error,
@@ -117,6 +177,12 @@ var (
 		Template: "Ad %s could not be placed: %v",
 		Meaning:  "The sieve, or something it runs, such as its classifier, failed while placing the batch, so none of its ads were placed. It is not the caller's fault.",
 		Action:   "Send the ads again; if they fail again, report the message.",
+	})
+	Busy = register(Code{
+		Name: "Busy", Number: 503, Severity: Error,
+		Template: "Busy: all %d slots in use",
+		Meaning:  "The service has as many requests in progress as it works on at once, and none finished within the short wait allowed, so it shed this one rather than queue it. The answer carries Retry-After.",
+		Action:   "Send it again after Retry-After's seconds, with backoff and jitter, or to another instance.",
 	})
 	DeadlineReached = register(Code{
 		Name: "DeadlineReached", Number: 504, Severity: Error,
@@ -147,6 +213,12 @@ var (
 		Template: "No classifier: placing by rules alone",
 		Meaning:  "The sieve was built without a classifier, so lines the rules can't place are left uncategorised.",
 		Action:   "None, if rules alone are wanted; otherwise pass a classifier in.",
+	})
+	TelemetryFailed = register(Code{
+		Name: "TelemetryFailed", Number: 801, Severity: Warning,
+		Template: "Telemetry: %v",
+		Meaning:  "OpenTelemetry's SDK couldn't start, or couldn't send its traces or metrics, as to an OTLP endpoint not there. The sieve's answers are unaffected.",
+		Action:   "Check the OTEL_EXPORTER_OTLP_* settings and the collector they name.",
 	})
 	PanicRecovered = register(Code{
 		Name: "PanicRecovered", Number: 900, Severity: Severe,

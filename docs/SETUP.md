@@ -235,6 +235,23 @@ A program built on the library finds the classifier's folder at
 `$SIEVE_CLASSIFIER` and the learned headings at `$SIEVE_LEARNED`; with
 neither set, it places lines by rules alone. `$SIEVE_THREADS` sets how
 many threads the classifier runs on: unset, it takes one a core.
+`$SIEVE_PLACES` names a file of places, a name a line, which `chunk
+-places` writes from a run's ads:
+
+```
+go run ./cmd/chunk -places > data/runs/latest/places.txt
+```
+
+`sieved`, the service, takes the same settings as flags or as those
+variables, and serves on 127.0.0.1:8080:
+
+```
+go run ./cmd/sieved -classifier models/classifier-minilm-l6-six -learned data/learned/headings.txt -places data/runs/latest/places.txt -try
+```
+
+`-try` serves a page at <http://127.0.0.1:8080/> to paste an ad into;
+`go run ./cmd/sieved -help` lists the rest. It sends traces and metrics
+only when an `OTEL_EXPORTER_OTLP_ENDPOINT` is set.
 
 ## Go
 

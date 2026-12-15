@@ -120,7 +120,9 @@ test-all.sh
 
 It ends with a line per language (pass, FAIL, or why it skipped), and
 fails if any suite fails. The Go tests run the model the Python demo
-saves, so it makes the model first if it's missing.
+saves, so it makes the model first if it's missing. Before Go's tests
+it checks the Go files git would take are formatted, as CI does, so a
+file gofmt would change fails here rather than on the push.
 
 ## Python
 

@@ -88,6 +88,7 @@ func TestRankDone(t *testing.T) {
 func TestOptionsFromEnv(t *testing.T) {
 	t.Setenv(onnx.EnvClassifier, "")
 	t.Setenv(onnx.EnvLearned, "")
+	t.Setenv(onnx.EnvPlaces, "")
 	o, done, err := onnx.OptionsFromEnv()
 	if err != nil || o.Classifier != nil || o.Learned != nil {
 		t.Errorf("nothing set: %+v, %v; want rules alone", o, err)
@@ -96,6 +97,15 @@ func TestOptionsFromEnv(t *testing.T) {
 	t.Setenv(onnx.EnvLearned, filepath.Join(t.TempDir(), "none.txt"))
 	if _, _, err := onnx.OptionsFromEnv(); err == nil {
 		t.Error("learned headings missing: no error")
+	}
+	t.Setenv(onnx.EnvLearned, "")
+	places := filepath.Join(t.TempDir(), "places.txt")
+	if err := os.WriteFile(places, []byte("Leeds\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv(onnx.EnvPlaces, places)
+	if o, _, err := onnx.OptionsFromEnv(); err != nil || string(o.Places) != "Leeds\n" {
+		t.Errorf("places set: %q, %v", o.Places, err)
 	}
 }
 
@@ -178,6 +188,7 @@ func TestThreads(t *testing.T) {
 func TestOptionsFromEnvThreads(t *testing.T) {
 	t.Setenv(onnx.EnvClassifier, "")
 	t.Setenv(onnx.EnvLearned, "")
+	t.Setenv(onnx.EnvPlaces, "")
 	for _, v := range []string{"two", "-1"} {
 		t.Setenv(onnx.EnvThreads, v)
 		_, _, err := onnx.OptionsFromEnv()

@@ -130,22 +130,6 @@ func TestAPI(t *testing.T) {
 	if w = get(t, h, "/api/ads/9"); w.Code != http.StatusNotFound || !strings.Contains(w.Body.String(), `"error"`) {
 		t.Errorf("GET /api/ads/9: %d %s", w.Code, w.Body)
 	}
-
-	w = httptest.NewRecorder()
-	h.ServeHTTP(w, httptest.NewRequest(http.MethodPost, "/api/chunk",
-		strings.NewReader(`{"title": "Chef", "description": "We cook for 200 covers.", "location": "York"}`)))
-	var pasted Response
-	if w.Code != http.StatusOK || json.Unmarshal(w.Body.Bytes(), &pasted) != nil || pasted.Ad.ID != PastedID || pasted.Chunks.Title != "Chef" {
-		t.Errorf("POST /api/chunk: %d %s", w.Code, w.Body)
-	}
-
-	for _, body := range []string{`not json`, `{"title": "Chef"}`} {
-		w = httptest.NewRecorder()
-		h.ServeHTTP(w, httptest.NewRequest(http.MethodPost, "/api/chunk", strings.NewReader(body)))
-		if w.Code != http.StatusBadRequest {
-			t.Errorf("POST /api/chunk %s: %d, want 400", body, w.Code)
-		}
-	}
 }
 
 func TestPages(t *testing.T) {

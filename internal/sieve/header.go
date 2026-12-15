@@ -51,12 +51,12 @@ func atHeader(ss []sections.Section) []bool {
 // places' names is the details, the job's location; and the title again,
 // in other words or with a few more, is the title's, left out, as the
 // title chunk embeds it.
-func placeByHeader(l *Line, title string) {
+func placeByHeader(l *Line, title string, places chunk.Places) {
 	switch {
 	case l.Kind == Job && chunk.TermsLine(l.Text, facts.Find(l.Text), title):
 		set(l, sections.Details, ByTerms)
 	case l.Kind != Uncategorised || l.By != "":
-	case chunk.PlacesLine(l.Text):
+	case places.Line(l.Text):
 		l.Kind, l.By = sections.Details, ByPlace
 	case titleAgain(l.Text, title):
 		l.Kind, l.By = TitleAgain, ByTitle

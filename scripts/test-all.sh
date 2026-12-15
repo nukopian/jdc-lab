@@ -1,6 +1,6 @@
 #!/bin/sh
 # Runs the lab's tests in every language that's set up here: Python's with
-# pytest, then ty's type check, Go's with go test, and Perl's with yath. A language that isn't set
+# pytest, then ty's type check, Go's with gofmt, as CI checks it, and go test, and Perl's with yath. A language that isn't set
 # up is skipped, with a note saying so; any suite that fails fails the run.
 # Run it from anywhere in the lab, with direnv on (see docs/SETUP.md):
 #
@@ -52,7 +52,14 @@ if command -v go >/dev/null 2>&1; then
 	if [ ! -f models/onnx-demo.onnx ] && [ -x .venv/bin/python ]; then
 		PYTHONPATH=python/lib .venv/bin/python python/bin/onnx_demo.py >/dev/null
 	fi
-	if go test ./...; then note Go pass; else note Go FAIL; fi
+	# gofmt, as CI runs it, over the Go files git would take, so that
+	# git-ignored scratch code doesn't count.
+	unformatted=$(git ls-files --cached --others --exclude-standard '*.go' | xargs gofmt -l)
+	if [ -n "$unformatted" ]; then
+		echo "gofmt: not formatted:"
+		echo "$unformatted"
+		note Go "FAIL: gofmt"
+	elif go test ./...; then note Go pass; else note Go FAIL; fi
 else
 	note Go "skipped: no go"
 fi

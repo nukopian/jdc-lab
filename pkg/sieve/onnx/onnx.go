@@ -99,6 +99,9 @@ const (
 	EnvClassifier = "SIEVE_CLASSIFIER"
 	// EnvLearned is the learned headings' file; unset, there are none.
 	EnvLearned = "SIEVE_LEARNED"
+	// EnvPlaces is the places' file, a name a line; unset, there are
+	// none.
+	EnvPlaces = "SIEVE_PLACES"
 	// EnvThreads is how many threads the classifier runs on; unset, or
 	// 0, as many as the machine has cores.
 	EnvThreads = "SIEVE_THREADS"
@@ -106,8 +109,8 @@ const (
 
 // OptionsFromEnv builds a sieve's options from the environment, as a
 // service would: the classifier from $SIEVE_CLASSIFIER, on
-// $SIEVE_THREADS threads, and the learned headings from $SIEVE_LEARNED,
-// each left out if its variable is unset. Close the classifier with
+// $SIEVE_THREADS threads, the learned headings from $SIEVE_LEARNED, and
+// the places from $SIEVE_PLACES, each left out if its variable is unset. Close the classifier with
 // done, once the sieve is no longer used.
 func OptionsFromEnv() (o sieve.Options, done func() error, err error) {
 	done = func() error { return nil }
@@ -117,9 +120,14 @@ func OptionsFromEnv() (o sieve.Options, done func() error, err error) {
 			return o, done, sieve.InvalidSetting.With(EnvThreads, v, "want a whole number of threads, or 0 for one a core")
 		}
 	}
-	if path := os.Getenv(EnvLearned); path != "" {
-		if o.Learned, err = os.ReadFile(path); err != nil {
-			return o, done, sieve.ArtefactMissing.Wrap(err, path, err)
+	for _, f := range []struct {
+		env string
+		to  *[]byte
+	}{{EnvLearned, &o.Learned}, {EnvPlaces, &o.Places}} {
+		if path := os.Getenv(f.env); path != "" {
+			if *f.to, err = os.ReadFile(path); err != nil {
+				return o, done, sieve.ArtefactMissing.Wrap(err, path, err)
+			}
 		}
 	}
 	if dir := os.Getenv(EnvClassifier); dir != "" {
