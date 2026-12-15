@@ -52,7 +52,8 @@ const (
 	// Failed means the ad could not be placed; its Code says why. The
 	// others in the batch are unaffected.
 	Failed Status = "failed"
-	// NotReached means the deadline came before the ad was placed. The
+	// NotReached means the context ended before the ad was placed:
+	// its deadline came (SIV504E), or the caller went (SIV499I). The
 	// caller can send it again.
 	NotReached Status = "not_reached"
 )
@@ -66,20 +67,27 @@ type Result struct {
 
 // An AdResult is one ad's answer: its status, a diagnostic's code and
 // message if it wasn't OK, and the artefacts asked for if it was. With
-// the chunks come the ad's totals: about how many tokens the whole ad
-// is, how many of them its embedded chunks are, and how many are text
-// under headings of no known kind, what's left to map.
+// the chunks come the ad's totals.
 type AdResult struct {
-	ID       string  `json:"id"`
-	Status   Status  `json:"status"`
-	Code     string  `json:"code,omitempty"`
-	Message  string  `json:"message,omitempty"`
-	Text     string  `json:"text,omitempty"`
-	Chunks   []Chunk `json:"chunks,omitempty"`
-	Facts    []Fact  `json:"facts,omitempty"`
-	Tokens   int     `json:"tokens,omitempty"`
-	Embedded int     `json:"embedded_tokens,omitempty"`
-	Unmapped int     `json:"unmapped_tokens,omitempty"`
+	ID      string  `json:"id"`
+	Status  Status  `json:"status"`
+	Code    string  `json:"code,omitempty"`
+	Message string  `json:"message,omitempty"`
+	Text    string  `json:"text,omitempty"`
+	Chunks  []Chunk `json:"chunks,omitempty"`
+	Facts   []Fact  `json:"facts,omitempty"`
+	Totals  *Totals `json:"totals,omitempty"`
+}
+
+// Totals are an ad's token counts: about how many tokens the whole ad
+// is, how many of them its embedded chunks are, and how many are text
+// under headings of no known kind, what's left to map. They come only
+// with the chunks, and each is written even when zero, so that absent
+// means not asked for, and zero means zero.
+type Totals struct {
+	Tokens   int `json:"tokens"`
+	Embedded int `json:"embedded_tokens"`
+	Unmapped int `json:"unmapped_tokens"`
 }
 
 // A Use says what is done with a chunk.
@@ -88,7 +96,7 @@ type Use string
 const (
 	Embed    Use = "embed"     // embedded, as the job's own text
 	Metadata Use = "metadata"  // kept as metadata: the details
-	LeaveOut Use = "leave out" // left out: boilerplate and the like
+	LeaveOut Use = "leave_out" // left out: boilerplate and the like
 )
 
 // A Chunk is one part of an ad: its kind, such as "summary" or

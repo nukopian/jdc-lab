@@ -34,9 +34,7 @@ same at 1 to 8 requests at once.
 **Steps:**
 
 1. Done 2026-12-15: 0114 in Now, its plan in the record.
-2. The library's changes the decisions ask for (D1 to D4), each with a
-   failing test first, and chunkd's 500 ads checked unchanged, as
-   2026-0113's record describes.
+2. Done 2026-12-15: the library's changes, D1 to D4 and the threads.
 3. The handler package and `sieved`: `/v1/parse`, `/health`,
    `/v1/ready`; load shed, deadlines, limits and `SIV` codes; flags
    with environment variables; a graceful shutdown; OpenTelemetry's SDK

@@ -188,14 +188,14 @@ func (s *Service) Chunk(a ads.Ad) (chunk.Ad, error) {
 	if r.Status != psieve.OK {
 		return chunk.Ad{}, fmt.Errorf("%s %s", r.Code, r.Message)
 	}
-	return chunk.Totalled(chunk.Ad{ID: a.ID, Title: a.Title, Chunks: chunksOf(r.Chunks)}, r.Tokens), nil
+	return chunk.Totalled(chunk.Ad{ID: a.ID, Title: a.Title, Chunks: chunksOf(r.Chunks)}, r.Totals.Tokens), nil
 }
 
 // chunksOf gives the library's chunks as the lab's, for its pages.
 func chunksOf(cs []psieve.Chunk) []chunk.Chunk {
 	out := make([]chunk.Chunk, len(cs))
 	for i, c := range cs {
-		out[i] = chunk.Chunk{Kind: sections.Kind(c.Kind), Heading: c.Heading, PlacedBy: c.PlacedBy, Use: string(c.Use),
+		out[i] = chunk.Chunk{Kind: sections.Kind(c.Kind), Heading: c.Heading, PlacedBy: c.PlacedBy, Use: useOf(c.Use),
 			Text: c.Text, Unmapped: c.Unmapped, Tokens: c.Tokens}
 		for _, f := range c.Fields {
 			out[i].Fields = append(out[i].Fields, chunk.Field{Label: f.Label, Value: f.Value})
@@ -205,6 +205,14 @@ func chunksOf(cs []psieve.Chunk) []chunk.Chunk {
 		}
 	}
 	return out
+}
+
+// useOf is the lab's name for a chunk's use, as its pages show it.
+func useOf(u psieve.Use) string {
+	if u == psieve.LeaveOut {
+		return chunk.LeaveOut
+	}
+	return string(u)
 }
 
 // pageOf returns an ad's page: the ad, its chunks, and why it's shown.

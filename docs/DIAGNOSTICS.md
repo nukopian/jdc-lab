@@ -33,6 +33,16 @@ The ad has neither a title nor a word in its description, so there is nothing to
 
 **What to do:** Send the ad with its title and description; sent as it is, it gives the same answer.
 
+## SIV499I
+
+**Message:** Ad … not reached: the caller has gone
+
+**HTTP status:** none
+
+The caller stopped waiting, by hanging up or by cancelling, before this ad was placed, so the sieve stopped. Nothing is wrong with the sieve, and no one is left to answer, so it has no HTTP status. It is told apart from SIV504E so that a count of that code measures the sieve being too slow.
+
+**What to do:** None: the caller chose to stop. Send the ads again if they are still wanted.
+
 ## SIV500E
 
 **Message:** Ad … could not be placed: …
@@ -72,6 +82,16 @@ An artefact differs from the one its manifest names, so the version stamp would 
 An artefact, or the manifest of checksums beside it, is missing, can't be read, or isn't in the manifest.
 
 **What to do:** Supply it at the path given, with its line in the manifest, or build the sieve without it.
+
+## SIV620T
+
+**Message:** Setting …=…: …
+
+**HTTP status:** none
+
+A setting, given by a flag or an environment variable, can't be read, or is out of its range.
+
+**What to do:** Correct the setting, as the message says, and start again.
 
 ## SIV610W
 

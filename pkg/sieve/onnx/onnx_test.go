@@ -3,6 +3,7 @@ package onnx_test
 import (
 	"context"
 	"crypto/sha256"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -142,5 +143,50 @@ func TestIDCoversEveryFile(t *testing.T) {
 	defer c2.Close()
 	if c.ID() == c2.ID() {
 		t.Errorf("labels reordered, id unchanged: %q", c.ID())
+	}
+}
+
+// The classifier's threads are a setting, as ONNX Runtime otherwise
+// takes the machine's cores, not a container's share; they change how
+// fast it runs, never what it answers, so the id stays.
+func TestThreads(t *testing.T) {
+	c := load(t)
+	one, err := onnx.Load(dir, onnx.Threads(1))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer one.Close()
+	if one.ID() != c.ID() {
+		t.Errorf("one thread: id %q, want %q", one.ID(), c.ID())
+	}
+	hs, ts := []string{"", "Benefits"}, []string{"You will greet visitors.", "28 days holiday"}
+	want, err := c.Rank(context.Background(), hs, ts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := one.Rank(context.Background(), hs, ts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.EqualFunc(got, want, slices.Equal) {
+		t.Errorf("one thread: %v, want %v", got, want)
+	}
+}
+
+// A setting that can't be read is refused, whether or not the
+// classifier is configured, as SIV620T.
+func TestOptionsFromEnvThreads(t *testing.T) {
+	t.Setenv(onnx.EnvClassifier, "")
+	t.Setenv(onnx.EnvLearned, "")
+	for _, v := range []string{"two", "-1"} {
+		t.Setenv(onnx.EnvThreads, v)
+		_, _, err := onnx.OptionsFromEnv()
+		if d, ok := errors.AsType[*sieve.Diagnostic](err); !ok || d.Code != sieve.InvalidSetting {
+			t.Errorf("%s=%s: %v, want %v", onnx.EnvThreads, v, err, sieve.InvalidSetting)
+		}
+	}
+	t.Setenv(onnx.EnvThreads, "2")
+	if _, _, err := onnx.OptionsFromEnv(); err != nil {
+		t.Errorf("%s=2: %v", onnx.EnvThreads, err)
 	}
 }

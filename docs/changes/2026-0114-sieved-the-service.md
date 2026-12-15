@@ -166,4 +166,19 @@ PIPELINE.md and SETUP.md say how to run it.
 
 ## What happened
 
-Nothing yet.
+- **Step 1, 2026-12-15:** moved to Now, and this plan written.
+- **Step 2, 2026-12-15:** the library's changes, each with a failing
+  test first. `internal/classifier` gained `RankedContext`, which checks
+  the context before each batch of eight; `onnx.Classifier.Rank` calls
+  it. An ad not reached is `SIV504E` when the context's cause is its
+  deadline, and `SIV499I` otherwise, as when the caller hangs up, read
+  by `context.Cause`, so a server's cap set by
+  `context.WithTimeout` and a client gone are told apart. `AdResult`'s
+  three totals moved into `Totals`, a pointer, there only with the
+  chunks. `LeaveOut` is `leave_out`; the library maps the lab's "leave
+  out" at its edge, and chunkd maps it back for its pages.
+  `onnx.Threads(n)` and `$SIEVE_THREADS` set ONNX Runtime's threads
+  for a session; a bad value is a new code, `SIV620T`, a setting that
+  can't be read, which `sieved`'s flags will use too. Over the same 500
+  random ads, chunkd's API answers and pages, and a pasted ad's, were
+  the same, byte for byte, before and after.

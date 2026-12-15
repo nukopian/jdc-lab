@@ -2,10 +2,13 @@ package classifier
 
 import (
 	"bufio"
+	"context"
+	"errors"
 	"encoding/json"
 	"math"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 )
 
@@ -167,5 +170,47 @@ func TestRepeatsRunOnce(t *testing.T) {
 				t.Errorf("pair %d: logit %d %.1e from Python's", i, j, d)
 			}
 		}
+	}
+}
+
+// doneAfter is a context that is done once its Err has been asked n
+// times, so a test can tell where the work checks it.
+type doneAfter struct {
+	context.Context
+	n int
+}
+
+func (c *doneAfter) Err() error {
+	if c.n--; c.n < 0 {
+		return context.Canceled
+	}
+	return nil
+}
+
+// TestRankedContextStops checks that the classifier stops between its
+// batches once the context is done (2026-0114's D1), rather than at its
+// start alone, and runs to the end when it isn't.
+func TestRankedContextStops(t *testing.T) {
+	c := load(t)
+	ps, _, _ := testPairs(t)
+	ps = ps[:4*c.BatchSize]
+	hs, ts := make([]string, len(ps)), make([]string, len(ps))
+	for i, p := range ps {
+		hs[i], ts[i] = p.Heading, p.Text
+	}
+	ctx := &doneAfter{Context: context.Background(), n: 2}
+	if _, err := c.RankedContext(ctx, hs, ts); !errors.Is(err, context.Canceled) {
+		t.Errorf("done after two batches: %v, want context.Canceled", err)
+	}
+	want, err := c.Ranked(hs, ts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := c.RankedContext(context.Background(), hs, ts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.EqualFunc(got, want, slices.Equal) {
+		t.Error("RankedContext differs from Ranked")
 	}
 }

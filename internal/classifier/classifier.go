@@ -15,6 +15,7 @@ package classifier
 import (
 	"bufio"
 	"cmp"
+	"context"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -69,7 +70,11 @@ func Stop() error { return onnxdemo.Stop() }
 
 // Load loads the classifier from dir, once Start has loaded ONNX Runtime.
 // Close it when done.
-func Load(dir string) (*Classifier, error) {
+func Load(dir string) (*Classifier, error) { return LoadThreads(dir, 0) }
+
+// LoadThreads is Load, its session running on threads threads, or as
+// many as ONNX Runtime chooses, the machine's cores, if threads is 0.
+func LoadThreads(dir string, threads int) (*Classifier, error) {
 	tok, err := wordpiece.Load(filepath.Join(dir, "vocab.txt"))
 	if err != nil {
 		return nil, err
@@ -81,9 +86,19 @@ func Load(dir string) (*Classifier, error) {
 	if len(labels) == 0 || slices.Contains(labels, "") {
 		return nil, fmt.Errorf("%s: labels.txt: want a kind a line, and no blank ones", dir)
 	}
+	var opts *ort.SessionOptions
+	if threads > 0 {
+		if opts, err = ort.NewSessionOptions(); err != nil {
+			return nil, err
+		}
+		defer opts.Destroy()
+		if err := opts.SetIntraOpNumThreads(threads); err != nil {
+			return nil, err
+		}
+	}
 	session, err := ort.NewDynamicAdvancedSession(filepath.Join(dir, "model.onnx"),
 		[]string{"input_ids", "attention_mask", "token_type_ids"},
-		[]string{"logits"}, nil)
+		[]string{"logits"}, opts)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", dir, err)
 	}
@@ -122,11 +137,18 @@ func (c *Classifier) Kinds(ps []Pair) ([]string, error) {
 // Ranked returns, for each line and its heading, the kinds from the
 // likeliest to the least: the form sieve.Options.Classify takes.
 func (c *Classifier) Ranked(headings, texts []string) ([][]string, error) {
+	return c.RankedContext(context.Background(), headings, texts)
+}
+
+// RankedContext is Ranked, stopping between its batches once ctx is
+// done, with ctx's error (2026-0114's D1): a batch takes a few
+// milliseconds, so the work stops soon after the caller stops waiting.
+func (c *Classifier) RankedContext(ctx context.Context, headings, texts []string) ([][]string, error) {
 	ps := make([]Pair, len(texts))
 	for i := range ps {
 		ps[i] = Pair{headings[i], texts[i]}
 	}
-	ls, err := c.Logits(ps)
+	ls, err := c.logits(ctx, ps)
 	if err != nil {
 		return nil, err
 	}
@@ -151,6 +173,11 @@ func (c *Classifier) Ranked(headings, texts []string) ([][]string, error) {
 // shortest first, so that each batch is padded little: a pair's logits
 // don't depend on the others in its batch (D4), and this halves the time.
 func (c *Classifier) Logits(ps []Pair) ([][]float32, error) {
+	return c.logits(context.Background(), ps)
+}
+
+// logits is Logits, stopping between batches once ctx is done.
+func (c *Classifier) logits(ctx context.Context, ps []Pair) ([][]float32, error) {
 	first := make(map[Pair]int, len(ps)) // each distinct pair's place in es
 	of := make([]int, len(ps))           // each pair's place in es
 	var es []wordpiece.Encoding
@@ -173,6 +200,9 @@ func (c *Classifier) Logits(ps []Pair) ([][]float32, error) {
 	size := max(c.BatchSize, 1) // a size below one would never move on
 	batch := make([]wordpiece.Encoding, 0, size)
 	for start := 0; start < len(order); start += size {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		these := order[start:min(start+size, len(order))]
 		batch = batch[:0]
 		for _, i := range these {

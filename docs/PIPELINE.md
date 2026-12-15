@@ -1684,11 +1684,17 @@ public module that will be the service, `sieved`, too (its D3). A
 caller builds a sieve once, and sends it batches of ads, naming the
 artefacts it wants back: `text`, the job description to embed, made
 from the embedded chunks in one place for every caller; `chunks`, each
-with what placed it, its fields and facts, and the ad's token totals;
-or `facts`. Each ad has its own status, so an ad that panics fails
-alone, and the ads of a batch the deadline stops are marked so that
-they can be sent again. A failing classifier fails the batch, as the
-sieve's fault, not the ads'.
+with what placed it, its fields and facts, and the ad's token totals
+in an object of their own, there only with the chunks; or `facts`.
+Each ad has its own status, so an ad that panics fails alone, and the
+ads of a batch the deadline stops are marked so that they can be sent
+again: `SIV504E` when the deadline came, `SIV499I` when the caller
+went. The classifier stops between its batches of eight once either
+happens, so the work ends within a few milliseconds of the caller's
+waiting. A failing classifier fails the batch, as the sieve's fault,
+not the ads'. A chunk's use is `embed`, `metadata` or `leave_out`, a
+name a client's code can take as it stands; the lab's runs and pages
+still say "leave out".
 
 ```go
 s, err := sieve.New(sieve.Options{Classifier: c, Learned: headings})
@@ -1700,7 +1706,9 @@ Without a classifier it runs on rules alone, in plain Go;
 its files match their manifest of checksums, `SHA256SUMS`
 ([SETUP.md](SETUP.md)). `onnx.OptionsFromEnv` reads the classifier's
 folder from `$SIEVE_CLASSIFIER` and the learned headings from
-`$SIEVE_LEARNED`, as a service would. Every answer carries a version
+`$SIEVE_LEARNED`, and the classifier's threads from `$SIEVE_THREADS`,
+as ONNX Runtime otherwise takes every core of the machine, not a
+container's share. Every answer carries a version
 stamp: the module's version and grammar's and scalar's, with the
 checksum of the program itself where any of them isn't a release (in
 the lab, under `go run` and in tests), and checksums of the learned
@@ -1713,7 +1721,8 @@ SDK.
 
 `chunkd` runs on it. Over 500 random ads, with the classifier, its
 pages and API answers were the same, byte for byte, before and after
-(2026-12-14), and its tests check the library's chunks are the lab's
+(2026-12-14), and again after 2026-0114's changes to the wire format
+(2026-12-15), and its tests check the library's chunks are the lab's
 sieve's, with the classifier and without. The other programs still
 call `internal/sieve` directly.
 

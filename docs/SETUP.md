@@ -233,7 +233,8 @@ cd models/classifier-minilm-l6-six && shasum -a 256 model.onnx vocab.txt labels.
 
 A program built on the library finds the classifier's folder at
 `$SIEVE_CLASSIFIER` and the learned headings at `$SIEVE_LEARNED`; with
-neither set, it places lines by rules alone.
+neither set, it places lines by rules alone. `$SIEVE_THREADS` sets how
+many threads the classifier runs on: unset, it takes one a core.
 
 ## Go
 

@@ -12,7 +12,17 @@ has the steps).
 
 ## Unreleased
 
-Nothing yet.
+- **The sieve's library, readied for `sieved`** (roadmap 2026-0114;
+  [record](docs/changes/2026-0114-sieved-the-service.md)): the
+  classifier stops between its batches once the deadline comes or the
+  caller goes, rather than running to its end; an ad not reached
+  because the caller went is `SIV499I`, apart from the deadline's
+  `SIV504E`; an ad's token totals come in a `totals` object, there
+  only with the chunks, so zero no longer reads as not asked for; a
+  chunk's use is `leave_out` on the wire, not "leave out"; and the
+  classifier's threads are a setting, `$SIEVE_THREADS` or
+  `onnx.Threads`, its bad values `SIV620T`. chunkd's pages and answers
+  are unchanged over 500 ads.
 
 ## v0.15.0 (2026-12-14)
 

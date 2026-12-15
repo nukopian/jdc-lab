@@ -106,6 +106,12 @@ var (
 		Meaning:  "The ad has neither a title nor a word in its description, so there is nothing to place. The others in the batch are unaffected.",
 		Action:   "Send the ad with its title and description; sent as it is, it gives the same answer.",
 	})
+	CallerGone = register(Code{
+		Name: "CallerGone", Number: 499, Severity: Information,
+		Template: "Ad %s not reached: the caller has gone",
+		Meaning:  "The caller stopped waiting, by hanging up or by cancelling, before this ad was placed, so the sieve stopped. Nothing is wrong with the sieve, and no one is left to answer, so it has no HTTP status. It is told apart from SIV504E so that a count of that code measures the sieve being too slow.",
+		Action:   "None: the caller chose to stop. Send the ads again if they are still wanted.",
+	})
 	InternalError = register(Code{
 		Name: "InternalError", Number: 500, Severity: Error,
 		Template: "Ad %s could not be placed: %v",
@@ -129,6 +135,12 @@ var (
 		Template: "Artefact %s can't be read: %v",
 		Meaning:  "An artefact, or the manifest of checksums beside it, is missing, can't be read, or isn't in the manifest.",
 		Action:   "Supply it at the path given, with its line in the manifest, or build the sieve without it.",
+	})
+	InvalidSetting = register(Code{
+		Name: "InvalidSetting", Number: 620, Severity: Terminating,
+		Template: "Setting %s=%q: %s",
+		Meaning:  "A setting, given by a flag or an environment variable, can't be read, or is out of its range.",
+		Action:   "Correct the setting, as the message says, and start again.",
 	})
 	NoClassifier = register(Code{
 		Name: "NoClassifier", Number: 610, Severity: Warning,

@@ -161,7 +161,7 @@ var tracer = otel.Tracer("github.com/nukopian/jdc-lab/pkg/sieve")
 // Parse places a batch of ads' lines, and gives each ad's status and
 // the artefacts asked for. Its error is a request that can't be read as
 // it stands, InvalidRequest; an ad that fails, or isn't reached before
-// ctx's deadline, has its own status, and the others are unaffected.
+// ctx ends, has its own status, and the others are unaffected.
 func (s *Sieve) Parse(ctx context.Context, r Request) (Result, error) {
 	ctx, span := tracer.Start(ctx, "sieve.Parse")
 	defer span.End()
@@ -173,7 +173,7 @@ func (s *Sieve) Parse(ctx context.Context, r Request) (Result, error) {
 	res := Result{Version: s.version, Ads: make([]AdResult, len(r.Ads))}
 	if err := ctx.Err(); err != nil {
 		for i, a := range r.Ads {
-			res.Ads[i] = failed(a.ID, NotReached, DeadlineReached.Wrap(err, a.ID))
+			res.Ads[i] = notReached(ctx, a.ID)
 		}
 		return res, nil
 	}
@@ -186,7 +186,7 @@ func (s *Sieve) Parse(ctx context.Context, r Request) (Result, error) {
 		}
 	case ctx.Err() != nil:
 		for i, a := range r.Ads {
-			res.Ads[i] = failed(a.ID, NotReached, DeadlineReached.Wrap(ctx.Err(), a.ID))
+			res.Ads[i] = notReached(ctx, a.ID)
 		}
 	case d != nil && d.Code == PanicRecovered:
 		// One ad may have panicked: place each alone, so that only it
@@ -234,15 +234,15 @@ func check(r Request) error {
 // alone places one ad by itself, giving its result, a failure if it
 // fails or panics, or NotReached if ctx is done.
 func (s *Sieve) alone(ctx context.Context, a Ad, want []Artefact) AdResult {
-	if err := ctx.Err(); err != nil {
-		return failed(a.ID, NotReached, DeadlineReached.Wrap(err, a.ID))
+	if ctx.Err() != nil {
+		return notReached(ctx, a.ID)
 	}
 	cas, err := s.place(ctx, []Ad{a})
 	switch {
 	case err == nil:
 		return result(cas[0], want)
 	case ctx.Err() != nil:
-		return failed(a.ID, NotReached, DeadlineReached.Wrap(ctx.Err(), a.ID))
+		return notReached(ctx, a.ID)
 	default:
 		d, _ := errors.AsType[*Diagnostic](err)
 		return failed(a.ID, Failed, d)
@@ -291,6 +291,27 @@ func (s *Sieve) place(ctx context.Context, as []Ad) (out []chunk.Ad, err error) 
 	return out, nil
 }
 
+// useOf is the lab's use of a chunk on the wire: "leave out" has a
+// space, awkward where a client names the values, so it is leave_out
+// here (2026-0114's D4), and the lab's runs and pages keep theirs.
+func useOf(u string) Use {
+	if u == chunk.LeaveOut {
+		return LeaveOut
+	}
+	return Use(u)
+}
+
+// notReached is the result of an ad ctx ended before it was placed:
+// SIV504E if its deadline came, and SIV499I if it was cancelled, as
+// when the caller has gone (2026-0114's D2).
+func notReached(ctx context.Context, id string) AdResult {
+	cause := context.Cause(ctx)
+	if errors.Is(cause, context.DeadlineExceeded) {
+		return failed(id, NotReached, DeadlineReached.Wrap(cause, id))
+	}
+	return failed(id, NotReached, CallerGone.Wrap(cause, id))
+}
+
 func failed(id string, st Status, d *Diagnostic) AdResult {
 	return AdResult{ID: id, Status: st, Code: d.Code.String(), Message: d.Message}
 }
@@ -314,9 +335,9 @@ func result(ca chunk.Ad, want []Artefact) AdResult {
 			}
 			r.Text = strings.Join(ps, "\n\n")
 		case Chunks:
-			r.Tokens, r.Embedded, r.Unmapped = ca.Tokens, ca.Embedded, ca.Unclassified
+			r.Totals = &Totals{Tokens: ca.Tokens, Embedded: ca.Embedded, Unmapped: ca.Unclassified}
 			for _, c := range ca.Chunks {
-				pc := Chunk{Kind: string(c.Kind), Heading: c.Heading, PlacedBy: c.PlacedBy, Use: Use(c.Use),
+				pc := Chunk{Kind: string(c.Kind), Heading: c.Heading, PlacedBy: c.PlacedBy, Use: useOf(c.Use),
 					Text: c.Text, Unmapped: c.Unmapped, Tokens: c.Tokens}
 				for _, f := range c.Fields {
 					pc.Fields = append(pc.Fields, Field{Label: f.Label, Value: f.Value})

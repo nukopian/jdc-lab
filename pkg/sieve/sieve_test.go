@@ -95,7 +95,8 @@ func TestParseAsTheLab(t *testing.T) {
 		t.Fatalf("%d chunks, want the lab's %d", len(got), len(want.Chunks))
 	}
 	for i, c := range want.Chunks {
-		if got[i].Kind != string(c.Kind) || got[i].Text != c.Text || string(got[i].Use) != c.Use {
+		use := strings.ReplaceAll(string(got[i].Use), "_", " ") // leave_out on the wire is the lab's "leave out"
+		if got[i].Kind != string(c.Kind) || got[i].Text != c.Text || use != c.Use {
 			t.Errorf("chunk %d: %+v, want the lab's %+v", i, got[i], c)
 		}
 	}
@@ -134,18 +135,38 @@ func TestParseInvalid(t *testing.T) {
 	}
 }
 
+// An ad not reached is told by why: the deadline, SIV504E, or the
+// caller gone, SIV499I (2026-0114's D2).
 func TestParseDeadline(t *testing.T) {
-	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
-	res, err := rulesAlone(t).Parse(ctx, sieve.Request{Ads: []sieve.Ad{ad("1"), ad("2")}, Want: sieve.Artefacts})
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, a := range res.Ads {
-		if a.Status != sieve.NotReached || a.Code != sieve.DeadlineReached.String() {
-			t.Errorf("ad %s: %s %s, want not reached, %v", a.ID, a.Status, a.Code, sieve.DeadlineReached)
+	for _, c := range stops {
+		ctx, cancel := c.ctx()
+		cancel()
+		res, err := rulesAlone(t).Parse(ctx, sieve.Request{Ads: []sieve.Ad{ad("1"), ad("2")}, Want: sieve.Artefacts})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, a := range res.Ads {
+			if a.Status != sieve.NotReached || a.Code != c.code.String() {
+				t.Errorf("%s: ad %s: %s %s, want not reached, %v", c.name, a.ID, a.Status, a.Code, c.code)
+			}
 		}
 	}
+}
+
+// stops are the two ways a context ends: its deadline, and its
+// cancelling, as when a caller hangs up; each cancel func ends it.
+var stops = []struct {
+	name string
+	ctx  func() (context.Context, func())
+	code sieve.Code
+}{
+	{"deadline", func() (context.Context, func()) {
+		ctx, cancel := context.WithCancelCause(context.Background())
+		return ctx, func() { cancel(context.DeadlineExceeded) }
+	}, sieve.DeadlineReached},
+	{"caller gone", func() (context.Context, func()) {
+		return context.WithCancel(context.Background())
+	}, sieve.CallerGone},
 }
 
 // classifier is a classifier that calls each line the role, unless it
@@ -273,25 +294,27 @@ func TestParseWantTwice(t *testing.T) {
 	}
 }
 
-// A deadline reached while the batch is placed leaves every ad in it
-// not reached, to be sent again.
+// A deadline reached, or a caller gone, while the batch is placed leaves
+// every ad in it not reached, to be sent again.
 func TestParseDeadlineMidBatch(t *testing.T) {
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-	s, err := sieve.New(sieve.Options{Classifier: cancelling{cancel}})
-	if err != nil {
-		t.Fatal(err)
-	}
-	bad := ad("2")
-	bad.HTML = "<p>Intro line about the job here today.</p><p><strong>Zzyzx Corner</strong></p><p>We value zzyzx in all that the team does every day.</p>"
-	res, err := s.Parse(ctx, sieve.Request{Ads: []sieve.Ad{ad("1"), bad}, Want: sieve.Artefacts})
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, a := range res.Ads {
-		if a.Status != sieve.NotReached || a.Code != sieve.DeadlineReached.String() {
-			t.Errorf("ad %s: %s %s, want not reached, %v", a.ID, a.Status, a.Code, sieve.DeadlineReached)
+	for _, c := range stops {
+		ctx, cancel := c.ctx()
+		s, err := sieve.New(sieve.Options{Classifier: cancelling{cancel}})
+		if err != nil {
+			t.Fatal(err)
 		}
+		bad := ad("2")
+		bad.HTML = "<p>Intro line about the job here today.</p><p><strong>Zzyzx Corner</strong></p><p>We value zzyzx in all that the team does every day.</p>"
+		res, err := s.Parse(ctx, sieve.Request{Ads: []sieve.Ad{ad("1"), bad}, Want: sieve.Artefacts})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, a := range res.Ads {
+			if a.Status != sieve.NotReached || a.Code != c.code.String() {
+				t.Errorf("%s: ad %s: %s %s, want not reached, %v", c.name, a.ID, a.Status, a.Code, c.code)
+			}
+		}
+		cancel()
 	}
 }
 
@@ -323,5 +346,78 @@ func TestParseNoText(t *testing.T) {
 		case !empty && a.Status != sieve.OK:
 			t.Errorf("ad %s: %s %s, want OK", a.ID, a.Status, a.Code)
 		}
+	}
+}
+
+// An ad's totals come in an object of their own, there only with the
+// chunks, each field written even when zero, so that absent means not
+// asked for and zero means zero (2026-0114's D3).
+func TestParseTotals(t *testing.T) {
+	s := rulesAlone(t)
+	for _, c := range []struct {
+		want   []sieve.Artefact
+		totals bool
+	}{
+		{[]sieve.Artefact{sieve.Chunks}, true},
+		{[]sieve.Artefact{sieve.Text, sieve.Facts}, false},
+	} {
+		res, err := s.Parse(context.Background(), sieve.Request{Ads: []sieve.Ad{ad("1")}, Want: c.want})
+		if err != nil {
+			t.Fatal(err)
+		}
+		a := res.Ads[0]
+		if (a.Totals != nil) != c.totals {
+			t.Errorf("want %v: totals %+v, want them there: %v", c.want, a.Totals, c.totals)
+			continue
+		}
+		b, err := json.Marshal(a)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !c.totals {
+			if strings.Contains(string(b), "tokens") {
+				t.Errorf("want %v: %s, want no totals", c.want, b)
+			}
+			continue
+		}
+		if a.Totals.Tokens == 0 || a.Totals.Embedded == 0 {
+			t.Errorf("totals %+v, want tokens and embedded tokens", *a.Totals)
+		}
+		var zero struct{ Totals map[string]int }
+		if err := json.Unmarshal(must(json.Marshal(sieve.AdResult{Totals: &sieve.Totals{}})), &zero); err != nil {
+			t.Fatal(err)
+		}
+		if len(zero.Totals) != 3 {
+			t.Errorf("zero totals %v, want all three written", zero.Totals)
+		}
+	}
+}
+
+func must[T any](v T, err error) T {
+	if err != nil {
+		panic(err)
+	}
+	return v
+}
+
+// A chunk's use is one of the three, and none has a space, as the
+// lab's "leave out" has (2026-0114's D4).
+func TestParseUse(t *testing.T) {
+	res, err := rulesAlone(t).Parse(context.Background(), sieve.Request{Ads: []sieve.Ad{ad("1")}, Want: []sieve.Artefact{sieve.Chunks}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	left := false
+	for _, c := range res.Ads[0].Chunks {
+		switch c.Use {
+		case sieve.Embed, sieve.Metadata:
+		case sieve.LeaveOut:
+			left = true
+		default:
+			t.Errorf("chunk %q: use %q, want one of the three", c.Kind, c.Use)
+		}
+	}
+	if !left || sieve.LeaveOut != "leave_out" {
+		t.Errorf("left out: %v, as %q; want a chunk left out, as leave_out", left, sieve.LeaveOut)
 	}
 }

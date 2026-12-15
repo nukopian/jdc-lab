@@ -14,6 +14,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
 	"sync"
 
 	"github.com/nukopian/jdc-lab/internal/classifier"
@@ -32,9 +33,24 @@ type Classifier struct {
 	id string
 }
 
+// An Option changes how Load loads a classifier.
+type Option func(*settings)
+
+type settings struct{ threads int }
+
+// Threads has the classifier run on n threads, rather than as many as
+// the machine has cores, which ONNX Runtime takes by default even in a
+// container given a share of them. It changes how fast the classifier
+// runs, never what it answers, so it isn't in the version stamp.
+func Threads(n int) Option { return func(s *settings) { s.threads = n } }
+
 // Load starts ONNX Runtime, if it hasn't been, and loads the classifier
 // from dir, once its files match their manifest.
-func Load(dir string) (*Classifier, error) {
+func Load(dir string, opts ...Option) (*Classifier, error) {
+	var set settings
+	for _, o := range opts {
+		o(&set)
+	}
 	sums, err := sieve.Checked(dir, files...)
 	if err != nil {
 		return nil, err
@@ -42,7 +58,7 @@ func Load(dir string) (*Classifier, error) {
 	if err := classifier.Start(); err != nil {
 		return nil, sieve.ArtefactMissing.Wrap(err, "ONNX Runtime", err)
 	}
-	c, err := classifier.Load(dir)
+	c, err := classifier.LoadThreads(dir, set.threads)
 	if err != nil {
 		return nil, sieve.ArtefactMissing.Wrap(err, dir, err)
 	}
@@ -57,15 +73,12 @@ func Load(dir string) (*Classifier, error) {
 }
 
 // Rank gives, for each text read with its heading, the kinds likeliest
-// first. It doesn't start if ctx is done by its turn; once started, it
-// runs to the end.
+// first. Once ctx is done it stops, between its batches of eight, with
+// ctx's error.
 func (c *Classifier) Rank(ctx context.Context, headings, texts []string) ([][]string, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if err := ctx.Err(); err != nil {
-		return nil, err
-	}
-	return c.c.Ranked(headings, texts)
+	return c.c.RankedContext(ctx, headings, texts)
 }
 
 // ID names the classifier: its folder's name, and the start of a
@@ -86,22 +99,31 @@ const (
 	EnvClassifier = "SIEVE_CLASSIFIER"
 	// EnvLearned is the learned headings' file; unset, there are none.
 	EnvLearned = "SIEVE_LEARNED"
+	// EnvThreads is how many threads the classifier runs on; unset, or
+	// 0, as many as the machine has cores.
+	EnvThreads = "SIEVE_THREADS"
 )
 
 // OptionsFromEnv builds a sieve's options from the environment, as a
-// service would: the classifier from $SIEVE_CLASSIFIER and the learned
-// headings from $SIEVE_LEARNED, each left out if its variable is
-// unset. Close the classifier with done, once the sieve is no longer
-// used.
+// service would: the classifier from $SIEVE_CLASSIFIER, on
+// $SIEVE_THREADS threads, and the learned headings from $SIEVE_LEARNED,
+// each left out if its variable is unset. Close the classifier with
+// done, once the sieve is no longer used.
 func OptionsFromEnv() (o sieve.Options, done func() error, err error) {
 	done = func() error { return nil }
+	threads := 0
+	if v := os.Getenv(EnvThreads); v != "" {
+		if threads, err = strconv.Atoi(v); err != nil || threads < 0 {
+			return o, done, sieve.InvalidSetting.With(EnvThreads, v, "want a whole number of threads, or 0 for one a core")
+		}
+	}
 	if path := os.Getenv(EnvLearned); path != "" {
 		if o.Learned, err = os.ReadFile(path); err != nil {
 			return o, done, sieve.ArtefactMissing.Wrap(err, path, err)
 		}
 	}
 	if dir := os.Getenv(EnvClassifier); dir != "" {
-		c, err := Load(dir)
+		c, err := Load(dir, Threads(threads))
 		if err != nil {
 			return o, done, err
 		}
