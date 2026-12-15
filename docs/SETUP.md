@@ -257,7 +257,11 @@ taking work for a while after a signal to stop, while `/v1/ready`
 answers 503, so that a load balancer can stop sending first; it's off
 unless set. It keeps the classifier's verdicts and ads' results in
 memory, up to `-cache-size` MiB, 256 by default, 0 for none; the
-answers are the same either way.
+answers are the same either way. With a cache, it limits Go's heap
+softly to the cache's size and 128 MiB more, unless `GOMEMLIMIT` sets a
+limit of its own: without one, Go lets the heap grow to about twice what
+it holds. The classifier's memory, about 200 MiB, is ONNX Runtime's and
+outside the limit.
 
 `sieve-figures` takes the figures a deployment is sized by, with the
 conditions they were taken in: how long ads take, one at a time or in

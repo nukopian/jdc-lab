@@ -42,6 +42,7 @@ import (
 	"os/signal"
 	"runtime/pprof"
 	"strings"
+	"time"
 
 	"github.com/nukopian/jdc-lab/internal/ads"
 	"github.com/nukopian/jdc-lab/internal/figures"
@@ -195,11 +196,12 @@ func run(ctx context.Context, args []string, w io.Writer) error {
 	}
 	if t := out.Timing; t != nil {
 		sp := t.Spread
-		fmt.Fprintf(w, "%d ads, %d a request, want %s: %.1f ads a second\n", t.Ads, t.Batch, *want, t.PerSecond)
+		fmt.Fprintf(w, "%d ads, %d a request, want %s: %.1f ads a second, %.2f ms of wall time an ad\n",
+			t.Ads, t.Batch, *want, t.PerSecond, ms(t.WallPerAd))
 		fmt.Fprintf(w, "a request: median %.1f ms, p90 %.1f, p95 %.1f, p99 %.1f, max %.1f\n", sp.Median, sp.P90, sp.P95, sp.P99, sp.Max)
 		if *url == "" {
-			fmt.Fprintf(w, "CPU an ad %.1f ms; peak memory %d MB before the timed pass, %d MB after\n",
-				float64(t.CPUPerAd.Microseconds())/1000, t.Resting>>20, t.Peak>>20)
+			fmt.Fprintf(w, "CPU an ad %.2f ms; peak memory %d MiB before the timed pass, %d MiB after\n",
+				ms(t.CPUPerAd), t.Resting>>20, t.Peak>>20)
 		}
 		if h := out.Cache; h != nil {
 			fmt.Fprintf(w, "cache, over every pass: verdicts %d hits of %d, ads %d of %d\n", h.Verdicts, h.VerdictLookups, h.Ads, h.AdLookups)
@@ -210,6 +212,8 @@ func run(ctx context.Context, args []string, w io.Writer) error {
 	}
 	return nil
 }
+
+func ms(d time.Duration) float64 { return float64(d.Microseconds()) / 1000 }
 
 func share(part, whole int) string {
 	if whole == 0 {

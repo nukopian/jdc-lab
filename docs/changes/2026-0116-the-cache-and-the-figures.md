@@ -118,3 +118,22 @@ the peak so far, swollen by reading every ad of the run, 159 MB against
 27 MB once it read only the ads it needed; it now says "peak before the
 timed pass". The count of repeats in the Decisions was taken by a
 throwaway program, now `-repeats`.
+
+**The memory.** Over a full run of 29,240 ads in batches of 50, the
+library's peak was about 424 MiB higher with a 256 MiB cache than
+without: Go lets its heap grow to about twice what it holds, and a
+cache is held. So `sieved` limits Go's heap softly to the cache's size
+and 128 MiB more, unless `GOMEMLIMIT` sets a limit. Measured on
+`sieved` itself, by `/usr/bin/time -l`, at 7b9123c on the M2, each run
+once, starting at load 1.5 to 1.6:
+
+| `sieved`, 256 MiB cache | peak memory | ads a second | batch median, p99 |
+|---|---|---|---|
+| no limit | 695 MiB | 132.2 | 375 ms, 595 ms |
+| `GOMEMLIMIT=384MiB` | 588 MiB | 132.5 | 374 ms, 591 ms |
+| its own limit, 384 MiB | 586 MiB | 128.9 | 382 ms, 629 ms |
+
+The last two are the same setting, so their 3 percent apart is the
+noise between runs. About 200 MiB of each is ONNX Runtime's, outside
+Go's heap and the limit. `sieve-figures` now labels memory in MiB, as
+its figures always were, and gives the wall time an ad beside the rate.

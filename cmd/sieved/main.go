@@ -19,6 +19,8 @@
 // It keeps the classifier's verdicts and ads' results in memory, up to
 // -cache-size MiB, 256 by default, so a line or an ad it has seen
 // before isn't worked out again; the answers are the same either way.
+// With a cache, it limits Go's heap softly to the cache's size and 128
+// MiB more, unless GOMEMLIMIT sets a limit of its own.
 //
 // It starts not ready: it loads the classifier and learned headings,
 // checked against their manifests, starts listening, places an ad of
@@ -54,6 +56,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"runtime/debug"
 	"strings"
 	"syscall"
 	"time"
@@ -127,7 +130,7 @@ func parse(args []string, getenv func(string) string, stderr io.Writer) (setting
 	num(&s.server.MaxAdChars, "max-ad-chars", "SIEVE_MAX_AD_CHARS", d.MaxAdChars, "the most characters an ad may hold")
 	fs.Int64Var(&s.server.MaxBody, "max-body", d.MaxBody, "the most bytes a request's body may hold ($SIEVE_MAX_BODY)")
 	vars["max-body"] = "SIEVE_MAX_BODY"
-	num(&s.cacheSize, "cache-size", "SIEVE_CACHE_SIZE", 256, "MiB of memory to keep the classifier's verdicts and ads' results in; 0, none")
+	num(&s.cacheSize, "cache-size", "SIEVE_CACHE_SIZE", 256, "MiB of memory to keep the classifier's verdicts and ads' results in, with Go's heap limited to it and 128 more unless $GOMEMLIMIT is set; 0, none")
 	dur(&s.grace, "grace", "SIEVE_GRACE", 0, "how long to go on taking work, not ready, after a signal to stop")
 	dur(&s.drain, "drain", "SIEVE_DRAIN", 10*time.Second, "the longest to finish the requests in progress when stopping")
 	fs.BoolVar(&s.server.Try, "try", false, "serve a page at / to paste an ad and try it ($SIEVE_TRY)")
@@ -254,6 +257,9 @@ func run(ctx context.Context, args []string, getenv func(string) string, stderr 
 	if s.cacheSize > 0 {
 		o.Cache = sieve.NewMemoryCache(int64(s.cacheSize) << 20)
 	}
+	if n, ok := memoryLimit(s.cacheSize, getenv); ok {
+		debug.SetMemoryLimit(n)
+	}
 	defer func() { done() }() // done as it is then: set to nothing once called
 	sv, err := sieve.New(o)
 	if err != nil {
@@ -320,6 +326,25 @@ func run(ctx context.Context, args []string, getenv func(string) string, stderr 
 // OTLP over HTTP, if an OTLP endpoint is set in the environment, and
 // gives the func that flushes and stops it. With none set, it installs
 // nothing, and the API stays a no-op.
+// headroom is the memory, beyond the cache, that memoryLimit leaves Go's
+// heap for the requests in progress. Over a full run in batches of 50,
+// a limit of the cache's 256 MiB and this was no slower than none, and
+// its peak was about 110 MiB lower (roadmap 2026-0116).
+const headroom = 128
+
+// memoryLimit gives the soft limit for Go's heap, the cache's size and
+// headroom, if there is a cache and GOMEMLIMIT doesn't set one. Without
+// it, the garbage collector lets the heap grow to about twice what it
+// holds, and a full cache is held, so a 256 MiB cache would cost about
+// twice that. The classifier's memory is ONNX Runtime's, outside the
+// limit.
+func memoryLimit(cacheSize int, getenv func(string) string) (int64, bool) {
+	if cacheSize <= 0 || getenv("GOMEMLIMIT") != "" {
+		return 0, false
+	}
+	return int64(cacheSize+headroom) << 20, true
+}
+
 func telemetry(ctx context.Context, getenv func(string) string, log *slog.Logger) (stop func(), err error) {
 	stop = func() {}
 	traces := getenv("OTEL_EXPORTER_OTLP_ENDPOINT") != "" || getenv("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT") != ""

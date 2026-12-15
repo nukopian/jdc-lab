@@ -70,7 +70,7 @@ func TestTime(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if tm.Ads != 5 || tm.Batch != 2 || tm.Spread.N != 3 || tm.Failed != 0 || tm.PerSecond <= 0 {
+		if tm.Ads != 5 || tm.Batch != 2 || tm.Spread.N != 3 || tm.Failed != 0 || tm.PerSecond <= 0 || tm.WallPerAd != tm.Wall/5 {
 			t.Errorf("%T: %+v; want 5 ads in 3 requests, none failed", p, tm)
 		}
 	}

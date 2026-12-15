@@ -170,7 +170,8 @@ type Timing struct {
 	Batch     int           `json:"batch"`
 	Wall      time.Duration `json:"wall_ns"`
 	PerSecond float64       `json:"ads_per_second"`
-	Spread    Spread        `json:"spread"` // of each request, a batch or an ad
+	WallPerAd time.Duration `json:"wall_per_ad_ns"` // the pass's wall time over its ads
+	Spread    Spread        `json:"spread"`         // of each request, a batch or an ad
 	// CPU an ad and the peak memory are this process's: for a sieve in
 	// it, not for sieved, whose own they are.
 	// Resting is the peak before the timed pass, with the sieve built,
@@ -215,6 +216,7 @@ func Time(ctx context.Context, p Parser, ads []sieve.Ad, size int, want []sieve.
 	t.Wall = time.Since(start)
 	after := Used()
 	t.PerSecond = float64(len(ads)) / t.Wall.Seconds()
+	t.WallPerAd = t.Wall / time.Duration(len(ads))
 	t.Spread = SpreadOf(ms)
 	t.CPUPerAd = (after.CPU - before.CPU) / time.Duration(max(1, len(ads)))
 	t.Peak = after.Peak

@@ -270,3 +270,28 @@ func TestTelemetryOff(t *testing.T) {
 	}
 	stop()
 }
+
+func TestMemoryLimit(t *testing.T) {
+	none := func(string) string { return "" }
+	set := func(k string) string {
+		if k == "GOMEMLIMIT" {
+			return "1GiB"
+		}
+		return ""
+	}
+	for _, c := range []struct {
+		size   int
+		getenv func(string) string
+		want   int64
+		ok     bool
+	}{
+		{256, none, 384 << 20, true},
+		{1, none, 129 << 20, true},
+		{0, none, 0, false},  // no cache, no limit
+		{256, set, 0, false}, // GOMEMLIMIT's own
+	} {
+		if n, ok := memoryLimit(c.size, c.getenv); n != c.want || ok != c.ok {
+			t.Errorf("memoryLimit(%d) = %d, %v; want %d, %v", c.size, n, ok, c.want, c.ok)
+		}
+	}
+}

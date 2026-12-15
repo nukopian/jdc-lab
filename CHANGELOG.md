@@ -64,7 +64,9 @@ has the steps).
   every ad of the run, 27.6% of the lines the classifier is asked about
   repeat another. A store that fails never fails a request: it's
   logged, `SIV810W`, and the work done. `sieved` caches in 256 MiB by
-  default, `-cache-size`. `VectorKey` is the key for the vectors to
+  default, `-cache-size`, and limits Go's heap to the cache and 128 MiB
+  more, unless `GOMEMLIMIT` is set: without the limit, its peak over a
+  full run was 695 MiB, and with it 588 MiB, no slower. `VectorKey` is the key for the vectors to
   come. `sieve-figures` takes the figures a deployment is sized by,
   with the conditions they were taken in, so a rerun compares like for
   like.
