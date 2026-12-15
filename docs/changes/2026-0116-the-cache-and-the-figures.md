@@ -160,3 +160,12 @@ figures showed a 256 MiB cache costing about 424 MiB at the peak.
 
 **Outcome against Done when.** Met: the library caches through the
 interface, `sieved` by default, and the figures are in PIPELINE.md.
+
+**The wash-up.** With a cache, a classifier that ranked one line too
+many had its verdicts matched to the wrong lines: the ad was answered
+as placed, and both the verdicts and the ad were kept. One too few
+failed the ad, but kept verdicts for lines they weren't about. Without
+a cache, both fail the ad. `TestCacheMiscounted` reproduced both; an
+answer for the wrong number of lines now fails the ad either way, and
+nothing of it is kept. The way `sieved`'s memory was measured is in
+SETUP.md, so it can be taken again.

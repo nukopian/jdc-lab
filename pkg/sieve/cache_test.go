@@ -123,14 +123,17 @@ func TestCacheChangesNothing(t *testing.T) {
 
 // Ads that are new share the verdicts of lines seen before: only the
 // new lines go to the classifier.
+// unplaced is an ad whose lines, under a heading the rules don't know,
+// go to the classifier.
+const unplaced = "<p>Intro line about the job here today.</p><p><strong>Zzyzx Corner</strong></p>" +
+	"<p>We value zzyzx in all that the team does every day.</p>" +
+	"<p>Our people grow with us across the whole of the region.</p>" +
+	"<p>Every site has its own garden for the team to enjoy.</p>"
+
 func TestCacheVerdicts(t *testing.T) {
 	c := &varied{}
 	s := must(sieve.New(sieve.Options{Classifier: c, Cache: sieve.NewMemoryCache(1 << 20), Logger: quiet}))
-	// Lines under a heading the rules don't know go to the classifier.
-	lines := "<p>Intro line about the job here today.</p><p><strong>Zzyzx Corner</strong></p>" +
-		"<p>We value zzyzx in all that the team does every day.</p>" +
-		"<p>Our people grow with us across the whole of the region.</p>" +
-		"<p>Every site has its own garden for the team to enjoy.</p>"
+	lines := unplaced
 	parseJSON(t, s, sieve.Request{Ads: []sieve.Ad{{ID: "1", Title: "Picker", HTML: lines}}, Want: sieve.Artefacts})
 	first := c.asked()
 	// A new ad, so not answered whole from the cache, with one new line.
@@ -175,5 +178,42 @@ func TestVectorKey(t *testing.T) {
 	}
 	if k != sieve.VectorKey("model", 384, "text") || !strings.HasPrefix(k, "sieve/vector/v1/") {
 		t.Errorf("%s: want the same key each time, prefixed", k)
+	}
+}
+
+// miscounting ranks one line too few, or too many, as a faulty
+// classifier might.
+type miscounting struct {
+	varied
+	by int
+}
+
+func (c *miscounting) Rank(ctx context.Context, headings, texts []string) ([][]string, error) {
+	out, _ := c.varied.Rank(ctx, headings, texts)
+	if c.by < 0 {
+		return out[:len(out)-1], nil
+	}
+	return append(out, isieve.SixKinds), nil
+}
+
+// A classifier that ranks the wrong number of lines fails a request
+// the same with a cache as without, and leaves nothing in the cache: a
+// short answer can't be matched to its lines.
+func TestCacheMiscounted(t *testing.T) {
+	for _, by := range []int{-1, 1} {
+		plain := must(sieve.New(sieve.Options{Classifier: &miscounting{by: by}, Logger: quiet}))
+		mc := sieve.NewMemoryCache(1 << 20)
+		cached := must(sieve.New(sieve.Options{Classifier: &miscounting{by: by}, Cache: mc, Logger: quiet}))
+		r := sieve.Request{Ads: []sieve.Ad{{ID: "1", Title: "Picker", HTML: unplaced}}, Want: sieve.Artefacts}
+		a, b := parseJSON(t, plain, r), parseJSON(t, cached, r)
+		if !strings.Contains(string(a), `"status":"failed"`) {
+			t.Fatalf("by %d: without a cache %s; want the ad failed", by, a)
+		}
+		if string(a) != string(b) {
+			t.Errorf("by %d: with a cache\n%s\nwant as without\n%s", by, b, a)
+		}
+		if mc.Len() != 0 {
+			t.Errorf("by %d: the cache holds %d entries; want none", by, mc.Len())
+		}
 	}
 }

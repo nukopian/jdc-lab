@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"slices"
 	"strconv"
 	"strings"
@@ -101,7 +102,8 @@ func NewMemoryCache(maxBytes int64) *MemoryCache {
 	return &MemoryCache{max: maxBytes, order: list.New(), items: map[string]*list.Element{}}
 }
 
-// Get gives a key's value, if the cache has it. It never fails.
+// Get gives a key's value, if the cache has it. It never fails. The
+// value is the cache's own, not a copy: don't change it.
 func (c *MemoryCache) Get(_ context.Context, key string) ([]byte, bool, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -115,6 +117,7 @@ func (c *MemoryCache) Get(_ context.Context, key string) ([]byte, bool, error) {
 
 // Set keeps a key's value, dropping the least recently used to make
 // room. A value bigger than the whole cache isn't kept. It never fails.
+// It keeps value itself, not a copy: don't change it after.
 func (c *MemoryCache) Set(_ context.Context, key string, value []byte) error {
 	e := &entry{key: key, value: value}
 	if e.size() > c.max {
@@ -221,9 +224,18 @@ func (s *Sieve) rank(ctx context.Context, headings, texts []string) ([][]string,
 	if err != nil {
 		return nil, err
 	}
+	// An answer for the wrong number of lines can't be matched to them,
+	// and isn't kept; nor is a line ranked with fewer than the two
+	// kinds the sieve reads. Either fails the request, as without a
+	// cache.
+	if len(ranked) != len(mt) {
+		return nil, fmt.Errorf("sieve: the classifier ranked %d lines of %d", len(ranked), len(mt))
+	}
 	for j, kinds := range ranked {
 		out[at[j]] = kinds
-		s.keep(ctx, keys[at[j]], []byte(strings.Join(kinds, "\n")))
+		if len(kinds) >= 2 {
+			s.keep(ctx, keys[at[j]], []byte(strings.Join(kinds, "\n")))
+		}
 	}
 	return out, nil
 }

@@ -277,6 +277,21 @@ GOWORK=off go run ./cmd/sieve-figures -classifier models/classifier-minilm-l6-si
 `-batch` sets the ads a request, `-cache` a cache's MiB, and `-url`
 times a running `sieved` instead; `-help` lists the rest.
 
+With `-url`, the CPU and memory are `sieved`'s, not the command's: run
+it under `/usr/bin/time -l` (`-v` on Linux), time a whole run through
+it, then stop `sieved` itself, not `time`, which gives its maximum
+resident set size as it exits. PIPELINE.md's figures for `sieved`'s
+memory were taken so:
+
+```
+GOWORK=off go build -o /tmp/sieved ./cmd/sieved
+GOWORK=off go build -o /tmp/sieve-figures ./cmd/sieve-figures
+/usr/bin/time -l /tmp/sieved -listen 127.0.0.1:18080 -classifier models/classifier-minilm-l6-six -learned data/learned/headings.txt -places data/runs/latest/places.txt &
+until curl -sf http://127.0.0.1:18080/v1/ready; do sleep 1; done
+/tmp/sieve-figures -url http://127.0.0.1:18080 -batch 50 -warm=false
+pkill -TERM -x sieved
+```
+
 ### The image and the demo
 
 `sieved` also comes as an image, for amd64 and arm64, with ONNX Runtime

@@ -1,5 +1,5 @@
-# Only what the image builds from: the Go module, without its tests'
-# data. data/ and models/ are mounted at run time, never copied in.
+# Only what the image builds from: the Go module's code. data/ and
+# models/ are mounted at run time, never copied in.
 *
 !go.mod
 !go.sum

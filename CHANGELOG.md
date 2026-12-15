@@ -66,12 +66,20 @@ has the steps).
   logged, `SIV810W`, and the work done. `sieved` caches in 256 MiB by
   default, `-cache-size`, and limits Go's heap to the cache and 128 MiB
   more, unless `GOMEMLIMIT` is set: without the limit, its peak over a
-  full run was 695 MiB, and with it 588 MiB, no slower. `VectorKey` is the key for the vectors to
-  come. `sieve-figures` takes the figures a deployment is sized by,
+  full run was 695 MiB, and with it 586 MiB, no slower. `VectorKey` is
+  the key for the vectors to come. `sieve-figures` takes the figures a deployment is sized by,
   with the conditions they were taken in, so a rerun compares like for
   like: an ad takes about 6 ms with the classifier, of which HTTP and
   JSON are about 6%; batches of 50 give 115 ads a second against 85;
   the cache makes a whole run 13% faster.
+- **Their wash-up:** with a cache, a classifier that ranked one line
+  too many had its verdicts matched to the wrong lines, the ad answered
+  as placed and both kept in the cache, so a faulty model's answers
+  would have gone on being served after it was fixed, as long as the
+  cache held them; one too few failed the ad, but kept verdicts for
+  lines they weren't about. Without a cache, both fail the ad. Now an
+  answer for the wrong number of lines fails it either way, and none
+  of it is kept.
 - **`test-all.sh` checks Go's formatting,** as CI does: a test file
   gofmt would have changed passed here and failed CI.
 
