@@ -33,10 +33,7 @@ same at 1 to 8 requests at once.
 
 **Steps:**
 
-1. Move 0114 to Now in ROADMAP.md (a paragraph, its Serves line and a
-   link), and write its plan into the record, with a **Started:** line:
-   the roadmap's What, Why and Done when, D1 to D5, and the steps
-   below in more detail. Commit it as `docs:`.
+1. Done 2026-12-15: 0114 in Now, its plan in the record.
 2. The library's changes the decisions ask for (D1 to D4), each with a
    failing test first, and chunkd's 500 ads checked unchanged, as
    2026-0113's record describes.
@@ -50,19 +47,3 @@ same at 1 to 8 requests at once.
 
 **Done when** the roadmap's Done when for 0114 is met, its record says
 what happened, and this task goes.
-
-## Reopen the day's log, and carry it on
-
-**From:** jdc-lab's session, 2026-12-14 (jdc-lab b6a1e20b835fb8d47dd81886e9ea7cdf585c310e)
-**Waiting on:** nothing; do it first, at the session's start
-
-**What:** Iain keeps a log of the day's work outside the repository;
-the memory note `sieving-out-chunks-doc` says where, and how to edit
-it. It was closed on the evening of 2026-12-14, its wrap-up filled.
-Reopen it: add a row to its log table, newest first, saying the
-session has started and where the lab stands, then a row after each
-piece of work, or hourly, with any figure that moved, until Iain says
-stop. When he says to close it, fill a fresh wrap-up for the day.
-
-**Done when** the log has its opening row for the day; this task goes
-in the commit of the session's first piece of work.

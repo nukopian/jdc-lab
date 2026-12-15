@@ -1,6 +1,6 @@
 # 2026-0114. sieved, the service
 
-**Status:** open
+**Status:** in progress
 
 **Decisions:** D1 settled: at a deadline, the classifier stops between
 its batches. D2 settled: a caller gone is `SIV499I`, apart from a
@@ -15,6 +15,8 @@ the decisions behind it (D3, D8, D9); these questions came from
 2026-12-14
 
 **Depends on:** 2026-0113
+
+**Started:** 2026-12-15
 
 ## Decisions
 
@@ -79,3 +81,89 @@ recommended; the options and the reasons are kept as they were put.
   `facts` alone, without the chunks; a chunk carries its facts so that
   it explains itself, as chunkd's pages need; and a caller gets both
   only by asking for both. Neither alone serves both callers.
+
+## The plan
+
+**Serves:** deployment.
+
+**What:** the service half of the module 2026-0113 starts, one version
+with the library (2026-0113's D3): a public HTTP handler package and a
+thin command, `sieved`, as 2026-0061's D3, D8 and D9 have them:
+`/v1/parse`, `/health` and `/v1/ready`; load shed, deadlines passed
+through, limits and fixed error codes; flags with environment
+variables; a graceful shutdown; OpenTelemetry's SDK over OTLP, off when
+unconfigured; a page to try it behind `-try`. chunkd's `POST /api/chunk`
+goes.
+
+**Why:** anything that isn't Go, and the demo, call the sieve over HTTP.
+
+**What's known:** v0.15.0 released the library, `pkg/sieve` and
+`pkg/sieve/onnx`. D1 to D5 above are settled, and 2026-0061's D3, D8
+and D9 before them. The classifier places about 60 ads a second on
+this machine, the same at 1 to 8 requests at once, as ONNX Runtime
+already uses every core (2026-0113's wash-up).
+
+Three steps, each committed when it passes:
+
+1. **The library's changes the decisions ask for,** each with a
+   failing test first:
+   - D1: `internal/classifier` gains a method that takes a context and
+     checks it between its batches of eight; `pkg/sieve/onnx`'s `Rank`
+     calls it, so a deadline stops the work within a batch.
+   - D2: an ad not reached because the context was cancelled, rather
+     than its deadline reached, is `SIV499I`, registered with no HTTP
+     status.
+   - D3: an ad's totals move into a `totals` object, a pointer there
+     only with the chunks, its fields always written.
+   - D4: `Use`'s `LeaveOut` is `leave_out`, mapped from the lab's
+     "leave out" at the library's edge, and back in chunkd's pages.
+   - The classifier's threads as an option of `pkg/sieve/onnx`
+     (2026-0061's D6), as ONNX Runtime otherwise takes the machine's
+     cores rather than the container's share.
+
+   chunkd's pages and answers are checked over the same 500 ads before
+   and after, as 2026-0113's record describes, and must not move.
+2. **The handler package, `pkg/sieve/server`,** an `http.Handler` built
+   from a `*sieve.Sieve` and plain options, so a deployer's own program
+   can mount it:
+   - `POST /v1/parse`: a `sieve.Request` in, a `sieve.Result` out, 200
+     with a status for each ad; a request that fails whole answers with
+     `{"code", "message"}` and the code's status.
+   - `GET /health`, 204 while the process lives; `GET /v1/ready`, 200
+     once the server is marked ready, and 503 before that and from the
+     shutdown signal.
+   - Load shed: a cap on requests in progress, by default
+     `runtime.GOMAXPROCS(0)`, which follows the container's CPU quota;
+     a short wait for a slot, never past the request's deadline; then
+     503 with `Retry-After`. New codes for being busy and not ready.
+   - Deadlines: each request's context gets the server's cap (about 2 s
+     by default); a caller that hangs up cancels it, which is D2's
+     `SIV499I`.
+   - Limits: the body's bytes (`SIV413E`), the ads in a batch (50 by
+     default) and the characters in an ad, each refused with a code.
+   - Telemetry through OpenTelemetry's API only: a span for each
+     request, joining the caller's trace by its `traceparent`, and
+     counts of requests, ads by status and requests shed. No ad's text.
+   - Logs by `log/slog`, each with its `SIV` code.
+   - The `-try` page, served when its option is set: paste a title and
+     description, and see the text, chunks and facts `/v1/parse` gives.
+3. **The command, `cmd/sieved`:** a flag for each setting, each with an
+   environment variable of the same meaning (`-listen` and
+   `SIEVE_LISTEN`, 127.0.0.1:8080 by default, and so on); the
+   classifier and learned headings from `SIEVE_CLASSIFIER` and
+   `SIEVE_LEARNED`, checked against their manifests; a warm-up through
+   the sieve before ready; OpenTelemetry's SDK with the OTLP exporters
+   over HTTP, installed only when an `OTEL_EXPORTER_OTLP_*` endpoint is
+   set; JSON logs; and, on SIGINT or SIGTERM, ready off, the requests in
+   progress drained, then the classifier closed. chunkd's
+   `POST /api/chunk` goes, with its tests and its mentions.
+   PIPELINE.md gets a section on `sieved`, SETUP.md how to run it, the
+   README's Layout its rows, and the CHANGELOG its line.
+
+**Done when** `sieved` answers `/v1/parse` for a batch with the same
+chunks as chunkd gives, sheds load and stops cleanly under test, and
+PIPELINE.md and SETUP.md say how to run it.
+
+## What happened
+
+Nothing yet.

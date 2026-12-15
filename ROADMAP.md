@@ -55,13 +55,6 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-Nothing.
-
-## Next
-
-The service, split from 2026-0061, whose
-[record](docs/changes/2026-0061-the-service-grown-into-a-proof-of-concept.md) keeps the decisions behind each piece.
-
 ### 2026-0114. sieved, the service
 
 **Serves:** deployment
@@ -70,7 +63,7 @@ The service, split from 2026-0061, whose
 
 **Depends on:** 2026-0113
 
-**Record:** [2026-0114](docs/changes/2026-0114-sieved-the-service.md), open: five decisions from 2026-0113's wash-up, all settled: the classifier stopped between its batches at a deadline, `SIV499I` for a caller gone, and three of the wire format's details.
+**Record:** [2026-0114](docs/changes/2026-0114-sieved-the-service.md), in progress since 2026-12-15: five decisions from 2026-0113's wash-up, all settled: the classifier stopped between its batches at a deadline, `SIV499I` for a caller gone, and three of the wire format's details.
 
 **What:** the service half of the module 2026-0113 starts, one version
 with the library (2026-0113's D3): a public HTTP handler package and a
@@ -85,6 +78,11 @@ behind `-try`. chunkd's `POST /api/chunk` goes.
 **Done when** `sieved` answers `/v1/parse` for a batch with the same
 chunks as chunkd gives, sheds load and stops cleanly under test, and
 PIPELINE.md and SETUP.md say how to run it.
+
+## Next
+
+The service, split from 2026-0061, whose
+[record](docs/changes/2026-0061-the-service-grown-into-a-proof-of-concept.md) keeps the decisions behind each piece.
 
 ### 2026-0115. The image and the demo
 
