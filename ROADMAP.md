@@ -81,15 +81,3 @@ Once the library's API has stood unchanged for a release or two, with
 no caller waiting on a change, move the module, library and service
 together (2026-0113's D3), to a public repository of its own, as
 grammar and scalar are, and have the lab use it as any caller would.
-
-### 2026-0120. Place names in the text as location facts
-
-**Added:** 2026-12-15. **Size:** M (3)
-
-The facts find a location only by its postcode. A list of place names
-with a cue beside them, "based in", "covering", "our … office", could
-find the places an ad's text names, where they differ from its own
-location: several sites, or an area covered. Size isn't the problem;
-ambiguity is: a tenth of one run's one-word place names are English
-words, such as Reading, Stone and Remote. Measure how often the text
-adds a place first.
