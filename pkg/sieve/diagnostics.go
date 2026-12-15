@@ -108,8 +108,8 @@ var (
 	})
 	Stopping = register(Code{
 		Name: "Stopping", Number: 3, Severity: Information,
-		Template: "Stopping on %s: not ready, draining the requests in progress for up to %s",
-		Meaning:  "The service had a signal to stop. It answers /v1/ready with 503 at once, so no new work is sent, and finishes what it has.",
+		Template: "Stopping on %s: not ready, taking work for %s more, then draining the requests in progress for up to %s",
+		Meaning:  "The service had a signal to stop. It answers /v1/ready with 503 at once, so no new work is sent, takes what is sent for the grace (-grace), then finishes what it has.",
 		Action:   "None.",
 	})
 	Stopped = register(Code{
@@ -121,7 +121,7 @@ var (
 	NotReady = register(Code{
 		Name: "NotReady", Number: 10, Severity: Error, Status: http.StatusServiceUnavailable,
 		Template: "Not ready: %s",
-		Meaning:  "The service is starting, and hasn't yet warmed up, or is stopping, so it takes no work.",
+		Meaning:  "The service is starting, and hasn't yet warmed up, so it takes no work; or, answering /v1/ready, it is stopping, and takes only what is still sent it.",
 		Action:   "Send the request to another instance, or again once /v1/ready answers 200.",
 	})
 	CantListen = register(Code{

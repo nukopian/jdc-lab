@@ -1,0 +1,43 @@
+# The demo: sieved, with the page to try it, on http://127.0.0.1:8080/
+# (roadmap 2026-0115). From the lab's folder, with the classifier, the
+# learned headings and the places where SETUP.md puts them:
+#
+#   docker compose up
+#
+# Each can be elsewhere: SIEVE_MODELS_DIR names the models' folder and
+# SIEVE_CLASSIFIER_NAME the classifier's within it, SIEVE_LEARNED_FILE
+# and SIEVE_PLACES_FILE the others, and SIEVE_PORT the port, in the
+# environment or a .env file beside this one. Each is mounted read-only.
+# The classifier keeps its folder's name, which the version stamp gives.
+
+services:
+  sieved:
+    build: .
+    image: jdc-lab/sieved:dev
+    ports:
+      - "127.0.0.1:${SIEVE_PORT:-8080}:8080"
+    environment:
+      SIEVE_CLASSIFIER: /models/${SIEVE_CLASSIFIER_NAME:-classifier-minilm-l6-six}
+      SIEVE_LEARNED: /data/headings.txt
+      SIEVE_PLACES: /data/places.txt
+      SIEVE_TRY: "true"
+    volumes:
+      - type: bind
+        source: ${SIEVE_MODELS_DIR:-./models}
+        target: /models
+        read_only: true
+      - type: bind
+        source: ${SIEVE_LEARNED_FILE:-./data/learned/headings.txt}
+        target: /data/headings.txt
+        read_only: true
+      - type: bind
+        source: ${SIEVE_PLACES_FILE:-./data/runs/latest/places.txt}
+        target: /data/places.txt
+        read_only: true
+    # Nothing to write, no privileges to gain.
+    read_only: true
+    tmpfs: /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    # Longer than sieved's -drain, 10 s, so it finishes before it's killed.
+    stop_grace_period: 15s

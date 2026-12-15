@@ -194,6 +194,47 @@ func TestStopsCleanly(t *testing.T) {
 	}
 }
 
+// With a grace, sieved says it isn't ready at the signal, but goes on
+// taking work until the grace is over, so a load balancer has time to
+// stop sending it any.
+func TestGrace(t *testing.T) {
+	c := &slow{asked: make(chan struct{}, 1), gate: make(chan struct{})}
+	close(c.gate)
+	addr, l, stop := start(t, c, "-grace", "500ms")
+	ready(t, addr)
+
+	stopped := make(chan error, 1)
+	go func() { stopped <- stop() }()
+	for !strings.Contains(l.String(), sieve.Stopping.String()) {
+		time.Sleep(5 * time.Millisecond)
+	}
+	r, err := http.Get("http://" + addr + "/v1/ready")
+	if err != nil {
+		t.Fatalf("ready in the grace: %v", err)
+	}
+	r.Body.Close()
+	if r.StatusCode != http.StatusServiceUnavailable {
+		t.Errorf("ready in the grace: %d, want 503", r.StatusCode)
+	}
+	// Not ready doesn't mean refusing: work sent in the grace is done.
+	r, err = http.Post("http://"+addr+"/v1/parse", "application/json", strings.NewReader(body))
+	if err != nil {
+		t.Fatalf("parse in the grace: %v", err)
+	}
+	r.Body.Close()
+	if r.StatusCode != http.StatusOK {
+		t.Errorf("parse in the grace: %d, want 200", r.StatusCode)
+	}
+	select {
+	case err := <-stopped:
+		t.Fatalf("stopped in the grace: %v", err)
+	default:
+	}
+	if err := <-stopped; err != nil {
+		t.Errorf("run: %v", err)
+	}
+}
+
 func TestWarmUpFailed(t *testing.T) {
 	c := &slow{fail: true}
 	l := &logs{}

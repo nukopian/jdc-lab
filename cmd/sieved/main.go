@@ -5,7 +5,7 @@
 //
 //	sieved [-listen HOST:PORT] [-classifier DIR] [-learned FILE] [-places FILE] [-threads N]
 //	       [-max-in-flight N] [-wait D] [-deadline D] [-max-ads N]
-//	       [-max-ad-chars N] [-max-body BYTES] [-drain D] [-try]
+//	       [-max-ad-chars N] [-max-body BYTES] [-grace D] [-drain D] [-try]
 //
 // Each flag has an environment variable of the same meaning, as
 // SIEVE_LISTEN for -listen: flags as the lab's commands take them,
@@ -19,8 +19,10 @@
 // It starts not ready: it loads the classifier and learned headings,
 // checked against their manifests, starts listening, places an ad of
 // its own to warm up, then says it is ready. On SIGINT or SIGTERM it
-// says it isn't, finishes the requests in progress for up to -drain,
-// then frees the classifier.
+// says it isn't, goes on taking work for -grace, so that a load
+// balancer has time to stop sending it any, then finishes the requests
+// in progress for up to -drain, and frees the classifier. A second
+// signal stops it at once.
 //
 // Its logs are JSON, each with its SIV code (docs/DIAGNOSTICS.md).
 // With an OTEL_EXPORTER_OTLP_ENDPOINT, or the traces' or metrics' own,
@@ -69,6 +71,10 @@ import (
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	go func() {
+		<-ctx.Done()
+		stop() // a second signal stops it at once
+	}()
 	if err := run(ctx, os.Args[1:], os.Getenv, os.Stderr, load, nil); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			os.Exit(0)
@@ -81,7 +87,7 @@ func main() {
 type settings struct {
 	listen, classifier, learned, places string
 	threads                             int
-	drain                               time.Duration
+	grace, drain                        time.Duration
 	server                              server.Options
 }
 
@@ -117,6 +123,7 @@ func parse(args []string, getenv func(string) string, stderr io.Writer) (setting
 	num(&s.server.MaxAdChars, "max-ad-chars", "SIEVE_MAX_AD_CHARS", d.MaxAdChars, "the most characters an ad may hold")
 	fs.Int64Var(&s.server.MaxBody, "max-body", d.MaxBody, "the most bytes a request's body may hold ($SIEVE_MAX_BODY)")
 	vars["max-body"] = "SIEVE_MAX_BODY"
+	dur(&s.grace, "grace", "SIEVE_GRACE", 0, "how long to go on taking work, not ready, after a signal to stop")
 	dur(&s.drain, "drain", "SIEVE_DRAIN", 10*time.Second, "the longest to finish the requests in progress when stopping")
 	fs.BoolVar(&s.server.Try, "try", false, "serve a page at / to paste an ad and try it ($SIEVE_TRY)")
 	vars["try"] = "SIEVE_TRY"
@@ -149,10 +156,14 @@ func parse(args []string, getenv func(string) string, stderr io.Writer) (setting
 		{"max-ads", s.server.MaxAds < 1},
 		{"max-ad-chars", s.server.MaxAdChars < 1},
 		{"max-body", s.server.MaxBody < 1},
+		{"grace", s.grace < 0},
 		{"drain", s.drain < s.server.Deadline},
 	} {
 		if c.bad {
 			why := "want more than zero"
+			if c.name == "grace" {
+				why = "want zero or more"
+			}
 			if c.name == "drain" {
 				why = "want no less than -deadline, " + s.server.Deadline.String()
 			}
@@ -279,8 +290,9 @@ func run(ctx context.Context, args []string, getenv func(string) string, stderr 
 		return fail(sieve.CantListen.Wrap(err, s.listen, err))
 	case <-ctx.Done():
 	}
-	h.SetReady(false, "stopping")
-	logd(slog.LevelInfo, sieve.Stopping.With(context.Cause(ctx), s.drain))
+	h.Stopping()
+	logd(slog.LevelInfo, sieve.Stopping.With(context.Cause(ctx), s.grace, s.drain))
+	time.Sleep(s.grace)
 	drain, cancel := context.WithTimeout(context.Background(), s.drain)
 	defer cancel()
 	if err := srv.Shutdown(drain); err != nil {

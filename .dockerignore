@@ -1,0 +1,8 @@
+# Only what the image builds from: the Go module, without its tests'
+# data. data/ and models/ are mounted at run time, never copied in.
+*
+!go.mod
+!go.sum
+!cmd/sieved/
+!internal/
+!pkg/

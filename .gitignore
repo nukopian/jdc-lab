@@ -7,6 +7,7 @@
 !/*.*
 !/*/
 !/cpanfile
+!/Dockerfile
 /cmd/*/*
 !/cmd/*/*.*
 !/cmd/*/*/

@@ -165,6 +165,14 @@ func TestHealthAndReady(t *testing.T) {
 			t.Errorf("ready: /v1/ready %d %s, want 200 and the version", w.Code, w.Body)
 		}
 	}
+	// Stopping, it says it isn't ready, but takes the work it's sent.
+	h.Stopping()
+	if w := get("/v1/ready"); w.Code != http.StatusServiceUnavailable || !strings.Contains(w.Body.String(), "stopping") {
+		t.Errorf("Stopping: /v1/ready %d %s, want 503, stopping", w.Code, w.Body)
+	}
+	if w := post(h, request(sieve.Ad{ID: "1", HTML: html})); w.Code != http.StatusOK {
+		t.Errorf("Stopping: /v1/parse %d %s, want 200", w.Code, w.Body)
+	}
 }
 
 func TestTry(t *testing.T) {

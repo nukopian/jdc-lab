@@ -1769,8 +1769,10 @@ each a flag. Every failure, a wrong path or method included, answers
 with its `SIV` code. Every flag has an environment
 variable, as `SIEVE_LISTEN` for `-listen`, and a flag given wins.
 Started bare, it listens on 127.0.0.1:8080 and places by rules alone.
-On SIGINT or SIGTERM it stops saying it's ready, finishes what it has
-for up to `-drain`, 10 s, and frees the classifier last. Its logs are
+On SIGINT or SIGTERM it stops saying it's ready, goes on taking work
+for `-grace`, so that a load balancer can stop sending it first (off
+unless set), finishes what it has for up to `-drain`, 10 s, and frees
+the classifier last. Its logs are
 JSON, each with its `SIV` code; with an `OTEL_EXPORTER_OTLP_ENDPOINT`
 it sends traces and metrics by OTLP over HTTP, and a caller's
 `traceparent` joins its spans to the caller's trace.
@@ -1784,6 +1786,20 @@ location and `sieved` as its opening; so the places became an option of
 the library, in the version stamp, and `chunk -places` writes a run's.
 Its tests shed load, reach the deadline, lose a caller, and stop with a
 request in progress, which is answered before the classifier is freed.
+
+[Roadmap 2026-0115](changes/2026-0115-the-image-and-the-demo.md) puts
+it in an image, for amd64 and arm64: Debian's slim image, ONNX Runtime
+1.31.0 from its release, checked against its checksum, and `sieved`,
+run as a user with no privileges, about 48 MB to download and 150 MB
+unpacked. The classifier, the learned headings and the places are
+mounted read-only, each optional. The demo is one command, from the
+lab's folder, `docker compose up`, with the page on
+<http://127.0.0.1:8080/>; [SETUP.md](SETUP.md#the-image-and-the-demo)
+says what it needs. In the image on arm64, under Colima on this
+machine, its chunks matched chunkd's over the same 500 ads (2026-12-15),
+in about 11 s, about 45 ads a second, as Colima's machine has six of
+the eight cores. CI builds the image on an amd64 and an arm64 runner,
+and starts each by rules alone.
 
 ## Testing retrieval
 

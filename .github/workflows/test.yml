@@ -39,3 +39,41 @@ jobs:
       # or the standard library.
       - name: govulncheck
         run: go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
+
+  # The image (roadmap 2026-0115), built on each architecture's own
+  # runner, as ONNX Runtime needs cgo, then started by rules alone, with
+  # no model to mount: it must say it's ready, parse an ad, and stop
+  # cleanly on SIGTERM. ONNX Runtime's library must find everything it
+  # links to. Nothing is pushed anywhere.
+  image:
+    strategy:
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - run: docker build -t sieved .
+
+      - name: ONNX Runtime's links
+        run: |
+          links=$(docker run --rm --entrypoint ldd sieved /opt/onnxruntime/lib/libonnxruntime.so)
+          echo "$links"
+          if echo "$links" | grep -q 'not found'; then exit 1; fi
+
+      - name: start, parse and stop
+        run: |
+          docker run -d --name sieved -p 127.0.0.1:8080:8080 --read-only --cap-drop ALL sieved
+          for i in $(seq 60); do
+            curl -sf http://127.0.0.1:8080/v1/ready && break
+            sleep 0.5
+          done
+          echo
+          curl -sf -d '{"ads": [{"id": "1", "title": "Chef", "html": "<p>We cook for 200 covers.</p>"}], "want": ["text"]}' \
+            http://127.0.0.1:8080/v1/parse | tee answer.json
+          echo
+          grep -q '"status":"ok"' answer.json
+          docker stop sieved
+          docker logs sieved
+          test "$(docker inspect -f '{{.State.ExitCode}}' sieved)" = 0
+          docker logs sieved 2>&1 | grep -q SIV004I

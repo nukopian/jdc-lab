@@ -46,6 +46,16 @@ has the steps).
   answered 408, `SIV408E`. A wrong path or method, a bad flag and a
   failure to free the classifier now carry codes too, as every other
   failure does.
+- **`sieved` in an image, and a demo** (roadmap 2026-0115;
+  [record](docs/changes/2026-0115-the-image-and-the-demo.md)): one
+  image for amd64 and arm64, with ONNX Runtime built in, run as a user
+  with no privileges, the classifier, learned headings and places
+  mounted read-only; `docker compose up` runs the demo, with the page
+  to try it. In the image, its chunks are chunkd's over 500 random ads.
+  CI builds and starts the image on both architectures, and publishes
+  nothing. `sieved -grace` keeps taking work for a while after a signal
+  to stop, answering `/v1/ready` with 503, so a load balancer can stop
+  sending first; off unless set.
 - **`test-all.sh` checks Go's formatting,** as CI does: a test file
   gofmt would have changed passed here and failed CI.
 

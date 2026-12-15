@@ -35,11 +35,11 @@ The service has placed an ad of its own through the sieve, its classifier includ
 
 ## SIV003I
 
-**Message:** Stopping on …: not ready, draining the requests in progress for up to …
+**Message:** Stopping on …: not ready, taking work for … more, then draining the requests in progress for up to …
 
 **HTTP status:** none
 
-The service had a signal to stop. It answers /v1/ready with 503 at once, so no new work is sent, and finishes what it has.
+The service had a signal to stop. It answers /v1/ready with 503 at once, so no new work is sent, takes what is sent for the grace (-grace), then finishes what it has.
 
 **What to do:** None.
 
@@ -59,7 +59,7 @@ The requests in progress are answered, and the classifier's session is freed.
 
 **HTTP status:** 503 Service Unavailable
 
-The service is starting, and hasn't yet warmed up, or is stopping, so it takes no work.
+The service is starting, and hasn't yet warmed up, so it takes no work; or, answering /v1/ready, it is stopping, and takes only what is still sent it.
 
 **What to do:** Send the request to another instance, or again once /v1/ready answers 200.
 

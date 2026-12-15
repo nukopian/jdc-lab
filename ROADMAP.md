@@ -55,15 +55,7 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-### 2026-0115. The image and the demo
-
-**Serves:** deployment
-
-One image for amd64 and arm64, with ONNX Runtime built in, run as a
-non-root user, the models, learned headings and places mounted
-read-only; a compose file for the demo; CI building and starting both
-architectures; and a readiness grace in `sieved`, so a load balancer
-stops sending before it drains. [Record](docs/changes/2026-0115-the-image-and-the-demo.md).
+Nothing.
 
 ## Next
 

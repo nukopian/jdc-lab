@@ -19,7 +19,8 @@ entry at the root.
 - **Go** owns the root, where its tools expect it, but the root holds no
   Go code, only `go.mod` and `go.sum`. Programs go in `cmd/`, one folder
   each, and the packages they share in `internal/`, each with its tests
-  and examples beside it.
+  and examples beside it. `Dockerfile`, `.dockerignore` and
+  `compose.yaml` sit at the root too, beside the module they build.
 - **Perl**, which is optional, lives in `perl/`: programs in `perl/bin`,
   the lab's own modules in `perl/lib` (on `PERL5LIB`), tests in
   `perl/t`. Nothing else in the lab may depend on it.
@@ -359,6 +360,17 @@ formula, so the pin is what keeps it on the lab's version; going back
 once it has moved is awkward. If another formula needs a newer
 `onnxruntime`, Homebrew says so, and that's the time to move both.
 
+The image has a third copy, from ONNX Runtime's own release. Move it
+with the others: in the `Dockerfile`, set `ORT_VERSION`, and each
+architecture's `ORT_SHA256_*` to the checksum GitHub gives for its
+archive:
+
+```
+gh api repos/microsoft/onnxruntime/releases/tags/v1.31.0 --jq '.assets[] | select(.name|test("linux-(x64|aarch64)-[0-9.]+\\.tgz")) | [.name, .digest] | @tsv'
+```
+
+then build it and run the demo ([SETUP.md](SETUP.md#the-image-and-the-demo)).
+
 ## Improving the pipeline
 
 [PIPELINE.md](PIPELINE.md#improving-it) has how: the loop of measure,
@@ -397,8 +409,9 @@ PIPELINE.md's figures.
   [Conventional Commits](https://www.conventionalcommits.org) (`feat:`,
   `fix:`, `docs:`, `chore:`, `build(deps):` and so on), and are signed.
 - **CI:** every push to `develop` runs the Go checks (gofmt, vet, the
-  tests with the race detector, govulncheck) and gitleaks over the whole
-  history. The ONNX demo's tests skip there, with no ONNX Runtime;
+  tests with the race detector, govulncheck), builds the image on an
+  amd64 and an arm64 runner and starts it by rules alone, and runs
+  gitleaks over the whole history. The ONNX demo's tests skip there, with no ONNX Runtime;
   `test-all.sh` runs them, and the Python and Perl tests, here.
 - **Secrets:** gitleaks scans the whole history for secrets on every
   push to GitHub. Run it by hand before a tag, and after any history

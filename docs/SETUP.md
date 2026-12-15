@@ -25,6 +25,7 @@ step changes, the change and the guide go in the same commit.
 | gitleaks | 8.30.1 | scanning history for secrets | `brew install gitleaks` |
 | pandoc, Prince | any recent | PDFs of the documents | `brew install pandoc` and `brew install --cask prince` |
 | watchexec | 2.8.0 or newer | optional: restarting `chunkd` when the code or the run changes | `brew install watchexec` |
+| Colima, Docker | Docker 29 or newer, with Compose and Buildx | optional: the image and the demo | see [The image and the demo](#the-image-and-the-demo) |
 
 ## Get the code
 
@@ -251,7 +252,58 @@ go run ./cmd/sieved -classifier models/classifier-minilm-l6-six -learned data/le
 
 `-try` serves a page at <http://127.0.0.1:8080/> to paste an ad into;
 `go run ./cmd/sieved -help` lists the rest. It sends traces and metrics
-only when an `OTEL_EXPORTER_OTLP_ENDPOINT` is set.
+only when an `OTEL_EXPORTER_OTLP_ENDPOINT` is set. `-grace` keeps it
+taking work for a while after a signal to stop, while `/v1/ready`
+answers 503, so that a load balancer can stop sending first; it's off
+unless set.
+
+### The image and the demo
+
+`sieved` also comes as an image, for amd64 and arm64, with ONNX Runtime
+built in. The demo runs it with the classifier, the learned headings
+and the places mounted read-only, and the page to try it. On a Mac,
+[Colima](https://github.com/abiosoft/colima) runs the containers, and
+Homebrew's Docker client drives them:
+
+```
+brew install colima docker docker-compose docker-buildx
+colima start
+```
+
+Homebrew's Compose and Buildx are plugins: tell the client where they
+are, in `~/.docker/config.json`:
+
+```json
+{ "cliPluginsExtraDirs": ["/opt/homebrew/lib/docker/cli-plugins"] }
+```
+
+`docker compose version` and `docker buildx version` should each answer
+with a version. With the classifier exported, the learned headings
+copied from the private data store and the places written, as above,
+the demo is one command, from the lab's folder:
+
+```
+docker compose up
+```
+
+The first time, it builds the image, which takes about five minutes.
+Once the log says `SIV002I`, ready, open <http://127.0.0.1:8080/>.
+Ctrl-C stops it. If something is elsewhere, `SIEVE_MODELS_DIR` names the models' folder,
+`SIEVE_CLASSIFIER_NAME` the classifier's within it, `SIEVE_LEARNED_FILE`
+and `SIEVE_PLACES_FILE` the others, and `SIEVE_PORT` another port, in
+the environment or a `.env` file; `compose.yaml` has the rest.
+
+The image alone runs by rules, with nothing mounted:
+
+```
+docker build -t jdc-lab/sieved:dev .
+docker run --rm -p 127.0.0.1:8080:8080 jdc-lab/sieved:dev -try
+```
+
+Colima runs arm64 on an Apple silicon Mac. To build and run the amd64
+image there too, under emulation, add `--platform linux/amd64` to each
+command. It's about ten times slower, so a batch of many ads needs a
+longer deadline, as `-deadline 60s -drain 60s`.
 
 ## Go
 

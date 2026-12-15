@@ -4,7 +4,7 @@
 //
 //	POST /v1/parse   a sieve.Request in, a sieve.Result out
 //	GET  /health     204 while the process lives
-//	GET  /v1/ready   200 once ready, 503 before then and while stopping
+//	GET  /v1/ready   200 once ready, 503 before then and once stopping
 //	GET  /           a page to try it, if Options.Try is set
 //
 // A request that fails whole answers with its code's HTTP status and a
@@ -118,13 +118,14 @@ func (o Options) withDefaults() Options {
 }
 
 // A Server is the sieve's HTTP handler. It isn't ready until SetReady
-// says so: until then, and once a shutdown begins, /v1/ready and
-// /v1/parse answer 503.
+// says so: until then, /v1/ready and /v1/parse answer 503. Once
+// Stopping is called, /v1/ready answers 503, but /v1/parse goes on.
 type Server struct {
 	s     *sieve.Sieve
 	o     Options
 	slots chan struct{} // a token for each request in progress
 	state atomic.Value  // why it isn't ready, "" once it is
+	stop  atomic.Bool   // stopping: not ready, but still taking work
 	mux   *http.ServeMux
 	allow map[string]string // each path's methods, for a 405's Allow
 
@@ -174,6 +175,11 @@ func (h *Server) SetReady(ready bool, why string) {
 	h.state.Store(why)
 }
 
+// Stopping marks the server stopping: /v1/ready answers 503, so a load
+// balancer stops sending it work, but /v1/parse takes what it is still
+// sent, until the program shuts its http.Server down.
+func (h *Server) Stopping() { h.stop.Store(true) }
+
 // notReady says why the server isn't ready, or "" if it is.
 func (h *Server) notReady() string { return h.state.Load().(string) }
 
@@ -194,7 +200,11 @@ func (h *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Server) ready(w http.ResponseWriter, _ *http.Request) {
-	if why := h.notReady(); why != "" {
+	why := h.notReady()
+	if why == "" && h.stop.Load() {
+		why = "stopping"
+	}
+	if why != "" {
 		writeError(w, sieve.NotReady.With(why))
 		return
 	}

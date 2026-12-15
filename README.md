@@ -74,7 +74,8 @@ embeddings, and a large language model only where those fall short.
   another module can import. `sieved` is the service another system
   calls: a batch of ads in, each ad's text, chunks or facts out, with
   load shed, deadlines, coded errors and OpenTelemetry, and a page to
-  try it. [docs/PIPELINE.md](docs/PIPELINE.md) says how each stage works,
+  try it, in an image for amd64 and arm64, and a demo that runs it with
+  one command. [docs/PIPELINE.md](docs/PIPELINE.md) says how each stage works,
   what it measured, and how to improve it.
 - **Measured on two samples** of 2,000 and 5,000 ads, from different
   kinds of job, and checked on a third of 21,000. 88% of ads have
@@ -117,7 +118,7 @@ embeddings, and a large language model only where those fall short.
   job's; 5% of the facts listed are wrong. Measured again at v0.13.0,
   on a fresh draw, 13.5% (7.4% to 19.5%): no measurable change.
 - **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,
-  and why: `sieved`'s image and demo, and a cache, to finish the
+  and why: a cache, and the figures for deploying it, to finish the
   proof of concept.
 - **Retrieval** has had a first test: with job titles as queries, an
   ad without its boilerplate is found as well as the whole ad, for 16%
@@ -172,7 +173,7 @@ apart. Everything in the repository, folder by folder:
 | `docs/` | [PIPELINE.md](docs/PIPELINE.md), [KINDS.md](docs/KINDS.md), what each kind of line is, [DIAGNOSTICS.md](docs/DIAGNOSTICS.md), the sieve's message codes, [SETUP.md](docs/SETUP.md) and [MAINTAINING.md](docs/MAINTAINING.md), and the PDFs' style sheet |
 | `docs/changes/` | A [record](docs/changes/README.md) of each planned change: the plan, and what happened |
 | `scripts/` | Scripts for the repository itself: running every language's tests, and building the PDFs |
-| `.github/workflows/` | CI on every push: the Go checks and tests, and the secret scan |
+| `.github/workflows/` | CI on every push: the Go checks and tests, the image built and started on amd64 and arm64, and the secret scan |
 
 And file by file, at the root:
 
@@ -181,6 +182,8 @@ And file by file, at the root:
 | `requirements.txt` | Python packages, every one pinned |
 | `.python-version` | The Python version, for pyenv |
 | `go.mod`, `go.sum` | The Go module and its dependencies |
+| `Dockerfile`, `.dockerignore` | The image of `sieved`, the service, and what goes into building it |
+| `compose.yaml` | The demo: `sieved` with the classifier and the page to try it |
 | `cpanfile` | Perl modules, with the tools for working on the code |
 | `.perltidyrc`, `.perlcriticrc` | Perl::Tidy's and Perl::Critic's profiles |
 | `.envrc` | Sets up Python, Perl and Go on entering the folder, with direnv |
@@ -203,5 +206,6 @@ committing. [PIPELINE.md](docs/PIPELINE.md) describes how the lab
 turns a job ad into blocks, headings, sections and boilerplate, what
 each stage decides, and what it has measured so far. To try the
 sieve on any ad, `go run ./cmd/chunkd` and open
-<http://127.0.0.1:8060/>; to try the service, `go run ./cmd/sieved -try`
-and open <http://127.0.0.1:8080/>.
+<http://127.0.0.1:8060/>; to try the service, `go run ./cmd/sieved -try`,
+or `docker compose up` for the demo in its image, and open
+<http://127.0.0.1:8080/>.
