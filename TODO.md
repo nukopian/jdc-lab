@@ -2,7 +2,7 @@
 
 ## Headings lost when an ad is pasted as plain text
 
-**From:** jdc-lab's session, 2026-12-15 (jdc-lab 1e476b1ed2b4f6e64f4fb1d63a4f0a56e8bb0a69)
+**From:** jdc-lab's session, 2026-12-15 (jdc-lab 1e476b147f6558cb8b0f5510460e1143bf6de41f)
 **Waiting on:** nothing
 
 **What:** pasted as plain text into `sieved -try`'s page, an ad loses
