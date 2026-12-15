@@ -15,10 +15,13 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"
+	"go.opentelemetry.io/otel/metric"
+	"go.opentelemetry.io/otel/trace"
 
 	"github.com/nukopian/jdc-lab/internal/ads"
 	"github.com/nukopian/jdc-lab/internal/chunk"
@@ -53,6 +56,11 @@ type Options struct {
 	// one atop an ad is read as the job's location, and placed in the
 	// details. Without them, it knows only each ad's own locations.
 	Places []byte
+	// Cache, if set, keeps the classifier's verdicts and ads' results,
+	// for the sieve to look up before it works them out again; without
+	// it, it works out each anew. It doesn't change any answer, so it
+	// isn't in the version stamp.
+	Cache Cache
 	// Logger takes the sieve's warnings; nil means slog.Default().
 	Logger *slog.Logger
 }
@@ -64,6 +72,8 @@ type Sieve struct {
 	learned map[string]sections.Kind
 	places  chunk.Places
 	version string
+	lookups metric.Int64Counter // the cache's, by kind and hit
+	warned  atomic.Int64        // when a cache's failure was last logged, in Unix seconds
 }
 
 // New builds a sieve from its options, or says why it can't.
@@ -94,6 +104,9 @@ func New(o Options) (*Sieve, error) {
 		o.Logger.Warn(d.Message, "code", d.Code.String())
 	}
 	s.version = strings.Join(stamp, "; ")
+	// The API's own meter can't fail; an SDK's failure gives a no-op.
+	s.lookups, _ = otel.Meter(scope).Int64Counter("sieve.cache.lookups",
+		metric.WithDescription("Lookups in the cache, by kind (verdict, ad) and whether each was a hit"))
 	return s, nil
 }
 
@@ -167,7 +180,9 @@ func programSum() string {
 	return "sha256:" + hex.EncodeToString(h.Sum(nil)[:6])
 }
 
-var tracer = otel.Tracer("github.com/nukopian/jdc-lab/pkg/sieve")
+const scope = "github.com/nukopian/jdc-lab/pkg/sieve"
+
+var tracer = otel.Tracer(scope)
 
 // Parse places a batch of ads' lines, and gives each ad's status and
 // the artefacts asked for. Its error is a request that can't be read as
@@ -188,28 +203,27 @@ func (s *Sieve) Parse(ctx context.Context, r Request) (Result, error) {
 		}
 		return res, nil
 	}
-	cas, err := s.place(ctx, r.Ads)
-	d, _ := errors.AsType[*Diagnostic](err)
-	switch {
-	case err == nil:
-		for i, ca := range cas {
-			res.Ads[i] = result(ca, r.Want)
+	// The ads the cache has are answered from it; the rest are placed,
+	// with every artefact if they're to be cached, and then cut to
+	// those wanted.
+	var miss []Ad
+	var at []int
+	for i, a := range r.Ads {
+		if ar, ok := s.cachedAd(ctx, a); ok {
+			res.Ads[i] = only(ar, r.Want)
+			continue
 		}
-	case ctx.Err() != nil:
-		for i, a := range r.Ads {
-			res.Ads[i] = notReached(ctx, a.ID)
-		}
-	case d != nil && d.Code == PanicRecovered:
-		// One ad may have panicked: place each alone, so that only it
-		// fails.
-		for i, a := range r.Ads {
-			res.Ads[i] = s.alone(ctx, a, r.Want)
-		}
-	default:
-		// The classifier failed: the sieve's fault, not the ads'.
-		span.SetStatus(codes.Error, err.Error())
-		for i, a := range r.Ads {
-			res.Ads[i] = failed(a.ID, Failed, d)
+		miss = append(miss, a)
+		at = append(at, i)
+	}
+	want := r.Want
+	if s.o.Cache != nil {
+		want = Artefacts
+	}
+	if len(miss) > 0 {
+		for j, ar := range s.parse(ctx, span, miss, want) {
+			s.cacheAd(ctx, miss[j], ar)
+			res.Ads[at[j]] = only(ar, r.Want)
 		}
 	}
 	n := map[Status]int{}
@@ -219,6 +233,37 @@ func (s *Sieve) Parse(ctx context.Context, r Request) (Result, error) {
 	span.SetAttributes(attribute.Int("sieve.ok", n[OK]), attribute.Int("sieve.failed", n[Failed]),
 		attribute.Int("sieve.not_reached", n[NotReached]))
 	return res, nil
+}
+
+// parse places the ads, giving each its result with the artefacts
+// wanted.
+func (s *Sieve) parse(ctx context.Context, span trace.Span, as []Ad, want []Artefact) []AdResult {
+	out := make([]AdResult, len(as))
+	cas, err := s.place(ctx, as)
+	d, _ := errors.AsType[*Diagnostic](err)
+	switch {
+	case err == nil:
+		for i, ca := range cas {
+			out[i] = result(ca, want)
+		}
+	case ctx.Err() != nil:
+		for i, a := range as {
+			out[i] = notReached(ctx, a.ID)
+		}
+	case d != nil && d.Code == PanicRecovered:
+		// One ad may have panicked: place each alone, so that only it
+		// fails.
+		for i, a := range as {
+			out[i] = s.alone(ctx, a, want)
+		}
+	default:
+		// The classifier failed: the sieve's fault, not the ads'.
+		span.SetStatus(codes.Error, err.Error())
+		for i, a := range as {
+			out[i] = failed(a.ID, Failed, d)
+		}
+	}
+	return out
 }
 
 // check says whether a request can be read as it stands.
@@ -277,9 +322,9 @@ func (s *Sieve) place(ctx context.Context, as []Ad) (out []chunk.Ad, err error) 
 		}
 	}()
 	o := isieve.Options{Learned: s.learned, Places: s.places}
-	if c := s.o.Classifier; c != nil {
+	if s.o.Classifier != nil {
 		o.Classify = func(headings, texts []string) ([][]string, error) {
-			return c.Rank(ctx, headings, texts)
+			return s.rank(ctx, headings, texts)
 		}
 	}
 	ids := make([]string, len(as))

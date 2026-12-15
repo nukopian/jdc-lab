@@ -22,8 +22,8 @@ func env(vars map[string]string) func(string) string {
 
 func TestParseSettings(t *testing.T) {
 	s, err := parse(nil, env(nil), io.Discard)
-	if err != nil || s.listen != "127.0.0.1:8080" || s.server.MaxAds != 50 || s.server.Try {
-		t.Errorf("bare: %+v, %v; want 127.0.0.1:8080, 50 ads, no page", s, err)
+	if err != nil || s.listen != "127.0.0.1:8080" || s.server.MaxAds != 50 || s.server.Try || s.cacheSize != 256 {
+		t.Errorf("bare: %+v, %v; want 127.0.0.1:8080, 50 ads, no page, a cache of 256 MiB", s, err)
 	}
 	// A variable sets its flag's value; a flag given wins over it.
 	s, err = parse([]string{"-max-ads", "7"}, env(map[string]string{
@@ -39,6 +39,8 @@ func TestParseSettings(t *testing.T) {
 		{nil, map[string]string{"SIEVE_MAX_ADS": "many"}},
 		{nil, map[string]string{"SIEVE_THREADS": "-1"}},
 		{[]string{"-max-ads", "0"}, nil},
+		{[]string{"-cache-size", "-1"}, nil},
+		{[]string{"-grace", "-1s"}, nil},
 		{[]string{"-deadline", "20s"}, nil}, // longer than -drain's 10 s
 		{[]string{"extra"}, nil},
 		{[]string{"-max-ads", "x"}, nil},

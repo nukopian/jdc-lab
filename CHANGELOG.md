@@ -56,6 +56,18 @@ has the steps).
   nothing. `sieved -grace` keeps taking work for a while after a signal
   to stop, answering `/v1/ready` with 503, so a load balancer can stop
   sending first; off unless set.
+- **A cache, and the figures for deploying** (roadmap 2026-0116;
+  [record](docs/changes/2026-0116-the-cache-and-the-figures.md)): the
+  library looks up each ad's result, and each line's verdict from the
+  classifier, in a cache before working it out, `Options.Cache`, an
+  interface of bytes by key, with one in memory, `MemoryCache`. Over
+  every ad of the run, 27.6% of the lines the classifier is asked about
+  repeat another. A store that fails never fails a request: it's
+  logged, `SIV810W`, and the work done. `sieved` caches in 256 MiB by
+  default, `-cache-size`. `VectorKey` is the key for the vectors to
+  come. `sieve-figures` takes the figures a deployment is sized by,
+  with the conditions they were taken in, so a rerun compares like for
+  like.
 - **`test-all.sh` checks Go's formatting,** as CI does: a test file
   gofmt would have changed passed here and failed CI.
 

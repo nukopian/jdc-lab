@@ -5,7 +5,7 @@
 //
 //	sieved [-listen HOST:PORT] [-classifier DIR] [-learned FILE] [-places FILE] [-threads N]
 //	       [-max-in-flight N] [-wait D] [-deadline D] [-max-ads N]
-//	       [-max-ad-chars N] [-max-body BYTES] [-grace D] [-drain D] [-try]
+//	       [-max-ad-chars N] [-max-body BYTES] [-cache-size MiB] [-grace D] [-drain D] [-try]
 //
 // Each flag has an environment variable of the same meaning, as
 // SIEVE_LISTEN for -listen: flags as the lab's commands take them,
@@ -15,6 +15,10 @@
 // the classifier, learned headings and places read-only. The places are
 // names of places, a line each, as `chunk -places` writes a run's: with
 // them, a lone line naming one atop an ad is read as its location.
+//
+// It keeps the classifier's verdicts and ads' results in memory, up to
+// -cache-size MiB, 256 by default, so a line or an ad it has seen
+// before isn't worked out again; the answers are the same either way.
 //
 // It starts not ready: it loads the classifier and learned headings,
 // checked against their manifests, starts listening, places an ad of
@@ -86,7 +90,7 @@ func main() {
 // settings are sieved's, from its flags and environment.
 type settings struct {
 	listen, classifier, learned, places string
-	threads                             int
+	threads, cacheSize                  int
 	grace, drain                        time.Duration
 	server                              server.Options
 }
@@ -123,6 +127,7 @@ func parse(args []string, getenv func(string) string, stderr io.Writer) (setting
 	num(&s.server.MaxAdChars, "max-ad-chars", "SIEVE_MAX_AD_CHARS", d.MaxAdChars, "the most characters an ad may hold")
 	fs.Int64Var(&s.server.MaxBody, "max-body", d.MaxBody, "the most bytes a request's body may hold ($SIEVE_MAX_BODY)")
 	vars["max-body"] = "SIEVE_MAX_BODY"
+	num(&s.cacheSize, "cache-size", "SIEVE_CACHE_SIZE", 256, "MiB of memory to keep the classifier's verdicts and ads' results in; 0, none")
 	dur(&s.grace, "grace", "SIEVE_GRACE", 0, "how long to go on taking work, not ready, after a signal to stop")
 	dur(&s.drain, "drain", "SIEVE_DRAIN", 10*time.Second, "the longest to finish the requests in progress when stopping")
 	fs.BoolVar(&s.server.Try, "try", false, "serve a page at / to paste an ad and try it ($SIEVE_TRY)")
@@ -150,6 +155,7 @@ func parse(args []string, getenv func(string) string, stderr io.Writer) (setting
 		bad  bool
 	}{
 		{"threads", s.threads < 0},
+		{"cache-size", s.cacheSize < 0},
 		{"max-in-flight", s.server.MaxInFlight < 1},
 		{"wait", s.server.Wait <= 0},
 		{"deadline", s.server.Deadline <= 0},
@@ -161,7 +167,7 @@ func parse(args []string, getenv func(string) string, stderr io.Writer) (setting
 	} {
 		if c.bad {
 			why := "want more than zero"
-			if c.name == "grace" {
+			if c.name == "grace" || c.name == "cache-size" || c.name == "threads" {
 				why = "want zero or more"
 			}
 			if c.name == "drain" {
@@ -245,6 +251,9 @@ func run(ctx context.Context, args []string, getenv func(string) string, stderr 
 		return fail(err)
 	}
 	o.Logger = log
+	if s.cacheSize > 0 {
+		o.Cache = sieve.NewMemoryCache(int64(s.cacheSize) << 20)
+	}
 	defer func() { done() }() // done as it is then: set to nothing once called
 	sv, err := sieve.New(o)
 	if err != nil {

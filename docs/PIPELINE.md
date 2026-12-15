@@ -1787,6 +1787,22 @@ the library, in the version stamp, and `chunk -places` writes a run's.
 Its tests shed load, reach the deadline, lose a caller, and stop with a
 request in progress, which is answered before the classifier is freed.
 
+[Roadmap 2026-0116](changes/2026-0116-the-cache-and-the-figures.md)
+gives the library a cache, `Options.Cache`, an interface of bytes by
+key, so that a durable store such as Redis fits behind it, and one in
+memory, `MemoryCache`, which drops the least recently used past its
+bound. Before it works anything out, the sieve looks it up: an ad's
+result, by the version stamp and the ad's title, HTML and locations;
+and each line's verdict, by the classifier, the heading and the text.
+Over every ad of the run (29,240), a quarter of the lines the
+classifier is asked about repeat another (27.6%), mostly boilerplate
+recurring across ads; 1.1% of ads repeat whole, and 8.8% of the texts
+they sieve to. A store that fails is logged, `SIV810W`, at most once
+every ten seconds, and the work done as on a miss. `sieved` caches in
+256 MiB by default, `-cache-size`. With the cache, its chunks matched
+chunkd's over the same 500 ads, cold and warm. `sieve-figures` takes
+the figures a deployment is sized by, with their conditions.
+
 [Roadmap 2026-0115](changes/2026-0115-the-image-and-the-demo.md) puts
 it in an image, for amd64 and arm64: Debian's slim image, ONNX Runtime
 1.31.0 from its release, checked against its checksum, and `sieved`,

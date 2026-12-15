@@ -102,4 +102,19 @@ figures are in PIPELINE.md.
 
 ## What happened
 
-Nothing yet.
+**The cache.** As planned, with one change: the lookups are counted in
+the library, as `sieve.cache.lookups` by kind and hit, not in `sieved`,
+so any program built on the library has them. Over the same 500 ads as
+2026-0114's check, `sieved` with the cache matched chunkd's chunks and
+totals, every ad, sent once and again: the first pass shares verdicts
+across ads, and the second is answered from the cache whole. Twin ads
+in the same request both miss, as each is looked up before either is
+placed; across requests, the second is a hit. Not worth handling until
+a figure says otherwise.
+
+**The command.** `cmd/sieve-figures`, with its work in
+`internal/figures`. Its first version called memory "resting" that was
+the peak so far, swollen by reading every ad of the run, 159 MB against
+27 MB once it read only the ads it needed; it now says "peak before the
+timed pass". The count of repeats in the Decisions was taken by a
+throwaway program, now `-repeats`.

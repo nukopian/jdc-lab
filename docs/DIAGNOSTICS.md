@@ -263,6 +263,16 @@ OpenTelemetry's SDK couldn't start, or couldn't send its traces or metrics, as t
 
 **What to do:** Check the OTEL_EXPORTER_OTLP_* settings and the collector they name.
 
+## SIV810W
+
+**Message:** Cache: couldn't …: …
+
+**HTTP status:** none
+
+The cache's store couldn't be read or written, or gave a value that couldn't be read. The sieve worked out the answer as if the cache hadn't had it, so its answers are unaffected, only slower. Logged at most once every ten seconds.
+
+**What to do:** Check the cache's store, and that it is reachable.
+
 ## SIV900S
 
 **Message:** Ad …: a panic, recovered: …

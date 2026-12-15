@@ -24,7 +24,7 @@ const (
 // the meaning agrees: 000 to 099 starting and stopping, 200 to 299
 // success, 400 to 499 the caller's errors, 500 to 599 the sieve's own,
 // 600 to 699 artefacts and configuration, 700 to 799 the sieve's
-// processing, banded by stage, 800 to 899 telemetry, and 900 to 999
+// processing, banded by stage, 800 to 899 telemetry and the cache, and 900 to 999
 // defects.
 type Code struct {
 	// Name is the variable the code is held in, as Go code names it.
@@ -243,6 +243,12 @@ var (
 		Template: "Telemetry: %v",
 		Meaning:  "OpenTelemetry's SDK couldn't start, or couldn't send its traces or metrics, as to an OTLP endpoint not there. The sieve's answers are unaffected.",
 		Action:   "Check the OTEL_EXPORTER_OTLP_* settings and the collector they name.",
+	})
+	CacheFailed = register(Code{
+		Name: "CacheFailed", Number: 810, Severity: Warning,
+		Template: "Cache: couldn't %s: %v",
+		Meaning:  "The cache's store couldn't be read or written, or gave a value that couldn't be read. The sieve worked out the answer as if the cache hadn't had it, so its answers are unaffected, only slower. Logged at most once every ten seconds.",
+		Action:   "Check the cache's store, and that it is reachable.",
 	})
 	PanicRecovered = register(Code{
 		Name: "PanicRecovered", Number: 900, Severity: Severe,

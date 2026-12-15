@@ -255,7 +255,23 @@ go run ./cmd/sieved -classifier models/classifier-minilm-l6-six -learned data/le
 only when an `OTEL_EXPORTER_OTLP_ENDPOINT` is set. `-grace` keeps it
 taking work for a while after a signal to stop, while `/v1/ready`
 answers 503, so that a load balancer can stop sending first; it's off
-unless set.
+unless set. It keeps the classifier's verdicts and ads' results in
+memory, up to `-cache-size` MiB, 256 by default, 0 for none; the
+answers are the same either way.
+
+`sieve-figures` takes the figures a deployment is sized by, with the
+conditions they were taken in: how long ads take, one at a time or in
+batches, the CPU an ad costs, the memory held, and with `-repeats`,
+how often the work repeats. Build it against the published grammar and
+scalar, as the image is, and take the figures with nothing else
+running; it gives the load as it started:
+
+```
+GOWORK=off go run ./cmd/sieve-figures -classifier models/classifier-minilm-l6-six -learned data/learned/headings.txt -places data/runs/latest/places.txt -n 500
+```
+
+`-batch` sets the ads a request, `-cache` a cache's MiB, and `-url`
+times a running `sieved` instead; `-help` lists the rest.
 
 ### The image and the demo
 
