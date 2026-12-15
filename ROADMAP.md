@@ -55,15 +55,7 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-### 2026-0116. The cache, and the figures for deploying
-
-**Serves:** deployment
-
-A cache behind an interface of bytes by key, with one implementation in
-memory: the classifier's verdicts and whole ads' results, `sieved`
-caching by default; and the figures a deployment needs, taken by a lab
-command so a rerun compares like for like.
-[Record](docs/changes/2026-0116-the-cache-and-the-figures.md).
+Nothing.
 
 ## Next
 

@@ -1799,9 +1799,55 @@ classifier is asked about repeat another (27.6%), mostly boilerplate
 recurring across ads; 1.1% of ads repeat whole, and 8.8% of the texts
 they sieve to. A store that fails is logged, `SIV810W`, at most once
 every ten seconds, and the work done as on a miss. `sieved` caches in
-256 MiB by default, `-cache-size`. With the cache, its chunks matched
-chunkd's over the same 500 ads, cold and warm. `sieve-figures` takes
-the figures a deployment is sized by, with their conditions.
+256 MiB by default, `-cache-size`, and limits Go's heap softly to the
+cache and 128 MiB more, unless `GOMEMLIMIT` sets a limit. With the
+cache, its chunks matched chunkd's over the same 500 ads, cold and
+warm.
+
+`sieve-figures` takes the figures a deployment is sized by, with their
+conditions ([SETUP.md](SETUP.md#the-classifier-for-go) says how). Taken on
+2026-12-15 on this machine, an Apple M2 with four performance and four
+efficiency cores, at 7b9123c, against grammar v0.6.1 and scalar v0.6.5,
+over the run's first 500 ads, each sent once untimed first, asking for
+chunks and facts. The load average stood at 1.5 as the first started,
+and up to 4.8 as the classifier's own threads raised it; each figure is
+one run's.
+
+| Through | One ad a request: ads a second; median, p95, p99 | CPU an ad | Batches of 50: ads a second; a batch's median | CPU an ad |
+|---|---|---|---|---|
+| The library, by rules alone | 761; 1.2 ms, 2.5, 3.9 | 1.6 ms | 767; 66 ms | 1.6 ms |
+| The library, with the classifier | 85; 6.0 ms, 41, 59 | 47 ms | 115; 425 ms | 32 ms |
+| The same, on one thread | 31; 13 ms, 126, 176 | 33 ms | 40; 1.2 s | 25 ms |
+| `sieved`, with the classifier | 83; 6.3 ms, 42, 58 | | 111; 443 ms | |
+
+Nearly all of a request's time is work. An empty ad's round trip
+through `sieved` takes about 0.1 ms, and a real ad's JSON, both ways,
+about 0.3 ms more: about 6% of a single ad's 6.3 ms, and 4% of a
+batch's. The classifier is about three quarters of the time and 97% of
+the CPU. Its threads, one a core, trade CPU for waiting: an ad costs
+40% more CPU than on one thread, but its median halves and its p95
+falls by two thirds; a server busy with many requests at once would do
+better on fewer. Batches pay only with the classifier, whose own
+batches they fill: a third more ads a second, a third less CPU an ad,
+but each caller waits for the whole batch. Most ads are cheap; the few
+with many lines left for the classifier make the p95 seven times the
+median. Finding facts is 0.2 to 0.3 ms of an ad's rules, done whether
+asked for or not, as the sieve places lines by them: under 1% of an
+ad's CPU with the classifier, so there's little to gain by making it
+quicker.
+
+Over every ad of the run, 29,240 in batches of 50, read once from
+cold, a 256 MiB cache made the library 13% quicker, 137 ads a second
+against 122, at 25.4 ms of CPU an ad against 29.1: 23% of the lookups
+of verdicts hit, a little under the 27.6% that repeat, as twin lines in
+the same batch both miss, but only 0.8% of the ads, which pays across
+runs rather than within one. An ad found whole in the cache takes 0.04
+ms. `sieved` itself, over the same run with the same cache, peaked at
+695 MiB without a limit on Go's heap and 586 MiB with its own, at the
+same speed (132 ads a second without, 129 with its own and 132 with
+the same limit set by hand, which says how far runs differ). About 200
+MiB of that is ONNX Runtime's, with the model, outside Go's heap; by
+rules alone, without a cache, the library held about 43 MiB.
 
 [Roadmap 2026-0115](changes/2026-0115-the-image-and-the-demo.md) puts
 it in an image, for amd64 and arm64: Debian's slim image, ONNX Runtime

@@ -69,7 +69,9 @@ has the steps).
   full run was 695 MiB, and with it 588 MiB, no slower. `VectorKey` is the key for the vectors to
   come. `sieve-figures` takes the figures a deployment is sized by,
   with the conditions they were taken in, so a rerun compares like for
-  like.
+  like: an ad takes about 6 ms with the classifier, of which HTTP and
+  JSON are about 6%; batches of 50 give 115 ads a second against 85;
+  the cache makes a whole run 13% faster.
 - **`test-all.sh` checks Go's formatting,** as CI does: a test file
   gofmt would have changed passed here and failed CI.
 

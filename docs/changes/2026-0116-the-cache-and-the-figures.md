@@ -1,6 +1,6 @@
 # 2026-0116. The cache, and the figures for deploying
 
-**Status:** in progress
+**Status:** shipped, unreleased
 
 **Decisions:** D1 settled: the classifier's verdicts and whole ads'
 results cached, the vectors' key defined. D2 settled: an interface of
@@ -137,3 +137,26 @@ The last two are the same setting, so their 3 percent apart is the
 noise between runs. About 200 MiB of each is ONNX Runtime's, outside
 Go's heap and the limit. `sieve-figures` now labels memory in MiB, as
 its figures always were, and gives the wall time an ad beside the rate.
+
+**The figures.** In PIPELINE.md's section on `sieved`, with their
+conditions; the outputs, with a README saying what each run was, are in
+the private data store, under `figures/2026-12-15`. Over the whole run,
+the cache made the library 13% quicker, as 23% of the verdicts' lookups
+hit; whole ads hit 0.8%, which pays across runs, not within one. A
+single ad with the classifier takes about 6 ms, of which HTTP and JSON
+are about 6%; batches of 50 are a third quicker. Finding facts is 0.2
+to 0.3 ms of an ad, and is done whether asked for or not, as lines are
+placed by them; asking for chunks alone saved nothing measurable.
+
+**Changes from the plan.** Step 4's grammar items were not measured
+here. The lab's own checks of a phrase's first word were already gone,
+dropped on 2026-12-12 with grammar v0.5.6 (PIPELINE.md, reading facts).
+grammar 2026-0027, a rejected search allocating nothing, stays on
+grammar's roadmap, for its next session: it measured 2.4% of reading
+facts, and reading facts is under 1% of an ad's CPU with the
+classifier, so the sieve would gain little from it; there's nothing to
+hand to grammar's `TODO.md`. The memory limit was not planned: the
+figures showed a 256 MiB cache costing about 424 MiB at the peak.
+
+**Outcome against Done when.** Met: the library caches through the
+interface, `sieved` by default, and the figures are in PIPELINE.md.

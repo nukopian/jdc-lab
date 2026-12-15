@@ -75,7 +75,10 @@ embeddings, and a large language model only where those fall short.
   calls: a batch of ads in, each ad's text, chunks or facts out, with
   load shed, deadlines, coded errors and OpenTelemetry, and a page to
   try it, in an image for amd64 and arm64, and a demo that runs it with
-  one command. [docs/PIPELINE.md](docs/PIPELINE.md) says how each stage works,
+  one command. It caches what it has worked out, and an ad takes it
+  about 6 ms with the classifier, nearly all of it work, not HTTP;
+  batches of 50 go a third faster, 115 ads a second, and a cache 13%
+  faster again over a whole run. [docs/PIPELINE.md](docs/PIPELINE.md) says how each stage works,
   what it measured, and how to improve it.
 - **Measured on two samples** of 2,000 and 5,000 ads, from different
   kinds of job, and checked on a third of 21,000. 88% of ads have
@@ -117,9 +120,8 @@ embeddings, and a large language model only where those fall short.
   of the embedded lines shouldn't be, and 19% of those left out are the
   job's; 5% of the facts listed are wrong. Measured again at v0.13.0,
   on a fresh draw, 13.5% (7.4% to 19.5%): no measurable change.
-- **Next:** the [roadmap](ROADMAP.md) says what the lab means to do,
-  and why: a cache, and the figures for deploying it, to finish the
-  proof of concept.
+- **Next:** the proof of concept is finished. The
+  [roadmap](ROADMAP.md) holds ideas, none yet chosen.
 - **Retrieval** has had a first test: with job titles as queries, an
   ad without its boilerplate is found as well as the whole ad, for 16%
   fewer tokens, and the summary alone nearly as well, for a quarter of
