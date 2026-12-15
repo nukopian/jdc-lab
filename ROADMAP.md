@@ -117,20 +117,6 @@ An idea is a heading with its id, the date it was added, its size, and
 a line or two on what and why. Each wash-up prunes them: each is kept,
 promoted to Later or Next with its id, or dropped.
 
-### 2026-0112. The sieved text's efficacy, measured in a search engine
-
-**Added:** 2026-12-12, moved out of 2026-0061 (its D10). **Size:** L (5)
-
-**Depends on:** 2026-0114
-
-Whether embedding the sieved text rather than the ad as written makes
-search better, for less, measured in a search engine, with only the
-embedded text changed; real queries, drawn from the frequent, the
-middle and the long tail; pooled ads graded for each
-query, a judge's grades checked against a person's first; the rule for
-going ahead written before the results; and the difference paired by
-query, with confidence intervals.
-
 ### 2026-0117. The sieve in a repository of its own
 
 **Added:** 2026-12-12, from 2026-0061's D1. **Size:** M (3)
