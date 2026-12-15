@@ -55,30 +55,20 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-Nothing.
+### 2026-0115. The image and the demo
+
+**Serves:** deployment
+
+One image for amd64 and arm64, with ONNX Runtime built in, run as a
+non-root user, the models, learned headings and places mounted
+read-only; a compose file for the demo; CI building and starting both
+architectures; and a readiness grace in `sieved`, so a load balancer
+stops sending before it drains. [Record](docs/changes/2026-0115-the-image-and-the-demo.md).
 
 ## Next
 
 The service, split from 2026-0061, whose
 [record](docs/changes/2026-0061-the-service-grown-into-a-proof-of-concept.md) keeps the decisions behind each piece.
-
-### 2026-0115. The image and the demo
-
-**Serves:** deployment
-
-**Split from:** 2026-0061, on 2026-12-12. **Size:** M (3)
-
-**Depends on:** 2026-0114
-
-**What:** one image for amd64 and arm64, as 2026-0061's D2 and D7 have
-it: ONNX Runtime built in, a non-root user, the models, learned
-headings and places mounted read-only; a compose file for the demo; CI building
-both architectures.
-
-**Why:** machines differ, and a compose file runs alike on each.
-
-**Done when** a fresh clone, with the models, headings and places supplied,
-starts the demo with one command on arm64 and amd64, as SETUP.md says.
 
 ### 2026-0116. The cache, and the figures for deploying
 
