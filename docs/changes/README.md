@@ -88,8 +88,12 @@ Why, What's known, Steps, Done when.
 
 Newest first.
 
+- [The cache, and the figures for deploying](2026-0116-the-cache-and-the-figures.md)
+  (roadmap 2026-0116), shipped in v0.16.0
+- [The image and the demo](2026-0115-the-image-and-the-demo.md)
+  (roadmap 2026-0115), shipped in v0.16.0
 - [sieved, the service](2026-0114-sieved-the-service.md)
-  (roadmap 2026-0114), open
+  (roadmap 2026-0114), shipped in v0.16.0
 - [The ad's own facts back in the sieve](2026-0119-the-ads-own-facts-back-in-the-sieve.md)
   (roadmap 2026-0119), shipped in v0.14.0
 - [Facts as filters, on the sieve's facts](2026-0118-facts-as-filters-on-the-sieves-facts.md)

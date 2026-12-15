@@ -12,6 +12,12 @@ has the steps).
 
 ## Unreleased
 
+Nothing yet.
+
+## v0.16.0 (2026-12-15)
+
+`sieved`, the sieve as a service, in an image, with a cache and the figures for deploying it
+
 - **`sieved`, the sieve as a service** (roadmap 2026-0114;
   [record](docs/changes/2026-0114-sieved-the-service.md)):
   `POST /v1/parse` takes a batch of ads and gives each ad's text,

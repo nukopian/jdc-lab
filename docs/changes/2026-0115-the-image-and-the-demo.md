@@ -1,6 +1,6 @@
 # 2026-0115. The image and the demo
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.16.0
 
 **Decisions:** D1 settled: CI builds and starts the image on both
 architectures, and publishes nothing. D2 settled: a readiness grace in

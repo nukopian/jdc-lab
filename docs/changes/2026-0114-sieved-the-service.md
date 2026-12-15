@@ -1,6 +1,6 @@
 # 2026-0114. sieved, the service
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.16.0
 
 **Decisions:** D1 settled: at a deadline, the classifier stops between
 its batches. D2 settled: a caller gone is `SIV499I`, apart from a

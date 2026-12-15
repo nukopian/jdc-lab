@@ -1,6 +1,6 @@
 # 2026-0116. The cache, and the figures for deploying
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.16.0
 
 **Decisions:** D1 settled: the classifier's verdicts and whole ads'
 results cached, the vectors' key defined. D2 settled: an interface of
