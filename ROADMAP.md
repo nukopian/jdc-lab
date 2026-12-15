@@ -55,39 +55,19 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-Nothing.
-
-## Next
-
-The service, split from 2026-0061, whose
-[record](docs/changes/2026-0061-the-service-grown-into-a-proof-of-concept.md) keeps the decisions behind each piece.
-
 ### 2026-0116. The cache, and the figures for deploying
 
 **Serves:** deployment
 
-**Split from:** 2026-0061, on 2026-12-12. **Size:** M (3)
+A cache behind an interface of bytes by key, with one implementation in
+memory: the classifier's verdicts and whole ads' results, `sieved`
+caching by default; and the figures a deployment needs, taken by a lab
+command so a rerun compares like for like.
+[Record](docs/changes/2026-0116-the-cache-and-the-figures.md).
 
-**Depends on:** 2026-0113
+## Next
 
-**What:** the cache interface with one implementation in memory, keyed
-as 2026-0061's D6 has it; and the figures a deployment needs: CPU and
-memory per ad, resting and at the largest batch, with and without the
-classifier; how often the classifier's verdicts repeat across ads; how
-many distinct texts the ads sieve to.
-The figures also say how much of an ad's time, without the classifier,
-reading facts takes, and so what grammar's 2026-0026 (phrase needs,
-which would let the lab drop its own checks of a phrase's first word)
-and 2026-0027 (a rejected search allocating nothing) could save:
-measured against a working copy of grammar, and handed to its
-`TODO.md` if they pay.
-
-**Why:** a durable store, the containers' limits and their batch caps
-are chosen by whoever deploys it, and these figures are what they'd
-choose by.
-
-**Done when** the library caches through the interface, and the
-figures are in PIPELINE.md.
+Nothing.
 
 ## Later
 

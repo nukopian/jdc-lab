@@ -1,0 +1,105 @@
+# 2026-0116. The cache, and the figures for deploying
+
+**Status:** in progress
+
+**Decisions:** D1 settled: the classifier's verdicts and whole ads'
+results cached, the vectors' key defined. D2 settled: an interface of
+bytes by key, a store's failure logged, never failing a request. D3
+settled: `sieved` caches by default, in 256 MiB. D4 settled: the
+figures taken by a lab command.
+
+**Origin:** roadmap 2026-0116, split from 2026-0061, whose
+[record](2026-0061-the-service-grown-into-a-proof-of-concept.md) keeps
+the decisions behind it (D6)
+
+**Depends on:** 2026-0113
+
+**Started:** 2026-12-15
+
+## Decisions
+
+2026-0061's D6 named the cache's keys: vectors by a hash of the text
+embedded, with the embedder's model and dimensions; chunks and facts by
+the input, with the sieve's version. Before settling what to build, the
+repeats were counted, over every ad of the run (29,240), with the
+classifier, on 2026-12-15:
+
+| What repeats | In all | Distinct | Repeats |
+|---|---|---|---|
+| ads as sent: title, HTML and locations | 29,240 | 28,928 | 1.1% |
+| the texts the ads sieve to | 29,240 | 26,667 | 8.8% |
+| the lines the classifier is asked about, with their headings | 79,487 | 57,585 | 27.6% |
+
+The classifier is most of an ad's cost (every ad in about 4.5 minutes
+with it, 42 s without), and more than a quarter of what it's asked has
+been asked before, mostly boilerplate recurring across ads. Each was
+settled as recommended, at the maintainer's word, on 2026-12-15.
+
+- [x] **D1.** What does the cache hold? The options: the classifier's
+  verdicts and whole ads' results; whole ads alone, as D6 had it; or
+  the verdicts alone. **Settled: both.** The verdicts, keyed by the
+  classifier's ID, the heading and the text, would save about 28% of
+  the classifier's calls in this sample alone; whole ads, keyed by the
+  sieve's version and the ad, about 1% here, but more for ads sent
+  again over time, as a rules release re-sends every ad. The vectors'
+  key is defined, as D6 has it, but nothing is stored under it until
+  there's an embedder.
+- [x] **D2.** What shape is the interface? The options: values as bytes,
+  by key, or typed methods for each kind. **Settled: bytes by key,**
+  `Get` and `Set` with a context, so that Redis or any other store fits
+  behind it without knowing the sieve's types. A store's failure is
+  logged with its code, and the work is done as if it had missed: a
+  cache never fails a request. The one in memory drops the least
+  recently used, bounded in bytes.
+- [x] **D3.** Does `sieved` cache by default? The options: on, in
+  256 MiB, or off unless set. **Settled: on,** `-cache-size` and
+  `SIEVE_CACHE_SIZE`, 0 for none: every distinct verdict of the sample
+  would fit in a few megabytes, so it's cheap, and the demo gains.
+- [x] **D4.** How are the figures taken, so later ones compare like for
+  like? The options: a lab command, or Go benchmarks. **Settled: a lab
+  command,** timing single ads and batches through the library or a
+  running `sieved`, over a run's ads, reporting the median, p95, p99,
+  ads a second, CPU time an ad and peak memory, with the commit, the
+  machine, the load and the date. Benchmarks with benchstat are
+  standard, but they don't time `sieved` over HTTP or read the load.
+
+## The plan
+
+1. **The cache.** In `pkg/sieve`: a `Cache` interface, `Get(ctx, key)`
+   and `Set(ctx, key, value)`, bytes by key; `Options.Cache`; an
+   implementation in memory, least recently used, bounded in bytes. The
+   sieve wraps its classifier so that each line's verdict is asked of
+   the cache first, and caches each ad's result, all its artefacts,
+   giving back those asked for. The keys are hashes, each with a prefix
+   naming its kind and its format's version, so a change to either
+   never reads an old value as new. A vectors' key function for the
+   embedder to come. A store's failure is a new `SIV` code, a warning.
+   Tests: a differential one, every ad of a sample the same with the
+   cache as without; a hit that doesn't ask the classifier; a store
+   that fails, and the request answered.
+2. **`sieved`.** `-cache-size`, 256 MiB, 0 for none; hits and misses
+   as OpenTelemetry metrics, by kind.
+3. **The command.** `cmd/sieve-figures`, over a run's ads: through the
+   library, single ads and batches of the server's largest, with and
+   without the classifier and the cache, or against a running `sieved`
+   by its address; the figures above, and the conditions. It replaces
+   this record's count of repeats, as a mode of its own.
+4. **The figures,** on a quiet machine: CPU and memory per ad, resting
+   and at the largest batch, with and without the classifier; how often
+   the verdicts repeat, and the cache's hits over the run; how many
+   distinct texts. Then, without the classifier, how much of an ad's
+   time reading facts takes, and what grammar's 2026-0026 (the lab's
+   own checks of a phrase's first word dropped, now that grammar
+   rejects by needs) and 2026-0027 (a rejected search allocating
+   nothing, in a working copy) would save; handed to grammar's
+   `TODO.md` if they pay.
+5. **Documents.** PIPELINE.md gets the figures, with their conditions;
+   SETUP.md the cache's setting and the command; the README and the
+   CHANGELOG say so.
+
+**Done when** the library caches through the interface, and the
+figures are in PIPELINE.md.
+
+## What happened
+
+Nothing yet.
