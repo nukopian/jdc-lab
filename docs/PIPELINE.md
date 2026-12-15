@@ -1762,8 +1762,11 @@ rather than queueing it: past `-max-in-flight` requests at once, by
 default as many as the CPUs it may use, a request waits at most
 `-wait`, 100 ms, then answers 503, `SIV503E`, with `Retry-After`. Each
 request is worked on for at most `-deadline`, 2 s, and stops sooner if
-its caller hangs up; a batch holds at most 50 ads, an ad 100,000
-characters, a body 8 MiB, each a flag. Every flag has an environment
+its caller hangs up; its body too is read within the deadline, so a
+caller sending it slowly is answered 408 rather than holding a slot. A
+batch holds at most 50 ads, an ad 100,000 characters, a body 8 MiB,
+each a flag. Every failure, a wrong path or method included, answers
+with its `SIV` code. Every flag has an environment
 variable, as `SIEVE_LISTEN` for `-listen`, and a flag given wins.
 Started bare, it listens on 127.0.0.1:8080 and places by rules alone.
 On SIGINT or SIGTERM it stops saying it's ready, finishes what it has

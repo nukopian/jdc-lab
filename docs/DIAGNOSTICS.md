@@ -93,6 +93,16 @@ The service had to stop before every request in progress was answered, as its dr
 
 **What to do:** Allow a longer drain with -drain or SIEVE_DRAIN, no shorter than -deadline.
 
+## SIV031W
+
+**Message:** Freeing the classifier failed: …
+
+**HTTP status:** none
+
+Stopping, the service couldn't free the classifier's session. It stops anyway; the process's end frees what's left.
+
+**What to do:** None, unless it recurs: then report the message.
+
 ## SIV200I
 
 **Message:** Parsed … ads: … ok, … failed, … not reached, in …
@@ -112,6 +122,36 @@ A batch was answered. Each ad's own status is in the answer.
 The batch can't be read as it stands: no ads, an artefact the sieve doesn't know, or an ad with no id.
 
 **What to do:** Correct the request, as the message says, and send it again.
+
+## SIV404E
+
+**Message:** No … here
+
+**HTTP status:** 404 Not Found
+
+The service has nothing at that path: it has /v1/parse, /health and /v1/ready, and / only with -try.
+
+**What to do:** Correct the path.
+
+## SIV405E
+
+**Message:** … takes …, not …
+
+**HTTP status:** 405 Method Not Allowed
+
+The path is the service's, but not for that method. The answer's Allow header lists those it takes.
+
+**What to do:** Use the method the path takes: POST for /v1/parse, GET for the rest.
+
+## SIV408E
+
+**Message:** The body wasn't read before the deadline, …
+
+**HTTP status:** 408 Request Timeout
+
+The caller sent the request's body too slowly to be read within the deadline, so the service stopped waiting for it, rather than hold a slot another request could use.
+
+**What to do:** Send the body at once, as a whole, and check the network between the caller and the service.
 
 ## SIV413E
 

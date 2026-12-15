@@ -223,6 +223,28 @@ PIPELINE.md and SETUP.md say how to run it.
   order, as `test-all.sh` didn't run gofmt. It does now, over the files
   git would take.
 
+- **The wash-up, 2026-12-15,** of everything since v0.15.0, each
+  finding reproduced and given a failing test before its fix. Every
+  ad's chunks, with the classifier, and every pipeline stage were the
+  same before and after. Fixed, worst first:
+  1. **A slow body held a slot past the deadline.** The deadline
+     covered the work, not reading the body, so a caller sending its
+     body slowly kept its slot until the server's read timeout, 30 s:
+     with the default slots, as many as the CPUs, as many slow callers
+     would have shed every other request for that long. The body is
+     now read within the deadline, and a slow one answered 408,
+     `SIV408E`. The read deadline stays on a body not read whole, so
+     the answer goes out at once rather than wait on the rest; a test
+     keeps a connection alive past the deadline, and it still serves.
+  2. **A wrong path or method had no code:** ServeMux's plain-text 404
+     and 405, where D8 has every failure carry one. They're `SIV404E`
+     and `SIV405E` now, in JSON, a 405 with its `Allow`.
+  3. **Two of `sieved`'s log lines had no code:** a flag that couldn't
+     be read, and freeing the classifier failing. They're `SIV620T`
+     and a new `SIV031W`.
+  4. 0115's roadmap entry now names the places among what the image
+     mounts.
+
 **Outcome against Done when:** met. `sieved` answers `/v1/parse` for a
 batch with the same chunks as chunkd gives, given the run's places; its
 tests shed load and stop it cleanly with a request in progress; and

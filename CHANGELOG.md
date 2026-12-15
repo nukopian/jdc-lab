@@ -39,6 +39,13 @@ has the steps).
   process-wide places reached the library unseen, so its answers
   depended on something its version stamp didn't name. chunkd's pages
   and answers are unchanged over 500 ads.
+- **Its wash-up:** a caller sending its body slowly held one of the
+  service's few slots until the 30-second read timeout, rather than the
+  2-second deadline, so a handful of slow callers would have shed every
+  other request; the body is now read within the deadline, a slow one
+  answered 408, `SIV408E`. A wrong path or method, a bad flag and a
+  failure to free the classifier now carry codes too, as every other
+  failure does.
 - **`test-all.sh` checks Go's formatting,** as CI does: a test file
   gofmt would have changed passed here and failed CI.
 

@@ -142,6 +142,12 @@ var (
 		Meaning:  "The service had to stop before every request in progress was answered, as its drain time ran out.",
 		Action:   "Allow a longer drain with -drain or SIEVE_DRAIN, no shorter than -deadline.",
 	})
+	CloseFailed = register(Code{
+		Name: "CloseFailed", Number: 31, Severity: Warning,
+		Template: "Freeing the classifier failed: %v",
+		Meaning:  "Stopping, the service couldn't free the classifier's session. It stops anyway; the process's end frees what's left.",
+		Action:   "None, unless it recurs: then report the message.",
+	})
 	Parsed = register(Code{
 		Name: "Parsed", Number: 200, Severity: Information,
 		Template: "Parsed %d ads: %d ok, %d failed, %d not reached, in %s",
@@ -153,6 +159,24 @@ var (
 		Template: "Invalid request: %s",
 		Meaning:  "The batch can't be read as it stands: no ads, an artefact the sieve doesn't know, or an ad with no id.",
 		Action:   "Correct the request, as the message says, and send it again.",
+	})
+	NotFound = register(Code{
+		Name: "NotFound", Number: 404, Severity: Error,
+		Template: "No %s here",
+		Meaning:  "The service has nothing at that path: it has /v1/parse, /health and /v1/ready, and / only with -try.",
+		Action:   "Correct the path.",
+	})
+	MethodNotAllowed = register(Code{
+		Name: "MethodNotAllowed", Number: 405, Severity: Error,
+		Template: "%s takes %s, not %s",
+		Meaning:  "The path is the service's, but not for that method. The answer's Allow header lists those it takes.",
+		Action:   "Use the method the path takes: POST for /v1/parse, GET for the rest.",
+	})
+	BodyTimedOut = register(Code{
+		Name: "BodyTimedOut", Number: 408, Severity: Error,
+		Template: "The body wasn't read before the deadline, %s",
+		Meaning:  "The caller sent the request's body too slowly to be read within the deadline, so the service stopped waiting for it, rather than hold a slot another request could use.",
+		Action:   "Send the body at once, as a whole, and check the network between the caller and the service.",
 	})
 	BodyTooLarge = register(Code{
 		Name: "BodyTooLarge", Number: 413, Severity: Error,

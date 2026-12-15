@@ -41,6 +41,8 @@ func TestParseSettings(t *testing.T) {
 		{[]string{"-max-ads", "0"}, nil},
 		{[]string{"-deadline", "20s"}, nil}, // longer than -drain's 10 s
 		{[]string{"extra"}, nil},
+		{[]string{"-max-ads", "x"}, nil},
+		{[]string{"-nosuch"}, nil},
 	} {
 		_, err := parse(c.args, env(c.vars), io.Discard)
 		if d, ok := errors.AsType[*sieve.Diagnostic](err); !ok || d.Code != sieve.InvalidSetting {

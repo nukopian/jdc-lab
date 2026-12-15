@@ -33,6 +33,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"os"
 	"runtime"
 	"strconv"
 	"sync/atomic"
@@ -125,6 +126,7 @@ type Server struct {
 	slots chan struct{} // a token for each request in progress
 	state atomic.Value  // why it isn't ready, "" once it is
 	mux   *http.ServeMux
+	allow map[string]string // each path's methods, for a 405's Allow
 
 	requests metric.Int64Counter
 	ads      metric.Int64Counter
@@ -138,7 +140,8 @@ var tracer = otel.Tracer(scope)
 // New gives a server for the sieve s, not yet ready.
 func New(s *sieve.Sieve, o Options) *Server {
 	o = o.withDefaults()
-	h := &Server{s: s, o: o, slots: make(chan struct{}, o.MaxInFlight), mux: http.NewServeMux()}
+	h := &Server{s: s, o: o, slots: make(chan struct{}, o.MaxInFlight), mux: http.NewServeMux(),
+		allow: map[string]string{"/v1/parse": "POST", "/health": "GET, HEAD", "/v1/ready": "GET, HEAD"}}
 	h.state.Store("starting")
 	m := otel.Meter(scope)
 	// The instruments can't fail with the API's own meter; an SDK's
@@ -151,6 +154,7 @@ func New(s *sieve.Sieve, o Options) *Server {
 	h.mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNoContent) })
 	h.mux.HandleFunc("GET /v1/ready", h.ready)
 	if o.Try {
+		h.allow["/"] = "GET, HEAD"
 		h.mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, _ *http.Request) {
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			_, _ = w.Write(tryPage)
@@ -173,7 +177,21 @@ func (h *Server) SetReady(ready bool, why string) {
 // notReady says why the server isn't ready, or "" if it is.
 func (h *Server) notReady() string { return h.state.Load().(string) }
 
-func (h *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) { h.mux.ServeHTTP(w, r) }
+// ServeHTTP serves the routes; a path it hasn't, or a method a path
+// doesn't take, is answered with a code, as every failure is, rather
+// than ServeMux's plain text.
+func (h *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if _, pattern := h.mux.Handler(r); pattern != "" {
+		h.mux.ServeHTTP(w, r)
+		return
+	}
+	if allow, ok := h.allow[r.URL.Path]; ok {
+		w.Header().Set("Allow", allow)
+		writeError(w, sieve.MethodNotAllowed.With(r.URL.Path, allow, r.Method))
+		return
+	}
+	writeError(w, sieve.NotFound.With(r.URL.Path))
+}
 
 func (h *Server) ready(w http.ResponseWriter, _ *http.Request) {
 	if why := h.notReady(); why != "" {
@@ -231,6 +249,15 @@ func (h *Server) serve(ctx context.Context, w http.ResponseWriter, r *http.Reque
 	}
 	defer release()
 
+	// The body is read within the deadline too, so a caller sending it
+	// slowly holds its slot no longer than any other request would.
+	// Once it is read whole, the deadline goes, for the connection's
+	// next request; while it isn't, it stays, so that the server gives up
+	// on the rest of a slow body at once, and the answer goes out.
+	rc := http.NewResponseController(w)
+	if dl, ok := ctx.Deadline(); ok {
+		_ = rc.SetReadDeadline(dl) // not supported by every ResponseWriter, as a test's recorder
+	}
 	var req sieve.Request
 	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, h.o.MaxBody))
 	dec.DisallowUnknownFields()
@@ -238,11 +265,15 @@ func (h *Server) serve(ctx context.Context, w http.ResponseWriter, r *http.Reque
 		if _, ok := errors.AsType[*http.MaxBytesError](err); ok {
 			return sieve.Result{}, sieve.BodyTooLarge.Wrap(err, h.o.MaxBody)
 		}
+		if errors.Is(err, os.ErrDeadlineExceeded) {
+			return sieve.Result{}, sieve.BodyTimedOut.Wrap(err, h.o.Deadline)
+		}
 		return sieve.Result{}, sieve.InvalidRequest.Wrap(err, "the body isn't a request: "+err.Error())
 	}
 	if dec.More() {
 		return sieve.Result{}, sieve.InvalidRequest.With("the body holds more than one request")
 	}
+	_ = rc.SetReadDeadline(time.Time{})
 	if len(req.Ads) > h.o.MaxAds {
 		return sieve.Result{}, sieve.InvalidRequest.With(fmt.Sprintf("%d ads, more than the %d a batch may hold", len(req.Ads), h.o.MaxAds))
 	}

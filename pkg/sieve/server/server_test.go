@@ -1,10 +1,14 @@
 package server_test
 
 import (
+	"bufio"
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
+	"io"
 	"log/slog"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -161,9 +165,6 @@ func TestHealthAndReady(t *testing.T) {
 			t.Errorf("ready: /v1/ready %d %s, want 200 and the version", w.Code, w.Body)
 		}
 	}
-	if w := get("/"); w.Code != http.StatusNotFound {
-		t.Errorf("/ without Try: %d, want 404", w.Code)
-	}
 }
 
 func TestTry(t *testing.T) {
@@ -275,5 +276,85 @@ func TestTraceparent(t *testing.T) {
 	h.ServeHTTP(httptest.NewRecorder(), r)
 	if !strings.Contains(l.String(), `"trace_id":"4bf92f3577b34da6a3ce929d0e0e4736"`) {
 		t.Errorf("log %q: want the caller's trace id", l)
+	}
+}
+
+// A caller that sends its body slowly holds a slot no longer than the
+// deadline, so a few slow callers can't shed everyone else for the
+// server's read timeout; it is answered 408, SIV408E.
+func TestSlowBody(t *testing.T) {
+	h, _ := serve(t, nil, server.Options{MaxInFlight: 1, Wait: 10 * time.Millisecond, Deadline: 100 * time.Millisecond})
+	srv := httptest.NewServer(h)
+	defer srv.Close()
+	conn, err := net.Dial("tcp", srv.Listener.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	// Headers, and the start of a body that never comes.
+	fmt.Fprintf(conn, "POST /v1/parse HTTP/1.1\r\nHost: x\r\nContent-Type: application/json\r\nContent-Length: 1000\r\n\r\n{\"ads\": [")
+	time.Sleep(20 * time.Millisecond)  // it has the slot
+	time.Sleep(200 * time.Millisecond) // past its deadline
+	r, err := srv.Client().Post(srv.URL+"/v1/parse", "application/json", strings.NewReader(request(sieve.Ad{ID: "1", HTML: html})))
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.Body.Close()
+	if r.StatusCode != http.StatusOK {
+		t.Errorf("after a slow caller's deadline: %d, want 200", r.StatusCode)
+	}
+	conn.SetReadDeadline(time.Now().Add(time.Second))
+	resp, err := http.ReadResponse(bufio.NewReader(conn), nil)
+	if err != nil {
+		t.Fatalf("slow caller: no answer: %v", err)
+	}
+	b, _ := io.ReadAll(resp.Body)
+	if resp.StatusCode != http.StatusRequestTimeout || !strings.Contains(string(b), sieve.BodyTimedOut.String()) {
+		t.Errorf("slow caller: %d %s, want 408 %v", resp.StatusCode, b, sieve.BodyTimedOut)
+	}
+}
+
+// A connection kept alive serves its next request, however long after
+// the last one's deadline it comes.
+func TestKeepAlive(t *testing.T) {
+	h, _ := serve(t, nil, server.Options{Deadline: 50 * time.Millisecond})
+	srv := httptest.NewServer(h)
+	defer srv.Close()
+	for i := range 2 {
+		if i > 0 {
+			time.Sleep(150 * time.Millisecond)
+		}
+		r, err := srv.Client().Post(srv.URL+"/v1/parse", "application/json", strings.NewReader(request(sieve.Ad{ID: "1", HTML: html})))
+		if err != nil {
+			t.Fatalf("request %d: %v", i, err)
+		}
+		io.Copy(io.Discard, r.Body)
+		r.Body.Close()
+		if r.StatusCode != http.StatusOK {
+			t.Errorf("request %d: %d, want 200", i, r.StatusCode)
+		}
+	}
+}
+
+// A path the server doesn't have, or a method a path doesn't take, is
+// answered with a code too, in JSON, as every other failure is.
+func TestNotFound(t *testing.T) {
+	h, _ := serve(t, nil, server.Options{})
+	for _, c := range []struct {
+		method, path string
+		status       int
+		code         sieve.Code
+		allow        string
+	}{
+		{http.MethodGet, "/v2/parse", 404, sieve.NotFound, ""},
+		{http.MethodGet, "/", 404, sieve.NotFound, ""}, // no page without Try
+		{http.MethodGet, "/v1/parse", 405, sieve.MethodNotAllowed, "POST"},
+		{http.MethodPost, "/health", 405, sieve.MethodNotAllowed, "GET, HEAD"},
+	} {
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest(c.method, c.path, nil))
+		if w.Code != c.status || code(t, w) != c.code.String() || w.Header().Get("Allow") != c.allow {
+			t.Errorf("%s %s: %d %s, Allow %q; want %d %v, Allow %q", c.method, c.path, w.Code, w.Body, w.Header().Get("Allow"), c.status, c.code, c.allow)
+		}
 	}
 }

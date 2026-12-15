@@ -48,6 +48,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -129,7 +130,10 @@ func parse(args []string, getenv func(string) string, stderr io.Writer) (setting
 		}
 	}
 	if err := fs.Parse(args); err != nil {
-		return s, err
+		if errors.Is(err, flag.ErrHelp) {
+			return s, err
+		}
+		return s, sieve.InvalidSetting.Wrap(err, "flags", strings.Join(args, " "), err)
 	}
 	if fs.NArg() > 0 {
 		return s, sieve.InvalidSetting.With("argument", fs.Arg(0), "sieved takes flags alone")
@@ -284,7 +288,7 @@ func run(ctx context.Context, args []string, getenv func(string) string, stderr 
 		srv.Close()
 	}
 	if err := done(); err != nil {
-		log.Warn("closing the classifier: " + err.Error())
+		logd(slog.LevelWarn, sieve.CloseFailed.Wrap(err, err))
 	}
 	done = func() error { return nil }
 	logd(slog.LevelInfo, sieve.Stopped.With())
