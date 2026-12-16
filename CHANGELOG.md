@@ -12,6 +12,12 @@ has the steps).
 
 ## Unreleased
 
+Nothing yet.
+
+## v0.16.2 (2026-12-16)
+
+Python packages bumped for security advisories
+
 - **Three Python packages bumped for security advisories:** filelock
   4.3.0, soupsieve 4.0 and tornado 6.6.1, fixing 32 advisories (one
   high, in soupsieve). None is imported by the lab's own code; they come
