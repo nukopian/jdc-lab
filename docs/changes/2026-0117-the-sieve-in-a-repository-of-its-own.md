@@ -7,8 +7,10 @@ training tools go with it. D3 settled: so does `headingrules`. D4
 settled: the gazetteer stays in the lab. D5 settled: every built
 artefact is copied. D6 settled: no dependency on the lab. D7 settled:
 the ads go too, gzipped. D8 settled: large files in Git LFS. D9
-settled: the lab keeps its own sieve. D10 settled: the training set
-is remade from a copy of the chunker's lines.
+settled: the lab keeps its own sieve. D10 settled: the training set is
+remade from a copy of the chunker's lines. D11 settled: `chunk` tracks
+changes its own way, with a CLAUDE.md of its own. D12 settled: `main`,
+with branches and pull requests.
 
 **Origin:** roadmap 2026-0117, from 2026-0061's D1
 
@@ -70,6 +72,22 @@ is remade from a copy of the chunker's lines.
   packages the sieve already has in a newer form would be a second
   chunker to keep. A training set drawn from the sieve's own lines
   would be new work, when it's wanted.
+- [x] **D11.** How does `chunk` keep track of what changes, and does it
+  take the practice whole? Its own way, on 2026-12-16: a CHANGELOG
+  for callers and deployers, versioned by the API; the golden sets
+  rewritten by any change meant to move answers, with how many ads
+  moved in its commit and CHANGELOG line; each changed artefact's
+  checksum and stamp in the same commit; `TODO.md`, and change records
+  with ids of its own, written "chunk 2026-0001"; no roadmap until
+  there's more planned than those hold. Its CLAUDE.md is committed and
+  stands alone, as its other maintainers won't have the practice's
+  repositories; the practice is imported only from a git-ignored
+  CLAUDE.local.md.
+- [x] **D12.** Which branches? `main` alone, on 2026-12-16, with work
+  on short-lived branches off it into `main` by pull request, rebased
+  for a linear history, and releases as signed tags on `main`, chosen
+  for those who will maintain it after the lab. `develop` was renamed
+  to `main`.
 
 ## The plan
 
@@ -235,3 +253,20 @@ Two clean-ups came with it: `go.mod` tidied of the gazetteer's
 modules, which stayed in the lab by D4, and Perl taken out of
 `.envrc`, `test-all.sh`, `.gitignore` and the ONNX demo's comments, as
 none of the lab's Perl went. Perl stays in the lab.
+
+**Step 5, 2026-12-16.** `chunk` has documents of its own, for readers
+who may never use the lab: a README saying what the sieve is and where
+it stands, SETUP from a clone with Git LFS to a running `sieved`,
+MAINTAINING with D11's tracking and D12's branches, a CHANGELOG whose
+first entry is the move, a template for its change records, and a
+CLAUDE.md that stands alone. Its `requirements.txt` went from the
+lab's 140 pins to the 50 the training tools need, each at the version
+the classifier was trained with; the first install, unconstrained,
+took newer versions of the indirect ones, so it was redone with the
+lab's pins as constraints. Usage notes that said to run from the lab's
+folder, and the learned headings' warning and comments, which pointed
+at the data store, now speak of `chunk`'s own; references to the
+lab's roadmap ids stay, as true history, and the README says where
+their records are. It went in by pull request, as D12 has it, with
+`test-all.sh` passing, both golden sets included; nothing in it moves
+an answer.
