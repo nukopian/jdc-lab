@@ -135,8 +135,8 @@ data store:
 **Step 1, 2026-12-16.** `cmd/trainset` remakes the training set byte
 for byte. The training set was written at 08:45 on 2026-12-08, by
 `trainset` as of 8da4f08cf300dd259c6797e2ca7fbc1ab406a24a, from the
-lines `cmd/lines` wrote then. Rerun at that commit, on the same four samples, unchanged since
-2026-12-01, the pipeline and `cmd/lines` give 758,299 lines of 29,240
+lines `cmd/lines` wrote then. Rerun at that commit, on the same four
+samples, unchanged since 2026-12-01, the pipeline and `cmd/lines` give 758,299 lines of 29,240
 ads, 101,223 of them flagged; `trainset` over those lines, the
 judgements of D2 (`2026-0040-d2.jsonl`) and the four files of Qwen's
 labels takes the same 59,591 examples (40,000 from the rules, 19,305
