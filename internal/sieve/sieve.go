@@ -42,6 +42,7 @@ import (
 
 	"github.com/nukopian/jdc-lab/internal/ads"
 	"github.com/nukopian/jdc-lab/internal/chunk"
+	"github.com/nukopian/jdc-lab/internal/clean"
 	"github.com/nukopian/jdc-lab/internal/facts"
 	"github.com/nukopian/jdc-lab/internal/headings"
 	"github.com/nukopian/jdc-lab/internal/score"
@@ -579,7 +580,15 @@ func goesLast(l Line) bool {
 }
 
 // made returns a chunk of kind, its lines joined, and set as more says.
+// An item that opens with its own number or letter shows it alone, not
+// after the "- " of an item too: "1. Right to work", not "- 1. Right to
+// work" (record 2026-0121).
 func made(kind sections.Kind, use, by string, lines []string, more func(*chunk.Chunk)) chunk.Chunk {
+	for i, l := range lines {
+		if rest, ok := strings.CutPrefix(l, "- "); ok && clean.Numbered(rest) {
+			lines[i] = rest
+		}
+	}
 	t := strings.Join(lines, "\n")
 	c := chunk.Chunk{Kind: kind, PlacedBy: by, Use: use, Text: t, Tokens: chunk.Tokens(t)}
 	if more != nil {

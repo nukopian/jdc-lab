@@ -27,7 +27,7 @@
 </head>
 <body>
 <h1>Try the sieve</h1>
-<p class="lead">Paste a job ad's title and description, as text or HTML, and see the text the sieve would embed, the chunks it made it from, and the facts it found. The ad is sent to <code>POST /v1/parse</code> and kept nowhere.</p>
+<p class="lead">Paste a job ad's title and description, as text or HTML (copied from a web page, it's pasted as its HTML), and see the text the sieve would embed, the chunks it made it from, and the facts it found. The ad is sent to <code>POST /v1/parse</code> and kept nowhere.</p>
 <form id="form">
   <label for="title">Title</label>
   <input id="title" required>
@@ -50,13 +50,26 @@ function el(tag, text, cls) {
   return e;
 }
 
-// asHTML gives a description as HTML: as it is if it has tags, or each
-// line that isn't blank a paragraph, escaped.
+// asHTML gives a description as HTML: as it is if it has tags, or
+// escaped, its newlines kept, as the sieve reads plain text by its lines
+// and its blank lines (record 2026-0121).
 function asHTML(text) {
   if (/<\/?(p|br|ul|ol|li|div|strong|b|h[1-6])\b/i.test(text)) return text;
-  return text.split("\n").map(l => l.trim()).filter(Boolean)
-    .map(l => "<p>" + l.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") + "</p>").join("");
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
+
+// An ad copied from a web page is pasted as its HTML, which keeps the
+// bold and the lists that mark its headings, where the browser offers
+// it; otherwise as text.
+document.getElementById("html").addEventListener("paste", ev => {
+  const h = ev.clipboardData && ev.clipboardData.getData("text/html");
+  if (!h) return;
+  ev.preventDefault();
+  const doc = new DOMParser().parseFromString(h, "text/html");
+  doc.querySelectorAll("script, style, meta, link").forEach(e => e.remove());
+  const ta = ev.target;
+  ta.setRangeText(doc.body.innerHTML.trim(), ta.selectionStart, ta.selectionEnd, "end");
+});
 
 document.getElementById("form").addEventListener("submit", async ev => {
   ev.preventDefault();

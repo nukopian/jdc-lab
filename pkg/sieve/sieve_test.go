@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"log/slog"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -254,11 +255,11 @@ func TestParseClassifierFails(t *testing.T) {
 }
 
 // The stamp names what shapes the answers: the sieve's version and its
-// grammar's and scalar's, and, where those aren't released versions, as
+// grammar's and scalar's, the platform it runs on, and, where those aren't released versions, as
 // in a test binary, the build's own checksum.
 func TestVersion(t *testing.T) {
 	v := rulesAlone(t).Version()
-	for _, want := range []string{"sieve ", "grammar ", "scalar ", "build sha256:"} {
+	for _, want := range []string{"sieve ", "grammar ", "scalar ", "build sha256:", "platform " + runtime.GOOS + "/" + runtime.GOARCH} {
 		if !strings.Contains(v, want) {
 			t.Errorf("version %q has no %q", v, want)
 		}

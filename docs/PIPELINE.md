@@ -207,7 +207,8 @@ English:
 | A bold line of a job board's code ("INDPSAL", "#LI-KC1"), or of a statement of the right to work ("UK work authorisation required") | not bold, so no heading: text for the sieve, which places a code as the recruiter's (roadmap 2026-0042) | "#LI-KC1" → boilerplate; "HS2", capitals and figures, isn't a code |
 | A bold line of three or more terms between bars | a strapline, for the sieve to split, not a heading (2026-0042) | "Permanent \| Full-time \| 37.5 hours per week" → three details |
 | Six or more such items in one of the ad's last three blocks, after its header, bold or not; or a list under a heading "Keywords" or "Key Words" | a line labelled "Keywords: ", which the headings stage reads as a `keywords` field, metadata (roadmap 2026-0029) | "Installation \| Project Engineer \| LEV \| … \| Wigan \| Warrington" at an ad's end → one field, not embedded |
-| A line that opens with `*`, or with `-` before a space or a letter | the same: the mark goes, and lines in a row with it are a list | "*Home based" → "Home based"; "-5 degrees" keeps its minus |
+| A line that opens with `*`, with `-` before a space or a letter, or with `+`, `>`, `–` or `—` before a space | the same: the mark goes, and lines in a row with it are a list | "*Home based" → "Home based"; "-5 degrees" keeps its minus |
+| A line that opens with an item's number or letter, before a space: "1." or "1)" (of one or two figures), "(1)", "a)", "(a)", or a small letter and a full stop | lines in a row with the same kind of mark are a list; the number or letter stays, as it's the ad's text (record 2026-0121) | "1. Survey sites" and "2. Write reports" → two items; "2026.", "1.5 days" and "A. N. Other" are no items |
 | Other emoji and pictographs, and symbols used as bullets | nothing: when in doubt, a symbol goes | "✅ Long term work" → "Long term work"; "📢 Hiring now 📢" → "Hiring now" |
 | Invisible and control characters, Word's bullet, the replacement character | nothing | |
 | Odd spaces, such as the no-break space | a plain space | |
@@ -358,6 +359,29 @@ A few rules refine this:
   them to what's after, so the section carries on.
 - **List items are never headings.** A bold item is far more often a
   point made strongly than a heading.
+- **In plain text, a heading is known by how it stands.** In an ad
+  whose markup marks no heading (no heading tag, no line in bold, no
+  bold lead), a line set off by blank lines, past the ad's header (its
+  first block of 8 words or more), short, with no mark, and not a
+  sentence, is a heading if it has "&" in it, or is in title case, of
+  two words or more without figures and ending on a capital: "Skills &
+  Experience", "Key Responsibilities", but not "Send your CV to us
+  at", whose address cleaning took away. Any other such line is marked
+  `alone`, for sections to read by its words. Capitals count for
+  nothing: "WHAT WE OFFER" is read by its words, as any other text, and
+  "MULTIPLE SHIFTS AVAILABLE" is a line of the ad. A line one of a run of
+  such lines set off alike is a list's item, a paragraph each, not a
+  heading; and a paragraph a line, as HTML has it, says nothing of where
+  the headings are, so only text laid out by blank lines has them. A
+  line with a blank line before it and its lines straight after is a
+  heading by its look alone ("&" or title case), unless the
+  next line is in title case too, as a list's items often are. And
+  after a line ending in a colon, nothing is a heading by how it stands
+  until a sentence, or a list, ends the list the colon introduced:
+  "…our rewards package including:", then its items, however they
+  stand. Any other short line there that isn't a sentence is marked
+  `plain`, for sections to read as a heading if it's wholly of
+  headings' phrases (record 2026-0121, at the maintainer's word).
 - **Field labels are a list** (`fieldLabels`), so that a labelled bullet
   such as "Financial reporting: Oversee the accounts" isn't taken for
   data.
@@ -503,9 +527,15 @@ rather than hiding in the section before, and unmapped's share of the
 text measures what's left to map.
 
 **A plain line** with no cue starts a section if it's exactly a
-kind's phrase, as `<p>Responsibilities</p>` is, or if it's short (up to
+kind's phrase, as `<p>Responsibilities</p>` is, "&" read as "and"
+("Skills & Experience", record 2026-0121); or, in an ad with no markup
+to mark a heading, if it's short (up to `MaxListWords`) and wholly of
+headings' phrases, its other words only joiners ("and", "&", "or",
+"of", "the", "your", "our"), however it stands: "Desirable Skills", but
+not "Excellent communication skills"; or if it's short (up to
 `MaxListWords`, 6 words), not a sentence, has a kind's phrase in it, and
-a list follows it: a sub-heading such as "Highly Desirable" or
+a list follows it, or it's a line of plain text set off on its own
+(`alone`, above): a sub-heading such as "Highly Desirable" or
 "Essential Experience & Qualifications" among the requirements, or "Key
 Skills". "Our responsibilities to you" with no list after it stays text.
 The rule took 4,111 more lines as headings on the three samples; of a
@@ -1239,7 +1269,9 @@ ad by its ID, or by words: first the ads whose title and place have
 every one, then those whose text has, as an employer's name is only
 there; a search of every ad takes about 10 ms. It shows an ad as
 `chunk -pages` does, beside its chunks; or takes a title, a place and a
-description, pasted as HTML or as plain text, a paragraph a line, and
+description, pasted as HTML or as plain text, its lines kept (an ad
+copied from a web page is pasted as its HTML, where the browser offers
+it), and
 shows that the same way. Its JSON API finds and shows the run's ads
 for programs:
 
@@ -1716,9 +1748,11 @@ as ONNX Runtime otherwise takes every core of the machine, not a
 container's share. Every answer carries a version
 stamp: the module's version and grammar's and scalar's, with the
 checksum of the program itself where any of them isn't a release (in
-the lab, under `go run` and in tests), and checksums of the learned
-headings and the classifier's files, so the same ad and the same stamp
-always give the same answer. Failures are diagnostics coded
+the lab, under `go run` and in tests), the platform it runs on
+(`linux/arm64`), and checksums of the learned headings, the places and
+the classifier's files, so the same ad and the same stamp always give
+the same answer. The platform is there because the same quantised model
+can rank a line differently on another CPU,. Failures are diagnostics coded
 `SIVnnnS`, listed in [DIAGNOSTICS.md](DIAGNOSTICS.md), which is
 generated from their registry. The library traces each batch through
 OpenTelemetry's API, which does nothing until a program installs its
@@ -1746,7 +1780,10 @@ go run ./cmd/sieved -classifier models/classifier-minilm-l6-six -learned data/le
 ```
 
 then open <http://127.0.0.1:8080/> to paste an ad and see its text,
-chunks and facts, or ask it:
+chunks and facts, or ask it. An ad copied from a web page is pasted as
+its HTML, where the browser offers it, which keeps the bold and lists
+that mark its headings; plain text is sent with its lines and blank
+lines, by which the sieve finds its headings (record 2026-0121):
 
 ```
 curl -d '{"ads": [{"id": "1", "title": "Chef", "html": "<p>We cook for 200 covers.</p>"}], "want": ["text", "facts"]}' http://127.0.0.1:8080/v1/parse
@@ -1793,7 +1830,8 @@ key, so that a durable store such as Redis fits behind it, and one in
 memory, `MemoryCache`, which drops the least recently used past its
 bound. Before it works anything out, the sieve looks it up: an ad's
 result, by the version stamp and the ad's title, HTML and locations;
-and each line's verdict, by the classifier, the heading and the text.
+and each line's verdict, by the classifier, the platform, the heading
+and the text.
 Over every ad of the run (29,240), a quarter of the lines the
 classifier is asked about repeat another (27.6%), mostly boilerplate
 recurring across ads; 1.1% of ads repeat whole, and 8.8% of the texts
@@ -2455,6 +2493,7 @@ left out. What each change since moved:
 | 2026-12-11 | what 2026-0097's samples turned up: who'd suit under an applying heading, the employer's setting, checks to pass, facts misread, other kinds under a benefits heading (2026-0105 to 2026-0109) | 81.3% | 205,360 |
 | 2026-12-11 | the wash-up before v0.13.0: a fact's own place, checks offered or put to the candidate, a label after pay, "projects" narrowed, ranges of one period, offers told from duties under a benefits heading by the word after the first | 81.3% | 205,386 |
 | 2026-12-11 | after v0.13.0: an agency working with an employer "to recruit a…" who's sought, not the pitch; facts still misread (2026-0110); the mini wash-up | 81.3% | 205,382 |
+| 2026-12-16 | headings in plain text: found by how they stand in an ad with no markup, "&" read as "and", "+" and numbered lists (2026-0121) | 81.3% | 205,949 |
 
 **How often the chunks are wrong**, judged blind by the maintainer on
 2026-12-11 ([roadmap 2026-0097](changes/2026-0097-how-often-the-chunks-are-wrong.md)),

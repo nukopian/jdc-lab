@@ -171,9 +171,17 @@ func All(key string) []Kind {
 // of the phrases: "Responsibilities", but not "Our responsibilities to
 // you". It's for text with no cue that it's a heading, such as a plain
 // <p>Responsibilities</p>, where only an exact match is safe.
+//
+// An ampersand is read as "and", as the phrases spell it: "Skills &
+// Experience" is "skills and experience" (record 2026-0121).
 func Named(key string) (Kind, bool) {
 	if ks := phrases.Canonical(key); len(ks) > 0 {
 		return Kind(ks[0]), true
+	}
+	if and := strings.ReplaceAll(key, "&", "and"); and != key {
+		if ks := phrases.Canonical(and); len(ks) > 0 {
+			return Kind(ks[0]), true
+		}
 	}
 	return "", false
 }
@@ -199,7 +207,8 @@ type Section struct {
 // requirements, so that what's left to map shows, unless only italic set
 // it apart (see italicText); a line of text that is exactly a section's
 // name, with no cue, starts that section, as does a short one with a
-// kind's phrase in it before a list (see beforeList).
+// kind's phrase in it before a list, or set off on its own in an ad
+// whose markup marks no heading (see beforeList, headings.Part's Alone).
 func Divide(parts []headings.Part) []Section {
 	parts = Joined(parts)
 	sections := []Section{{Kind: Summary}}
@@ -208,8 +217,11 @@ func Divide(parts []headings.Part) []Section {
 			p.Role, p.Key, p.Italic = headings.Text, "", false
 		}
 		kind, ok := starts(p)
-		if !ok && i+1 < len(parts) && parts[i+1].Item {
+		if !ok && (p.Alone || i+1 < len(parts) && parts[i+1].Item) {
 			kind, ok = beforeList(p)
+		}
+		if !ok && p.Plain {
+			kind, ok = wholly(p.Text)
 		}
 		if ok {
 			byName := p.Role != headings.Heading
@@ -223,6 +235,36 @@ func Divide(parts []headings.Part) []Section {
 		sections = sections[1:]
 	}
 	return sections
+}
+
+// joiners are the words a heading of phrases joins them with: "Skills
+// and Experience", "Your Skills", "The Role".
+var joiners = map[string]bool{"and": true, "&": true, "or": true, "of": true, "the": true, "your": true, "our": true}
+
+// wholly reports whether text, a short line of plain text, is wholly of
+// headings' phrases, its other words only joiners, and so a heading by
+// its words however it stands: "Desirable Skills" or "Skills &
+// Experience", but not "Excellent communication skills" (record
+// 2026-0121). Of its phrases' kinds, Of chooses.
+func wholly(text string) (Kind, bool) {
+	key := headings.Key(text)
+	if headings.KeyWords(key) > MaxListWords {
+		return "", false
+	}
+	rest := " " + strings.ReplaceAll(key, "&", " & ") + " "
+	matches := finder.FindAll(key, grammar.Outermost())
+	if len(matches.Items()) == 0 {
+		return "", false
+	}
+	for _, m := range matches.Items() {
+		rest = strings.Replace(rest, " "+m.At("~").Str()+" ", " ", 1)
+	}
+	for _, w := range strings.Fields(rest) {
+		if !joiners[w] {
+			return "", false
+		}
+	}
+	return Of(key)
 }
 
 // MaxListWords is the most words a plain line before a list has to be

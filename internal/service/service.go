@@ -239,8 +239,8 @@ var layout = regexp.MustCompile(`(?i)</?(p|br|ul|ol|li|div|span|strong|b|em|i|u|
 
 // Pasted returns an ad given as a title, a description and a place,
 // which may be empty. A description with tags that lay text out is HTML,
-// kept as it is; any other is plain text, each line that isn't blank a
-// paragraph, escaped.
+// kept as it is; any other is plain text, escaped, its lines and blank
+// lines kept, as blocks reads plain text by them (record 2026-0121).
 func Pasted(title, description, location string) ads.Ad {
 	a := ads.Ad{ID: PastedID, Title: strings.TrimSpace(title)}
 	if l := strings.TrimSpace(location); l != "" {
@@ -250,13 +250,11 @@ func Pasted(title, description, location string) ads.Ad {
 		a.HTML = description
 		return a
 	}
-	var b strings.Builder
+	var lines []string
 	for l := range strings.Lines(description) {
-		if l = strings.TrimSpace(l); l != "" {
-			b.WriteString("<p>" + html.EscapeString(l) + "</p>")
-		}
+		lines = append(lines, html.EscapeString(strings.TrimSpace(l)))
 	}
-	a.HTML = b.String()
+	a.HTML = strings.TrimSpace(strings.Join(lines, "\n"))
 	return a
 }
 

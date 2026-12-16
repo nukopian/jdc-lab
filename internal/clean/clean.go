@@ -209,8 +209,10 @@ func slowText(s string) string {
 // apply?" stay as they are. added is what was added, for comparing the
 // line with what the ad had. A line in bold, a heading's, takes Text.
 func Line(s string) (text, added string) {
-	if mark, rest := asciiBullet(s); mark != "" {
-		s = rest // "*Servicing…" and "- Full-time…" lose their bullet
+	// "*Servicing…" and "- Full-time…" lose their bullet; "1. Full-time…"
+	// keeps its number, which is the ad's text.
+	if mark, rest := asciiBullet(s); symbolMark(mark) {
+		s = rest
 		if t := strings.TrimSpace(s); strings.HasSuffix(t, mark) {
 			s = strings.TrimSuffix(t, mark) // "* Hiring now *" is decoration
 		}
@@ -239,11 +241,11 @@ func Lead(lead, line string) (string, string) {
 		return l, line
 	}
 	mark, rest := asciiBullet(lead)
-	if mark == "" {
+	if !symbolMark(mark) {
 		return l, line
 	}
 	l = Text(rest)
-	if inner := strings.TrimSpace(strings.TrimSuffix(l, mark)); inner != l && strings.HasPrefix(line, l) {
+	if inner := strings.TrimSpace(strings.TrimSuffix(l, mark)); symbolMark(mark) && inner != l && strings.HasPrefix(line, l) {
 		return inner, inner + line[len(l):]
 	}
 	return l, line
@@ -319,7 +321,7 @@ func opening(s string) string {
 // a line that opens with none.
 func Bullet(s string) string {
 	if mark, rest := asciiBullet(s); mark != "" {
-		if Text(rest) == "" || strings.HasSuffix(strings.TrimSpace(rest), mark) {
+		if Text(rest) == "" || symbolMark(mark) && strings.HasSuffix(strings.TrimSpace(rest), mark) {
 			return ""
 		}
 		return mark
@@ -341,8 +343,9 @@ func Bullet(s string) string {
 
 // asciiBullet returns the plain-text bullet a line opens with, past any
 // spaces and invisible characters, and the line after it: "*", or "-"
-// before a space or a letter, so "-5 degrees" keeps its minus. It's ""
-// for a line that opens with neither.
+// before a space or a letter, so "-5 degrees" keeps its minus; "+", ">"
+// or a dash, "–" or "—", before a space; or an item's number or letter
+// (see numbered). It's "" for a line that opens with none.
 func asciiBullet(s string) (mark, rest string) {
 	s = strings.TrimLeftFunc(s, func(r rune) bool { return unicode.IsSpace(r) || unicode.Is(unicode.Cf, r) })
 	switch {
@@ -353,6 +356,70 @@ func asciiBullet(s string) (mark, rest string) {
 		if next == ' ' || unicode.IsLetter(next) {
 			return "-", s[1:]
 		}
+	}
+	for _, m := range []string{"+", ">", "–", "—"} {
+		if strings.HasPrefix(s, m+" ") {
+			return m, s[len(m):]
+		}
+	}
+	return numbered(s)
+}
+
+// Numbered reports whether a line opens with an item's number or letter,
+// as "1. Survey sites" and "(b) Write reports" do (see numbered): a
+// list's item that carries its own mark (record 2026-0121).
+func Numbered(s string) bool {
+	mark, _ := asciiBullet(s)
+	return mark != "" && !symbolMark(mark)
+}
+
+// symbolMark reports whether a bullet is a symbol, which goes from its
+// line and may close it as decoration ("* Hiring now *"), rather than an
+// item's number or letter, which stays.
+func symbolMark(mark string) bool {
+	return mark != "" && !strings.ContainsAny(mark, ".)")
+}
+
+// numbered returns the number or letter a line of plain text opens with
+// as a list's item, written as its kind, and the line after it: "1." of
+// "12. …", "1)" of "3) …", "(1)" of "(3) …", "a)" of "b) …" or "iv) …",
+// "(a)" of "(c) …", and "a." of "c. …" (record 2026-0121). A space must
+// follow, so "1.5 days" is no item; a number has at most two figures,
+// so "2026." is a year; and a capital before a full stop is an initial,
+// as in "A. N. Other".
+func numbered(s string) (mark, rest string) {
+	open := strings.HasPrefix(s, "(")
+	body := strings.TrimPrefix(s, "(")
+	n := 0
+	for n < len(body) && body[n] >= '0' && body[n] <= '9' {
+		n++
+	}
+	kind := "1"
+	if n == 0 {
+		for n < len(body) && n < 4 && strings.ContainsRune("ivx", rune(body[n])) {
+			n++
+		}
+		if n < 2 { // not a numeral of two letters or more: one letter
+			n = 0
+			if len(body) > 0 && (body[0] >= 'a' && body[0] <= 'z' || body[0] >= 'A' && body[0] <= 'Z') {
+				n = 1
+			}
+		}
+		kind = "a"
+	}
+	if n == 0 || n > 2 && kind == "1" || n+1 >= len(body) || body[n+1] != ' ' {
+		return "", s
+	}
+	end := body[n]
+	switch {
+	case open && end == ')':
+		return "(" + kind + ")", body[n+1:]
+	case open:
+		return "", s
+	case end == ')':
+		return kind + ")", body[n+1:]
+	case end == '.' && (kind == "1" || body[0] >= 'a' && body[0] <= 'z'):
+		return kind + ".", body[n+1:]
 	}
 	return "", s
 }

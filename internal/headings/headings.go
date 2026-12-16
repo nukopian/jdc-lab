@@ -89,6 +89,18 @@ type Part struct {
 	// look after people". internal/sections reads a run of such lines as
 	// a list (roadmap 2026-0028).
 	Lead bool `json:"lead,omitempty"`
+	// Alone is true for a short line of text, not a sentence, set off by
+	// blank lines in an ad whose markup marks no heading (see setOff).
+	// internal/sections reads
+	// it as a heading if its words are a known heading's (record
+	// 2026-0121).
+	Alone bool `json:"alone,omitempty"`
+	// Plain is true for a short line of text, not a sentence, in an ad
+	// whose markup marks no heading, past its header and not in a list a
+	// colon introduced, however it stands: internal/sections reads it as
+	// a heading if it's wholly of headings' phrases, as "Desirable
+	// Skills" is (record 2026-0121).
+	Plain bool `json:"plain,omitempty"`
 }
 
 // MaxWords is the most words a heading has. Longer bold or italic text is
@@ -135,9 +147,11 @@ func Read(bs []blocks.Block, title string, locations ...string) []Part {
 		}
 	}
 	title = clean.Text(title) // as the blocks' text is
+	unmarked, prose, inList := !marked(bs), false, false
 	var parts []Part
-	for _, b := range bs {
+	for i, b := range bs {
 		if b.Kind == blocks.List {
+			inList = false // the list the colon introduced
 			for _, it := range b.Items {
 				p := item(it.Text)
 				if it.Cues.Strapline {
@@ -156,10 +170,163 @@ func Read(bs []blocks.Block, title string, locations ...string) []Part {
 		if !ok {
 			ps = block(b.Text, b.Cues, repeats)
 		}
+		// Past the ad's header, as its lines of terms and titles aren't
+		// headings, however they stand; and not in a list a colon
+		// introduced (see listed).
+		if unmarked && prose && !inList && b.Cues.Bullet == "" && len(ps) == 1 && ps[0].Role == Text {
+			switch {
+			case setOff(bs, i):
+				ps[0] = plain(ps[0], true)
+			case opensLines(bs, i):
+				ps[0] = plain(ps[0], false)
+			}
+			if p := &ps[0]; p.Role == Text && headingShaped(p.Text, Key(p.Text), MaxWords) && !endsAsLabel(p.Text) && !sentence(p.Text) {
+				p.Plain = true
+			}
+		}
+		prose = prose || len(strings.Fields(b.Text)) >= ProseWords
+		inList = listed(inList, b.Text)
 		ps[0] = added(ps[0], b.Cues)
 		parts = append(parts, ps...)
 	}
 	return joinFields(parts)
+}
+
+// ProseWords is the fewest words of a block that's prose, which ends an
+// ad's header, as chunk.MinProseWords has it.
+const ProseWords = 8
+
+// marked reports whether an ad's markup marks any of its headings: a
+// heading tag, or a line all in bold or with a bold lead. In an ad with
+// none, a heading can be known only by how it stands (see plain).
+func marked(bs []blocks.Block) bool {
+	m := func(c blocks.Cues) bool { return c.Heading || c.Bold || c.BoldLead != "" }
+	for _, b := range bs {
+		if m(b.Cues) {
+			return true
+		}
+		for _, it := range b.Items {
+			if m(it.Cues) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// setOff reports whether block i is a line set off by blank lines, with
+// more after it, as a heading in plain text is: not the last item of a
+// list laid out by its lines, which has a blank line after it only. A
+// paragraph a line, as HTML has it, says nothing of where its headings
+// are, so only an ad laid out by its blank lines has such lines.
+//
+// Nor is a line one of a run of such lines, short and not sentences, set
+// off alike: those are a list's items, a paragraph each ("Career
+// Development", "Excellent communication skills"). A heading stands out
+// from what's either side of it.
+func setOff(bs []blocks.Block, i int) bool {
+	if i+1 >= len(bs) || bs[i].Kind != blocks.Paragraph || !bs[i].Cues.Gap || !bs[i+1].Cues.Gap {
+		return false
+	}
+	alike := func(j int) bool {
+		if j < 0 {
+			return false
+		}
+		b := bs[j]
+		return b.Kind == blocks.Paragraph && b.Cues.Gap && headingShaped(b.Text, Key(b.Text), MaxWords) && !sentence(b.Text)
+	}
+	return !alike(i-1) && !alike(i+1)
+}
+
+// opensLines reports whether block i is a line with a blank line before
+// it and lines straight after, as a heading in plain text may have:
+// "Skills & Experience", then its list, a line an item. It mustn't be
+// one of a run of lines in title case, "Free Parking" over "Pension
+// Scheme", which are a list's items.
+func opensLines(bs []blocks.Block, i int) bool {
+	if i+1 >= len(bs) || bs[i].Kind != blocks.Line || !bs[i].Cues.Gap {
+		return false
+	}
+	next := bs[i+1]
+	return next.Kind == blocks.Line && !next.Cues.Gap && !titled(next.Text)
+}
+
+// listed reports whether the blocks after one with text are in a list
+// that a colon introduced, given whether it was in one: a block ending
+// in a colon starts one ("…our rewards package including:"), and a
+// sentence ends it, as a list tag does. Its lines, short and not
+// sentences, are items, however they stand, not headings (the
+// maintainer's word, 2026-12-16).
+func listed(in bool, text string) bool {
+	t := strings.TrimRightFunc(text, unicode.IsSpace)
+	switch {
+	case strings.HasSuffix(t, ":"):
+		return true
+	case sentence(t):
+		return false
+	}
+	return in
+}
+
+// sentence reports whether text ends as a sentence does: with a full
+// stop, other than an ellipsis, or an exclamation mark.
+func sentence(text string) bool {
+	t := strings.TrimRightFunc(text, unicode.IsSpace)
+	return strings.HasSuffix(t, "!") || strings.HasSuffix(t, ".") && !strings.HasSuffix(t, "...")
+}
+
+// plain reads a line of text set off by blank lines, in an ad whose markup
+// marks no heading, as a heading by how it stands: a short line, not a
+// sentence, with "&" in it ("Skills & Experience"), or in title case, of
+// two words or more ("Key Responsibilities"); capitals count for nothing
+// ("WHAT WE OFFER" is read by its words). Any other such line is marked Alone, for internal/sections
+// to read as a heading if its words are a known heading's (record
+// 2026-0121, at the maintainer's word).
+//
+// A line with its lines straight after it (see opensLines) is a heading
+// by its look alone, not set apart, as its words may only be the first
+// item's of a list with no marks: "Experience with databases".
+func plain(p Part, apart bool) Part {
+	key := Key(p.Text)
+	if !headingShaped(p.Text, key, MaxWords) || endsAsLabel(p.Text) {
+		return p
+	}
+	if strings.Contains(p.Text, "&") || titled(p.Text) {
+		return Part{Role: Heading, Text: p.Text, Key: key}
+	}
+	p.Alone = apart
+	return p
+}
+
+// minor are the words title case leaves in lower case.
+var minor = map[string]bool{
+	"a": true, "an": true, "and": true, "as": true, "at": true, "but": true, "by": true,
+	"for": true, "from": true, "in": true, "into": true, "of": true, "on": true, "or": true,
+	"the": true, "to": true, "with": true, "you": true, "your": true, "we": true, "our": true,
+}
+
+// titled reports whether text is in title case, minor words aside, with
+// two words or more that have letters and no figures, and the last
+// capitalised, as a title's always is. Text in capitals is not: a line
+// shouted in capitals ("MULTIPLE SHIFTS AVAILABLE") is as often a line
+// of the ad as a heading, so it takes the tests any other text does.
+func titled(text string) bool {
+	if !strings.ContainsFunc(text, unicode.IsLower) {
+		return false
+	}
+	words, last := 0, false
+	for _, w := range strings.Fields(text) {
+		r, _ := utf8.DecodeRuneInString(strings.TrimLeftFunc(w, func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) }))
+		if !unicode.IsLetter(r) || strings.ContainsFunc(w, unicode.IsDigit) {
+			continue // "(#LI-RW1) INDPOW" is a job board's code
+		}
+		words++
+		last = unicode.IsUpper(r)
+		if !last && !minor[strings.ToLower(w)] {
+			return false
+		}
+	}
+	return words >= 2 && last // a title's last word is capitalised: "Send your CV to us at" lost its address
 }
 
 // MaxValueWords is the most words a field's value on a line of its own

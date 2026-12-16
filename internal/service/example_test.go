@@ -10,11 +10,11 @@ import (
 	"github.com/nukopian/jdc-lab/internal/service"
 )
 
-// A pasted ad in plain text becomes a paragraph a line.
+// A pasted ad in plain text is escaped, its lines kept.
 func ExamplePasted() {
-	a := service.Pasted("Chef", "We cook for 200 covers.\nFresh fish daily.", "Leeds")
-	fmt.Println(a.ID, a.HTML)
-	// Output: pasted <p>We cook for 200 covers.</p><p>Fresh fish daily.</p>
+	a := service.Pasted("Chef", "We cook for 200 covers.\nFresh fish & chips daily.", "Leeds")
+	fmt.Printf("%s %q\n", a.ID, a.HTML)
+	// Output: pasted "We cook for 200 covers.\nFresh fish &amp; chips daily."
 }
 
 // The API gives an ad of the run and its chunks: each chunk's kind, and

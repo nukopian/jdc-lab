@@ -31,6 +31,9 @@ func TestLine(t *testing.T) {
 		// A leading "*" or "- " is a bullet, and goes; one later stays.
 		{"*Servicing, Installation and Maintenance", "Servicing, Installation and Maintenance", ""},
 		{"- Full-time teaching position.", "Full-time teaching position.", ""},
+		// An item's number or letter stays: it's the ad's text.
+		{"1. Full-time teaching position.", "1. Full-time teaching position.", ""},
+		{"(b) Two", "(b) Two", ""},
 		{"£30,000* (Ts & Cs apply)", "£30,000* (Ts & Cs apply)", ""},
 		{"📍 Leeds, West Yorkshire", "Location: Leeds, West Yorkshire", "Location: "},
 		{"💷 £30,000 per annum", "Pay: £30,000 per annum", "Pay: "},
@@ -91,6 +94,22 @@ func TestBullet(t *testing.T) {
 		"Plain text":                    "",
 		"📍 Leeds":                       "📍",
 		"✅":                             "", // nothing after it
+		// Numbers and letters mark a list's items in plain text, each
+		// standing for its kind, so that "1." and "2." are the same mark
+		// (record 2026-0121).
+		"1. First thing":    "1.",
+		"12) Twelfth thing": "1)",
+		"(3) Third thing":   "(1)",
+		"a) One":            "a)",
+		"(b) Two":           "(a)",
+		"c. Three":          "a.",
+		"+ Pension":         "+",
+		"> Free parking":    ">",
+		"– Free parking":    "–",
+		"2026. A year":      "", // too many figures for an item's number
+		"1.5 days a week":   "", // a figure, not a number
+		"Apple. Pie":        "", // a word, not a letter
+		"A. N. Other":       "", // capitals and a full stop are initials
 	} {
 		if got := Bullet(in); got != want {
 			t.Errorf("Bullet(%q) = %q, want %q", in, got, want)

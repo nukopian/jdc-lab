@@ -11,6 +11,7 @@ import (
 	"io"
 	"log/slog"
 	"os"
+	"runtime"
 	"runtime/debug"
 	"slices"
 	"strings"
@@ -72,8 +73,11 @@ type Sieve struct {
 	learned map[string]sections.Kind
 	places  chunk.Places
 	version string
-	lookups metric.Int64Counter // the cache's, by kind and hit
-	warned  atomic.Int64        // when a cache's failure was last logged, in Unix seconds
+	// platform is the operating system and architecture the sieve runs
+	// on, as Go names them: "linux/arm64".
+	platform string
+	lookups  metric.Int64Counter // the cache's, by kind and hit
+	warned   atomic.Int64        // when a cache's failure was last logged, in Unix seconds
 }
 
 // New builds a sieve from its options, or says why it can't.
@@ -81,8 +85,11 @@ func New(o Options) (*Sieve, error) {
 	if o.Logger == nil {
 		o.Logger = slog.Default()
 	}
-	s := &Sieve{o: o, places: chunk.Places{}} // empty, not nil: never the lab's process-wide places
-	stamp := []string{"sieve " + version()}
+	s := &Sieve{o: o, places: chunk.Places{}, platform: runtime.GOOS + "/" + runtime.GOARCH} // places empty, not nil: never the lab's process-wide places
+	// The platform is in the stamp, as the same quantised classifier can
+	// rank a line differently on another CPU: an answer, or one kept in a
+	// cache, names where it was made.
+	stamp := []string{"sieve " + version(), "platform " + s.platform}
 	if o.Learned != nil {
 		m, err := isieve.ReadLearned(bytes.NewReader(o.Learned))
 		if err != nil {
@@ -114,8 +121,8 @@ func New(o Options) (*Sieve, error) {
 var version = sync.OnceValue(buildVersion)
 
 // Version is the stamp every answer of the sieve carries: the sieve's
-// version, and the learned headings' and the classifier's, if it has
-// them. The same ad and the same stamp always give the same answer.
+// version, the platform it runs on, and the learned headings', the
+// places' and the classifier's, if it has them. The same ad and the same stamp always give the same answer.
 func (s *Sieve) Version() string { return s.version }
 
 // The modules whose code shapes the sieve's answers.

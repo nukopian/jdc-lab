@@ -46,7 +46,7 @@ embeddings, and a large language model only where those fall short.
   reader sees, as its author laid them out, by newlines as well as
   tags, splits walls of text into sentences, finds its headings and
   fields, by bold, italic and heading tags, and those run into walls
-  too, divides it into sections (summary, role, responsibilities,
+  too, or in plain text by how a line stands, divides it into sections (summary, role, responsibilities,
   requirements, benefits and the rest), and finds the boilerplate that ads repeat whatever the job. Grammars read
   the facts ads state, pay, base or on target, hours, work pattern,
   remote or hybrid, schedule and postcode, and the checks a job

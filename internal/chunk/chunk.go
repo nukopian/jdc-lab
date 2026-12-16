@@ -48,7 +48,7 @@ type Chunk struct {
 	// Use is Embed, Metadata or LeaveOut.
 	Use string `json:"use" yaml:"use"`
 	// Text is the chunk's heading and text, a line each, a list's items
-	// as "- " entries.
+	// as "- " entries, or by their own number or letter ("1. …").
 	Text   string  `json:"text" yaml:"text"`
 	Fields []Field `json:"fields,omitempty" yaml:"fields,omitempty"`
 	// Facts are the facts a details chunk lists (see internal/facts): pay,

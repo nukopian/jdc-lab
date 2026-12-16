@@ -51,9 +51,11 @@ func key(prefix string, parts ...string) string {
 }
 
 // verdictKey is the key of the classifier's verdict on a line: what it
-// ranks depends only on its model, the line's heading and its text.
-func verdictKey(classifier, heading, text string) string {
-	return key(prefixVerdict, classifier, heading, text)
+// ranks depends only on its model, the platform it runs on, the line's
+// heading and its text. The same quantised model can rank differently
+// on another CPU, so a verdict from one platform is never another's.
+func verdictKey(classifier, platform, heading, text string) string {
+	return key(prefixVerdict, classifier, platform, heading, text)
 }
 
 // adKey is the key of an ad's result: the same ad, by its title, HTML
@@ -210,7 +212,7 @@ func (s *Sieve) rank(ctx context.Context, headings, texts []string) ([][]string,
 	var mh, mt []string
 	var at []int
 	for i := range texts {
-		keys[i] = verdictKey(c.ID(), headings[i], texts[i])
+		keys[i] = verdictKey(c.ID(), s.platform, headings[i], texts[i])
 		if v, ok := s.lookup(ctx, kindVerdict, keys[i]); ok {
 			out[i] = strings.Split(string(v), "\n")
 			continue

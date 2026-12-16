@@ -46,10 +46,25 @@
     <input name="title" placeholder="job title">
     <input name="location" placeholder="place (optional)">
   </div>
-  <textarea name="description" placeholder="the job description: HTML, or plain text, a paragraph a line" required></textarea>
+  <textarea name="description" placeholder="the job description: HTML, or plain text" required></textarea>
   <div><button>Chunk it</button></div>
 </form>
 <p class="note">Boilerplate is judged by the texts the run found repeated, word for word, so a pasted ad's
-standard text with its own title or place written in, or a few words changed, isn't found.</p>
+standard text with its own title or place written in, or a few words changed, isn't found.
+An ad copied from a web page is pasted as its HTML, which keeps the bold and lists that mark its headings.</p>
+<script>
+"use strict";
+// Paste an ad copied from a web page as its HTML, where the browser
+// offers it, as sieved's try page does (record 2026-0121).
+document.querySelector("form.paste textarea").addEventListener("paste", ev => {
+  const h = ev.clipboardData && ev.clipboardData.getData("text/html");
+  if (!h) return;
+  ev.preventDefault();
+  const doc = new DOMParser().parseFromString(h, "text/html");
+  doc.querySelectorAll("script, style, meta, link").forEach(e => e.remove());
+  const ta = ev.target;
+  ta.setRangeText(doc.body.innerHTML.trim(), ta.selectionStart, ta.selectionEnd, "end");
+});
+</script>
 </body>
 </html>

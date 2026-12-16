@@ -153,6 +153,10 @@ func TestNamed(t *testing.T) {
 		"Benefits":                      Benefits,
 		"Our responsibilities to you":   "",
 		"We offer a competitive salary": "",
+		// "&" is read as "and" (record 2026-0121).
+		"Skills & Experience":   Requirements,
+		"Skills and Experience": Requirements,
+		"Terms & Conditions":    "",
 	} {
 		got, ok := Named(headings.Key(text))
 		if got != want || ok != (want != "") {
@@ -459,6 +463,24 @@ func TestDivideBoldOpenings(t *testing.T) {
 	} {
 		if got := show(tt.html); !slices.Equal(got, tt.want) {
 			t.Errorf("%s:\n got: %q\nwant: %q", what, got, tt.want)
+		}
+	}
+}
+
+// A short plain line wholly of headings' phrases, its other words only
+// joiners, is a heading by its words (record 2026-0121).
+func TestWholly(t *testing.T) {
+	for text, want := range map[string]Kind{
+		"Desirable Skills":                     Desirable,
+		"Employee Benefits":                    Benefits,
+		"Skills & Experience":                  Requirements,
+		"Excellent communication skills":       "",
+		"Experience with relational databases": "",
+		"Knowledge of Django REST Framework":   "",
+	} {
+		got, ok := wholly(text)
+		if got != want || ok != (want != "") {
+			t.Errorf("wholly(%q) = %q, %t; want %q", text, got, ok, want)
 		}
 	}
 }

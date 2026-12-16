@@ -88,6 +88,8 @@ Why, What's known, Steps, Done when.
 
 Newest first.
 
+- [Headings lost when an ad is pasted as plain text](2026-0121-headings-lost-in-plain-text.md)
+  (a TODO task), shipped, unreleased
 - [The cache, and the figures for deploying](2026-0116-the-cache-and-the-figures.md)
   (roadmap 2026-0116), shipped in v0.16.0
 - [The image and the demo](2026-0115-the-image-and-the-demo.md)

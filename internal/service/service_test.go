@@ -74,7 +74,9 @@ func TestAd(t *testing.T) {
 
 func TestPasted(t *testing.T) {
 	plain := Pasted("Chef", "We cook for 200 covers a night.\n\n  Fish & chips <fresh> daily.  \n", "")
-	if want := "<p>We cook for 200 covers a night.</p><p>Fish &amp; chips &lt;fresh&gt; daily.</p>"; plain.HTML != want {
+	// Escaped, its newlines kept: blocks reads plain text by its lines
+	// and blank lines, which mark its headings (record 2026-0121).
+	if want := "We cook for 200 covers a night.\n\nFish &amp; chips &lt;fresh&gt; daily."; plain.HTML != want {
 		t.Errorf("plain text: HTML = %q, want %q", plain.HTML, want)
 	}
 	if plain.ID != PastedID || plain.Title != "Chef" || plain.Location != nil {

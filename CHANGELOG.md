@@ -12,7 +12,30 @@ has the steps).
 
 ## Unreleased
 
-Nothing yet.
+- **Headings in plain text** (record
+  [2026-0121](docs/changes/2026-0121-headings-lost-in-plain-text.md)):
+  an ad with no markup to mark its headings, as one pasted as text,
+  has them found by how they stand: a short line set off by blank
+  lines, with "&" in it, in title case, or with a known
+  heading's words, or one in title case with its lines straight after
+  it; but not in a list a colon introduced. A line that is exactly a
+  known heading, "&" read as "and" ("Skills & Experience"), is one
+  however it stands, as, in an ad with no markup, is a short line
+  wholly of heading phrases ("Desirable Skills"). Lines in a row opening with
+  "+", ">", a dash, or an item's number or letter ("1.", "a)", "(i)")
+  are a list, and a numbered item shows its number alone. Pasted as
+  text, the run's ads had 14.0 percent of their lines placed apart
+  from where their HTML put them; now 9.6 percent, by rules alone, and
+  6.4 percent with the classifier, from 10.5.
+  Over the run's real ads, 502 more headings (95,639 to 96,141), 105
+  fewer ads with none, and 105 more lists. The
+  try page pastes an ad copied from a web page as its HTML, and keeps
+  plain text's blank lines.
+- **The platform in the version stamp:** every answer, and the key of
+  each classifier verdict kept in the cache, names the operating system
+  and architecture it was made on (`linux/arm64`), as the same
+  quantised model can rank a line differently on another CPU. A cache
+  shared between platforms no longer serves one's verdicts to another.
 
 ## v0.16.0 (2026-12-15)
 

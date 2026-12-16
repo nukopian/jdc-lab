@@ -41,6 +41,9 @@ func show(parts []Part) []string {
 		if p.Item {
 			s = "item " + s
 		}
+		if p.Alone {
+			s = "alone " + s
+		}
 		if p.Key != "" {
 			s += fmt.Sprintf(" key=%q", p.Key)
 		}
@@ -430,5 +433,84 @@ func TestReadRunIn(t *testing.T) {
 	}
 	if parts[1].Key != "required attributes and experience" {
 		t.Errorf("the run-in heading's key = %q", parts[1].Key)
+	}
+}
+
+// In plain text, with no markup to mark a heading, a heading is known by
+// how it stands (record 2026-0121): set off by blank lines, past the
+// ad's header, standing out from what's either side of it.
+func TestReadPlainText(t *testing.T) {
+	const prose = "We are looking for an ecologist to join our growing team in Cambridge."
+	tests := []struct {
+		name, text string
+		want       []string
+	}{
+		{
+			"title case or an ampersand make a heading; capitals are read as any other text",
+			prose + "\n\nKey Responsibilities\n\nSurvey sites\nWrite reports\n\nWHAT WE OFFER\n\nA pension\nFree parking\n\nSkills & experience\n\nA degree\nA licence\n\nMULTIPLE SHIFTS AVAILABLE\n\nPay from £15 an hour, depending on experience.",
+			[]string{`text "` + prose + `"`, `heading "Key Responsibilities" key="key responsibilities"`, `text "Survey sites"`, `text "Write reports"`,
+				`alone text "WHAT WE OFFER"`, `text "A pension"`, `text "Free parking"`,
+				`heading "Skills & experience" key="skills & experience"`, `text "A degree"`, `text "A licence"`,
+				`alone text "MULTIPLE SHIFTS AVAILABLE"`, `text "Pay from £15 an hour, depending on experience."`},
+		},
+		{
+			"another short line is left for sections to read by its words",
+			prose + "\n\nwhat you will need\n\nA degree\nA licence",
+			[]string{`text "` + prose + `"`, `alone text "what you will need"`, `text "A degree"`, `text "A licence"`},
+		},
+		{
+			"not in the header, before the first prose",
+			"Senior Ecologist\n\nFull Time & Permanent\n\n" + prose,
+			[]string{`text "Senior Ecologist"`, `text "Full Time & Permanent"`, `text "` + prose + `"`},
+		},
+		{
+			"not the last item of a list, nor one of a run of items set off alike",
+			prose + "\n\nSurvey sites\nWrite Reports\n\nCareer Development\n\nPension Scheme\n\nFree Parking\n\nApply today with your CV.",
+			[]string{`text "` + prose + `"`, `text "Survey sites"`, `text "Write Reports"`,
+				`text "Career Development"`, `text "Pension Scheme"`, `text "Free Parking"`, `text "Apply today with your CV."`},
+		},
+		{
+			"not a sentence, nor a job board's code",
+			prose + "\n\nWe Pay Well.\n\nMore text follows here.\n\n(#LI-RW1) INDPOW\n\nMore text follows here.",
+			[]string{`text "` + prose + `"`, `text "We Pay Well."`, `text "More text follows here."`, `alone text "(#LI-RW1) INDPOW"`, `text "More text follows here."`},
+		},
+		{
+			"not a line ending in a small word, nor one with a mark",
+			prose + "\n\nSend your CV to us at\nASAP\n\nMore text follows here.\n\n📧 Join Our Team\n\nMore text follows here.",
+			[]string{`text "` + prose + `"`, `text "Send your CV to us at"`, `text "ASAP"`, `text "More text follows here."`,
+				`text "Join Our Team"`, `text "More text follows here."`},
+		},
+		{
+			"a heading with its lines straight after it, by its look alone",
+			prose + "\n\nSkills & Experience\nStrong commercial experience\nA degree\n\nKey Skills\nPython\nSQL\n\nexperience with databases\nfamiliarity with cloud platforms",
+			[]string{`text "` + prose + `"`, `heading "Skills & Experience" key="skills & experience"`, `text "Strong commercial experience"`, `text "A degree"`,
+				`heading "Key Skills" key="key skills"`, `text "Python"`, `text "SQL"`,
+				`text "experience with databases"`, `text "familiarity with cloud platforms"`},
+		},
+		{
+			"not the first of lines in title case",
+			prose + "\n\nFree Parking\nPension Scheme\nCompany Car",
+			[]string{`text "` + prose + `"`, `text "Free Parking"`, `text "Pension Scheme"`, `text "Company Car"`},
+		},
+		{
+			"not in a list a colon introduced, until a sentence ends it",
+			prose + "\n\nYou'll receive our rewards package including:\n\nA Golden Hello\n\nFree Training & Development\nAccess to Wellbeing Tools\n\nAnd so much more!\n\nKey Responsibilities\n\nCaring for residents\nKeeping records",
+			[]string{`text "` + prose + `"`, `heading "You'll receive our rewards package including:" key="you'll receive our rewards package including"`, `text "A Golden Hello"`,
+				`text "Free Training & Development"`, `text "Access to Wellbeing Tools"`, `text "And so much more!"`,
+				`heading "Key Responsibilities" key="key responsibilities"`, `text "Caring for residents"`, `text "Keeping records"`},
+		},
+		{
+			"not in an ad whose markup marks its headings",
+			"<p><b>About us</b></p><p>" + prose + "</p><p>Key Responsibilities</p><p>Survey sites.</p>",
+			[]string{`heading "About us" key="about us"`, `text "` + prose + `"`, `text "Key Responsibilities"`, `text "Survey sites."`},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := show(Read(blocks.Split(tt.text), "Ecologist"))
+			if !slices.Equal(got, tt.want) {
+				t.Errorf("Read(%q)\n got: %q\nwant: %q", tt.text, got, tt.want)
+			}
+		})
 	}
 }
