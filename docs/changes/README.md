@@ -88,6 +88,8 @@ Why, What's known, Steps, Done when.
 
 Newest first.
 
+- [The sieve in a repository of its own](2026-0117-the-sieve-in-a-repository-of-its-own.md)
+  (roadmap 2026-0117), in progress
 - [Headings lost when an ad is pasted as plain text](2026-0121-headings-lost-in-plain-text.md)
   (a TODO task), shipped in v0.16.1
 - [The cache, and the figures for deploying](2026-0116-the-cache-and-the-figures.md)
