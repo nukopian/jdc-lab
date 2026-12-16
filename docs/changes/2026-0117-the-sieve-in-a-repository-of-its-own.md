@@ -7,7 +7,8 @@ training tools go with it. D3 settled: so does `headingrules`. D4
 settled: the gazetteer stays in the lab. D5 settled: every built
 artefact is copied. D6 settled: no dependency on the lab. D7 settled:
 the ads go too, gzipped. D8 settled: large files in Git LFS. D9
-settled: the lab keeps its own sieve.
+settled: the lab keeps its own sieve. D10 settled: the training set
+is remade from a copy of the chunker's lines.
 
 **Origin:** roadmap 2026-0117, from 2026-0061's D1
 
@@ -59,6 +60,16 @@ settled: the lab keeps its own sieve.
   it is, on 2026-12-16. A public repository can't import a private
   one, so the two diverge from the fork, and a change crosses only by
   hand.
+- [x] **D10.** `cmd/trainset` remakes the training set only from the
+  chunker's lines, as `cmd/lines` wrote them before 2026-0111 retired
+  the chunker, and they need twelve of the lab's packages as they
+  were then. Does the fork bring that chain, or the lines? The lines,
+  on 2026-12-16: a copy of them, as the snapshot the training set was
+  drawn from, as D7 keeps the ads (206 MB as JSON lines, 31 MB
+  gzipped), with `cmd/trainset` alone recovered. An old copy of
+  packages the sieve already has in a newer form would be a second
+  chunker to keep. A training set drawn from the sieve's own lines
+  would be new work, when it's wanted.
 
 ## The plan
 
@@ -121,4 +132,22 @@ data store:
 
 ## What happened
 
-Nothing yet.
+**Step 1, 2026-12-16.** `cmd/trainset` remakes the training set byte
+for byte. The training set was written at 08:45 on 2026-12-08, by
+`trainset` as of 8da4f08cf300dd259c6797e2ca7fbc1ab406a24a, from the
+lines `cmd/lines` wrote then. Rerun at that commit, on the same four samples, unchanged since
+2026-12-01, the pipeline and `cmd/lines` give 758,299 lines of 29,240
+ads, 101,223 of them flagged; `trainset` over those lines, the
+judgements of D2 (`2026-0040-d2.jsonl`) and the four files of Qwen's
+labels takes the same 59,591 examples (40,000 from the rules, 19,305
+from the model, 286 judged; 6,274 in val), and its output has the
+kept copy's SHA-256, `996968af…0722`.
+
+`cmd/trainset` and its test are unchanged from 8da4f08 to the commit
+that retired them, and taken back from that commit's parent onto
+`develop` as it stands (c6ef3f7), they build, pass `go test` and
+`go vet`, and remake the same file. So the fork recovers them as they
+were, by D10, and the chunker's lines go with the artefacts in step 3.
+
+Two inputs D5 didn't name go too: the chunker's lines, by D10, and the
+judgements of D2, which `trainset` reads, beside the judged test lines.
