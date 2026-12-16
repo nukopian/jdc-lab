@@ -584,12 +584,14 @@ func goesLast(l Line) bool {
 // after the "- " of an item too: "1. Right to work", not "- 1. Right to
 // work" (record 2026-0121).
 func made(kind sections.Kind, use, by string, lines []string, more func(*chunk.Chunk)) chunk.Chunk {
+	shown := make([]string, len(lines))
 	for i, l := range lines {
 		if rest, ok := strings.CutPrefix(l, "- "); ok && clean.Numbered(rest) {
-			lines[i] = rest
+			l = rest
 		}
+		shown[i] = l
 	}
-	t := strings.Join(lines, "\n")
+	t := strings.Join(shown, "\n")
 	c := chunk.Chunk{Kind: kind, PlacedBy: by, Use: use, Text: t, Tokens: chunk.Tokens(t)}
 	if more != nil {
 		more(&c)

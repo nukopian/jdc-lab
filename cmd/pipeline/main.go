@@ -135,7 +135,7 @@ func run(name string, serial bool, p placing) error {
 		return fmt.Errorf("pipeline: no samples (.jsonl files) in %s", ingestion)
 	}
 	dir := filepath.Join(runsDir, filepath.FromSlash(name))
-	if err := os.RemoveAll(dir); err != nil {
+	if err := clearRun(dir); err != nil {
 		return err
 	}
 	all, err := combine(samples, filepath.Join(dir, "ads.jsonl"))
@@ -177,6 +177,23 @@ func run(name string, serial bool, p placing) error {
 		return err
 	}
 	return tsv.Close()
+}
+
+// clearRun removes what an earlier run of the pipeline wrote into dir,
+// and nothing else: other tools keep their files beside a run's, as
+// chunk -places does places.txt, which sieved -places reads, and
+// retrieval-set its retrieval folder.
+func clearRun(dir string) error {
+	ours := []string{"ads.jsonl", "samples.txt", "timings.tsv"}
+	for _, st := range stages {
+		ours = append(ours, st.dir, st.dir+".txt")
+	}
+	for _, f := range ours {
+		if err := os.RemoveAll(filepath.Join(dir, f)); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // list writes the samples a run read to path, with their ads, one to a

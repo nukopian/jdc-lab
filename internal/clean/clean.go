@@ -245,7 +245,7 @@ func Lead(lead, line string) (string, string) {
 		return l, line
 	}
 	l = Text(rest)
-	if inner := strings.TrimSpace(strings.TrimSuffix(l, mark)); symbolMark(mark) && inner != l && strings.HasPrefix(line, l) {
+	if inner := strings.TrimSpace(strings.TrimSuffix(l, mark)); inner != l && strings.HasPrefix(line, l) {
 		return inner, inner + line[len(l):]
 	}
 	return l, line

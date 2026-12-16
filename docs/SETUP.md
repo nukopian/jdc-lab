@@ -275,7 +275,10 @@ GOWORK=off go run ./cmd/sieve-figures -classifier models/classifier-minilm-l6-si
 ```
 
 `-batch` sets the ads a request, `-cache` a cache's MiB, and `-url`
-times a running `sieved` instead; `-help` lists the rest.
+times a running `sieved` instead; `-help` lists the rest. `sieved`
+keeps a cache of 256 MiB unless told otherwise, which the untimed
+first pass fills, so to time its work rather than its cache, start it
+with `-cache-size 0`, or give `sieve-figures` `-warm=false`.
 
 With `-url`, the CPU and memory are `sieved`'s, not the command's: run
 it under `/usr/bin/time -l` (`-v` on Linux), time a whole run through

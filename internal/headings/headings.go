@@ -91,9 +91,8 @@ type Part struct {
 	Lead bool `json:"lead,omitempty"`
 	// Alone is true for a short line of text, not a sentence, set off by
 	// blank lines in an ad whose markup marks no heading (see setOff).
-	// internal/sections reads
-	// it as a heading if its words are a known heading's (record
-	// 2026-0121).
+	// internal/sections reads it as a heading if its words are a known
+	// heading's (record 2026-0121).
 	Alone bool `json:"alone,omitempty"`
 	// Plain is true for a short line of text, not a sentence, in an ad
 	// whose markup marks no heading, past its header and not in a list a
@@ -279,9 +278,9 @@ func sentence(text string) bool {
 // marks no heading, as a heading by how it stands: a short line, not a
 // sentence, with "&" in it ("Skills & Experience"), or in title case, of
 // two words or more ("Key Responsibilities"); capitals count for nothing
-// ("WHAT WE OFFER" is read by its words). Any other such line is marked Alone, for internal/sections
-// to read as a heading if its words are a known heading's (record
-// 2026-0121, at the maintainer's word).
+// ("WHAT WE OFFER" is read by its words). Any other such line is marked
+// Alone, for internal/sections to read as a heading if its words are a
+// known heading's (record 2026-0121, at the maintainer's word).
 //
 // A line with its lines straight after it (see opensLines) is a heading
 // by its look alone, not set apart, as its words may only be the first

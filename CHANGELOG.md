@@ -36,6 +36,14 @@ has the steps).
   and architecture it was made on (`linux/arm64`), as the same
   quantised model can rank a line differently on another CPU. A cache
   shared between platforms no longer serves one's verdicts to another.
+- **The wash-up before v0.16.1** found `pipeline run` clearing a run's
+  whole folder, so a run of `latest` deleted the places `chunk -places`
+  writes beside it, which `sieved -places` reads, and the retrieval
+  set: `sieved -places` would then refuse to start (SIV602T). A run now
+  clears only what it writes. SETUP.md's steps for timing `sieved`
+  timed its cache, not its work, unless it was started with
+  `-cache-size 0`, and now say so. The view and every stage's output
+  are unchanged.
 
 ## v0.16.0 (2026-12-15)
 

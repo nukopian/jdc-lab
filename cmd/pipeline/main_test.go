@@ -173,3 +173,38 @@ func TestFlagsOfGivesTheViewItsPlacing(t *testing.T) {
 		}
 	}
 }
+
+// TestClearKeepsOthersFiles checks that a run's folder loses only what
+// the pipeline writes there: a run of latest had deleted the places
+// chunk -places wrote beside it, which sieved -places reads, and the
+// retrieval set (wash-up of 2026-12-16).
+func TestClearKeepsOthersFiles(t *testing.T) {
+	dir := t.TempDir()
+	ours := []string{"ads.jsonl", "samples.txt", "timings.tsv"}
+	for _, st := range stages {
+		ours = append(ours, st.dir+".txt", filepath.Join(st.dir, "ads.jsonl"))
+	}
+	others := []string{"places.txt", filepath.Join("retrieval", "queries.jsonl")}
+	for _, f := range append(ours, others...) {
+		p := filepath.Join(dir, f)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte("x"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := clearRun(dir); err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range ours {
+		if _, err := os.Stat(filepath.Join(dir, f)); !os.IsNotExist(err) {
+			t.Errorf("%s: still there", f)
+		}
+	}
+	for _, f := range others {
+		if _, err := os.Stat(filepath.Join(dir, f)); err != nil {
+			t.Errorf("%s: %v", f, err)
+		}
+	}
+}

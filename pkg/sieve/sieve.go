@@ -122,7 +122,8 @@ var version = sync.OnceValue(buildVersion)
 
 // Version is the stamp every answer of the sieve carries: the sieve's
 // version, the platform it runs on, and the learned headings', the
-// places' and the classifier's, if it has them. The same ad and the same stamp always give the same answer.
+// places' and the classifier's, if it has them. The same ad and the same
+// stamp always give the same answer.
 func (s *Sieve) Version() string { return s.version }
 
 // The modules whose code shapes the sieve's answers.
