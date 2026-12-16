@@ -1,6 +1,6 @@
 # 2026-0121. Headings lost when an ad is pasted as plain text
 
-**Status:** shipped, unreleased
+**Status:** shipped in v0.16.1
 
 **Decisions:** D1 settled: both; rules read plain text's headings by
 how they stand, and the try page sends better input.

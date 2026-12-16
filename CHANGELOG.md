@@ -12,6 +12,12 @@ has the steps).
 
 ## Unreleased
 
+Nothing yet.
+
+## v0.16.1 (2026-12-16)
+
+Headings in plain text, and the platform in the version stamp
+
 - **Headings in plain text** (record
   [2026-0121](docs/changes/2026-0121-headings-lost-in-plain-text.md)):
   an ad with no markup to mark its headings, as one pasted as text,
