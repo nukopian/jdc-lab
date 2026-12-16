@@ -222,17 +222,18 @@ lines in requirements.
 
   | | Before, rules alone | After, rules alone | After, with the classifier |
   |---|---|---|---|
-  | Ads with a line moved | 18,366 (62%) | 16,604 (56%) | 12,006 (41%) |
-  | Lines moved | 108,519 (14.0%) | 74,676 (9.6%) | 49,418 (6.4%) |
-  | Lines with no match in the text version | 26,811 | 31,733 | 31,733 |
+  | Ads with a line moved | 18,366 (62%) | 16,608 (56%) | 12,013 (41%) |
+  | Lines moved | 108,519 (14.0%) | 74,798 (9.7%) | 49,515 (6.4%) |
+  | Lines with no match in the text version | 26,811 | 31,683 | 31,683 |
 
-  Of the headings new in the pasted text, 12,984 (72 percent) are the
+  Of the headings new in the pasted text, measured before the wash-up's
+  two fixes, 12,984 (72 percent) are the
   HTML's too. The rest, and about 6,000 lines taken as headings, are
   why more lines go unmatched: a short line in title case set off on
   its own in an ad with no markup can't be told from a heading by its
   look alone. Before, with the classifier: 81,507 lines moved (10.5%).
   Sent a paragraph a line, as the try page sent it before, 95,615 lines
-  move (12.3%), by rules alone: the known headings by name and the
+  move (12.3%), by rules alone (95,566 after the wash-up): the known headings by name and the
   lines wholly of headings' phrases, which don't need blank lines.
 
 - **The sample, the share, the service and the time.** Of the
@@ -240,7 +241,7 @@ lines in requirements.
   lists, numbered items under "Essential", "Employee Benefits:" and
   "Skills & Experience" headings taken, and lines straight after a
   heading. Over every ad, with the classifier, 81.3% of tokens
-  embedded, as at v0.16.0, in 205,949 chunks (205,823), with 86,691
+  embedded, as at v0.16.0, in 205,899 chunks (205,823), with 86,691
   facts listed (86,694). `sieved` gave chunkd's chunks for the run's
   first 500 ads, all 500. Timed by `sieve-figures` over those ads,
   today's build and v0.16.0's, interleaved, take the same time with
@@ -249,14 +250,33 @@ lines in requirements.
   ms at the median, as at v0.16.0.
 
 - **Real ads** (`pipeline compare claude/before-0121 claude/after-0121`):
-  502 more headings (95,639 to 96,141), 105 fewer ads with none (3,165
+  484 more headings (95,639 to 96,123), 105 fewer ads with none (3,165
   to 3,060), 105 more lists (78,968 to 79,073), from "+" and numbered
   lines; headings of a known kind still 83 percent of their uses;
-  boilerplate and the view unchanged. Of the 41 headings newly
-  unmapped, all but two groups are real ones of no known kind, as "Your
-  Expertise", "What We Value", "The Structural Engineer Role" and an
-  employer's "Join … as a Room Leader!" over each ad. The two: one ad's
-  price schedule, in capitals, and a label whose value wraps to the
-  next line. Both are in unmarked ads, and neither moves a line. Of the 2026-12-01 sample's
+  boilerplate and the view unchanged. Of the 25 headings newly
+  unmapped (41 before the wash-up's two fixes, which took the
+  employer's "Join … as a Room Leader!" out), most are real ones of no
+  known kind, as "Your Expertise", "What We Value" and "The Structural
+  Engineer Role". One is a label whose value wraps to the next line
+  ("Industries Considered: Automotive, …"); before the fixes, it and
+  one ad's price schedule in capitals moved no line.
+
+- **Judged blind, before and after.** The 36 ads of the 2026-12-01
+  sample whose chunks changed were judged blind, each ad's chunks
+  before and after shown in a random order. The first round favoured
+  after in 17, before in 10, and neither in 9. Two causes ran through
+  the losses, and the wash-up fixed both: a title-case line ending in
+  "!" was taken as a heading because lines followed it, so a sentence
+  is now no plain heading; and a heading joining requirements' and
+  benefits' phrases ("Experience & Training") took benefits from
+  "training". A rule taking any joined heading's first phrase was
+  tried first, and moved about 400 "Pay & Benefits" headings to the
+  details, so it was narrowed to headings whose phrases are only
+  requirements' and benefits': 85 headings over 84 ads, each from
+  benefits to requirements, and each right. Judged again, 35 ads
+  (one no longer changed): after in 20, before in 4, neither in 11.
+  The four losses are single lines: a keywords line, one line under
+  "Experience & Training", the welder's pay line (above), and a line
+  under "Hours & Working Pattern". Of the 2026-12-01 sample's
   1,597 ads, 8 changed their chunks' text, each from a new list.
 

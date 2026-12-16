@@ -92,8 +92,13 @@ func init() {
 // headings.Key), and whether it's known. A heading starting "why" is
 // benefits, whatever phrases are in it: it's a pitch to the reader ("Why
 // Brightway?", "Why you'll love this role"). Otherwise, of the kinds its
-// phrases point to, the one whose rule comes first in headings.txt wins.
-// With none, a heading starting "about" is company ("About Brightway
+// phrases point to, the one whose rule comes first in headings.txt wins,
+// unless the heading is wholly of phrases of requirements and benefits
+// joined by "&", "and" or a comma, when the first of them does:
+// "Experience & Training" is requirements, as its author put experience
+// first (see joined), where "training" alone is a benefit. Measured over
+// every ad, the first phrase choosing whatever the kinds put "Pay &
+// Benefits" in details, so it's only these two. With none, a heading starting "about" is company ("About Brightway
 // Recruitment"), and a field's label details ("Working Hours").
 func Of(key string) (Kind, bool) {
 	first, _, _ := strings.Cut(key, " ")
@@ -101,7 +106,12 @@ func Of(key string) (Kind, bool) {
 		return Benefits, true
 	}
 	if kinds := All(key); len(kinds) > 0 {
-		return slices.MinFunc(kinds, func(a, b Kind) int { return rank[a] - rank[b] }), true
+		if len(kinds) == 2 && slices.Contains(kinds, Requirements) && slices.Contains(kinds, Benefits) {
+			if k, ok := joined(key); ok {
+				return k, true
+			}
+		}
+		return slices.MinFunc(kinds, byRank), true
 	}
 	if first == "about" {
 		return Company, true
@@ -111,6 +121,9 @@ func Of(key string) (Kind, bool) {
 	}
 	return "", false
 }
+
+// byRank orders kinds by where their first rule comes in headings.txt.
+func byRank(a, b Kind) int { return rank[a] - rank[b] }
 
 // Explain says, in words, why Of gives a heading the kind it does, or
 // why it gives none, following Of's order: for a phrase, the phrase as
@@ -133,6 +146,9 @@ func Explain(key string) string {
 			case made[i] != kind:
 				over = append(over, fmt.Sprintf("%q (%s)", text, made[i]))
 			}
+		}
+		if kind != slices.MinFunc(All(key), byRank) {
+			return fmt.Sprintf("%q in headings.txt, the first of the phrases it joins, over %s", won, strings.Join(over, ", "))
 		}
 		if len(over) > 0 {
 			return fmt.Sprintf("%q in headings.txt, over %s", won, strings.Join(over, ", "))
@@ -239,7 +255,7 @@ func Divide(parts []headings.Part) []Section {
 
 // joiners are the words a heading of phrases joins them with: "Skills
 // and Experience", "Your Skills", "The Role".
-var joiners = map[string]bool{"and": true, "&": true, "or": true, "of": true, "the": true, "your": true, "our": true}
+var joiners = map[string]bool{"and": true, "&": true, ",": true, "or": true, "of": true, "the": true, "your": true, "our": true}
 
 // wholly reports whether text, a short line of plain text, is wholly of
 // headings' phrases, its other words only joiners, and so a heading by
@@ -251,20 +267,51 @@ func wholly(text string) (Kind, bool) {
 	if headings.KeyWords(key) > MaxListWords {
 		return "", false
 	}
-	rest := " " + strings.ReplaceAll(key, "&", " & ") + " "
-	matches := finder.FindAll(key, grammar.Outermost())
-	if len(matches.Items()) == 0 {
+	if _, _, ok := phrasesOf(key); !ok {
 		return "", false
 	}
+	return Of(key)
+}
+
+// phrasesOf returns the kinds of the phrases a heading's key is wholly
+// made of, in the order they come in it, and its other words, all
+// joiners; ok is false if it has no phrase, or a word that's neither.
+func phrasesOf(key string) (kinds []Kind, others []string, ok bool) {
+	matches := finder.FindAll(key, grammar.Outermost())
+	if len(matches.Items()) == 0 {
+		return nil, nil, false
+	}
+	kinds, _ = grammar.ToAll[Kind](matches) // a phrase list's values are strings
+	rest := " " + strings.NewReplacer("&", " & ", ",", " , ").Replace(key) + " "
 	for _, m := range matches.Items() {
 		rest = strings.Replace(rest, " "+m.At("~").Str()+" ", " ", 1)
 	}
-	for _, w := range strings.Fields(rest) {
+	others = strings.Fields(rest)
+	for _, w := range others {
 		if !joiners[w] {
-			return "", false
+			return nil, nil, false
 		}
 	}
-	return Of(key)
+	return kinds, others, true
+}
+
+// joined returns the kind of the first phrase of a heading wholly of
+// phrases joined by "&", "and" or a comma, as "Experience & Training"
+// and "Experience, Training & Qualifications" are: its author listed
+// what it heads, most important first. Phrases side by side with no
+// joiner, as "Desirable Skills", are one heading's words, not a list,
+// and ok is false.
+func joined(key string) (Kind, bool) {
+	kinds, others, ok := phrasesOf(key)
+	if !ok || len(kinds) < 2 {
+		return "", false
+	}
+	for _, w := range others {
+		if w == "&" || w == "and" || w == "," {
+			return kinds[0], true
+		}
+	}
+	return "", false
 }
 
 // MaxListWords is the most words a plain line before a list has to be

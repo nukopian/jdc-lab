@@ -287,7 +287,7 @@ func sentence(text string) bool {
 // item's of a list with no marks: "Experience with databases".
 func plain(p Part, apart bool) Part {
 	key := Key(p.Text)
-	if !headingShaped(p.Text, key, MaxWords) || endsAsLabel(p.Text) {
+	if !headingShaped(p.Text, key, MaxWords) || endsAsLabel(p.Text) || sentence(p.Text) {
 		return p
 	}
 	if strings.Contains(p.Text, "&") || titled(p.Text) {

@@ -15,6 +15,15 @@ func TestOf(t *testing.T) {
 		want    Kind // "" for none
 	}{
 		{"What you’ll be doing", Responsibilities},
+		// Phrases joined by "&", "and" or a comma: the first chooses
+		// (wash-up of 2026-0121); a compound of phrases keeps the rank.
+		{"Experience & Training", Requirements},
+		{"Experience, Training & Qualifications", Requirements},
+		{"Training & Experience", Benefits},
+		{"Skills Desirable", Desirable},
+		{"Pay & Benefits", Benefits},
+		{"Qualifications and experience: desirable", Desirable},
+		{"The Role & Responsibilities", Responsibilities},
 		{"Key Responsibilities include:", Responsibilities},
 		{"Main Duties", Responsibilities},
 		{"Day-to-day", Responsibilities},
@@ -218,12 +227,13 @@ func TestDivideWithNoSummary(t *testing.T) {
 
 func TestExplain(t *testing.T) {
 	for key, want := range map[string]string{
-		"why join us":          `it starts "why"`,
-		"what you'll be doing": `"what you'll be doing" in headings.txt`,
-		"desirable skills":     `"desirable" in headings.txt, over "skills" (requirements)`,
-		"about brightway":      `it starts "about"`,
-		"working hours":        `"working hours" in headings.txt`,
-		"our depots":           "no phrase in headings.txt",
+		"why join us":           `it starts "why"`,
+		"what you'll be doing":  `"what you'll be doing" in headings.txt`,
+		"desirable skills":      `"desirable" in headings.txt, over "skills" (requirements)`,
+		"experience & training": `"experience" in headings.txt, the first of the phrases it joins, over "training" (benefits)`,
+		"about brightway":       `it starts "about"`,
+		"working hours":         `"working hours" in headings.txt`,
+		"our depots":            "no phrase in headings.txt",
 	} {
 		if got := Explain(key); got != want {
 			t.Errorf("Explain(%q) = %q, want %q", key, got, want)

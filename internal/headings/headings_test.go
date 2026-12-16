@@ -475,6 +475,11 @@ func TestReadPlainText(t *testing.T) {
 			[]string{`text "` + prose + `"`, `text "We Pay Well."`, `text "More text follows here."`, `alone text "(#LI-RW1) INDPOW"`, `text "More text follows here."`},
 		},
 		{
+			"not a line ending as a sentence, in title case or not",
+			prose + "\n\nJoin Our Team as a Room Leader!\nWe are looking for a leader to join our team.\n\nMore text follows here.",
+			[]string{`text "` + prose + `"`, `text "Join Our Team as a Room Leader!"`, `text "We are looking for a leader to join our team."`, `text "More text follows here."`},
+		},
+		{
 			"not a line ending in a small word, nor one with a mark",
 			prose + "\n\nSend your CV to us at\nASAP\n\nMore text follows here.\n\n📧 Join Our Team\n\nMore text follows here.",
 			[]string{`text "` + prose + `"`, `text "Send your CV to us at"`, `text "ASAP"`, `text "More text follows here."`,

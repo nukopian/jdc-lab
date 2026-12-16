@@ -31,9 +31,9 @@ Headings in plain text, and the platform in the version stamp
   "+", ">", a dash, or an item's number or letter ("1.", "a)", "(i)")
   are a list, and a numbered item shows its number alone. Pasted as
   text, the run's ads had 14.0 percent of their lines placed apart
-  from where their HTML put them; now 9.6 percent, by rules alone, and
+  from where their HTML put them; now 9.7 percent, by rules alone, and
   6.4 percent with the classifier, from 10.5.
-  Over the run's real ads, 502 more headings (95,639 to 96,141), 105
+  Over the run's real ads, 484 more headings (95,639 to 96,123), 105
   fewer ads with none, and 105 more lists. The
   try page pastes an ad copied from a web page as its HTML, and keeps
   plain text's blank lines.
@@ -48,8 +48,13 @@ Headings in plain text, and the platform in the version stamp
   set: `sieved -places` would then refuse to start (SIV602T). A run now
   clears only what it writes. SETUP.md's steps for timing `sieved`
   timed its cache, not its work, unless it was started with
-  `-cache-size 0`, and now say so. The view and every stage's output
-  are unchanged.
+  `-cache-size 0`, and now say so. Judging the 36 changed ads of the
+  2026-12-01 sample blind, before and after, found two more, both
+  fixed: a line ending in "!" was taken as a heading by its lines
+  straight after it ("Join our team as a Room Leader!"), and a heading
+  of requirements' and benefits' phrases took benefits from "training"
+  ("Experience, Training and Qualifications"); it now takes its first
+  phrase's kind, in 85 headings over 84 ads.
 
 ## v0.16.0 (2026-12-15)
 

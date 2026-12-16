@@ -510,7 +510,14 @@ would otherwise make them responsibilities or apply.
 kind whose rule comes first in the file wins. The file's order is the
 ranking: desirable, benefits, legal, requirements, responsibilities,
 company, apply, details, role, summary. So "Desirable skills" is desirable, not
-requirements, and "What our client offers" benefits, not company.
+requirements, and "What our client offers" benefits, not company. One
+exception: a heading wholly of requirements' and benefits' phrases,
+joined by "&", "and" or a comma, takes its first phrase's kind, as its
+author listed what it heads, most important first. "Experience,
+Training and Qualifications" is requirements, where "training" alone
+is a benefit; 85 headings in 84 ads moved so, all rightly. The first
+phrase choosing whatever the kinds was tried too, and put about 400
+"Pay & Benefits" headings in details, so it's only these two kinds.
 
 **Phrases that overlap all count.** In "To succeed in this role, you will
 need:", both "in this role you will" (responsibilities) and "you will
@@ -2493,7 +2500,7 @@ left out. What each change since moved:
 | 2026-12-11 | what 2026-0097's samples turned up: who'd suit under an applying heading, the employer's setting, checks to pass, facts misread, other kinds under a benefits heading (2026-0105 to 2026-0109) | 81.3% | 205,360 |
 | 2026-12-11 | the wash-up before v0.13.0: a fact's own place, checks offered or put to the candidate, a label after pay, "projects" narrowed, ranges of one period, offers told from duties under a benefits heading by the word after the first | 81.3% | 205,386 |
 | 2026-12-11 | after v0.13.0: an agency working with an employer "to recruit a…" who's sought, not the pitch; facts still misread (2026-0110); the mini wash-up | 81.3% | 205,382 |
-| 2026-12-16 | headings in plain text: found by how they stand in an ad with no markup, "&" read as "and", "+" and numbered lists (2026-0121) | 81.3% | 205,949 |
+| 2026-12-16 | headings in plain text: found by how they stand in an ad with no markup, "&" read as "and", "+" and numbered lists (2026-0121) | 81.3% | 205,899 |
 
 **How often the chunks are wrong**, judged blind by the maintainer on
 2026-12-11 ([roadmap 2026-0097](changes/2026-0097-how-often-the-chunks-are-wrong.md)),
