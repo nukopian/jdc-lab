@@ -213,3 +213,25 @@ tests over every ad included. gitleaks took the headings' review
 page's storage key for an API key; its fingerprint is ignored, saying
 why. `chunk`'s `data/README.md` says what each file is and how it's
 rebuilt.
+
+**Step 4, 2026-12-16.** `chunk` keeps two golden sets, each the whole
+answer of the lab's `sieved` for every ad of the snapshot, 29,240 of
+them: the text, chunks, facts and totals. One is by rules alone, with
+the learned headings and the places; the other has the classifier too.
+They were taken from the lab's `sieved` as built at 3babd9e, whose code
+is 80dccde's, 50 ads to a request, and are 29 MB each, gzipped, in Git
+LFS. A test there builds the sieve as `sieved` does, without its
+cache, sends every ad through the server's handler, and compares each
+answer byte for byte: all 29,240 match in both sets, in about five
+minutes on an M2. Taking the places away makes 1,333 of them differ,
+so the test does catch a change.
+
+CI has no ONNX Runtime, so it checks the rules set alone. Under the
+race detector that set passed `go test`'s ten minutes in CI, against
+44 s without it locally, so the test skips under `-race` and CI runs
+it in a step of its own, where it passes in 77 s.
+
+Two clean-ups came with it: `go.mod` tidied of the gazetteer's
+modules, which stayed in the lab by D4, and Perl taken out of
+`.envrc`, `test-all.sh`, `.gitignore` and the ONNX demo's comments, as
+none of the lab's Perl went. Perl stays in the lab.
