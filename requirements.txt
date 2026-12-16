@@ -20,7 +20,7 @@ debugpy==1.8.22
 defusedxml==0.7.1
 executing==2.3.0
 fastjsonschema==2.22.2
-filelock==4.2.4
+filelock==4.3.0
 flatbuffers==25.12.19
 fqdn==1.6.0
 fsspec==2026.9.0
@@ -115,7 +115,7 @@ sentencepiece==0.2.3
 setuptools==84.2.1
 shellingham==1.5.4
 six==1.17.0
-soupsieve==3.0.4
+soupsieve==4.0
 stack-data==0.6.3
 sympy==1.14.0
 terminado==0.18.1
@@ -123,7 +123,7 @@ threadpoolctl==3.7.0
 tinycss2==1.5.1
 tokenizers==0.23.3
 torch==2.14.1
-tornado==6.6
+tornado==6.6.1
 tqdm==4.70.1
 traitlets==5.16.1
 transformers==5.20.2
