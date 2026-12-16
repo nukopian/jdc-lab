@@ -178,3 +178,38 @@ Left for step 5, with the documents: `.envrc`, `test-all.sh` and
 `.gitignore` still set up the lab's Perl and its paths, and
 `requirements.txt` is the lab's whole venv, notebooks and all.
 
+
+**Step 3, 2026-12-16.** The artefacts are in `chunk`, where the code
+and its documents already look for them: the classifier's folder, all
+eleven files; the learned headings and the places; the training set
+and Qwen's labels; the judged test lines, the judgements of D2 and the
+headings' review, each with its page; and the ads and the chunker's
+lines, gzipped with `gzip -9n`, 25 MB and 31 MB. Eleven files, 288 MB,
+are in Git LFS. One `SHA256SUMS` at the root covers the 33 committed
+files, and `scripts/unpack.sh` checks them before unpacking the two
+snapshots; both unpack to the lab's copies byte for byte.
+
+Rebuilt there, the places and the training set match their copies byte
+for byte. The learned headings match, all 177, but for the file's
+opening comment, which `headingrules` has reworded since the file was
+written; the copy keeps its own, as the version stamp hashes the whole
+file and changing it would change every answer's stamp. Retraining
+the classifier is left for step 6, from the fresh clone. Qwen's labels
+are kept, not remade: a language model's labels don't come out the
+same twice, and they took a night to make.
+
+`pairs-check.jsonl`, the classifier's encodings of every pair in a
+run, turned out to have been made from a scratch file of the lab's,
+the lines the sieve left on 2026-12-08, so that went too, and the test
+that reads it passes against it. With the artefacts there, every Go
+test runs but the ONNX demo's three, which wait for its model, and the
+pairs check, which runs when asked.
+
+CI checks out without LFS, and the pointers it gets fail
+`pkg/sieve/onnx`'s checksum before it would skip for want of ONNX
+Runtime, as a clone made without LFS showed. CI now fetches the model
+and the ads from LFS, cached by their pointers, and passes, the sample
+tests over every ad included. gitleaks took the headings' review
+page's storage key for an API key; its fingerprint is ignored, saying
+why. `chunk`'s `data/README.md` says what each file is and how it's
+rebuilt.
