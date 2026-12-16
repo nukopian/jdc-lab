@@ -151,3 +151,30 @@ were, by D10, and the chunker's lines go with the artefacts in step 3.
 
 Two inputs D5 didn't name go too: the chunker's lines, by D10, and the
 judgements of D2, which `trainset` reads, beside the judged test lines.
+
+**Step 2, 2026-12-16.** `git filter-repo` kept 266 of the lab's
+commits, those that touch the paths that go, with each file's history:
+`go.mod` and `go.sum`; `cmd/chunk`, `headingrules`, `lines`,
+`sieve-figures`, `sieved` and `trainset`; the 22 `internal/` packages
+they import, `onnxdemo` among them, as the classifier uses it to load
+ONNX Runtime, and with it the Python demo that makes its test's model;
+`pkg/sieve`; `label_lines.py`, `train_classifier.py` and
+`export_classifier.py` with `jdclab`'s `labels` and `classify` and
+their tests; the image's files, CI, `test-all.sh`, DIAGNOSTICS.md and
+KINDS.md. The README, SETUP, MAINTAINING and the CHANGELOG were left
+out, to be written afresh in step 5, and the lab's tags and `main` with
+them. Two commits followed: `cmd/trainset` taken back, as step 1 found
+it, and the module renamed to `chunk`'s, with the version stamp's name
+for it, and the image `chunk/sieved`. The rewritten history isn't
+signed, as filter-repo drops signatures; the two new commits are.
+
+The tree builds, and passes `go vet`, `go test`, gofmt, and the Python
+tests and ruff, with the tests that need the model or the ads skipped,
+as they have neither until step 3; gitleaks finds nothing in the
+history. It's pushed to `chunk`'s `develop`, where CI passes: the tests,
+govulncheck, and the image on both architectures.
+
+Left for step 5, with the documents: `.envrc`, `test-all.sh` and
+`.gitignore` still set up the lab's Perl and its paths, and
+`requirements.txt` is the lab's whole venv, notebooks and all.
+
