@@ -310,14 +310,12 @@ by a rough score. The laptop's session pointed out that the M2 had
 trained on its GPU, through PyTorch's MPS, which `train_classifier.py`
 takes where it can, so the two runs differed in device as well as
 architecture. Retrained on the M2's CPU, in 47 minutes, the model came
-out as the laptop's had: the same 4,038 answers moved, the same 23
-lines, the same worst logit difference, 2.54, and the same scores by
-epoch. So it's the device: MPS and the CPU differ in their random
+out nearly as the laptop's had: the same 4,038 answers moved, the same
+23 lines, the same worst logit difference, 2.54, and the same scores by
+epoch, though the two CPUs' weights differ in their last bits. So it's the device: MPS and the CPU differ in their random
 numbers and in the order of their sums, and three epochs magnify it.
 A retraining meant to change nothing is done on MPS; one on any CPU is
-a new model, judged by its scores. A model trained on a CPU would be
-one that any machine rebuilds exactly. `chunk`'s data/README.md says
-so.
+a new model, judged by its scores. `chunk`'s data/README.md says so.
 
 What the checks found was fixed in `chunk`:
 
