@@ -79,7 +79,10 @@ embeddings, and a large language model only where those fall short.
   about 6 ms with the classifier, nearly all of it work, not HTTP;
   batches of 50 go a third faster, 115 ads a second, and a cache 13%
   faster again over a whole run. [docs/PIPELINE.md](docs/PIPELINE.md) says how each stage works,
-  what it measured, and how to improve it.
+  what it measured, and how to improve it. The sieve has since moved, with
+  everything it was built from, into a private repository of its own,
+  to be worked on and deployed there; the lab keeps its own copy, and
+  changes no longer pass between the two.
 - **Measured on two samples** of 2,000 and 5,000 ads, from different
   kinds of job, and checked on a third of 21,000. 88% of ads have
   headings, and about four in five heading uses are recognised by

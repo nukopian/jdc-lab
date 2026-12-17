@@ -55,19 +55,7 @@ standing for a run's name (see [Before and after](docs/PIPELINE.md#before-and-af
 
 ## Now
 
-### 2026-0117. The sieve in a repository of its own
-
-**Added:** 2026-12-12, from 2026-0061's D1. **Size:** L (5)
-
-**Serves:** deployment.
-
-Move the sieve, its library and service, into a private repository of
-its own, standalone: with every artefact it was built with, the ads
-they came from, and the tools to rebuild each, the classifier's
-training among them, so it needs nothing from the lab. The lab keeps
-its own copy, and the two diverge from the fork. Its plan and
-decisions are in its
-[record](docs/changes/2026-0117-the-sieve-in-a-repository-of-its-own.md).
+Nothing.
 
 ## Next
 

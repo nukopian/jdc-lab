@@ -12,7 +12,15 @@ has the steps).
 
 ## Unreleased
 
-Nothing yet.
+- **The sieve has a repository of its own,** private, to be worked on
+  and deployed there: the library, the service and their tools, with
+  every artefact they were built from, the ads, the classifier's base
+  model and the tools to rebuild each, so it needs nothing from the
+  lab. Checked from fresh clones on an M2 Mac and an Intel laptop under
+  Linux: both give every golden answer, and both retrain the
+  classifier, though only Apple silicon's GPU, which trained it,
+  reproduces it exactly; on any CPU, 13.8 percent of answers moved.
+  The lab keeps its own copy (roadmap 2026-0117; [record](docs/changes/2026-0117-the-sieve-in-a-repository-of-its-own.md)).
 
 ## v0.16.2 (2026-12-16)
 

@@ -1,6 +1,6 @@
 # 2026-0117. The sieve in a repository of its own
 
-**Status:** in progress
+**Status:** unreleased
 
 **Decisions:** D1 settled: the repository is `chunk`. D2 settled: the
 training tools go with it. D3 settled: so does `headingrules`. D4
@@ -270,3 +270,73 @@ lab's roadmap ids stay, as true history, and the README says where
 their records are. It went in by pull request, as D12 has it, with
 `test-all.sh` passing, both golden sets included; nothing in it moves
 an answer.
+
+**Step 6, 2026-12-17.** Every Done when holds, from fresh clones on two
+machines that had never held the lab or its data store's link: an M2
+MacBook Air, in a clone outside the lab's folder with a bare
+environment, and an Intel laptop (Core i5-1235U, 12 threads) under
+Ubuntu 22.04, set up from nothing by a second Claude Code session.
+`chunk`'s new `scripts/fresh-check.sh` runs the checks and times each
+by the clock, so the two could be compared; both runs' logs are kept
+in `chunk`'s `docs/fresh-checks/`:
+
+| Step | M2 (s) | i5-1235U (s) |
+|---|---|---|
+| clone, 356 MB | 21 | 45 |
+| unpack and check every file | under 1 | 2 |
+| `sieved` ready with its artefacts | 1 | 1 |
+| both golden sets, 29,240 ads each | 315 | 367 |
+| places, headings, training set remade | 3 | 3 |
+| every other test | 9 | 17 |
+| retrain the classifier | 925 | 5,015 |
+| export it, and hold Go to the export | 17 | 25 |
+
+Both golden sets matched for every ad on both machines, so the sieve
+gives the same answers on Linux and x86 as on the Mac. The places and
+the training set were remade byte for byte, and the headings but for
+their opening comment, as step 3 found. On a quiet machine,
+`sieve-figures` gave 78.5 ads a second on the M2 and 77.1 on the
+laptop, one ad at a time with the classifier: level, though an ad
+costs the laptop about 2.5 times the CPU, 129 ms to 51, spread over
+more threads.
+
+Retraining is where the two parted. On the M2, with the same seed and
+data, it gave the same model: every classified golden answer was
+unchanged, and the logits on the judged test lines moved by at most
+3e-05. On the laptop's CPU it took 84 minutes and gave a different
+one: 4,038 of the golden answers moved (13.8 percent), and 23 of the
+300 test lines changed kind, though about as many were judged right,
+by a rough score. The laptop's session pointed out that the M2 had
+trained on its GPU, through PyTorch's MPS, which `train_classifier.py`
+takes where it can, so the two runs differed in device as well as
+architecture. Retrained on the M2's CPU, in 47 minutes, the model came
+out as the laptop's had: the same 4,038 answers moved, the same 23
+lines, the same worst logit difference, 2.54, and the same scores by
+epoch. So it's the device: MPS and the CPU differ in their random
+numbers and in the order of their sums, and three epochs magnify it.
+A retraining meant to change nothing is done on MPS; one on any CPU is
+a new model, judged by its scores. A model trained on a CPU would be
+one that any machine rebuilds exactly. `chunk`'s data/README.md says
+so.
+
+What the checks found was fixed in `chunk`:
+
+- **The classified golden set skipped when the model didn't match its
+  manifest,** so a changed model passed unseen. It now fails, and skips
+  only without ONNX Runtime.
+- **`.envrc` gave gvm's default Go,** not `go.mod`'s, where the two
+  differ, as on the laptop, so Go downloaded its own instead.
+- **ty failed off Apple silicon,** on imports of mlx, which installs
+  only there; and `label_lines.py --mlx` died with a bare import error.
+- **Retraining fetched its base model from Hugging Face,** so a clone
+  couldn't retrain offline. The base model is now in the repository,
+  in Git LFS with its licence, and retraining from it with Hugging Face
+  offline gives every golden answer unchanged.
+- **SETUP was for macOS alone.** It now has a section for Linux: apt's
+  Git LFS and direnv are too old (direnv before 2.26 can't read `.env`,
+  so ONNX Runtime went unfound), ONNX Runtime comes from its release,
+  and torch's CPU build must come first, or pip fetches several GB of
+  CUDA.
+- **data/README.md's manifest command** took in a model the tests make,
+  which isn't committed; it now lists files through git.
+
