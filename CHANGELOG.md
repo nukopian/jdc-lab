@@ -12,6 +12,13 @@ has the steps).
 
 ## Unreleased
 
+- grammar v0.8.0, from v0.6.1. Lines now end where Raku's do, so `\n` and
+  `$$` know `\r\n`, and a rule can take arguments and declare variables,
+  which the lab's grammars don't use yet. Every pipeline stage's output is
+  the same. Reading facts takes the same time, with 5% fewer allocations.
+- `MayHold`'s checks for a digit stay, though grammar now rejects such a
+  line cheaply itself: without them, reading facts took 2.8% longer, with
+  9% more allocations.
 - **The sieve has a repository of its own,** private, to be worked on
   and deployed there: the library, the service and their tools, with
   every artefact they were built from, the ads, the classifier's base

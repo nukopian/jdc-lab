@@ -236,6 +236,10 @@ grammar Postcode {
 // never says false for a line g finds a match in:
 //
 //   - Pay, Hours, Postcode and Figure: a digit, as \d is, any of Unicode's.
+//     Grammar rejects such a line itself, but FindAll still makes an empty
+//     array for it: with grammar v0.8.0, reading facts took 2.8% longer
+//     without the check for the first three, with 9% more allocations, and
+//     8% longer asking Find first. Figure's saves reading a label.
 //   - Schedule: a digit, a day's first three letters, in any case, or
 //     "M" and "F" with a "-", for "M - F", or "day" and "week", for a
 //     "four-day week". Grammar's own needs can't be as sharp: its "M - F"

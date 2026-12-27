@@ -1223,7 +1223,12 @@ none of them before reading it (grammar 2026-0023). Measured on
 6% quicker (497 ms to 466 ms), chunking 4% (647 ms to 620 ms), with
 8–12% fewer allocations, and every stage's output the same, byte for
 byte. `MayHold` still checks for a digit before the four grammars that
-need one, so for those its check and grammar's now overlap.
+need one. For those its check and grammar's overlap, but it still pays:
+measured on 2026-12-27 with grammar v0.8.0, ten runs each, interleaved,
+reading facts took 2.8% longer without it for pay, hours and postcodes
+(561 ms to 576 ms), with 9% more allocations, as grammar makes an empty
+array for each search that finds nothing. Asking `Find` first, which
+makes none, was slower still, by 8%.
 grammar v0.5.6's phrase needs (grammar 2026-0026) reject a line holding
 none of a word list's phrases' longest words. `MayHold`'s check by hand
 for the pattern grammar, its phrases' first words, lowercased each line
