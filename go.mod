@@ -3,8 +3,7 @@ module github.com/nukopian/jdc-lab
 go 1.26.12
 
 require (
-	github.com/nukopian/grammar v0.9.0
-	github.com/nukopian/scalar v0.6.5
+	github.com/nukopian/grammar v0.10.0
 	github.com/paulmach/orb v0.14.0
 	github.com/paulmach/osm v0.9.0
 	github.com/yalue/onnxruntime_go v1.38.0
@@ -33,6 +32,7 @@ require (
 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.34.0 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
 	github.com/ncruces/go-strftime v1.1.0 // indirect
+	github.com/nukopian/scalar v0.6.5 // indirect
 	github.com/paulmach/protoscan v0.2.1 // indirect
 	github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec // indirect
 	go.mongodb.org/mongo-driver/v2 v2.5.0 // indirect

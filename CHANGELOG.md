@@ -12,6 +12,14 @@ has the steps).
 
 ## Unreleased
 
+- grammar v0.10.0, with its native matches: plain Go values, with no scalar
+  data built for them. The two code assertions, and reading facts and
+  checks, use them. Reading facts takes 13% less time than with v0.9.0
+  (516 ms to 449 ms, eight runs each, interleaved), with half the
+  allocations: the assertions alone save 9%. Every pipeline stage's output
+  is the same, and every fact and check in the samples.
+- `MayHold`'s checks for a digit stay, measured again with native matches:
+  without them, reading facts took 2.7% longer.
 - grammar v0.9.0, whose `|` tries its branches in Raku's order, found by an
   automaton. Every pipeline stage's output is the same, and reading facts
   takes 8.7% less time than with v0.8.0 (561 ms to 512 ms, five runs each,

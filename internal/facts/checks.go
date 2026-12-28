@@ -8,7 +8,6 @@ import (
 	"unicode/utf8"
 
 	"github.com/nukopian/grammar"
-	"github.com/nukopian/scalar"
 
 	"github.com/nukopian/jdc-lab/internal/grammars"
 )
@@ -20,7 +19,7 @@ import (
 type checkRule struct {
 	rule   string
 	stems  []string
-	values func(m *scalar.SV, sentence string) map[string]string
+	values func(m grammar.Match, sentence string) map[string]string
 	not    *regexp.Regexp
 }
 
@@ -43,30 +42,30 @@ var checkRules = []checkRule{
 
 // named returns a checkRule's values for a check with a name and nothing
 // more.
-func named(check string) func(*scalar.SV, string) map[string]string {
-	return func(*scalar.SV, string) map[string]string { return map[string]string{"check": check} }
+func named(check string) func(grammar.Match, string) map[string]string {
+	return func(grammar.Match, string) map[string]string { return map[string]string{"check": check} }
 }
 
-func dbsOf(m *scalar.SV, _ string) map[string]string {
+func dbsOf(m grammar.Match, _ string) map[string]string {
 	v := map[string]string{"check": "DBS"}
 	switch {
-	case m.At("scheme.pvg").Defined():
+	case m.Get("scheme").Get("pvg").Defined():
 		v["check"] = "PVG"
-	case m.At("scheme.ni").Defined():
+	case m.Get("scheme").Get("ni").Defined():
 		v["check"] = "AccessNI"
 	}
-	if l := cmp.Or(m.At("lead.~").Str(), m.At("trail.~").Str()); l != "" {
+	if l := cmp.Or(m.Get("lead").Text(), m.Get("trail").Text()); l != "" {
 		v["level"] = strings.ToLower(l)
 	}
 	return v
 }
 
-func clearanceOf(m *scalar.SV, _ string) map[string]string {
+func clearanceOf(m grammar.Match, _ string) map[string]string {
 	v := map[string]string{"check": "security clearance"}
-	if l := m.At("level.~").Str(); l != "" {
+	if l := m.Get("level").Text(); l != "" {
 		v["level"] = strings.ToUpper(l)
 	}
-	if m.At("police").Defined() {
+	if m.Get("police").Defined() {
 		v["level"] = "police"
 	}
 	return v
@@ -83,14 +82,14 @@ var askedOfYou = regexp.MustCompile(`(?i)\b(must|applicants?|candidates?|you|you
 // speaks of.
 var beOver = regexp.MustCompile(`(?i)^\W*((you|applicants|candidates) )?(must )?be (over|aged|at least|\d\d)\b`)
 
-func ageOf(m *scalar.SV, sentence string) map[string]string {
+func ageOf(m grammar.Match, sentence string) map[string]string {
 	if notAge.MatchString(sentence) && !beOver.MatchString(sentence) {
 		return nil
 	}
 	if !askedOfYou.MatchString(sentence) && len(strings.Fields(sentence)) > 6 {
 		return nil
 	}
-	return map[string]string{"check": "minimum age", "min": m.At("years.~").Str()}
+	return map[string]string{"check": "minimum age", "min": m.Get("years").Text()}
 }
 
 // visa matches what makes a sentence about sponsorship about a visa's,
@@ -100,7 +99,7 @@ var (
 	refused = regexp.MustCompile(`(?i)\b(no|not|unable|cannot|can't|can not|don't|doesn't|without|unfortunately|unavailable|isn't|aren't)\b`)
 )
 
-func sponsorshipOf(_ *scalar.SV, sentence string) map[string]string {
+func sponsorshipOf(_ grammar.Match, sentence string) map[string]string {
 	if !visa.MatchString(sentence) && len(strings.Fields(sentence)) > 4 || !refused.MatchString(sentence) {
 		return nil
 	}
@@ -227,7 +226,7 @@ func checksIn(sentence, lower string) []Fact {
 		if skipLines && !r.may(lower) {
 			continue
 		}
-		ms := grammars.Check.FindAll(sentence, grammar.Rule(r.rule), grammar.Outermost()).Items()
+		ms := grammars.Check.FindAllNative(sentence, grammar.Rule(r.rule), grammar.Outermost())
 		if len(ms) == 0 {
 			continue
 		}

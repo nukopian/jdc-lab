@@ -12,7 +12,6 @@ import (
 	"unicode"
 
 	"github.com/nukopian/grammar"
-	"github.com/nukopian/scalar"
 )
 
 // Pay is a figure of money: with a currency sign, or a period, or both,
@@ -47,12 +46,12 @@ grammar Pay {
 }`, pay)
 
 // pay says whether a match of Pay so far is pay: it has a currency sign
-// or a period. cur is captured twice in the rule, before each amount, so
-// it's an array, empty when there's none; period is one match, or missing.
-// It names the captures it reads, so that grammar builds only those.
-var pay = grammar.Assertion("pay", func(m *scalar.SV) bool {
-	return len(m.At("cur").AV().Items()) > 0 || m.At("period").Defined()
-}, "cur", "period")
+// or a period. cur is captured twice in the rule, before each amount, and
+// Get gives the first there is. It's a native assertion, as grammar would
+// otherwise build the match as scalar data each time it asks.
+var pay = grammar.AssertionNative("pay", func(m grammar.Match) bool {
+	return m.Get("cur").Defined() || m.Get("period").Defined()
+})
 
 // Hours is hours of work: "40hrs pw", "37.5 hours per week", "12 hours
 // per day", "40 hours", "40 hour week", "a 40-hour working week". A bare
@@ -71,17 +70,17 @@ grammar Hours {
 // implausible says whether a match of Hours is more hours than its period
 // holds: over 24 a day, over 168 a week, or, with no period, over 80, a
 // long week's, as "272 hours" of annual leave, "2026 Hours" after a date
-// or "0600hrs" are. It names the captures it reads, as pay does.
-var implausible = grammar.Assertion("implausible", func(m *scalar.SV) bool {
-	n, _ := Number(m.At("num.~").Str())
-	switch {
-	case m.At("per.day").Defined():
+// or "0600hrs" are. It's native, as pay is.
+var implausible = grammar.AssertionNative("implausible", func(m grammar.Match) bool {
+	n, _ := Number(m.Get("num").Text())
+	switch per := m.Get("per"); {
+	case per.Get("day").Defined():
 		return n > 24
-	case m.At("per.week").Defined():
+	case per.Get("week").Defined():
 		return n > 168
 	}
 	return n > 80
-}, "num", "per")
+})
 
 // Number reads a figure as the grammars match it: digits, any of
 // Unicode's, as \d is, with commas between thousands and a point.
@@ -236,10 +235,9 @@ grammar Postcode {
 // never says false for a line g finds a match in:
 //
 //   - Pay, Hours, Postcode and Figure: a digit, as \d is, any of Unicode's.
-//     Grammar rejects such a line itself, but FindAll still makes an empty
-//     array for it: with grammar v0.8.0, reading facts took 2.8% longer
-//     without the check for the first three, with 9% more allocations, and
-//     8% longer asking Find first. Figure's saves reading a label.
+//     Grammar rejects such a line itself, but not as cheaply: with native
+//     matches, in grammar v0.10.0, reading facts took 2.7% longer without
+//     the check for the first three. Figure's saves reading a label.
 //   - Schedule: a digit, a day's first three letters, in any case, or
 //     "M" and "F" with a "-", for "M - F", or "day" and "week", for a
 //     "four-day week". Grammar's own needs can't be as sharp: its "M - F"

@@ -1197,6 +1197,9 @@ sections; it went with the chunker, roadmap 2026-0111), on 2026-10-31:
 | rejecting a line with no needed character, grammar v0.5.5 | 0.47 s | 0.62 s | 2.9 million |
 | the same, at v0.14.0's rules, on 2026-12-12 (chunking's benchmark gone with the chunker) | 0.61 s | | |
 | phrase needs, and the pattern grammar's check gone, grammar v0.5.6 | 0.56 s | | |
+| grammar v0.9.0, on 2026-12-28 | 0.52 s | | |
+| native code assertions, grammar v0.10.0 | 0.47 s | | |
+| facts and checks read from native matches too | 0.45 s | | |
 
 Chunking every ad of the samples went from 128 s to 45 s, then to 34 s
 with grammar v0.4.3, whose matcher keeps its results in slots rather

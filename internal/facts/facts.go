@@ -22,7 +22,6 @@ import (
 	"unicode/utf8"
 
 	"github.com/nukopian/grammar"
-	"github.com/nukopian/scalar"
 
 	"github.com/nukopian/jdc-lab/internal/grammars"
 	"github.com/nukopian/jdc-lab/internal/headings"
@@ -65,28 +64,28 @@ func Find(line string) []Fact {
 	payBasis(line, fs) // only pay so far
 	markSums(line, fs)
 	for _, m := range all(grammars.Hours, line) {
-		if end := byteAt(line, int(m.At("from").Int())) + len(m.At("~").Str()); away.MatchString(line[min(end, len(line)):]) {
+		if end := byteAt(line, m.From()) + len(m.Text()); away.MatchString(line[min(end, len(line)):]) {
 			continue // "2 hours away" is a distance
 		}
-		n := number(m.At("num.~").Str())
+		n := number(m.Get("num").Text())
 		v := map[string]string{"hours": n} // with no period, just hours
 		switch {
-		case m.At("per.week").Defined():
+		case m.Get("per").Get("week").Defined():
 			v = map[string]string{"per_week": n}
-		case m.At("per.day").Defined():
+		case m.Get("per").Get("day").Defined():
 			v = map[string]string{"per_day": n}
 		}
 		fs = append(fs, fact("hours", m, v))
 	}
 	for _, m := range all(grammars.Pattern, line) {
 		// The word list's canonical value is the match's made.
-		fs = append(fs, fact("pattern", m, map[string]string{"value": m.At("made").Str()}))
+		fs = append(fs, fact("pattern", m, map[string]string{"value": m.Made().(string)}))
 	}
 	for _, m := range all(grammars.Schedule, line) {
 		fs = append(fs, fact("schedule", m, scheduleOf(m)))
 	}
 	for _, m := range all(grammars.Postcode, line) {
-		fs = append(fs, fact("location", m, map[string]string{"postcode": m.At("~").Str()}))
+		fs = append(fs, fact("location", m, map[string]string{"postcode": m.Text()}))
 	}
 	fs = withoutPostcodePay(fs)
 	slices.SortStableFunc(fs, func(a, b Fact) int { return cmp.Compare(a.From, b.From) })
@@ -120,11 +119,11 @@ func withoutPostcodePay(fs []Fact) []Fact {
 }
 
 // all returns the matches of g in line, none inside another.
-func all(g *grammar.Grammar, line string) []*scalar.SV {
+func all(g *grammar.Grammar, line string) []grammar.Match {
 	if !may(g, line) {
 		return nil
 	}
-	return g.FindAll(line, grammar.Outermost()).Items()
+	return g.FindAllNative(line, grammar.Outermost())
 }
 
 // skipLines turns on skipping a grammar for a line that can't hold a match
@@ -139,39 +138,39 @@ func may(g *grammar.Grammar, line string) bool {
 }
 
 // fact returns a fact of kind, from the match m, with values.
-func fact(kind string, m *scalar.SV, values map[string]string) Fact {
-	return Fact{Kind: kind, Text: strings.TrimSpace(m.At("~").Str()), Values: values, From: int(m.At("from").Int())}
+func fact(kind string, m grammar.Match, values map[string]string) Fact {
+	return Fact{Kind: kind, Text: strings.TrimSpace(m.Text()), Values: values, From: m.From()}
 }
 
 // payOf reads a pay match. The grammar has made sure it's pay, with a
 // currency or a period.
-func payOf(m *scalar.SV) Fact {
+func payOf(m grammar.Match) Fact {
 	// cur is captured twice in the rule, before each amount, so it's an
 	// array, empty when there's none; period is one match, or missing.
-	curs := m.At("cur").AV().Items()
-	cur, period := len(curs) > 0, m.At("period").Defined()
-	v := map[string]string{"min": amount(m.At("min"))}
-	if m.At("max").Defined() {
-		v["max"] = amount(m.At("max"))
+	curs := m.All("cur")
+	cur, period := len(curs) > 0, m.Get("period").Defined()
+	v := map[string]string{"min": amount(m.Get("min"))}
+	if m.Get("max").Defined() {
+		v["max"] = amount(m.Get("max"))
 		// "£25-28k": the k of the top figure is the bottom's too; and
 		// "£42-48,000" is from £42,000, its thousands on the top alone.
-		if lo, hi := num(v["min"]), num(v["max"]); m.At("max.k").Defined() && !m.At("min.k").Defined() || !m.At("min.k").Defined() && lo < 1000 && lo*1000 <= hi && lo*1000*3 >= hi {
+		if lo, hi := num(v["min"]), num(v["max"]); m.Get("max").Get("k").Defined() && !m.Get("min").Get("k").Defined() || !m.Get("min").Get("k").Defined() && lo < 1000 && lo*1000 <= hi && lo*1000*3 >= hi {
 			n, _ := strconv.ParseFloat(v["min"], 64)
 			v["min"] = strconv.FormatFloat(n*1000, 'f', -1, 64)
 		}
 	}
-	if m.At("upto").Defined() && !m.At("max").Defined() {
+	if m.Get("upto").Defined() && !m.Get("max").Defined() {
 		v["max"], v["min"] = v["min"], "" // "up to £30k" is a most, not a least
 		delete(v, "min")
 	}
 	if cur {
-		sign, _ := utf8.DecodeRuneInString(curs[0].At("~").Str()) // "££" is "£"
+		sign, _ := utf8.DecodeRuneInString(curs[0].Text()) // "££" is "£"
 		v["currency"] = map[rune]string{'£': "GBP", '$': "USD", '€': "EUR"}[sign]
 	}
 	if period {
-		v["period"] = periodOf(m.At("period.~").Str())
+		v["period"] = periodOf(m.Get("period").Text())
 	}
-	if s := strings.ToLower(m.At("salary.~").Str()); strings.Contains(s, "basic") || strings.Contains(s, "base") {
+	if s := strings.ToLower(m.Get("salary").Text()); strings.Contains(s, "basic") || strings.Contains(s, "base") {
 		v["basis"] = "base" // "£33,155.89 basic salary per year"
 	}
 	return fact("pay", m, v)
@@ -184,13 +183,13 @@ func num(s string) float64 {
 }
 
 // amount returns an amount's figure, "45k" as 45000, commas gone.
-func amount(m *scalar.SV) string {
-	s := m.At("num.~").Str()
+func amount(m grammar.Match) string {
+	s := m.Get("num").Text()
 	n, ok := grammars.Number(s)
 	if !ok {
 		return s
 	}
-	if m.At("k").Defined() {
+	if m.Get("k").Defined() {
 		n *= 1000
 	}
 	return strconv.FormatFloat(n, 'f', -1, 64)
@@ -249,28 +248,28 @@ func labelledPay(line string) (Fact, bool) {
 }
 
 // scheduleOf reads a schedule match's days, times and rota.
-func scheduleOf(m *scalar.SV) map[string]string {
+func scheduleOf(m grammar.Match) map[string]string {
 	v := map[string]string{}
 	trim := func(s string) string { return strings.Join(strings.Fields(s), "") }
 	switch {
-	case m.At("days.mf").Defined():
+	case m.Get("days").Get("mf").Defined():
 		v["days"] = "M-F"
-	case m.At("days").Defined():
+	case m.Get("days").Defined():
 		// A day's stop ("Mon.", "Friday." ending a sentence) isn't its name.
 		day := func(s string) string { return strings.TrimSuffix(strings.TrimSpace(s), ".") }
-		v["days"] = day(m.At("days.first.~").Str()) + "-" + day(m.At("days.last.~").Str())
+		v["days"] = day(m.Get("days").Get("first").Text()) + "-" + day(m.Get("days").Get("last").Text())
 	}
-	if m.At("times").Defined() {
-		v["times"] = trim(m.At("times.a.~").Str()) + "-" + trim(m.At("times.b.~").Str())
+	if m.Get("times").Defined() {
+		v["times"] = trim(m.Get("times").Get("a").Text()) + "-" + trim(m.Get("times").Get("b").Text())
 	}
-	if m.At("rota").Defined() {
-		v["rota"] = strings.Join(strings.Fields(m.At("rota.~").Str()), " ")
+	if m.Get("rota").Defined() {
+		v["rota"] = strings.Join(strings.Fields(m.Get("rota").Text()), " ")
 	}
-	if m.At("week").Defined() {
+	if m.Get("week").Defined() {
 		// "a four-day week": its days a week, as a figure.
-		v["days_a_week"] = map[string]string{"three": "3", "four": "4", "five": "5", "six": "6", "seven": "7"}[strings.ToLower(m.At("week.n.~").Str())]
+		v["days_a_week"] = map[string]string{"three": "3", "four": "4", "five": "5", "six": "6", "seven": "7"}[strings.ToLower(m.Get("week").Get("n").Text())]
 		if v["days_a_week"] == "" {
-			v["days_a_week"] = m.At("week.n.~").Str()
+			v["days_a_week"] = m.Get("week").Get("n").Text()
 		}
 	}
 	return v
