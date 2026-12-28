@@ -12,6 +12,10 @@ has the steps).
 
 ## Unreleased
 
+- grammar v0.9.0, whose `|` tries its branches in Raku's order, found by an
+  automaton. Every pipeline stage's output is the same, and reading facts
+  takes 8.7% less time than with v0.8.0 (561 ms to 512 ms, five runs each,
+  interleaved).
 - grammar v0.8.0, from v0.6.1. Lines now end where Raku's do, so `\n` and
   `$$` know `\r\n`, and a rule can take arguments and declare variables,
   which the lab's grammars don't use yet. Every pipeline stage's output is
