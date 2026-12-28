@@ -12,6 +12,10 @@ has the steps).
 
 ## Unreleased
 
+- grammar v0.10.1, on scalar v0.6.8. It mends how grammar treats data that
+  actions return, and the lab has no actions, so nothing changes: every
+  pipeline stage's output is the same, and every fact and check in the
+  samples.
 - grammar v0.10.0, with its native matches: plain Go values, with no scalar
   data built for them. The two code assertions, and reading facts and
   checks, use them. Reading facts takes 13% less time than with v0.9.0
