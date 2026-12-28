@@ -12,6 +12,11 @@ has the steps).
 
 ## Unreleased
 
+- grammar v0.10.2, whose searches go straight to the next place a match can
+  start. The lab searches lines, most of them short, so it gains little:
+  reading facts takes 1.2% less time (445 ms to 440 ms, eight runs each,
+  interleaved). Every pipeline stage's output is the same, and every fact
+  and check in the samples.
 - grammar v0.10.1, on scalar v0.6.8. It mends how grammar treats data that
   actions return, and the lab has no actions, so nothing changes: every
   pipeline stage's output is the same, and every fact and check in the

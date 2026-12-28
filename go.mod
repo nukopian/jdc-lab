@@ -3,7 +3,7 @@ module github.com/nukopian/jdc-lab
 go 1.26.12
 
 require (
-	github.com/nukopian/grammar v0.10.1
+	github.com/nukopian/grammar v0.10.2
 	github.com/paulmach/orb v0.14.0
 	github.com/paulmach/osm v0.9.0
 	github.com/yalue/onnxruntime_go v1.38.0
