@@ -12,6 +12,10 @@ has the steps).
 
 ## Unreleased
 
+- Docs: the roadmap is now
+  [docs/changes/ROADMAP.md](docs/changes/ROADMAP.md), beside the change records,
+  and its items go by priority, in High, Medium and Low lanes, rather than in
+  Next and Later.
 - grammar v0.11.0, whose repeats follow Raku more closely, and which can print
   a grammar as EBNF. Nothing the lab finds changes: every pipeline stage's
   output is the same, and every fact and check in the samples. Reading facts

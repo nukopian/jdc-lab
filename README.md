@@ -124,7 +124,7 @@ embeddings, and a large language model only where those fall short.
   job's; 5% of the facts listed are wrong. Measured again at v0.13.0,
   on a fresh draw, 13.5% (7.4% to 19.5%): no measurable change.
 - **Next:** the proof of concept is finished. The
-  [roadmap](ROADMAP.md) holds ideas, none yet chosen.
+  [roadmap](docs/changes/ROADMAP.md) holds ideas, none yet chosen.
 - **Retrieval** has had a first test: with job titles as queries, an
   ad without its boilerplate is found as well as the whole ad, for 16%
   fewer tokens, and the summary alone nearly as well, for a quarter of
@@ -194,7 +194,7 @@ And file by file, at the root:
 | `.envrc` | Sets up Python, Perl and Go on entering the folder, with direnv |
 | `.gitignore` | What stays out of git, by language |
 | `CHANGELOG.md` | What changed in each release |
-| `ROADMAP.md` | What the lab means to do, and why |
+| `docs/changes/ROADMAP.md` | What the lab means to do, and why |
 
 Kept out of git: `data/` (job descriptions), `models/` (models and ONNX
 exports), `bin/` (Go programs once built), and `.venv/`. gitleaks scans

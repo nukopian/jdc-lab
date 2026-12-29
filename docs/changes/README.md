@@ -8,43 +8,19 @@ lab, a change is often an experiment as much as a feature, and a
 record suits both: what was measured, and what it showed, matter as
 much as what shipped.
 
-A change gets a record when it has a plan: a roadmap item that reaches
-Now, or a task in `TODO.md` with steps. A planned change that's dropped
-keeps its record, saying why, as dead ends are the history most worth
-having. Small fixes don't need one.
+What's still to be done is on the [roadmap](ROADMAP.md), beside these.
 
-## How a record is kept
+The [practice](https://github.com/nukopian/claude-practice/blob/main/PRACTICE.md#change-records)
+has the rules for a record: when it's opened, that its questions are settled
+before work starts, and that the plan isn't edited after. A record is named for
+its id, from the same sequence as the roadmap's, and then the change. Those
+opened before 2026-11-09 were named for the day work started, and were renamed
+to their ids. A plan's figures are from the first sample unless it says otherwise,
+and `RUN` stands for a run's name.
 
-- **It's opened when its item first has a question to settle, or when
-  work starts.** When work starts, the plan moves here from the
-  roadmap or `TODO.md`, and the roadmap's Now item shrinks to a
-  paragraph and a link. `TODO.md` keeps only the next steps for a
-  session.
-- **The plan isn't edited once work starts.** What changed goes under
-  What happened, so the record shows how the plan held up. A plan from
-  the roadmap reads as the [roadmap](../../ROADMAP.md)'s opening says:
-  its figures are from the first sample unless it says otherwise, and
-  `RUN` stands for a run's name.
-- **What happened is added as the work goes,** and finished when the
-  change ships or is dropped, in the same commit. When it ships, the
-  status says "shipped in v0.12.0", and the release names its version.
-- **It's named for its id, then the change,** such as
-  `2026-0002-stop-shift-times-passing-as-headings.md` for roadmap
-  2026-0002. A roadmap item's id is its own, kept as its name in commits
-  and the CHANGELOG; a `TODO.md` task with steps takes the next id from
-  the roadmap's opening, in the same sequence, though it never appears
-  there. Ids sort in the order items were added; the **Started:** line
-  gives the date. Records opened before 2026-11-09 were named for the
-  day work started and "r" and the item's number, and were renamed to
-  their ids, a task's taking the next id in the order they were opened.
-- **Its questions are settled before work starts,** numbered D1, D2
-  and on under Decisions: unchecked while open, checked once settled,
-  with the answer, the date and why, and summed up in a **Decisions:**
-  line under the status.
-- **It's public,** on `main` and in every release, like the rest of
-  `docs/`, so nothing personal goes in it, and nothing from job ads
-  beyond the figures and short phrases, such as headings, that
-  [PIPELINE.md](../PIPELINE.md) gives.
+They're public, on `main` and in every release, like the rest of `docs/`, so
+nothing personal goes in them, and nothing from job ads beyond the figures and
+short phrases, such as headings, that [PIPELINE.md](../PIPELINE.md) gives.
 
 ## The template
 

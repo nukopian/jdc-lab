@@ -60,31 +60,15 @@ print the table.
   each run of work, so `main` is never far behind.
 - There are no feature branches, for now: changes are made one at a
   time.
-- [ROADMAP.md](../ROADMAP.md) holds what the lab means to do: features
-  and outcomes, in Now, Next and Later, each saying which of the lab's
-  questions it serves, and Ideas, kept so they aren't lost. It's public,
-  on both branches, and in every release. Now holds three items at most,
-  so the roadmap stays a queue to pull from, not a list pushing work.
-  Each item in Now has a plan written to be picked up cold, in its
-  change record, and an item leaves when it ships, in the commit that
-  adds it to the CHANGELOG, whose line ends "(roadmap 2026-0007)" and
-  links to the record. Every item has an id, its year and a serial, such
-  as 2026-0007, given when it's added (the roadmap's opening gives the
-  last one), kept as it moves between groups and never used again; a
-  heading such as `### 2026-0007. Title` holds it, as a Markdown
-  numbered list would renumber itself. An item that can't be done before
-  another says so in a **Depends on:** line. An idea is that heading,
-  the date it was added, its size, and a line or two; ideas need no
-  Serves line until promoted, and are added in a `docs:` commit whenever one comes
-  up. Each of the pipeline's [Known gaps](PIPELINE.md#known-gaps) links
-  to its item.
-- [docs/changes/](changes/README.md) holds a record of each planned
-  change: the plan as it was written, and what happened, with changes
-  from the plan, measurements, and what was tried and reverted. A
-  record is opened when work starts on a roadmap item or a `TODO.md`
-  task with steps, named for its id and the change, and finished in
-  the commit that ships or drops it; its README has the rules and the
-  template.
+- [ROADMAP.md](changes/ROADMAP.md) holds what the lab means to do, and
+  [docs/changes/](changes/README.md), where it is, a record of each planned
+  change: the plan as it was written, and what happened. Both are public, on
+  both branches, and in every release. The practice has the rules, for
+  [the roadmap](https://github.com/nukopian/claude-practice/blob/main/PRACTICE.md#the-roadmap)
+  and for
+  [change records](https://github.com/nukopian/claude-practice/blob/main/PRACTICE.md#change-records),
+  and they aren't repeated here. Each of the
+  pipeline's [Known gaps](PIPELINE.md#known-gaps) links to its item.
 - `TODO.md`, when there is one, lists tasks for the next session: the
   concrete steps of an item being worked on, or tasks from grammar's
   and scalar's sessions. Its tasks come before the roadmap's items. It's
@@ -451,7 +435,7 @@ PIPELINE.md's figures.
   what comes next updates the README's
   [Where it stands](../README.md#where-it-stands) too, so that it's
   never behind, and a change that ships, starts or drops a feature
-  updates [ROADMAP.md](../ROADMAP.md). The PDFs are built by Iain by
+  updates [ROADMAP.md](changes/ROADMAP.md). The PDFs are built by Iain by
   hand when he wants them, never by Claude unless he asks.
 - **Messages:** commits follow
   [Conventional Commits](https://www.conventionalcommits.org) (`feat:`,
@@ -490,7 +474,7 @@ release from `develop` in these steps. Claude asks before tagging.
    to `main` read first, and ROADMAP.md: what shipped is out of it, and
    Now is what's really being worked on. Prune the Ideas: list them by
    id, and the maintainer keeps, promotes or drops each. A promoted
-   idea keeps its id and gains a Serves line; a dropped one is
+   idea keeps its id and gains Serves and Priority lines; a dropped one is
    deleted, and the commit message names its id. A wash-up is also
    worth doing whenever a run of work comes to a natural close.
 

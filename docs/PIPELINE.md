@@ -8,7 +8,7 @@ embedding at all.
 
 It covers each stage in order, how to run it, what it decided and why,
 what it measured, and what it doesn't do yet, with an item in the
-[roadmap](../ROADMAP.md) for each. Keep it up to date: a
+[roadmap](changes/ROADMAP.md) for each. Keep it up to date: a
 change to a stage changes this document in the same commit
 ([MAINTAINING.md](MAINTAINING.md#before-committing)).
 
@@ -2585,7 +2585,7 @@ compares runs, and a batch added moves them.
 ## Known gaps
 
 What the pipeline doesn't do yet. Each gap has an item in the
-[roadmap](../ROADMAP.md), with a plan written to be picked up cold:
+[roadmap](changes/ROADMAP.md), with a plan written to be picked up cold:
 there, or, once work on it starts, in its
 [change record](changes/README.md). When a gap is closed, its row here
 and its item there go, in the same commit that finishes its record,
