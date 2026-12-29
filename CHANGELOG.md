@@ -12,6 +12,10 @@ has the steps).
 
 ## Unreleased
 
+- grammar v0.11.0, whose repeats follow Raku more closely, and which can print
+  a grammar as EBNF. Nothing the lab finds changes: every pipeline stage's
+  output is the same, and every fact and check in the samples. Reading facts
+  takes the same time (448 ms and 447 ms, eight runs each, interleaved).
 - grammar v0.10.2, whose searches go straight to the next place a match can
   start. The lab searches lines, most of them short, so it gains little:
   reading facts takes 1.2% less time (445 ms to 440 ms, eight runs each,
