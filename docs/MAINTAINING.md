@@ -215,6 +215,54 @@ workspace (see [SETUP.md](SETUP.md#go)), `go env GOWORK` shows that it's
 in use, and `GOWORK=off` builds against the published versions, as
 anyone else cloning the lab would.
 
+### Taking up a new grammar
+
+A new grammar can compile and still match something else, so the lab
+compares its whole output, on the version it has and on the new one. It
+also goes first of the programs that use grammar, so what it meets is
+written down for the others.
+
+1. **Read Upgrading** in each release of
+   [grammar's CHANGELOG](https://github.com/nukopian/grammar/blob/main/CHANGELOG.md)
+   between the two versions, and look for what each line names in the
+   lab's grammars and the code that reads them.
+2. **Save a run on the version the lab has,** with `GOWORK=off`, so that
+   it isn't your local grammar that runs:
+
+   ```
+   GOWORK=off go run ./cmd/pipeline run claude/before
+   ```
+
+3. **Change the version,** and only the code that has to change. Set it on
+   the first line:
+
+   ```
+   v=v0.11.0
+   GOWORK=off go get "github.com/nukopian/grammar@$v"
+   GOWORK=off go mod tidy
+   GOWORK=off go test ./...
+   ```
+
+4. **Compare.** Nothing should move, unless Upgrading says it would:
+
+   ```
+   GOWORK=off go run ./cmd/pipeline run claude/after
+   GOWORK=off go run ./cmd/pipeline compare claude/before claude/after
+   ```
+
+   Read what was skipped as well: a comparison that didn't run isn't a
+   pass.
+5. **Commit it alone,** as `build: grammar v0.11.0`. The message says which
+   lines of Upgrading applied, what was changed for them, and what moved,
+   even if that's nothing. Something the CHANGELOG didn't warn of is a task
+   for grammar's `TODO.md`. Using what's new comes after, in a commit of
+   its own.
+
+To rehearse a release before it's tagged, leave `go.mod` as it is. Write a
+`go.work` outside the lab that names the lab and the grammar to try, set
+`GOWORK` to its path in place of `off` for the tests and the second run, and
+compare as in step 4.
+
 The `go` line in `go.mod` is the oldest Go the lab accepts, so it only
 changes when the lab needs something newer. To move to a newer Go,
 install it with gvm, make it the default, and raise the line; `.envrc`
