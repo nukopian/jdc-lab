@@ -553,11 +553,15 @@ release from `develop` in these steps. Claude asks before tagging.
    git switch main
    git pull --ff-only
    git merge --ff-only develop
-   git tag -s "$v" -F "$TMPDIR/tag-$v.txt"
+   git tag -s "$v" --cleanup=whitespace -F "$TMPDIR/tag-$v.txt"
    git push origin main "$v"
    gh release create "$v" --verify-tag --title "$(git tag -l --format='%(contents:subject)' "$v")" --notes-file "$TMPDIR/notes-$v.txt"
    git switch develop
    ```
+
+   `--cleanup=whitespace` keeps any headings in the message. Without it, git
+   takes a line that starts with `#` for a comment and drops it, as it did from
+   grammar v0.12.0's tag.
 
    If the merge says it can't fast-forward, `main` has a commit
    `develop` doesn't. Stop and find out why; don't make a merge commit.
