@@ -24,6 +24,7 @@ CLAUDE.*.md
 
 # VSCode
 .vscode/
+scripts/onedrive.sh
 
 # Go
 # Binaries: built into bin/ at the root (not python/bin or perl/bin, which
