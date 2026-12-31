@@ -1,10 +1,10 @@
 # To do
 
-## Take up grammar v0.13.2, then declare the grammars native
+## Take up grammar v0.14.0, then declare the grammars native
 
 **From:** grammar's session, 2026-12-30 (grammar fa9656d5e50cb7b81a9ef5f730fbb2fa80bcd7ed),
-and 2026-12-31 for v0.13.2 (grammar 866eed846ea3c88178ba5da280c482b82caf6335)
-**Waiting on:** nothing; grammar v0.13.2 is out
+and 2026-12-31 for v0.14.0 (grammar 8370014af2c07b1d63d4537a35d6d9a0dc9228a2)
+**Waiting on:** nothing; grammar v0.14.0 is out
 
 **What:** two things, in commits of their own: the version alone, and then
 `Native()` on the lab's grammars, one at a time.
@@ -26,14 +26,16 @@ e32f3c2351ee42b33b1a63114d211b0a5431c354, after which only its tests and documen
 changed: the whole output over 29,597 ads was the same as on v0.12.0, the lab's tests
 passed, and no code had to change. v0.13.1 changes only the time: the output was the
 same again, and the sieve takes 8 percent less. v0.13.2, for lists of hundreds of phrases,
-changed neither here. So go straight to v0.13.2, and read
-all four releases' Upgrading.
+changed neither here. v0.14.0 adds railroad diagrams and changes what `EBNF` prints, which the
+lab doesn't call. Its code was rehearsed at grammar e87caec2928568d209db373a908feed484ea7e28, after which only how EBNF is
+printed changed: the output was the same as on v0.13.2, and the lab's tests passed. So go
+straight to v0.14.0, and read all five releases' Upgrading.
 
 **Steps:**
 
 1. Take up the version by
    [Taking up a new grammar](docs/MAINTAINING.md#taking-up-a-new-grammar),
-   and commit it alone, as `build: grammar v0.13.2`.
+   and commit it alone, as `build: grammar v0.14.0`.
 2. Read the guide's
    [Declaring a grammar native](https://github.com/nukopian/grammar/blob/main/docs/HOWTO.md#declaring-a-grammar-native),
    which has what to look for in code that reads the matches. What a scalar
@@ -45,5 +47,5 @@ all four releases' Upgrading.
    goes on working, and can become `FindAll` once its grammars are declared.
 4. Note where grammar got in the way, in its roadmap or `TODO.md`.
 
-**Done when:** the lab is on v0.13.2, and each grammar is declared native with
+**Done when:** the lab is on v0.14.0, and each grammar is declared native with
 the output unchanged, or a commit says why it isn't.
