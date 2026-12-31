@@ -27,7 +27,7 @@ changed: the whole output over 29,597 ads was the same as on v0.12.0, the lab's 
 passed, and no code had to change. v0.13.1 changes only the time: the output was the
 same again, and the sieve takes 8 percent less. v0.13.2, for lists of hundreds of phrases,
 changed neither here. So go straight to v0.13.2, and read
-all three releases' Upgrading.
+all four releases' Upgrading.
 
 **Steps:**
 
