@@ -38,14 +38,16 @@ of the forms it changes. "Taking it up" in grammar's
 [record of the release](https://github.com/nukopian/grammar/blob/main/docs/changes/2026-0077-wash-up-since-v0.14.0.md#taking-it-up)
 lists them.
 
-Do the version on a branch, `build/grammar-v0.15.0`, as grammar's next clean-up
-(its roadmap's 2026-0072) will be tried on it before it's released.
+**The version is done, on the branch `build/grammar-v0.15.0`,** on 2026-12-31: one commit, which changes
+only `go.mod` and `go.sum`. The whole output over 29,597 ads is the same as on v0.11.0, and the tests of
+all 35 packages pass. It waits there because grammar's next clean-up (its roadmap's 2026-0072) will be
+tried on it before that's released, but nothing stops it being merged first.
 
 **Steps:**
 
-1. Take up the version by
-   [Taking up a new grammar](docs/MAINTAINING.md#taking-up-a-new-grammar),
-   and commit it alone, as `build: grammar v0.15.0`.
+1. Rebase `build/grammar-v0.15.0` onto `develop` and fast-forward it in. If `develop` has changed what a
+   grammar matches since, compare the output again first, by
+   [Taking up a new grammar](docs/MAINTAINING.md#taking-up-a-new-grammar).
 2. Read the guide's
    [Declaring a grammar native](https://github.com/nukopian/grammar/blob/main/docs/HOWTO.md#declaring-a-grammar-native),
    which has what to look for in code that reads the matches. What a scalar
