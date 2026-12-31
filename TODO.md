@@ -1,9 +1,10 @@
 # To do
 
-## Take up grammar v0.12.0, then declare the grammars native
+## Take up grammar v0.13.0, then declare the grammars native
 
-**From:** grammar's session, 2026-12-30 (grammar fa9656d5e50cb7b81a9ef5f730fbb2fa80bcd7ed)
-**Waiting on:** nothing; grammar v0.12.0 is out
+**From:** grammar's session, 2026-12-30 (grammar fa9656d5e50cb7b81a9ef5f730fbb2fa80bcd7ed),
+and 2026-12-31 for v0.13.0 (grammar 5e543b71d2cf8a585c43d2e60001b49b22e9f850)
+**Waiting on:** nothing; grammar v0.13.0 is out
 
 **What:** two things, in commits of their own: the version alone, and then
 `Native()` on the lab's grammars, one at a time.
@@ -19,11 +20,18 @@ passed, and no code had to change. Neither line of Upgrading was found to
 apply: nothing keeps `To` or `ToAll` without calling it or gives it a bare
 `nil`, and nothing calls `Get` or `All` with "~", "from", "to" or "made".
 
+v0.13.0 changes how a lookbehind matches, `<?after …>` and `<!after …>`, and the order
+of some alternations. Its code was rehearsed on 6503bb5, at grammar
+e32f3c2351ee42b33b1a63114d211b0a5431c354, after which only its tests and documents
+changed: the whole output over 29,597 ads was the same as on v0.12.0, the lab's tests
+passed, and no code had to change. So go straight to v0.13.0, and read both releases'
+Upgrading.
+
 **Steps:**
 
 1. Take up the version by
    [Taking up a new grammar](docs/MAINTAINING.md#taking-up-a-new-grammar),
-   and commit it alone, as `build: grammar v0.12.0`.
+   and commit it alone, as `build: grammar v0.13.0`.
 2. Read the guide's
    [Declaring a grammar native](https://github.com/nukopian/grammar/blob/main/docs/HOWTO.md#declaring-a-grammar-native),
    which has what to look for in code that reads the matches. What a scalar
@@ -35,5 +43,5 @@ apply: nothing keeps `To` or `ToAll` without calling it or gives it a bare
    goes on working, and can become `FindAll` once its grammars are declared.
 4. Note where grammar got in the way, in its roadmap or `TODO.md`.
 
-**Done when:** the lab is on v0.12.0, and each grammar is declared native with
+**Done when:** the lab is on v0.13.0, and each grammar is declared native with
 the output unchanged, or a commit says why it isn't.
