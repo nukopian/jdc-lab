@@ -49,7 +49,7 @@ grammar Pay {
 // or a period. cur is captured twice in the rule, before each amount, and
 // Get gives the first there is. It's a native assertion, as grammar would
 // otherwise build the match as scalar data each time it asks.
-var pay = grammar.AssertionNative("pay", func(m grammar.Match) bool {
+var pay = grammar.Assertion("pay", func(m grammar.Match) bool {
 	return m.Get("cur").Defined() || m.Get("period").Defined()
 })
 
@@ -71,7 +71,7 @@ grammar Hours {
 // holds: over 24 a day, over 168 a week, or, with no period, over 80, a
 // long week's, as "272 hours" of annual leave, "2026 Hours" after a date
 // or "0600hrs" are. It's native, as pay is.
-var implausible = grammar.AssertionNative("implausible", func(m grammar.Match) bool {
+var implausible = grammar.Assertion("implausible", func(m grammar.Match) bool {
 	n, _ := Number(m.Get("num").Text())
 	switch per := m.Get("per"); {
 	case per.Get("day").Defined():
