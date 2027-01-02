@@ -1,10 +1,10 @@
 # To do
 
-## Take up grammar v0.18.0, then declare the grammars native
+## Take up grammar v0.18.1, then declare the grammars native
 
 **From:** grammar's session, 2026-12-30 (grammar fa9656d5e50cb7b81a9ef5f730fbb2fa80bcd7ed),
-and 2027-01-01 for v0.18.0 (grammar c80da28ed43ddc1a172e3b37327d78888a7e7ab9)
-**Waiting on:** nothing; grammar v0.18.0 is out
+and 2027-01-02 for v0.18.1 (grammar f0a529b948ab8568b7d511d9338bbd65a729cf77)
+**Waiting on:** nothing; grammar v0.18.1 is out
 
 **What:** two things, in commits of their own: the version alone, and then
 `Native()` on the lab's grammars, one at a time.
@@ -56,13 +56,15 @@ v0.17.1, over six runs of each. "Taking it up" in grammar's
 [record of the change](https://github.com/nukopian/grammar/blob/main/docs/changes/2026-0072-a-first-clean-up.md#taking-it-up)
 has the names.
 
-**The version is done, on the branch `build/grammar-v0.18.0`,** on 2027-01-01: four commits, to v0.15.0, v0.16.0, v0.17.0
-and v0.18.0, which change only `go.mod`, `go.sum` and those two names. It replaces `build/grammar-v0.17.0`, which can be deleted. The whole output over 29,597 ads is the same as on v0.11.0, and the tests of
+v0.18.1 makes some searches quicker, and has nothing to do under its Upgrading.
+
+**The version is done, on the branch `build/grammar-v0.18.1`,** on 2027-01-02: five commits, to v0.15.0, v0.16.0, v0.17.0,
+v0.18.0 and v0.18.1, which change only `go.mod`, `go.sum` and those two names. It replaces `build/grammar-v0.18.0`, which can be deleted. The whole output over 29,597 ads is the same as on v0.11.0, and the tests of
 all 35 packages pass. Nothing it waited for is left: grammar's clean-up is what v0.18.0 is.
 
 **Steps:**
 
-1. Rebase `build/grammar-v0.18.0` onto `develop` and fast-forward it in. If `develop` has changed what a
+1. Rebase `build/grammar-v0.18.1` onto `develop` and fast-forward it in. If `develop` has changed what a
    grammar matches since, compare the output again first, by
    [Taking up a new grammar](docs/MAINTAINING.md#taking-up-a-new-grammar).
 2. Read the guide's
@@ -76,5 +78,5 @@ all 35 packages pass. Nothing it waited for is left: grammar's clean-up is what 
    goes on working, and can become `FindAll` once its grammars are declared.
 4. Note where grammar got in the way, in its roadmap or `TODO.md`.
 
-**Done when:** the lab is on v0.18.0, and each grammar is declared native with
+**Done when:** the lab is on v0.18.1, and each grammar is declared native with
 the output unchanged, or a commit says why it isn't.
