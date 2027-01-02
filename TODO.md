@@ -29,7 +29,7 @@ same again, and the sieve takes 8 percent less. v0.13.2, for lists of hundreds o
 changed neither here. v0.14.0 adds railroad diagrams and changes what `EBNF` prints, which the
 lab doesn't call. Its code was rehearsed at grammar e87caec2928568d209db373a908feed484ea7e28, after which only how EBNF is
 printed changed: the output was the same as on v0.13.2, and the lab's tests passed. So go
-straight to v0.18.0, and read the Upgrading of every release.
+straight to v0.18.1, and read the Upgrading of every release.
 
 v0.15.0 changes how a `token` gives things back, and what a name on brackets captures. Its
 code was rehearsed at grammar 75bed48ce0710b606ed6d4296843a0de294fb383, after which only tests and documents changed:
